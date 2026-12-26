@@ -1,12 +1,8 @@
-version: '3.8'
-
 services:
-  php:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  web:
+    build: .
     ports:
-      - "8080:80"
+      - "127.0.0.1:${STREBER_PORT:-8080}:80"
     volumes:
       - .:/var/www/html
       - settings_data:/var/www/html/_settings
@@ -15,26 +11,32 @@ services:
       - image_cache_data:/var/www/html/_image_cache
       - rss_data:/var/www/html/_rss
     environment:
-      - APACHE_DOCUMENT_ROOT=/var/www/html
-      - DB_HOST=db
-      - DB_NAME=streber
-      - DB_USER=user
-      - DB_PASSWORD=password
-      - DB_ROOT_PASSWORD=rootpassword
+      # defaults offered by the installer form
+      DB_TYPE: pgsql
+      DB_HOST: db
+      DB_NAME: streber
+      DB_USER: streber
+      DB_PASSWORD: ${DB_PASSWORD:-streber}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   db:
-    image: mysql:5.7
-    ports:
-      - "3306:3306"
+    image: postgres:19-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: streber
-      MYSQL_USER: user
-      MYSQL_PASSWORD: password
+      POSTGRES_DB: streber
+      POSTGRES_USER: streber
+      # local development default, override it in .env
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-streber}
+      # ICU gives language-aware sorting (alpine has no libc locales)
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=und --encoding=UTF8
     volumes:
-      - db_data:/var/lib/mysql
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U streber -d streber"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
 volumes:
   db_data:

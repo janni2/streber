@@ -80,7 +80,7 @@ abstract class DbItem {
             }
         }
         $prefix= confGet('DB_TABLE_PREFIX');
-        $query = "SELECT $download_fields from {$prefix}$this->_type WHERE id = 1";
+        $query = "SELECT $download_fields from {$prefix}$this->_type WHERE id = " . intval($id);
 
         $data = $dbh->prepare($query)->execute($id)->fetch_assoc();
         if($data) {
@@ -89,7 +89,6 @@ abstract class DbItem {
             }
         }
         else {
-            unset($this);
             return NULL;     # returning false does not makes sense
         }
     }
@@ -108,7 +107,6 @@ abstract class DbItem {
         $dbh->prepare($query)->execute($this->id);
 
         #--- deleting yourself? ----
-        unset($this);
         return true;
     }
 
@@ -126,7 +124,6 @@ abstract class DbItem {
         $dbh->prepare($query)->execute();
 
         #--- deleting yourself? ----
-        unset($this);
         return true;
     }
 
@@ -152,28 +149,21 @@ abstract class DbItem {
         #--- build value-array ----
         $prefix= confGet('DB_TABLE_PREFIX');
         $query = "UPDATE {$prefix}{$this->_type} SET  ";
-        $values=array();
-        $counter=1;
         $delimiter="";
-        $value_str="VALUES(";
 
         # TODO: filter changed fields before saving to db!
         foreach($this->field_states as $m_key => $m_state) {
             if(!isset($this->$m_key) && $this->$m_key!=NULL) {
                 trigger_error("$m_key is not a member of '".get_class($this)."' and can't be passed to db", E_USER_ERROR);
             }
-            $values[]=  $this->$m_key;
-            $query.=    $delimiter.$m_key .'=' .$counter;
-            $value_str.=$delimiter." ".$counter;
-            ++$counter;
+            $query.=    $delimiter.$m_key ."='". asSecureString($this->$m_key) ."'";
             $delimiter=", ";
         }
-        $query.= " WHERE id=".$counter++;
-        $values[]=$this->id;
+        $query.= " WHERE id=" . intval($this->id);
 
         $dbh = new DB_Mysql;
         $statement=$dbh->prepare($query);
-        call_user_func_array(array($statement,'execute'),$values);
+        $statement->execute();
         return true;
     }
 
@@ -573,7 +563,6 @@ class DbProjectItem extends DbItem {
                     * this might happen very often (like when searching for id)
                     */
                     #trigger_error("item id='$id' not found in table", E_USER_WARNING);
-                    unset($this);                   #@@@ not sure if abort called construction like this works
                     return NULL;
                 }
             }
@@ -1642,7 +1631,7 @@ class DbProjectItem extends DbItem {
                 }
             }
         }
-        $buffer= join($new_lines, "\n");
+        $buffer= join("\n", $new_lines);
         #debugMessage($old_version);
         #debugMessage( htmlspecialchars($buffer));
         return $buffer;

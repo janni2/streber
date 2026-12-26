@@ -11,9 +11,9 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- There is NO build, test, or lint command needed - PHP files are executed directly by the web server
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`
 - The application is accessed through `index.php`
-- Testing: Unit tests exist in `/tests/` directory using SimpleTest framework
+- Testing: PHPUnit in `/tests/unit/`. The old SimpleTest suites in `/tests/` do not run with PHP 8
 - Installation: Run `/install/install.php` (should be deleted in production)
 
 ## Architecture
@@ -71,7 +71,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 - `class_company.inc.php` - Companies
 
 **Database handler:**
-- `db/db_mysql_class.php` or `db/db_mysqli_class.php` (configurable)
+- `db/db_pgsql_class.php` (default, translates the MySQL dialect of the queries) or `db/db_mysqli_class.php` (untested)
 - Tables prefixed by `DB_TABLE_PREFIX` configuration
 
 ### Configuration System
@@ -181,7 +181,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 ### Testing
 
 **Unit tests** (in `/tests/` directory):
-- Uses SimpleTest framework (in `/tests/simpletest/`)
+- Old suites, not ported to PHP 8 yet: SimpleTest framework (in `/tests/simpletest/`)
 - Test files: `test_*.php`
 - Test suites: `testsuite_*.php`
 - Run tests via HTTP with User-Agent: `streber_unit_tester`

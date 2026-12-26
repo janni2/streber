@@ -501,7 +501,7 @@ class PageHandler extends BaseObject
         $stored_handles=array();
 
         ### use modified version of user-cookie as filename ###
-        $filename= confGet('DIR_TEMP').md5($auth->cur_user->identifier);
+        $filename= confGet('DIR_TEMP').md5($auth->cur_user->id . $auth->cur_user->identifier);
 
 
         ### read current from-handles ###
@@ -541,18 +541,10 @@ class PageHandler extends BaseObject
             ### if full remove last ###
             array_unshift($stored_handles, $md5.'|'.$from);
 
-            if(file_exists($filename . '_tmp')) {
-                unlink($filename . '_tmp');
-            }
-            if(file_exists($filename)) {
-                $result= rename($filename, $filename . '_tmp');     # surpressing FILE-EXISTs notice
-            }
-            $FH=fopen ($filename."_tmp","w");
-            fputs ($FH, join($stored_handles,"\n"));                       # join the array
-            fclose ($FH);
-            if(file_exists($filename."_tmp")) {
-                $result= rename($filename."_tmp", $filename);     # surpressing FILE-EXISTs notice
-            }
+            ### several pages might be requested at once, so replace the file in one step ###
+            $tmp_filename= tempnam(confGet('DIR_TEMP'), 'from');
+            file_put_contents($tmp_filename, join("\n", $stored_handles));
+            rename($tmp_filename, $filename);
         }
         #--- write to file --
         #$result=chmod ("$tmp_dir/$filename", 0777);
@@ -576,7 +568,7 @@ class PageHandler extends BaseObject
 
 
         ### use modified version of user-cookie as filename ###
-        $filename= confGet('DIR_TEMP').md5($auth->cur_user->identifier);
+        $filename= confGet('DIR_TEMP').md5($auth->cur_user->id . $auth->cur_user->identifier);
 
 
         ### read current from-handles ###

@@ -1,5 +1,8 @@
 _settings
 _tmp
+_files
+_image_cache
+_rss
 /vendor/
-composer.phar
-.phpunit.result.cache
+.env
+.phpunit.cache

@@ -1,37 +1,17 @@
 FROM php:8.3-apache
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    libzip-dev \
-    libonig-dev \
-    zip \
-    unzip \
-    git \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev unzip \
+    && docker-php-ext-configure gd --with-jpeg --with-freetype \
+    && docker-php-ext-install -j"$(nproc)" pgsql mysqli gd zip opcache \
+    && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-# Set the working directory
 WORKDIR /var/www/html
-
-# Copy composer files
-COPY composer.json composer.lock* ./
-
-# Install PHP extensions based on composer.json requirements
-RUN docker-php-ext-install -j$(nproc) mysqli mbstring zip
-
-# Install Composer dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
-
-# Enable Apache's mod_rewrite
-RUN a2enmod rewrite
-
-# Copy application files
 COPY . .
 
-# Create required directories and set permissions
+# writable at runtime; everything else stays owned by root
 RUN mkdir -p _settings _tmp _files _image_cache _rss \
-    && chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html \
-    && chmod -R 775 _settings _tmp _files _image_cache _rss
+    && chown -R www-data:www-data _settings _tmp _files _image_cache _rss

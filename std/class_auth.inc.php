@@ -314,7 +314,7 @@ class Auth
             return false;
         }
 
-        if ($user->password != $password_md5) {
+        if (!hash_equals((string)$user->password, (string)$password_md5)) {
             log_message("login failed, wrong password for person '$name' / from ". getServerVar('REMOTE_ADDR', true) , LOG_MESSAGE_LOGIN_FAILURE);
             return false;
         }

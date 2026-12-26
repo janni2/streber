@@ -241,7 +241,7 @@ function commentNew() {
             }
         }
         else {
-            $PH->abortWarning('can´t access project',ERROR_BUG);
+            $PH->abortWarning('canÂ´t access project',ERROR_BUG);
         }
     }
     if(!$task && !$comment) {

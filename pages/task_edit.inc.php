@@ -646,7 +646,7 @@ function taskEditSubmit()
                 } 
             }
             if( $requested_people ) {
-                new FeedbackMessage(sprintf(__('Requested feedback from: %s.'), join($requested_people, ", ")));
+                new FeedbackMessage(sprintf(__('Requested feedback from: %s.'), join(", ", $requested_people)));
             }
         }
 

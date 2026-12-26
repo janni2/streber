@@ -8,7 +8,7 @@
 * installation
 *
 */
-error_reporting (E_ERROR | E_WARNING | E_PARSE | E_NOTICE | E_STRICT
+error_reporting (E_ERROR | E_WARNING | E_PARSE | E_NOTICE
                 |E_PARSE|E_CORE_ERROR|E_CORE_WARNING|E_COMPILE_ERROR
 );
 
@@ -29,6 +29,10 @@ if (function_exists('date_default_timezone_set')) {
 *
 */
 $g_supported_db_types= array();
+
+if(function_exists('pg_connect')){
+    $g_supported_db_types[]='pgsql';
+}
 
 
 if(function_exists('mysqli_connect')){
@@ -100,7 +104,7 @@ function step_01_checkEvironment() {
         }
         else{
             #print_testResult(RESULT_FAILED, $sql_obj->error);
-            print_testResult(RESULT_FAILED, "No mysql or mysqli supported");
+            print_testResult(RESULT_FAILED, "Neither pgsql nor mysqli is enabled in php");
             $flag_errors= true;
         }
         #unset($sql_obj);
@@ -252,6 +256,10 @@ function step_02_proceed()
     $f_db_table_prefix =        $g_form_fields['db_table_prefix']['value'];
     $f_user_admin_name =        $g_form_fields['user_admin_name']['value'];
     $f_user_admin_password =    $g_form_fields['user_admin_password']['value'];
+    if(!in_array($f_db_type, $GLOBALS['g_supported_db_types'], true) || !preg_match('/^[a-z0-9_]*$/', $f_db_table_prefix)) {
+        print_testResult(RESULT_FAILED, 'Invalid database type or table prefix (use a-z, 0-9 and _)');
+        return false;
+    }
     $f_continue_on_sql_errors = $g_form_fields['continue_on_sql_errors']['value'];
     
     require_once(dirname(__FILE__)."/../db/db_".$f_db_type."_class.php");
@@ -429,7 +437,12 @@ function step_02_proceed()
         $filename= "./create_structure_v".confGet('DB_CREATE_DUMP_VERSION').".sql";
         $upgradeFromVersion = confGet('DB_CREATE_DUMP_VERSION');
 
-        if(!file_exists($filename)) {
+        ### the structure for postgres is always up to date ###
+        if($f_db_type == 'pgsql') {
+            $filename= "./create_structure_pgsql_v".confGet('STREBER_VERSION').".sql";
+            $upgradeFromVersion = confGet('STREBER_VERSION');
+        }
+        else if(!file_exists($filename)) {
             $filenames = glob("./create_structure_v*.sql");
             if($filenames) {
                 rsort($filenames);
@@ -443,7 +456,10 @@ function step_02_proceed()
                 return false;
             }
         }    
-        if(!parse_mysqli_dump($filename, $f_db_table_prefix, $sql_obj)) {
+        $structure_ok= $f_db_type == 'pgsql'
+            ? $sql_obj->executeNative(str_replace('{prefix}', $f_db_table_prefix, file_get_contents($filename)))
+            : parse_mysqli_dump($filename, $f_db_table_prefix, $sql_obj);
+        if(!$structure_ok) {
             print_testResult(RESULT_FAILED,"SQL-Error[" . __LINE__ . "]:<br><pre>".$sql_obj->error."</pre>");
             return false;
         }
@@ -500,15 +516,15 @@ function step_02_proceed()
                           )
                           VALUES(
                           1,
-                          '$f_user_admin_name',
-                          '$f_user_admin_name',
+                          '" . $sql_obj->secure($f_user_admin_name) . "',
+                          '" . $sql_obj->secure($f_user_admin_name) . "',
                           '$password_md5',
                           268435455, /* all rights */
                           1,
                           1,
                           '".confGet('DEFAULT_LANGUAGE')."',
                           '',
-                          '" . $g_form_fields["site_email"]["value"] . "'
+                          '" . $sql_obj->secure($g_form_fields["site_email"]["value"]) . "'
                           )";
         if(!$sql_obj->execute($str_query)) {
             print_testResult(RESULT_FAILED,"SQL-Error[" . __LINE__ . "]:<br><pre>".$sql_obj->error."</pre>");
@@ -704,7 +720,7 @@ function upgrade($args=NULL)
         #}
 
         if(!$result=$sql_obj->execute($q)){
-            print_testResult(RESULT_FAILED,"Failed:<pre>".$sql_obj -> error."</pre><br>Error:<pre>". mysqli_error($sql_obj->getConnect()) . "</pre>");
+            print_testResult(RESULT_FAILED,"Failed:<pre>".$sql_obj -> error."</pre><br></pre>");
 
             if(isset($flag_continue_on_sql_errors) && $flag_continue_on_sql_errors) {
                 print_testStart("proceeding upgrade...");
@@ -804,7 +820,7 @@ function buildSettingsFile($args) {
 # "customize.inc.php" in streber-root directory
 ';
     foreach($args as $key=>$value) {
-        $buffer.='confChange("' . $key . '","' . $value .'");
+        $buffer.='confChange(' . var_export($key, true) . ',' . var_export((string)$value, true) .');
 ';
     }
     return $buffer;

@@ -572,7 +572,7 @@ function itemViewDiff()
                                 $ar[]=$f->name;
                             }
                             $ar[]= $task_parent_old->name;
-                            $old_value= join($ar," > ");
+                            $old_value= join(" > ", $ar);
                         }
                         if($task_parent_new= Task::getVisibleById($new_value)) {
                             $ar= array();
@@ -580,7 +580,7 @@ function itemViewDiff()
                                 $ar[]=$f->name;
                             }
                             $ar[]= $task_parent_new->name;
-                            $new_value= join($ar," > ");
+                            $new_value= join(" > ", $ar);
                         }
                     }
 

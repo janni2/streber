@@ -24,7 +24,7 @@
     require_module 'mysql';
 .*/
 
-error_reporting (E_ERROR | E_WARNING | E_PARSE | E_NOTICE | E_STRICT |E_PARSE|E_CORE_ERROR|E_CORE_WARNING|E_COMPILE_ERROR);
+error_reporting (E_ERROR | E_WARNING | E_PARSE | E_NOTICE |E_PARSE|E_CORE_ERROR|E_CORE_WARNING|E_COMPILE_ERROR);
 
 
 /*****************************************************************************
@@ -98,6 +98,9 @@ measure_start('core_includes'); # measure time for including core-components
 
 ### included database handler ###
 $db_type = confGet('DB_TYPE');
+if($db_type == 'mysql') {
+    $db_type= 'mysqli';         # the mysql extension has been removed from php
+}
 if(file_exists("db/db_".$db_type."_class.php")){
     require_once(confGet('DIR_STREBER') . "db/db_".$db_type."_class.php");
 }

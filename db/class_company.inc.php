@@ -315,7 +315,7 @@ class Company extends DbProjectItem
         $AND_status_max= "AND status <= ".STATUS_OPEN;
         $sth= $dbh->prepare("
             SELECT
-            COUNT(*)
+            COUNT(*) AS cnt
             FROM {$prefix}project
             WHERE company = \"$this->id\"
               AND state=1
@@ -326,7 +326,7 @@ class Company extends DbProjectItem
               );
         $sth->execute("",1);
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['COUNT(*)'];
+        return $tmp[0]['cnt'];
     }
 
     #---------------------------
@@ -487,7 +487,7 @@ class Company extends DbProjectItem
         }
 
 
-           $str= "SELECT COUNT(*) from {$prefix}company c, {$prefix}project p, {$prefix}projectperson upp
+           $str= "SELECT COUNT(*) AS cnt from {$prefix}company c, {$prefix}project p, {$prefix}projectperson upp
              WHERE
                     upp.person = {$auth->cur_user->id}
                 AND upp.state = 1         /* upp all user projectpeople */
@@ -503,7 +503,7 @@ class Company extends DbProjectItem
         $sth->execute("",1);
         $tmp=$sth->fetchall_assoc();
 
-        $count= $tmp[0]['COUNT(*)'];
+        $count= $tmp[0]['cnt'];
 
         if($count == 1) {
             return true;

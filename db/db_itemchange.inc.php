@@ -305,7 +305,7 @@ class ItemChange extends DbItem
     */
     static function getById($id)
     {
-        $i= new DbItemChange($id);
+        $i= new ItemChange(intval($id));
         if($i->id) {
             return $i;
         }

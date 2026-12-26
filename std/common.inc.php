@@ -424,7 +424,7 @@ class BaseObject
     public function __get($nm)
     {
         if (isset($this->$nm)) {
-           return $r;
+           return $this->$nm;
         }
         else {
             trigger_error("reading undefined member '$nm'  in '" .@get_class($this). "' ", E_USER_WARNING);

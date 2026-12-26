@@ -1166,7 +1166,7 @@ function buildRequestFeedbackInput( $project )
         "",                         # display
         array(                      # input_attributes
             'class' => 'autocomplete',
-            'autocomplete_list'=> join($nicknames, ','),
+            'autocomplete_list'=> join(',', $nicknames),
         )                           
     );
 }

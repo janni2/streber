@@ -1,15 +1,8 @@
 parameters:
     level: 0
-    paths:
-        - .
-    excludePaths:
-        - 'lib/*'
-        - 'tests/*'
-        - 'vendor/*'
-    ignoreErrors:
-        -
-            message: '#^Unsafe usage of new static\(\)\.$#'
-            paths:
-                - db/db_item.inc.php
+    phpVersion: 80300
+    paths: [blocks, conf, db, install, lists, pages, render, std, index.php]
+    scanDirectories: [lib, lang]
+    excludePaths: [install/db_backup.php, std/mysqldump.php]
 includes:
     - phpstan-baseline.neon

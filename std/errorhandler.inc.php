@@ -31,9 +31,14 @@ DEFINE('ERROR_DATASTRUCTURE', 6);
 global $g_error_list;
 $g_error_list=array();
 
-function customHandler($number, $error_string, $file, $line, $context)
+function customHandler($number, $error_string, $file, $line, $context = array())
 {
     global $g_error_list;
+
+    ### php calls this handler for suppressed errors, too ###
+    if(!(error_reporting() & $number)) {
+        return false;
+    }
 
     ### strip absolute path from filenames
     $path= dirname(__FILE__)

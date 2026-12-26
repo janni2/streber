@@ -21,7 +21,7 @@ $g_config= array(
 
     'APP_NAME'              => 'streber',
     'APP_PAGE_URL'          => 'http://www.streber-pm.org',
-    'PHP_VERSION_REQUIRED'  =>  '5.0.0',
+    'PHP_VERSION_REQUIRED'  =>  '8.3.0',
     'INCLUDE_PATH'          => ".",
     'DIR_STREBER'           => "./",
     'DIR_TEMP'              => "./_tmp/",
@@ -75,7 +75,7 @@ $g_config= array(
     * been created by "install/install.php"
     *
     */
-    'DB_TYPE'               => 'mysql',     # mysql is default
+    'DB_TYPE'               => 'pgsql',     # pgsql or mysqli
     'DB_TYPES'              => array(),     # init defined database-types in db_types.inc
     'HOSTNAME'              => 'localhost',
 

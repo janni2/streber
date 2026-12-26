@@ -45,6 +45,7 @@ class sql_class implements sql_interface{
     private $lastId; # integer/string: last Id
 
     # Attributes to execute queries
+    public $strip_slashes = true; # values might have been stored with additional slashes
     public $error; # string: Error message
     public $errno; # integer: error no
 
@@ -62,6 +63,8 @@ class sql_class implements sql_interface{
     * Constructor: Check database and PHP versions
     */
     function __construct($tmpserver='', $tmpuser='', $tmppwd='', $tmpdb=''){
+        ### errors are handled by checking return values ###
+        mysqli_report(MYSQLI_REPORT_OFF);
         $this->lastId = 0;
         $this->error = false;
         $this->errno = false;
@@ -107,6 +110,8 @@ class sql_class implements sql_interface{
             $this->user,
             $this->pwd
             )){
+            # streber uses zero dates and relies on converting values
+            mysqli_query($this->connect, "SET SESSION sql_mode=''");
             $this->error('Connection using mysqli_connect SUCCESSFUL');
             return true;
         }

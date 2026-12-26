@@ -21,6 +21,7 @@
 */
 function setWelcomeToProjectMessage($project) 
 {
+    global $PH;
     global $auth;
     $PH->messages[]= sprintf( __("Hello %s. Welcome to project %s"), 
                             "<b>". asHtml($auth->cur_user->name) . "</b>",

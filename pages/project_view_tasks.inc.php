@@ -183,7 +183,7 @@ function projViewTasks()
                     'min'       => STATUS_NEW,
                     'max'       => STATUS_COMPLETED,
                 ),
-                'not_modified_by'=> $auth->cur_user->id,
+                'not_modified_by'=> array('value'=> $auth->cur_user->id),
             ),
             'list_settings' => array(
                 'tasks' =>array(

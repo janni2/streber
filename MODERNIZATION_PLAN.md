@@ -2,7 +2,7 @@
 
 ## Current State Analysis
 
-**Current PHP Version Required:** 5.0.0 (from 2004!)
+**Current PHP Version Required (before the upgrade):** 5.0.0
 **Key Issues Identified:**
 - 903 uses of `global` keyword across 134 files
 - Heavy reliance on global state (`$auth`, `$PH`, `$g_config`, etc.)

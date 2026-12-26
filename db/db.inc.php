@@ -13,7 +13,7 @@ class MysqlException extends Exception {
 	global $sql_obj;
     $this->message="";
     if($message) {
-		$this->message="<pre>".$message;
+        $this->message="<pre>".$message;
     }
 
     ### define local variables for error.log ###
@@ -24,12 +24,8 @@ class MysqlException extends Exception {
       $this->code = $sql_obj->errno;
     }
 
-    if(function_exists('mysqli_error') && $sql_obj->getConnect()) {
-        $mysql_error= mysqli_error($sql_obj->getConnect());
-    }
-    else {
-        $mysql_error = $sql_obj->error;
-    }
+    ### keep the details for the administrator, users only see a general message ###
+    error_log('streber database error: ' . $sql_obj->error);
 
     /**
     * triggering error will cause the $message-variable to be added to errors-log.
@@ -46,7 +42,6 @@ interface DB_Connection {
 
 interface DB_Statement {
   public function execute();
-  public function bind_param($key, $value);
   public function fetch_row();
   public function fetch_assoc();
   public function fetchall_assoc();
@@ -207,7 +202,6 @@ class DB_Mysql implements DB_Connection
 class DB_MysqlStatement implements DB_Statement
 {
 	public $result;
-	public $binds;
 	public $query;
 	public $dbh;
 	public function __construct($dbh, $query) {
@@ -220,35 +214,12 @@ class DB_MysqlStatement implements DB_Statement
 		}
 	}
 	
-	public function bind_param($ph, $pv) {
-	    $this->binds[$ph] = $pv;
-	    return $this;
-    }
-
-  #-------------------------------------------------
-  # execute()
-  # - requires list of params
-  #-------------------------------------------------
+  /**
+  * execute the prepared query. Values have to be escaped with asSecureString() by the caller
+  */
   public function execute() {
         global $sql_obj;
-        $args = func_get_args();
-        #if(count(func_get_args())) {
-        #    throw new Exception("pass values as array");
-        #}
-
-        #--- bind args in member with 1 ----
-        $this->binds=array();
-        foreach($args as $index => $name) {
-            $this->binds[$index + 1] = $name;
-        }
-
-        $cnt = count($args);
         $query = $this->query;
-
-        foreach ($this->binds as $ph => $pv) {
-            #$query = @str_replace(":$ph", , $query);
-            $query= preg_replace("/ƒ$ph\b/", "'".$pv."'", $query);
-        }
 
         if(!$sql_obj->execute($query)) {
             throw new MysqlException("Querry=".$query."\n");
@@ -274,7 +245,7 @@ class DB_MysqlStatement implements DB_Statement
 
         if($res=$sql_obj->fetchArray()) {
             foreach($res as $key=>$value) {
-                $row[$key]= stripslashes($value);
+                $row[$key]= $sql_obj->strip_slashes ? stripslashes((string)$value) : (string)$value;
             }
         }
         return $row;

@@ -128,7 +128,7 @@ class PageBlock extends PageElement
 			
 			if($this->headline_links) {
 			    echo ' <span class=links>(';
-			    echo  join($this->headline_links, '<span class=separator>|</span');
+			    echo  join('<span class=separator>|</span', $this->headline_links);
 			    echo ')</span>';
 			}
 			echo "</h2>";
@@ -213,7 +213,7 @@ class PageBlock extends PageElement
     *
     * @@@ most of this stuff should be done in constructor of BlockFunction
     */
-    public function add_blockFunction(BlockFunction &$fn)
+    public function add_blockFunction(BlockFunction $fn)
     {
         global $PH;
 

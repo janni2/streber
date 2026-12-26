@@ -375,7 +375,7 @@ class Project extends DbProjectItem
     {
         $prefix= confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
-        $sth= $dbh->prepare("SELECT  COUNT(*) FROM {$prefix}item i, {$prefix}task t
+        $sth= $dbh->prepare("SELECT  COUNT(*) AS cnt FROM {$prefix}item i, {$prefix}task t
             WHERE
                 i.project = \"$this->id\"
             AND i.type=  ". ITEM_TASK . "
@@ -385,7 +385,7 @@ class Project extends DbProjectItem
             AND t.status < ". STATUS_CLOSED );
         $sth->execute("",1);
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['COUNT(*)'];
+        return $tmp[0]['cnt'];
     }
 
     /**
@@ -397,7 +397,7 @@ class Project extends DbProjectItem
     {
         $prefix= confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
-        $sth= $dbh->prepare("SELECT  SUM(t.completion) CSUM FROM {$prefix}item i, {$prefix}task t
+        $sth= $dbh->prepare("SELECT  SUM(t.completion) AS csum FROM {$prefix}item i, {$prefix}task t
             WHERE
                 i.project = \"$this->id\"
             AND i.type=  ". ITEM_TASK . "
@@ -407,7 +407,7 @@ class Project extends DbProjectItem
             AND t.status < ". STATUS_CLOSED );
         $sth->execute("",1);
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['CSUM'];
+        return $tmp[0]['csum'];
     }
 
 
@@ -450,7 +450,7 @@ class Project extends DbProjectItem
         }
 
         $str_limit= $limit
-            ? "LIMIT " . intval($limit) .",0"
+            ? "LIMIT " . intval($limit)
             : '';
 
 
@@ -522,11 +522,8 @@ class Project extends DbProjectItem
         */
         $dict_id_comment=array();
 
-        $dummy= new Comment(array(
-            'id'=> 0
-
-        ));
-        $dict_id_dict=array();  # zero id item as root
+        $dict_id_dict=array();
+        $root_comments=array();
 
         ### 1st pass: build dict for all ids ###
         foreach($comments as $c) {
@@ -542,16 +539,14 @@ class Project extends DbProjectItem
                 $dict_id_dict[$c->comment]->children[$c->id]= $c;
             }
             else {
-                $dict_id_dict[0]->children[$c->id]= $c;
+                $root_comments[$c->id]= $c;
             }
         }
 
         ### 3rd pass: roll out tree
         $list=array();
-        if(isset($dict_id_dict[0]->children)) {
-            foreach($dict_id_dict[0]->children as $c) {
-                sortObjectsRecursively($c, $list);
-            }
+        foreach($root_comments as $c) {
+            sortObjectsRecursively($c, $list);
         }
         return $list;
     }

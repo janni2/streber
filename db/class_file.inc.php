@@ -351,7 +351,7 @@ class File extends DbProjectItem
             return $org_file;
         }
         else {
-            trigger_error("failed to get original file of $file->id", E_USER_WARNING);
+            trigger_error("failed to get original file of $this->id", E_USER_WARNING);
             return NULL;
         }
     }
@@ -371,7 +371,7 @@ class File extends DbProjectItem
         }
 
         if(!$project= Project::getVisibleById($this->project)) {
-            trigger_error("file $file->id has no project", E_USER_WARNING);
+            trigger_error("file $this->id has no project", E_USER_WARNING);
             return NULL;
         }
 
@@ -443,6 +443,10 @@ class File extends DbProjectItem
         global $auth;
 
         $upload_id= 'userfile';                            # id of upload field
+
+        if(!isset($_FILES[$upload_id])) {
+            return NULL;
+        }
 
         switch ($_FILES[$upload_id]['error']) {
             case UPLOAD_ERR_OK:

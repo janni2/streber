@@ -333,6 +333,7 @@ foreach($filters_str as $fs=>$value) {
     */
     function getSubtasks($order_by=NULL)
     {
+        global $PH;
 
         if(!$project = Project::getById($this->project)) {
             $PH->abortWarning(__("task without project?"), ERROR_BUG);
@@ -351,6 +352,7 @@ foreach($filters_str as $fs=>$value) {
 
     function getSubtasksRecursive()
     {
+        global $PH;
         if(!$project = Project::getById($this->project)) {
             $PH->abortWarning(__("task without project?"), ERROR_BUG);
         }
@@ -554,7 +556,7 @@ foreach($filters_str as $fs=>$value) {
         require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
-            "SELECT COUNT(*) from {$prefix}item i, {$prefix}comment c, {$prefix}projectperson upp
+            "SELECT COUNT(*) AS cnt from {$prefix}item i, {$prefix}comment c, {$prefix}projectperson upp
             WHERE
                     upp.person = {$auth->cur_user->id}
                 AND upp.project = $this->project
@@ -574,7 +576,7 @@ foreach($filters_str as $fs=>$value) {
         );
         $sth->execute("",1);
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['COUNT(*)'];
+        return $tmp[0]['cnt'];
     }
 
 
@@ -1307,7 +1309,7 @@ foreach($filters_str as $fs=>$value) {
 
         ### all projects ###
         $query_str=
-            "SELECT COUNT(*) from {$prefix}item itp, {$prefix}taskperson tp
+            "SELECT COUNT(*) AS cnt from {$prefix}item itp, {$prefix}taskperson tp
             WHERE
                 itp.state= 1
             AND itp.id = tp.id
@@ -1319,7 +1321,7 @@ foreach($filters_str as $fs=>$value) {
         $sth->execute("",1);
 
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['COUNT(*)'];
+        return $tmp[0]['cnt'];
     }
 
 
@@ -1543,11 +1545,11 @@ foreach($filters_str as $fs=>$value) {
     }
     
     public function isDocumentation() {
-        return isOfCategory(TCATEGORY_DOCU);
+        return $this->isOfCategory(TCATEGORY_DOCU);
     }
 
     public function isBug() {
-        return isOfCategory(TCATEGORY_BUG);
+        return $this->isOfCategory(TCATEGORY_BUG);
     }
 }
 

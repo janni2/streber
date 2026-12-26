@@ -667,7 +667,7 @@ function search()
 
     // if($found_stop_words) {
     //     new FeedbackHint(
-    //         sprintf(__("Due to the implementation of MySQL following words cannot be searched and have been ignored: %s"), join($found_stop_words, ', '))
+    //         sprintf(__("Due to the implementation of MySQL following words cannot be searched and have been ignored: %s"), join(', ', $found_stop_words))
     //     );
     // }
 

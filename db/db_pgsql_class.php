@@ -1,0 +1,559 @@
+<?php if(!function_exists('startedIndexPhp')) { header("location:../index.php"); exit();}
+# streber - a php based project management system  (c) 2005-2007  / www.streber-pm.org
+# Distributed under the terms and conditions of the GPL as stated in lang/license.html
+
+/**
+* PostgreSQL driver
+*
+* The queries in db/class_*.inc.php are written in the MySQL dialect. This driver
+* translates them, so that both databases can be used with the same queries.
+*
+* What is translated:
+* - string literals ("..." and '...' with backslash escapes) and `identifiers`
+* - LIMIT offset,count / WHERE 1 / INSERT IGNORE / MATCH ... AGAINST
+* - values written by INSERT and UPDATE are converted to the type of their column the
+*   way a non-strict MySQL does it (e.g. '' becomes 0 for an integer column)
+* - the "zero date" 0000-00-00, which is not valid in PostgreSQL, is stored as -infinity
+*   and converted back when fetching. This keeps comparing and sorting intact.
+*/
+class sql_class
+{
+    const ZERO_DATE = '0000-00-00';
+
+    const TOKEN_PATTERN = '~
+          (?<str>\'(?:[^\'\\\\]|\\\\.|\'\')*\'|"(?:[^"\\\\]|\\\\.|"")*")
+        | (?<ident>`[^`]*`)
+        | (?<space>\s+|/\*.*?\*/|--[ \t][^\n]*)
+        | (?<word>[A-Za-z_][A-Za-z0-9_]*)
+        | (?<num>\d+(?:\.\d+)?)
+        | (?<op><=|>=|<>|!=|\|\||&&|.)
+        ~xs';
+
+    public $error = false;                  # last status or error message
+    public $errno = false;
+    public $strip_slashes = false;          # values are not stored with additional slashes
+
+    private $server;
+    private $user;
+    private $pwd;
+    private $database;
+    private $connect = false;
+    private $database_selected = false;
+    private $result = false;
+    private $last_id = 0;
+    private $columns = array();             # cached column types by table
+
+    public function __construct($server='', $user='', $pwd='', $database='')
+    {
+        $this->server   = $server;
+        $this->user     = $user;
+        $this->pwd      = $pwd;
+        $this->database = $database;
+        if(!function_exists('pg_connect')) {
+            $this->error = 'The php extension "pgsql" is not enabled.';
+        }
+    }
+
+    public function getConnect()
+    {
+        return $this->connect;
+    }
+
+    /**
+    * PostgreSQL selects the database when connecting. If it does not exist (while installing),
+    * connect to the maintenance database, so that it can be created.
+    */
+    public function connect()
+    {
+        if($this->connect) {
+            return true;
+        }
+        if($this->open($this->database)) {
+            $this->database_selected = true;
+        }
+        else if(!$this->open('postgres')) {
+            return false;
+        }
+        $this->error = 'Connection to PostgreSQL successful';
+        return true;
+    }
+
+    public function selectdb()
+    {
+        if(!$this->database_selected && $this->open($this->database)) {
+            $this->database_selected = true;
+        }
+        $this->error = $this->database_selected
+            ? "Database {$this->database} exists"
+            : "Database {$this->database} does NOT exist";
+        return $this->database_selected;
+    }
+
+    private function open($database)
+    {
+        $host = $this->server;
+        $port = '5432';
+        if(preg_match('/^([^:]+):(\d+)$/', $host, $matches)) {
+            list(, $host, $port) = $matches;
+        }
+        $parts = array();
+        foreach(array(
+            'host'              => $host,
+            'port'              => $port,
+            'dbname'            => $database,
+            'user'              => $this->user,
+            'password'          => $this->pwd,
+            'connect_timeout'   => '5',
+        ) as $key => $value) {
+            $parts[] = $key . "='" . addcslashes((string)$value, "'\\") . "'";
+        }
+        $connection = @pg_connect(implode(' ', $parts), PGSQL_CONNECT_FORCE_NEW);
+        if(!$connection) {
+            $this->error = 'Connection to PostgreSQL failed';
+            return false;
+        }
+        pg_set_client_encoding($connection, 'UTF8');
+        pg_query($connection, "SET TIME ZONE 'UTC'; SET standard_conforming_strings = on; SET client_min_messages = warning");
+        $this->connect = $connection;
+        $this->columns = array();
+        return true;
+    }
+
+    /**
+    * execute a query written in MySQL dialect
+    */
+    public function execute($query)
+    {
+        global $g_count_db_statements;
+        $g_count_db_statements++;
+
+        ### session settings of mysql ###
+        if(preg_match('/^\s*SET\s+(NAMES|CHARACTER\s+SET|(SESSION\s+)?sql_mode)\b/i', $query)) {
+            return true;
+        }
+        $sql = $this->translate($query);
+        return $this->run($sql, preg_match('/^\s*INSERT\b/i', $query) === 1);
+    }
+
+    /**
+    * execute one or many statements in native PostgreSQL dialect
+    */
+    public function executeNative($sql)
+    {
+        $this->columns = array();
+        return $this->run($sql, false);
+    }
+
+    private function run($sql, $is_insert)
+    {
+        if(!$this->connect && !$this->connect()) {
+            return false;
+        }
+        $this->result = @pg_query($this->connect, $sql);
+        if($this->result === false) {
+            $this->error = pg_last_error($this->connect) . "\nQuery: " . $sql;
+            $this->errno = 1;
+            return false;
+        }
+        $this->error = 'Query successful';
+        $this->errno = false;
+        if($is_insert && pg_num_fields($this->result) && ($row = pg_fetch_row($this->result))) {
+            $this->last_id = $row[0];
+        }
+        return true;
+    }
+
+    /**
+    * fetch assoc. array. If columns have the same name, the last one is returned (like mysql)
+    */
+    public function fetchArray($type = "PGSQL_ASSOC")
+    {
+        return $this->fetch(PGSQL_ASSOC);
+    }
+
+    /**
+    * fetch array with numerical and associative keys
+    */
+    public function fetchRow()
+    {
+        return $this->fetch(PGSQL_BOTH);
+    }
+
+    private function fetch($mode)
+    {
+        if(!$this->result) {
+            return false;
+        }
+        $row = pg_fetch_array($this->result, NULL, $mode);
+        if(!$row) {
+            return false;
+        }
+        for($i = 0, $count = pg_num_fields($this->result); $i < $count; $i++) {
+            $oid = pg_field_type_oid($this->result, $i);
+            if($oid != 1082 && $oid != 1114 && $oid != 1184) {      # date, timestamp, timestamptz
+                continue;
+            }
+            $zero = $oid == 1082 ? self::ZERO_DATE : self::ZERO_DATE . ' 00:00:00';
+            foreach(array($i, pg_field_name($this->result, $i)) as $key) {
+                if(isset($row[$key]) && $row[$key] === '-infinity') {
+                    $row[$key] = $zero;
+                }
+            }
+        }
+        return $row;
+    }
+
+    /**
+    * escape a value to be used inside of a quoted string
+    *
+    * This is the escaping expected by translate(), which converts it for PostgreSQL.
+    */
+    public function secure($value)
+    {
+        return addcslashes(str_replace("\0", '', (string)$value), "'\"\\");
+    }
+
+    public function lastId()
+    {
+        return $this->last_id;
+    }
+
+    #--- translation ------------------------------------------------------------
+
+    public function translate($query)
+    {
+        $tokens = $this->tokenize($query);
+        $words = array();
+        foreach($tokens as $token) {
+            if($token['type'] == 'word') {
+                $words[] = strtoupper($token['text']);
+                if(count($words) == 2) {
+                    break;
+                }
+            }
+        }
+        $command = $words ? $words[0] : '';
+
+        if($command == 'CREATE' && isset($words[1]) && $words[1] == 'DATABASE') {
+            preg_match('/DATABASE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"]?([^\s`"]+)/i', $query, $matches);
+            return 'CREATE DATABASE ' . $this->quoteIdentifier($matches[1]);
+        }
+        if($command == 'INSERT') {
+            return $this->translateInsert($tokens);
+        }
+        if($command == 'UPDATE') {
+            $tokens = $this->convertUpdateValues($tokens);
+        }
+        return $this->render($tokens);
+    }
+
+    /**
+    * split query into tokens. Strings are decoded, white space and comments are reduced to a blank
+    */
+    private function tokenize($query)
+    {
+        ### /s without /u works on bytes, which is fine because all delimiters are ascii
+        preg_match_all(self::TOKEN_PATTERN, $query, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+        $tokens = array();
+        foreach($matches as $match) {
+            foreach(array('str','ident','space','word','num','op') as $type) {
+                if($match[$type] !== NULL) {
+                    break;
+                }
+            }
+            $text = $match[0];
+            if($type == 'space') {
+                if($tokens) {
+                    $tokens[count($tokens) - 1]['space'] = true;
+                }
+                continue;
+            }
+            if($type == 'str') {
+                $text = $this->decodeString($text);
+            }
+            else if($type == 'ident') {
+                $text = trim($text, '`');
+            }
+            $tokens[] = array('type' => $type, 'text' => $text, 'space' => false);
+        }
+        while($tokens && $tokens[count($tokens) - 1]['type'] == 'op' && $tokens[count($tokens) - 1]['text'] == ';') {
+            array_pop($tokens);
+        }
+        return $tokens;
+    }
+
+    private function decodeString($literal)
+    {
+        $quote = $literal[0];
+        return preg_replace_callback(
+            '/\\\\(.)|' . $quote . $quote . '/s',
+            function($m) use ($quote) {
+                if(!isset($m[1])) {
+                    return $quote;
+                }
+                $special = array('n' => "\n", 'r' => "\r", 't' => "\t", '0' => '', 'Z' => "\x1a", 'b' => "\x08");
+                return isset($special[$m[1]]) ? $special[$m[1]] : $m[1];
+            },
+            substr($literal, 1, -1)
+        );
+    }
+
+    private function quote($value)
+    {
+        ### cutting long values bytewise can leave incomplete characters, which PostgreSQL refuses ###
+        $value = str_replace("\0", '', mb_scrub((string)$value, 'UTF-8'));
+        return "'" . str_replace("'", "''", $value) . "'";
+    }
+
+    private function quoteIdentifier($name)
+    {
+        return '"' . str_replace('"', '""', $name) . '"';
+    }
+
+    private function renderToken($token)
+    {
+        switch($token['type']) {
+            case 'raw':
+                return $token['text'];
+            case 'str':
+                if(preg_match('/^0000-00-00( 00[:-]00[:-]00)?$/', $token['text'])) {
+                    return "'-infinity'";
+                }
+                return $this->quote($token['text']);
+            case 'ident':
+                return $this->quoteIdentifier($token['text']);
+        }
+        return $token['text'] == '&&' ? 'AND' : $token['text'];
+    }
+
+    private function isWord($token, $word)
+    {
+        return $token !== NULL && $token['type'] == 'word' && strcasecmp($token['text'], $word) == 0;
+    }
+
+    private function isOp($token, $op)
+    {
+        return $token !== NULL && $token['type'] == 'op' && $token['text'] === $op;
+    }
+
+    private function render($tokens)
+    {
+        $sql = '';
+        $count = count($tokens);
+        for($i = 0; $i < $count; $i++) {
+            $token = $tokens[$i];
+            $next = $i + 1 < $count ? $tokens[$i + 1] : NULL;
+            $next2 = $i + 2 < $count ? $tokens[$i + 2] : NULL;
+            $next3 = $i + 3 < $count ? $tokens[$i + 3] : NULL;
+
+            ### LIMIT offset,count ###
+            if($this->isWord($token, 'LIMIT') && $this->isOp($next2, ',') && $next3) {
+                $sql .= " LIMIT {$next3['text']} OFFSET {$next['text']} ";
+                $i += 3;
+                continue;
+            }
+
+            ### WHERE 1 ###
+            if($this->isWord($token, 'WHERE') && $next && $next['type'] == 'num'
+                && ($next2 === NULL || $next2['type'] == 'word' || $this->isOp($next2, ')'))
+            ) {
+                $sql .= $next['text'] ? ' WHERE TRUE ' : ' WHERE FALSE ';
+                $i++;
+                continue;
+            }
+
+            ### MATCH (a,b) AGAINST ('text' IN BOOLEAN MODE) ###
+            if($this->isWord($token, 'MATCH') && $this->isOp($next, '(')) {
+                $columns = '';
+                for($i += 2; $i < $count && !$this->isOp($tokens[$i], ')'); $i++) {
+                    $columns .= $this->renderToken($tokens[$i]);
+                }
+                $search = '';
+                for($i++; $i < $count && !$this->isOp($tokens[$i], ')'); $i++) {
+                    if($tokens[$i]['type'] == 'str') {
+                        $search = $tokens[$i]['text'];
+                    }
+                }
+                $sql .= ' streber_match(' . $this->quote($search) . ',' . $columns . ') ';
+                continue;
+            }
+
+            $sql .= $this->renderToken($token) . ($token['space'] ? ' ' : '');
+        }
+        return $sql;
+    }
+
+    /**
+    * INSERT [IGNORE] INTO table (columns) VALUES (values) [, (values)]
+    */
+    private function translateInsert($tokens)
+    {
+        $count = count($tokens);
+        $ignore = false;
+        $i = 1;
+        if($this->isWord($tokens[$i], 'IGNORE')) {
+            $ignore = true;
+            $i++;
+        }
+        if($this->isWord($tokens[$i], 'INTO')) {
+            $i++;
+        }
+        $table = $tokens[$i++]['text'];
+        $types = $this->getColumns($table);
+
+        $names = array();
+        if($i < $count && $this->isOp($tokens[$i], '(')) {
+            for($i++; $i < $count && !$this->isOp($tokens[$i], ')'); $i++) {
+                if(!$this->isOp($tokens[$i], ',')) {
+                    $names[] = strtolower($tokens[$i]['text']);
+                }
+            }
+            $i++;
+        }
+        else {
+            $names = array_keys($types);
+        }
+        if($i >= $count || !$this->isWord($tokens[$i], 'VALUES')) {
+            return $this->render($tokens);
+        }
+
+        $rows = array();
+        $explicit_id = 0;
+        for($i++; $i < $count; $i++) {
+            if(!$this->isOp($tokens[$i], '(')) {
+                continue;
+            }
+            $values = array();
+            $value = array();
+            $depth = 0;
+            for($i++; $i < $count; $i++) {
+                if($depth == 0 && ($this->isOp($tokens[$i], ',') || $this->isOp($tokens[$i], ')'))) {
+                    $name = isset($names[count($values)]) ? $names[count($values)] : '';
+                    $column = isset($types[$name]) ? $types[$name] : NULL;
+                    if(count($value) == 1 && $column) {
+                        if($column['serial'] && in_array($value[0]['type'], array('str','num'))) {
+                            if(intval($value[0]['text']) == 0) {
+                                $value = array(array('type' => 'raw', 'text' => 'DEFAULT', 'space' => false));
+                            }
+                            else {
+                                $explicit_id = max($explicit_id, intval($value[0]['text']));
+                            }
+                        }
+                        $value[0] = $this->convertValue($value[0], $column);
+                    }
+                    $values[] = trim($this->render($value));
+                    $value = array();
+                    if($this->isOp($tokens[$i], ')')) {
+                        break;
+                    }
+                    continue;
+                }
+                $depth += $this->isOp($tokens[$i], '(') ? 1 : ($this->isOp($tokens[$i], ')') ? -1 : 0);
+                $value[] = $tokens[$i];
+            }
+            $rows[] = '(' . implode(', ', $values) . ')';
+        }
+
+        ### like AUTO_INCREMENT, continue counting after ids which have been set explicitly ###
+        if($explicit_id) {
+            $table_literal = $this->quote($this->quoteIdentifier($table));
+            pg_query($this->connect, "SELECT setval(pg_get_serial_sequence($table_literal, 'id'),"
+                . " GREATEST($explicit_id, (SELECT COALESCE(MAX(id), 0) FROM " . $this->quoteIdentifier($table) . ')))');
+        }
+
+        return 'INSERT INTO ' . $this->quoteIdentifier($table)
+            . ' (' . implode(', ', array_map(array($this, 'quoteIdentifier'), $names)) . ')'
+            . ' VALUES ' . implode(', ', $rows)
+            . ($ignore ? ' ON CONFLICT DO NOTHING' : '')
+            . (isset($types['id']) ? ' RETURNING id' : '');
+    }
+
+    /**
+    * UPDATE table SET column='value', ... WHERE ...
+    */
+    private function convertUpdateValues($tokens)
+    {
+        $types = $this->getColumns($tokens[1]['text']);
+        $count = count($tokens);
+        for($i = 3; $i < $count && !$this->isWord($tokens[$i], 'WHERE'); $i++) {
+            if(!$this->isOp($tokens[$i], '=') || $i + 1 >= $count) {
+                continue;
+            }
+            $end = $i + 2 >= $count || $this->isOp($tokens[$i + 2], ',') || $this->isWord($tokens[$i + 2], 'WHERE');
+            $name = strtolower($tokens[$i - 1]['text']);
+            if($end && isset($types[$name])) {
+                $tokens[$i + 1] = $this->convertValue($tokens[$i + 1], $types[$name]);
+            }
+        }
+        return $tokens;
+    }
+
+    /**
+    * convert a literal to the type of its column, like mysql does without strict mode
+    */
+    private function convertValue($token, $column)
+    {
+        if($token['type'] != 'str' && $token['type'] != 'num') {
+            return $token;
+        }
+        $value = $token['text'];
+        switch($column['type']) {
+            case 'smallint':
+            case 'integer':
+            case 'bigint':
+                $limits = array('smallint' => 32767, 'integer' => 2147483647, 'bigint' => PHP_INT_MAX);
+                $limit = $limits[$column['type']];
+                $number = is_numeric($value) ? round((float)$value) : intval($value);
+                $raw = (string)(int)max(-$limit, min($limit, $number));
+                break;
+
+            case 'real':
+            case 'double precision':
+                $raw = $this->quote((string)floatval($value));
+                break;
+
+            case 'date':
+            case 'timestamp without time zone':
+                if(!preg_match('/^\d{4}-\d{1,2}-\d{1,2}/', $value)
+                    || strncmp($value, self::ZERO_DATE, 10) == 0
+                    || strtotime($value) === false
+                ) {
+                    $raw = "'-infinity'";
+                }
+                else {
+                    $raw = $this->quote($value);
+                }
+                break;
+
+            default:
+                $raw = $this->quote($value);
+        }
+        return array('type' => 'raw', 'text' => $raw, 'space' => $token['space']);
+    }
+
+    private function getColumns($table)
+    {
+        if(isset($this->columns[$table])) {
+            return $this->columns[$table];
+        }
+        if(!$this->connect) {
+            $this->connect();
+        }
+        $columns = array();
+        $result = @pg_query_params($this->connect,
+            "SELECT column_name, data_type, column_default FROM information_schema.columns
+              WHERE table_schema = current_schema() AND table_name = $1 ORDER BY ordinal_position",
+            array($table)
+        );
+        while($result && ($row = pg_fetch_assoc($result))) {
+            $columns[$row['column_name']] = array(
+                'type'      => $row['data_type'],
+                'serial'    => strpos((string)$row['column_default'], 'nextval(') === 0,
+            );
+        }
+        if($columns) {
+            $this->columns[$table] = $columns;
+        }
+        return $columns;
+    }
+}

@@ -20,13 +20,13 @@ $g_form_fields=array(
 
     ),'hostname'=>array(
         'id'        =>'hostname',
-        'default'   =>'localhost',
+        'default'   => getenv('DB_HOST') ?: 'localhost',
         'label'     =>' Hostname (for Database Server)',
         'required' => true,
     ),
     'db_username'=>array(
         'id'        =>'db_username',
-        'default'   =>'root',
+        'default'   => getenv('DB_USER') ?: 'root',
         'label'     =>'Username (for Database)',
         'required' => true,
     ),
@@ -38,7 +38,7 @@ $g_form_fields=array(
     ),
     'db_name'=>array(
         'id'        =>'db_name',
-        'default'   =>'streber',
+        'default'   => getenv('DB_NAME') ?: 'streber',
         'label'     =>'Name of database',
         'required' => true,
     ),
@@ -89,7 +89,7 @@ $g_form_fields=array(
     ),
     'site_email' => array(
     	'id'	  => 'site_email',
-    	'defualt' => 'postmaster@' . $_SERVER['HTTP_HOST'],
+    	'default' => 'postmaster@' . $_SERVER['HTTP_HOST'],
     	'label'   => 'Administrator\'s e-mail',
     	'comment' => 'E-mail address of site Administrator.',
     	'required'=> true,
@@ -122,7 +122,7 @@ function print_InstallationHTMLOpen() {
      name="KEYWORDS">
       <meta content="3 days" name="REVISIT-AFTER">
       <meta content="en" http-equiv="content-language">
-      <title>Streber pm - a web based free open source project management tool with php 5 mysql</title>
+      <title>Streber pm - a web based free open source project management tool with php and postgres</title>
       <link href="styles.css" rel="stylesheet" type="text/css">
     </head>
     <body>';

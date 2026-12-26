@@ -1,0 +1,8 @@
+.git
+.github
+vendor
+_settings
+_tmp
+_files
+_image_cache
+_rss

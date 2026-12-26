@@ -161,7 +161,7 @@ class ChangeLine extends BaseObject
                 if($i->type == ITEM_TASK) {
 
                     if(!$task= Task::getVisibleById($i->id)) {
-                        continue;
+                        continue 2;
                     }
 
                     if($assigned_people= $task->getAssignedPeople()) {
@@ -235,7 +235,7 @@ class ChangeLine extends BaseObject
 
 
                     if(!$task= Task::getVisibleById($i->id)) {
-                        continue;
+                        continue 2;
                     }
 
                     if($assigned_people= $task->getAssignedPeople()) {
@@ -478,7 +478,7 @@ class ChangeLine extends BaseObject
                 */
                 if($i->type == ITEM_TASK) {
                     if(!$task= Task::getVisibleById($i->id)) {
-                        continue;
+                        continue 2;
                     }
 
                     if($assigned_people= $task->getAssignedPeople()) {
