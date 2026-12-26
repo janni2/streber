@@ -118,12 +118,8 @@ function get($key, $default_value= NULL) {
 
     if(isset($g_request_vars[$key])) {
         $value=$g_request_vars[$key];
-        /**
-        * weird boolean conversion
-        */
-        if(gettype($value) == 'boolean') {
-
-            $value="";
+        if (is_bool($value)) {
+            return '';
         }
         return $value;
     }
@@ -347,7 +343,7 @@ function validateFormCaptcha($abort_on_failure = false)
 * - This function is a hack to quickly set up the db-structure. Sooner
 *   or later it will be replaced with a real table-creation-function.
 */
-function parse_mysql_dump($url, $table_prefix, $sql_obj)
+function parse_mysqli_dump($url, $table_prefix, $sql_obj)
 {
     $file_content = file($url);
     $query = "";
