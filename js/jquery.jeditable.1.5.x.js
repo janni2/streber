@@ -443,7 +443,7 @@
                     $('select', this).children().each(function() {
                         if ($(this).val() == json['selected'] || 
                             $(this).text() == original.revert) {
-                                $(this).attr('selected', 'selected');
+                                $(this).prop('selected', true);
                         };
                     });
                 }

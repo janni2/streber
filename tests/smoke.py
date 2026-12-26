@@ -115,6 +115,7 @@ def create_items(tag, password):
         if expected not in html.unescape(body): problems['task page does not show "%s"' % expected] = 'taskView'
     _, body = request('index.php?go=search&search_query=Aufg')
     if 'Aufgabe ' + tag not in body: problems['search does not find the task by prefix'] = 'search'
+    if request('index.php?go=ajaxSearch&q=')[1] != '[]': problems['empty suggestions are no valid json'] = 'ajaxSearch'
 
     _, body = request('index.php?go=taskView&tsk=' + tid)
     if '1970' in body: problems['task page shows empty dates as 1970'] = 'taskView'

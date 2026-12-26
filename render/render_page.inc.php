@@ -541,14 +541,11 @@ class PageHtmlStart extends PageElement {
             $buffer.="<link rel=\"stylesheet\" media=\"print, embossed\" type=\"text/css\" href=\"". getThemeFile("styles_print.css") . "?v=".confGet('STREBER_VERSION')."\">";
         }
 
-        ### Add iphone layout hints
-        if( stristr(getServerVar('HTTP_USER_AGENT'), "iPhone" ) ) {
-            $buffer .= '<meta name = "viewport"  content = "initial-scale = 0.7, user-scalable = no">';
-            $buffer .= '<link rel="stylesheet"  media="screen" type="text/css" href="'. getThemeFile("iphone.css") . "?v=" . confGet('STREBER_VERSION') .'">';
-            $onload_javascript = 'window.scrollTo(0, 1);';
-        }
+        ### layout for small screens ###
+        $buffer.= '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                . '<link rel="stylesheet" media="screen and (max-width: 800px)" type="text/css" href="' . getThemeFile("mobile.css") . "?v=" . confGet('STREBER_VERSION') . '">';
 
-        $buffer.=   '<script type="text/javascript" src="js/jquery-1.8.2.js"></script>'
+        $buffer.=   '<script type="text/javascript" src="js/jquery-3.7.1.min.js"></script>'
                     .'<script type="text/javascript" src="js/jquery.jeditable.1.5.x.js"></script>'
                     .'<script type="text/javascript" src="js/misc.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
                     .'<script type="text/javascript" src="js/listFunctions.js'. "?v=" . confGet('STREBER_VERSION') . '"></script>'

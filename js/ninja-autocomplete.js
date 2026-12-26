@@ -131,7 +131,7 @@
       autocomplete.matchlist = $.map(list, function (option) {
         var value = autocomplete.$element.val();
 
-        if (value !== option && new RegExp('^' + value, 'i').test(option)) {
+        if (value !== option && option.toLowerCase().indexOf(value.toLowerCase()) === 0) {
           return option;
         } else {
           return null;
@@ -145,14 +145,17 @@
 
     if (autocomplete.matchlist.length > 0) {
       $.each(autocomplete.matchlist, function (i, option) {
-        var pieces = option.split(" – ");
-        
-        var formattedOption = pieces.length == 1 ? pieces[0] 
-                                                  : pieces.slice(0,pieces.length-1).join(" – ") + "<small>"+pieces[pieces.length-1] + "</small>";
-        $('<div>', {
+        // names are entered by users, so never insert them as html
+        var end = option.lastIndexOf(' – ');
+        var $item = $('<div>', {
           'class': 'ninja-item',
-          html: formattedOption
-        }).on('mouseenter.ninja', function () {
+          text: end < 0 ? option : option.slice(0, end)
+        });
+        if (end >= 0) {
+          $item.append($('<small>', { text: option.slice(end + 3) }));
+        }
+
+        $item.on('mouseenter.ninja', function () {
           if (autocomplete.index > -1) {
             autocomplete.$list.find('div:eq(' + autocomplete.index + ')').removeClass('ninja-hover');
           }

@@ -2,7 +2,7 @@
 
 Streber is a free, wiki driven project management tool written in PHP. Freelancers and small teams can easily set up
 projects and keep track of tasks, issues, bugs, efforts etc. Project-User-Rights can be adjusted, e.g. to provide clients
-a limited view of the current project state. It is available in a couple of languages.
+a limited view of the current project state. It is available in a couple of languages and adapts to small screens.
 
 This is a modernized version of [pixtur/streber](https://github.com/pixtur/streber) by Thomas Mann and the Streber
 Development Team (see also [streber-pm.org](http://www.streber-pm.org)). It runs with **PHP 8.3** and **PostgreSQL**.

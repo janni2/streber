@@ -13,7 +13,7 @@
   left:0;
   right:60%;
   bottom:0;
-  overflow: scroll;
+  overflow: auto;
   padding-top:50px;  
 }
 
@@ -72,7 +72,7 @@ div.details-container {
   top:60px;
   right:0;
   bottom:0;
-  overflow: scroll;
+  overflow: auto;
 }
 
 /* ---- status info -----------*/
@@ -283,6 +283,11 @@ div.task-group h2 .icon.open {
 
 ol.sortable.collapsed {
   display:none;
+}
+
+.sortable li.new-task-line,
+.sortable li.new-task-link {
+  list-style:none;
 }
 
 .sortable li.dragable {

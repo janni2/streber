@@ -12,8 +12,10 @@ require_once(confGet('DIR_STREBER') . './pages/search.inc.php');
 function ajaxSearch()
 {
     $q= asCleanString(getOnePassedId("q"));
-    if ($q == "") 
-        return "[]";
+    if ($q == "") {
+        echo "[]";
+        return;
+    }
 
     $sanitized_query = asSearchQuery( $q );
 
@@ -23,7 +25,8 @@ function ajaxSearch()
         $results= array_reverse($results);
     }
     else {
-        return "[]";
+        echo "[]";
+        return;
     }
 
     $resultList = array();

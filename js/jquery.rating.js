@@ -14,7 +14,6 @@
 /*# AVOID COLLISIONS #*/
 	
 	// IE6 Background Image Fix
-	if ($.browser.msie) try { document.execCommand("BackgroundImageCache", false, true)} catch(e) { };
 	// Thanks to http://www.visualjquery.com/rating/rating_redux.html
 	
 	// plugin initialization
@@ -236,7 +235,7 @@
 			if(control.readOnly) return;
 			// Reset all stars and highlight them up to this element
 			this.rating('drain');
-			this.prevAll().andSelf().filter('.rater-'+ control.serial).addClass('star-rating-hover');
+			this.prevAll().addBack().filter('.rater-'+ control.serial).addClass('star-rating-hover');
 		},// $.fn.rating.fill
 		
 		drain: function() { // drain all the stars.
@@ -253,11 +252,11 @@
 			this.rating('drain');
 			// Set control value
 			if(control.current){
-				control.current.data('rating.input').attr('checked','checked');
-				control.current.prevAll().andSelf().filter('.rater-'+ control.serial).addClass('star-rating-on');
+				control.current.data('rating.input').prop('checked', true);
+				control.current.prevAll().addBack().filter('.rater-'+ control.serial).addClass('star-rating-on');
 			}
 			else
-			 $(control.inputs).removeAttr('checked');
+			 $(control.inputs).prop('checked', false);
 			// Show/hide 'cancel' button
 			control.cancel[control.readOnly || control.required?'hide':'show']();
 			// Add/remove read-only classes to remove hand pointer

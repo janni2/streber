@@ -31,6 +31,8 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 
 ## User interface
 
-- [ ] Replace jQuery 1.x
-- [ ] Script error on the login page (autocomplete without search field)
-- [ ] Usable on small screens, while keeping the look
+- [x] Replace jQuery 1.x
+- [x] Script error on the login page (autocomplete without search field)
+- [x] Usable on small screens, while keeping the look
+- [ ] Dragging tasks on touch screens
+- [ ] Time tracking loads d3 3.x from d3js.org, replace or include it

@@ -12,7 +12,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -26,7 +26,7 @@ jobs:
     env:
       STREBER_PASSWORD: only-for-ci-7391
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker compose up -d --build --wait
       - run: python3 tests/install.py
       - run: python3 tests/security_test.py

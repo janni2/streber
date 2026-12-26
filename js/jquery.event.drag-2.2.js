@@ -237,6 +237,10 @@ drag = $special.drag = {
 		// modify the event type
 		event.type = type;
 		// remove the original event
+		// jQuery 3 reads these from the original event, so keep them before removing it
+		$.each( "clientX clientY pageX pageY screenX screenY which ctrlKey shiftKey altKey metaKey".split( " " ), function( n, prop ){
+			event[ prop ] = event[ prop ];
+		});
 		event.originalEvent = null;
 		// initialize the results
 		dd.results = [];
@@ -375,28 +379,15 @@ $event.dispatch = function( event ){
 };
 
 // event fix hooks for touch events...
-var touchHooks = 
-$event.fixHooks.touchstart = 
-$event.fixHooks.touchmove = 
-$event.fixHooks.touchend =
-$event.fixHooks.touchcancel = {
-	props: "clientX clientY pageX pageY screenX screenY".split( " " ),
-	filter: function( event, orig ) {
-		if ( orig ){
-			var touched = ( orig.touches && orig.touches[0] )
-				|| ( orig.changedTouches && orig.changedTouches[0] )
-				|| null; 
-			// iOS webkit: touchstart, touchmove, touchend
-			if ( touched ) 
-				$.each( touchHooks.props, function( i, prop ){
-					event[ prop ] = touched[ prop ];
-				});
-		}
-		return event;
-	}
-};
+$.each( "clientX clientY pageX pageY screenX screenY".split( " " ), function( i, prop ){
+	$event.addProp( prop, function( orig ){
+		var touched = ( orig.touches && orig.touches[0] )
+			|| ( orig.changedTouches && orig.changedTouches[0] )
+			|| orig;
+		return touched[ prop ];
+	});
+});
 
-// share the same special event configuration with related events...
 $special.draginit = $special.dragstart = $special.dragend = drag;
 
 })( jQuery );

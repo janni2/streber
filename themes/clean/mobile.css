@@ -1,0 +1,222 @@
+/**
+* layout for small screens (up to 800px, see render_page.inc.php)
+*
+* Only changes positions and sizes, colors and images come from the other files.
+*/
+
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust:   100%;
+}
+
+/* ==== header ============================================ */
+#header #logo {
+  float:              none;
+  width:              auto;
+  padding-top:        3px;
+}
+
+#header #user_functions {
+  float:              none;
+  top:                0;
+  padding:            0 0.6em 0 0;
+  line-height:        26px;
+  font-size:          10pt;
+}
+
+#header #user_functions a {
+  display:            inline-block;
+  padding:            0 0.3em;
+}
+
+div#sections {
+  width:              auto;
+  display:            flex;
+  flex-wrap:          wrap;
+  align-items:        flex-end;
+}
+
+div#sections span.section {
+  line-height:        32px;
+}
+
+div#sections span.section input.searchfield {
+  width:              110px;
+  font-size:          16px;                /* smaller fields make phones zoom in */
+}
+
+/* pages of the current section: one line, scrolls sideways */
+div#nav_sub {
+  overflow-x:         auto;
+  white-space:        nowrap;
+  padding-right:      0;
+  line-height:        36px;
+  scrollbar-width:    none;
+}
+
+div#nav_sub span.help {
+  position:           static;
+}
+
+div#nav_sub span.breadcrumbs a,
+div#nav_sub span.options a {
+  padding-top:        9px;
+  padding-bottom:     9px;
+}
+
+div.page_functions {
+  position:           static;
+  display:            block;
+  margin:             0;
+  padding:            0 10px;
+  line-height:        32px;
+  background:         none;
+  text-align:         right;
+}
+
+#headline {
+  float:              none;
+  line-height:        120%;
+  overflow-wrap:      anywhere;
+}
+
+/* ==== content: side column below the main column ======== */
+div#layout {
+  display:            flex;
+  flex-direction:     column;
+  padding:            0 8px;
+}
+
+div#layout > div#c1,
+div#layout > div#c2 {
+  float:              none;
+  width:              auto;
+  min-width:          0;
+  margin:             0;
+}
+
+div#layout > div#c1 {
+  order:              2;
+}
+
+div#layout > div#c2 {
+  padding-bottom:     0;
+  overflow-wrap:      anywhere;
+}
+
+div.block_body,
+div.block_content {
+  overflow-x:         auto;
+}
+
+div.block table td {
+  overflow-wrap:      normal;
+}
+
+div.wiki img {
+  max-width:          100%;
+  height:             auto;
+}
+
+div.wiki pre {
+  overflow-x:         auto;
+}
+
+#footer {
+  float:              none;
+  padding:            8px;
+}
+
+/* ==== forms ============================================= */
+div.form {
+  max-width:          none;
+}
+
+.form label,
+body.loginForm .form label {
+  float:              none;
+  width:              auto;
+  text-align:         left;
+}
+
+.form .inp,
+body.loginForm .form .inp {
+  box-sizing:         border-box;
+  width:              100%;
+  margin-left:        0;
+}
+
+.form input,
+.form select,
+.form textarea {
+  font-size:          16px;
+  max-width:          100%;
+}
+
+.form input.inp,
+.form select.inp {
+  min-height:         34px;
+}
+
+.form .datetime .inp_date {
+  width:              45%;
+}
+
+.form .datetime .inp_time {
+  width:              25%;
+}
+
+.form p.text {
+  margin-left:        0;
+}
+
+body.loginForm div.block,
+body.loginForgotPassword div.block {
+  margin:             1em 0;
+}
+
+input[type=submit],
+input[type=button],
+button {
+  min-height:         34px;
+}
+
+textarea,
+input {
+  box-sizing:         border-box;
+  max-width:          100%;
+}
+
+.form textarea,
+div.footer_form textarea {
+  width:              100%;
+}
+
+/* ==== task list: details below the list ================= */
+.projViewTasks div.page-content,
+.projViewTasks div.shade-pagecontent,
+div.details-container {
+  position:           static;
+  width:              auto;
+  height:             auto;
+  overflow:           visible;
+}
+
+.projViewTasks div.page-content {
+  padding-top:        0;
+}
+
+.projViewTasks div.shade-pagecontent {
+  background:         none;
+}
+
+body.projViewTasks form#my_form {
+  display:            flex;
+  flex-direction:     column;
+}
+
+div.details-container {
+  order:              2;
+  margin-top:         1em;
+  overflow-x:         auto;
+}

@@ -375,6 +375,10 @@ function initAutocompleteSearch()
     self.searchInput = $('span#tab_search input.searchfield');
     self.searchQuery = "";
 
+    // e.g. login page
+    if(!self.searchInput.length)
+        return;
+
     self.lastRequestQuery = null;
     
     self.ac= new $.Ninja.Autocomplete(self.searchInput, {
@@ -393,14 +397,12 @@ function initAutocompleteSearch()
                     q: q
                 },
                 success: function (data) {
-                    var queryFromUrl=this.url.match(/q=(.*)/)[1];
-                    var queryWithCorrectSpaces = queryFromUrl.replace("+", " ");
-                    if(queryWithCorrectSpaces != self.lastRequestQuery) {
-                        console.log("skipping obsolete request", queryWithCorrectSpaces , self.lastRequestQuery);
+                    // skip obsolete requests
+                    if(q != self.lastRequestQuery) {
                         return;
                     }
 
-                    var rich_value_map = {};
+                    var rich_value_map = {}, values = [];
 
                     if(data != null) {
                         values= $.map(data, function (item) {
@@ -425,7 +427,6 @@ function initAutocompleteSearch()
                     e.preventDefault();                    
                 });                
                 window.location= "" + value ;
-                e.preventDefault;
                 return false;
             }
             else if (value == -1) {

@@ -32,16 +32,13 @@ $(function() {
    {
       var newValue = 0;
       if($(e.currentTarget).hasClass('open')) {
-         console.log("is open!");   
          $(e.currentTarget).removeClass('open');
          newValue = 1;
       }
       else {
-         console.log("is closed!");
          $(e.currentTarget).addClass('open');
       }
       var milestone_id = $(e.currentTarget).parents('.task-group').data('milestone-id');
-      console.log('milestone_id:', milestone_id);
 
 
       $.post('index.php',{
@@ -50,7 +47,6 @@ $(function() {
         field_name: 'view_collapsed',
         value: newValue
       }, function(response) {
-         console.log(response);
       });
       $(e.currentTarget).parents('div:first').find('ol').slideToggle();
    });
@@ -96,6 +92,11 @@ $(function() {
 function updateDetailsContainer(str)
 {
    $('.details-container').html(str);
+
+   // small screens show the details below the list
+   if(window.matchMedia('(max-width: 800px)').matches)
+      $('.details-container')[0].scrollIntoView({behavior: 'smooth'});
+
    $('.details-container div.wiki.editable').each(function() {
         aj= new AjaxWikiEdit(this);
         ajax_edits.push(aj);
@@ -124,25 +125,21 @@ function updateDetailsContainer(str)
    });
 
    // Initialize comment form
-   $('.details-container .new-comment button').hide();
-   $('.details-container .new-comment textarea')
-   .focus(function() {
-      $('.details-container .new-comment button')
-      .show()
-      .click(function(e) {
-         e.preventDefault();
+   $('.details-container .new-comment button')
+   .hide()
+   .click(function(e) {
+      e.preventDefault();
 
-         // insert new comment
-         var task_id= $('.details-container h2').attr('item_id');
-
-         $.post('index.php',{
-            go:           'taskAddComment',
-            task_id:      task_id, 
-            text:          $('.details-container .new-comment textarea').val(),
-         }, function(str) {
-            updateDetailsContainerWithTask($('.details-container h2').attr('item_id'));
-         });
+      $.post('index.php',{
+         go:           'taskAddComment',
+         task_id:      task_id, 
+         text:         $('.details-container .new-comment textarea').val(),
+      }, function(str) {
+         updateDetailsContainerWithTask(task_id);
       });
+   });
+   $('.details-container .new-comment textarea').focus(function() {
+      $('.details-container .new-comment button').show();
    });
 }
 
@@ -227,7 +224,7 @@ function NewTaskLine(dom_element)
       _self.newTaskLine
          .find('input')
          .focus()
-         .keydown(function(e)
+         .keydown(function(event)
          {
             // Return
             if ( event.which == 13 ) {
@@ -255,7 +252,6 @@ function NewTaskLine(dom_element)
       var input= $(_self.ol).find('li.new-task-line input');
 
       if(!input.val()) {
-         console.log("name can't be empty");
          return;
       }
       
@@ -267,7 +263,6 @@ function NewTaskLine(dom_element)
          project_id:   $(_self.ol).parent('div').data('project-id'),
          order_id:     $(_self.newTaskLine).index(),
       }, function(str) {
-         console.log(str);               
 
          var newLine = $(str);
          $(_self.ol).find('li.new-task-link').before( newLine);
@@ -292,6 +287,10 @@ function makeListItemResortable(item)
             updateListItemForTask(task_id);
       });   
    }
+
+   // dragging would prevent scrolling on touch screens
+   if(window.matchMedia('(pointer: coarse)').matches)
+      return;
 
    $(item).drag("start",function( ev, dd )
    {
@@ -350,7 +349,6 @@ function makeListItemResortable(item)
          milestone_id: $(e).parents('div.task-group').data('milestone-id'),
       }, 
       function(result) {
-         console.log(result);
       });
    })
    .drop("init",function( ev, dd ){
