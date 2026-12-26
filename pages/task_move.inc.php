@@ -117,7 +117,6 @@ function TasksMoveToFolder()
         $page->title=$project->name;
         $page->title_minor=__("Select folder to move tasks into");
         $page->extra_header_html .= '<script type="text/javascript" src="js/task-move.js'  . "?v=" . confGet('STREBER_VERSION'). '"></script>';
-        $page->extra_onload_js .= ('getAjaxListProjectFolders('. $project_id .');initMoveTasksUI();');
 
         $page->crumbs= build_project_crumbs($project);
 

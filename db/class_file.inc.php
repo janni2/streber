@@ -583,7 +583,20 @@ class File extends DbProjectItem
 
     private function getSafeMimetype()
     {
-        return preg_match('/^[\w.+-]+\/[\w.+-]+$/D', (string)$this->mimetype) ? $this->mimetype : 'application/octet-stream';
+        ### an uploaded script must not be usable as source of a script element ###
+        if(!preg_match('/^[\w.+-]+\/[\w.+-]+$/D', (string)$this->mimetype) || preg_match('/script/i', $this->mimetype)) {
+            return 'application/octet-stream';
+        }
+        return $this->mimetype;
+    }
+
+    /**
+    * the type comes from the uploader. Never let html or svg run scripts in here
+    */
+    private function getSafeDisposition()
+    {
+        $disposition= preg_match('/^image\/(png|jpe?g|pjpeg|gif|webp|bmp)$/iD', (string)$this->mimetype) ? 'inline' : 'attachment';
+        return $disposition . '; filename="' . $this->getSafeFilename() . '"';
     }
 
     private function getSafeFilename()
@@ -598,10 +611,7 @@ class File extends DbProjectItem
         if(file_exists($filepath)) {
             header('Content-Length: '   . $filesize);
             header('Content-Type: '     . $this->getSafeMimetype());
-
-            ### the type comes from the uploader. Never let html or svg run scripts in here ###
-            $disposition= preg_match('/^image\/(png|jpe?g|pjpeg|gif|webp|bmp)$/iD', $this->mimetype) ? 'inline' : 'attachment';
-            header('Content-Disposition: ' . $disposition . '; filename="' . $this->getSafeFilename() . '"');
+            header('Content-Disposition: ' . $this->getSafeDisposition());
             header("Cache-Control: public");
             header('Last-Modified: '    . gmdate("D, j M Y G:i:s T", strToClientTime($this->modified)));
             if( $filesize > 1000000) {
@@ -678,8 +688,8 @@ class File extends DbProjectItem
         */
         if (! $dimensions['downscale'] ) {
             header('Content-Length: '   . $filesize);
-            header('Content-Type: '     . $this->mimetype);
-            header("Content-Disposition: inline; filename=$this->org_filename");
+            header('Content-Type: '     . $this->getSafeMimetype());
+            header('Content-Disposition: ' . $this->getSafeDisposition());
             header("Cache-Control: public");
             header('Last-Modified: '    . gmdate("D, j M Y G:i:s T", strToClientTime($this->modified)));
             if($filesize > 1000000) {
@@ -708,8 +718,8 @@ class File extends DbProjectItem
 
         if( file_exists($cached_filepath )) {
             header('Content-Length: '   . filesize($cached_filepath));
-            header('Content-Type: '     . $this->mimetype);
-            header("Content-Disposition: inline; filename= $this->org_filename");
+            header('Content-Type: '     . $this->getSafeMimetype());
+            header('Content-Disposition: ' . $this->getSafeDisposition());
             header("Cache-Control: public");
             header('Last-Modified: '    . gmdate("D, j M Y G:i:s T", strToClientTime($this->modified)));
             header("Expires: " . gmdate("D, d M Y H:i:s", time() + 60 * 60 * 24 * 365) . " GMT");

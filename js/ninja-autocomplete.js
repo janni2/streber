@@ -36,6 +36,8 @@
       if ('select' in options && $.isFunction(options.select)) {
         autocomplete.select = options.select;
       }
+
+      autocomplete.submit = options.submit;
     } else {
       $.ninja.error('Autocomplete called without options.');
     }
@@ -77,11 +79,16 @@
       if ($.ninja.key(keycode, ['escape', 'tab'])) {
         autocomplete.$list.remove();
       } else if (keycode === $.ninja.keys.enter) {
+        event.preventDefault();
+        if(autocomplete.submit && !(autocomplete.matchlist || []).length) {
+            // faster than the suggestions
+            autocomplete.submit();
+            return;
+        }
         if(autocomplete.index < 0) {
             autocomplete.index = 0;
         }
         autocomplete.$element.trigger('select.ninja');
-        event.preventDefault();        
       } else if ($.ninja.key(keycode, ['arrowDown', 'arrowUp'])) {
         if (autocomplete.index > -1) {
           autocomplete.$list.find('div:eq(' + autocomplete.index + ')').removeClass('ninja-hover');

@@ -118,7 +118,7 @@ class ListBlockCol
 	function render_tr(&$obj, $style='') {
 		#--- it's the checkbox -col ---
 		if($this->key=="_select_col_"){
-			echo "<td width=10 class=select_col onClick=\"stopEvent(event)\"><input  type=checkbox id={$this->parent_block->id}_{$obj->id}_chk name={$this->parent_block->id}_{$obj->id}_chk></td>";
+			echo "<td width=10 class=select_col><input  type=checkbox id={$this->parent_block->id}_{$obj->id}_chk name={$this->parent_block->id}_{$obj->id}_chk></td>";
 		}
 		#--- property of object undefined ?----
 		else if(!isset($this->key)) {

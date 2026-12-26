@@ -74,11 +74,8 @@ class LoginBlock extends PageBlock
             }
         }
 
-        ### guess user's local time with javascript ###
+        ### js/page.js adds the user's local time ###
         echo "<input type=hidden id=user_timeoffset name=user_timeoffset>";
-        echo '<script type="text/javascript">
-        var now = new Date();document.getElementById("user_timeoffset").value= (now.getHours() + ":" + now.getMinutes() +":"+ now.getSeconds());
-        </script>';
 
         echo ($form);
         #$this->render_blockEnd();

@@ -150,6 +150,9 @@ function sendSecurityHeaders()
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: same-origin');
+    if($policy= confGet('CONTENT_SECURITY_POLICY')) {
+        header('Content-Security-Policy: ' . $policy);
+    }
 }
 
 

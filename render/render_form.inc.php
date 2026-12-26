@@ -316,21 +316,12 @@ class Form_DateTime extends PageFormElement
 
         $buffer= "<p $tooltip " . $this->renderCssClasses() .  ">"
             ."<label>$label</label>"
-            ."<input class=inp_date id='{$field_id}_date' name='{$field_id}_date' value='$value_date'>"
+            ."<input class=inp_date data-calendar='trigger_{$field_id}_date' id='{$field_id}_date' name='{$field_id}_date' value='$value_date'>"
             ."<span class=button_calendar id='trigger_{$field_id}_date'>...</span>"
 
             ."<input class=inp_time id='{$field_id}_time' name='{$field_id}_time' value='$value_time'>"
-            ."<span class=slider_time id='drag_{$field_id}' >&nbsp;&nbsp;</span>"
-            ."</p>"
-            ."<script>"
-            ."DragSlider.init('drag_{$field_id}','{$field_id}_time','time');
-              Calendar.setup({
-                  inputField  : \"{$field_id}_date\",         // ID of the input field
-                  ifFormat    : \"%a, %d.%m.%Y\",    // the date format
-                  button      : \"trigger_{$field_id}_date\"       // ID of the button
-                }
-              );"
-            ."</script>";
+            ."<span class=slider_time id='drag_{$field_id}' data-time-slider='{$field_id}_time'>&nbsp;&nbsp;</span>"
+            ."</p>";
 
         return $buffer;
     }
@@ -360,20 +351,10 @@ class Form_Date extends PageFormElement {
 
         $buffer= "<p " . $this->renderCssClasses() . ">"
             ."<label>$this->title</label>"
-            ."<input class=inp_date name='$this->name' id='$this->name' value='$str_value'>"
+            ."<input class=inp_date data-calendar='trigger_{$this->name}' name='$this->name' id='$this->name' value='$str_value'>"
             ."<span class=button_calendar id='trigger_{$this->name}'>...</span>"
             ."</p>";
 
-        $buffer.="<script type=\"text/javascript\">
-          Calendar.setup(
-            {
-              inputField  : \"$this->name\",         // ID of the input field
-              ifFormat    : \"%a, %d.%m.%Y\",    // the date format
-              button      : \"trigger_{$this->name}\"       // ID of the button
-            }
-          );
-          //DragSlider('drag_{$this->name}','{$this->name}');
-        </script>" ;
         return $buffer;
     }
 }
@@ -406,12 +387,8 @@ class Form_Time extends PageFormElement {
         $buffer= "<p $tooltip " . $this->renderCssClasses() .  ">"
             ."<label>$this->title</label>"
             ."<input class=inp_time id='{$this->name}' name='{$this->name}' value='$str_value'>"
-            ."<span class=slider_time id='drag_{$this->name}' >%</span>"
-            ."</p>"
-            ."<script>"
-            ."DragSlider.init('drag_{$this->name}','{$this->name}','time');
-            </script>
-            ";
+            ."<span class=slider_time id='drag_{$this->name}' data-time-slider='{$this->name}'>%</span>"
+            ."</p>";
 
 
         return $buffer;
@@ -744,7 +721,7 @@ class PageForm extends PageElement
             if(!is_string($str)) {
                 $str=__('Cancel');
             }
-            $buffer.= "<input class='button cancel' tabindex='200' type=button value='$str' onclick=\"javascript:document.my_form.form_do_cancel.value='1';document.my_form.submit();\">";
+            $buffer.= "<input class='button cancel' tabindex='200' type=button value='$str' data-submit-field='form_do_cancel'>";
             $buffer.= "<input type=hidden name=form_do_cancel value=0>";
 
 
@@ -754,7 +731,7 @@ class PageForm extends PageElement
             if(!is_string($str)) {
                 $str=__('Apply');
             }
-            $buffer.= "<input class='button apply'  type=button value='$str' onclick=\"javascript:document.my_form.form_do_apply.value='1';document.my_form.submit();\">";
+            $buffer.= "<input class='button apply'  type=button value='$str' data-submit-field='form_do_apply'>";
             $buffer.= "<input type=hidden name=form_do_apply value=0>";
         }
 

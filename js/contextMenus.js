@@ -1,5 +1,5 @@
  // context menu data objects
-var cMenu = new Object( );
+var cMenu = {menus: {}};
 
 // position and display context menu
 function showContextMenu(evt) {
@@ -16,7 +16,7 @@ function showContextMenu(evt) {
         if(elem.tagName == 'TD') {
             var par= elem.parentNode;
             table_id= cMenu.table_id= par.parentNode.parentNode.id;
-            cMenu.tr_id= par.id;
+            cMenu.checkbox= par.checkbox_obj;       // set by listFunctions()
         }
 
         //--- look for menu-defintion ----
@@ -70,20 +70,6 @@ function showContextMenu(evt) {
     }
 }
 
-// retrieve URL from cMenu object related to chosen item
-function getMenuItem(tdElem) {
-    var div = tdElem.parentNode.parentNode.parentNode.parentNode;
-    var index = tdElem.parentNode.rowIndex;
-    for (var i in cMenu.menus) {
-        if (cMenu.menus[i].menuID == div.id) {
-            cMenu.cur_item=cMenu.menus[i].items[index];
-            cMenu.cur_menu=cMenu.menus[i];
-            return cMenu.menus[i].items[index];
-        }
-    }
-    return "";
-}
-
 // navigate to chosen menu item
 function execMenu(evt) {
     evt = (evt) ? evt : ((event) ? event : null);
@@ -93,22 +79,21 @@ function execMenu(evt) {
             elem = elem.parentNode;
         }
         if (elem.className == "menuItemOn") {
-            var item=getMenuItem(elem);
+            var go= elem.getAttribute('data-menu-go');
 
             //--- submit-actions for one of more items ---------
-            if(item.type == 'submit') {
+            if(go) {
                 var num_selected= getNumSelected(cMenu.table_id);
                 //alert("exec!"+ item +","+cMenu.table_id +","+cMenu.tr_id);
 
                 if(!num_selected) {
-                    checkbox= document.getElementById(cMenu.tr_id+"_chk");
-                    checkbox.checked=1;
+                    if(!cMenu.checkbox) {
+                        return;
+                    }
+                    cMenu.checkbox.checked= true;
                 }
 
-                if(item.go) {
-                    document.my_form.go.value=item.go;
-                }
-                document.my_form.submit();
+                submitPageForm(go);
             }
         //    location.href = getHref(elem);
         }
@@ -183,6 +168,15 @@ function setContextTitles( ) {
 
 // bind events and initialize tooltips
 function initContextMenus( ) {
+    $('.contextMenus[data-table]').each(function() {
+        cMenu.menus[$(this).attr('data-table')] = {menuID: this.id};
+    }).on({
+        click:      hideContextMenus,
+        mouseup:    execMenu,
+        mouseover:  toggleHighlight,
+        mouseout:   toggleHighlight
+    });
+
     if (document.body.addEventListener) {
         // W3C DOM event model
         document.body.addEventListener("contextmenu", showContextMenu, true);

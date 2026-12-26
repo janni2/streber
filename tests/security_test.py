@@ -117,6 +117,13 @@ def main():
     with smoke.opener.open(smoke.BASE + 'index.php?go=fileDownloadAsImage&file=' + file) as r:
         check('uploaded html is not shown', r.headers['Content-Disposition'].startswith('attachment') and r.headers['X-Content-Type-Options'] == 'nosniff')
 
+    body = submit('index.php?go=taskView&tsk=' + task, files=('evil.js', b'alert(1)'), go='filesUpload')
+    submit('upload', body=body, file_name='script' + tag, file_mimetype='text/javascript') if 'file_mimetype' in body else submit('upload', body=body, file_name='script' + tag)
+    file = first_id(request('index.php?go=projViewFiles&prj=' + project)[1], r'href=["\'](?:[^"\']*[=/])?(\d+)["\'][^>]*>[^<]*script' + tag)
+    for go in ('fileDownload', 'fileDownloadAsImage'):
+        with smoke.opener.open(smoke.BASE + 'index.php?go=%s&file=%s' % (go, file)) as r:
+            check('uploaded script can not be executed: ' + go, 'script' not in r.headers['Content-Type'] and "script-src 'self';" in r.headers['Content-Security-Policy'])
+
     # changing the password ends all sessions
     login(name, password); old = session().value
     submit('index.php?go=personEdit&person=' + me, person_password1=password + 'x', person_password2=password + 'x')

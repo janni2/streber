@@ -18,7 +18,7 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Move `_settings`, `_tmp` and `_files` out of the document root (`STREBER_DATA_DIR`)
 - [x] Do not log function arguments, they might contain passwords
 - [x] Limit failed logins
-- [ ] Content-Security-Policy, needs scripts without inline code
+- [x] Content-Security-Policy, scripts without inline code
 
 ## Code
 
@@ -37,3 +37,10 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Dark colors for the modern theme, selected by the system
 - [x] Dragging tasks on touch screens
 - [x] Time tracking without d3 from d3js.org
+
+## Next
+
+- [ ] Clean up unused files and code
+- [ ] Standard directory structure (e.g. `public/`, `src/`, `templates/`)
+- [ ] Quick start with screenshots
+- [ ] Decide how to develop streber further, based on its original intention

@@ -1179,7 +1179,7 @@ function buildFileUploadForm( $task )
         .'<input type="hidden" name="parent_task" value="' .$task->id. '">'
         .'<input type="hidden" name="MAX_FILE_SIZE" value="'.confGet('FILE_UPLOAD_SIZE_MAX').'" />'
         .'<input id="userfiletask" name="userfile" type="file" size="3" accept="*" /> '
-        .'<input style="margin-top:5px;margin-bottom:5px;margin-left:20px;" class="button" type="button" value="' .__('Upload'). '" onclick=\'document.my_form.go.value="filesUpload";document.my_form.submit();\'/>'
+        .'<input style="margin-top:5px;margin-bottom:5px;margin-left:20px;" class="button" type="button" value="' .__('Upload'). '" data-go="filesUpload"/>'
         .'</div>';
 
 }

@@ -216,7 +216,6 @@ class Page
     public  $format         = FORMAT_HTML;
     public  $extra_header_html = '';    # useful for injecting addition javascript load statements
     public  $extra_js = '';
-    public  $extra_onload_js ='';
     public  $use_autocomplete = false;
 
     #--- constructor ---------------------------
@@ -276,9 +275,10 @@ class Page
                 'bg'        =>"people"
             ),
             "search"    =>array(
-                'target'    =>'javascript:document.my_form.go.value=\'search\';document.my_form.submit();',
+                'target'    =>'#',
+                'go'        =>'search',
                 'title'     =>__("<span class=accesskey>S</span>earch:&nbsp;"),
-                'html'      =>'<input class=searchfield accesskey=s '.$old_search_query.' name=search_query onFocus=\'document.my_form.go.value="search";\'>',
+                'html'      =>'<input class=searchfield accesskey=s '.$old_search_query.' name=search_query data-focus-go=search>',
 
                 'tooltip'   =>__("Click Tab for complex search or enter word* or Id and hit return. Use ALT-S as shortcut. Use `Search!` for `Good Luck`")
             )
@@ -491,7 +491,6 @@ class PageHtmlStart extends PageElement {
     public function __toString()
     {
         global $auth;
-        $onload_javascript = $this->page->extra_onload_js;
 
         ### include theme-config ###
         if($theme_config= getThemeFile("theme_config.inc.php")) {
@@ -558,70 +557,18 @@ class PageHtmlStart extends PageElement {
         }
         
 
-        $buffer.='
-        <script type="text/javascript">
-        ';
+        ### js/page.js calls the functions of the other scripts after loading, see there for the attributes ###
+        $buffer.= '<script type="text/javascript" src="js/page.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
+                . '<script type="text/javascript" src="js/contextMenus.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
+                . '<script type="text/javascript" src="js/searchhi.js"></script>';
 
-        if(isset($auth->cur_user)) {
-            $buffer.= "$.ajaxSetup({ beforeSend: function(xhr, settings) {
-                if(!settings.crossDomain) { xhr.setRequestHeader('X-CSRF-Token', '" . getCsrfToken($auth->cur_user->cookie_string) . "'); }
-            }});";
-        }
-        
-        if(confGet('TASKDETAILS_IN_SIDEBOARD')) {
-            $buffer.="var g_enable_sideboard= true;";                    
-        }
-        else {
-            $buffer.="var g_enable_sideboard= false;";                    
-        }
-        
-        ### assemble onLoad function
-        $buffer.='
-        <!--
-            //------ on load -------
-            $(document).ready(function(){
-        ';
-
-        $buffer.= $onload_javascript;
-        if($this->page->use_autocomplete) {
-            $buffer .= 'initAutocompleteFields();';
-        }
-
-        if($this->page->autofocus_field) {
-            $buffer.="
-document.my_form." . $this->page->autofocus_field. ".focus();
-document.my_form." . $this->page->autofocus_field. ".select();";
-        }
-
-        $buffer.='initContextMenus();';
-
-        if($q=get('q')) {
-            $q= asCleanString($q);  
-            if($ar = explode(" ",$q)) {
-                foreach($ar as $q2) {
-                    if($q2) {
-                        $buffer.= "highlightWord(document.getElementsByTagName('body')[0],'$q2'); ";
-                    }
-                }
-            }
-            else {
-                $buffer.= "highlightWord(document.getElementsByTagName('body')[0],'$q'); ";
-            }
-        }
-
-
-        $buffer.= "misc();
-                   listFunctions();
-
-            });
-
-        //-->
-        </script>"
-        ."<script type=\"text/javascript\" src=\"js/contextMenus.js\"></script>"
-        ."<script type=\"text/javascript\" src=\"js/searchhi.js\"></script>"
-        ."<script type=\"text/javascript\">
-            cMenu.menus=new Object();
-        </script>";
+        $page_settings= array(
+            'csrfToken'     => isset($auth->cur_user) ? getCsrfToken($auth->cur_user->cookie_string) : NULL,
+            'sideboard'     => (bool)confGet('TASKDETAILS_IN_SIDEBOARD'),
+            'autocomplete'  => (bool)$this->page->use_autocomplete,
+            'autofocus'     => $this->page->autofocus_field ? $this->page->autofocus_field : NULL,
+            'highlight'     => array_values(array_filter(explode(' ', (string)asCleanString(get('q'))), 'strlen')),
+        );
 
         /**
         * for notes on searchi see: http://www.kryogenix.org/code/browser/searchhi/
@@ -642,7 +589,7 @@ document.my_form." . $this->page->autofocus_field. ".select();";
 
         $buffer.= "
         </head>";
-        $buffer.='<body ';
+        $buffer.='<body data-page="' . asHtml(json_encode($page_settings, JSON_INVALID_UTF8_SUBSTITUTE)) . '" ';
         global $PH;
         if(isset($PH->cur_page_id)) {
             $buffer.= "class=\"$PH->cur_page_id\"";
@@ -885,7 +832,8 @@ class PageHeaderSections extends PageElement {
             $active==""
                 ? $buffer.= "<span id=\"tab_{$tab}\" class=\"section {$bg}\" $tooltip>\n"
                 : $buffer.= "<span id=\"tab_{$tab}\" class=\"section {$active} {$bg}\" $tooltip>\n";
-            $buffer.= "<a href=\"$target\"  $accesskey>";
+            $go= isset($values['go']) ? 'data-go="' . asHtml($values['go']) . '" ' : "";
+            $buffer.= "<a href=\"$target\" $go $accesskey>";
             $buffer.= $values['title'];
             $buffer.= '</a>';
             $buffer.= $html;

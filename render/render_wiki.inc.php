@@ -1263,7 +1263,7 @@ class FormatBlockLink extends FormatBlock
             *
             */
             if( preg_match("/^http\:\/\/youtu\.be\/([A-Za-z0-9_\>\-]*)/", $t, $embed_matches)) {
-                $this->html= "<iframe width=640 height=384 src='http://www.youtube-nocookie.com/embed/{$embed_matches[1]}' frameborder=0 allowfullscreen></iframe>";            
+                $this->html= "<iframe width=640 height=384 src='https://www.youtube-nocookie.com/embed/{$embed_matches[1]}' frameborder=0 allowfullscreen></iframe>";            
             }
             
             /**
@@ -1272,7 +1272,7 @@ class FormatBlockLink extends FormatBlock
             * <iframe src="http://player.vimeo.com/video/53155723?badge=0" width="500" height="281" frameborder="0" webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe> <p><a href="http://vimeo.com/53155723">ShowReel2 (1920 x 1080)</a> from <a href="http://vimeo.com/user14581915">framefield</a> on <a href="http://vimeo.com">Vimeo</a>.</p>
             */
             else if ( preg_match("/^http\:\/\/vimeo.com\/(\d*)/", $t, $embed_matches)) {
-                $this->html="<iframe src='http://player.vimeo.com/video/{$embed_matches[1]}?badge=0' width=640 height=384 frameborder=0 webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe>";
+                $this->html="<iframe src='https://player.vimeo.com/video/{$embed_matches[1]}?badge=0' width=640 height=384 frameborder=0 webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe>";
             }
 
         }

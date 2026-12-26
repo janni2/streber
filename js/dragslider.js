@@ -66,9 +66,9 @@
 		o.root =  o ;
 		o.speed = speed && speed != null ? speed : 10 ;
 
-		o.root.onDragStart	= new Function();
-		o.root.onDragEnd	= new Function();
-		o.root.onDrag		= new Function();
+		o.root.onDragStart	= function() {};
+		o.root.onDragEnd	= function() {};
+		o.root.onDrag		= function() {};
 	},
 
 	start : function(e)

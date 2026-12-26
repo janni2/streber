@@ -382,6 +382,9 @@ function initAutocompleteSearch()
     self.lastRequestQuery = null;
     
     self.ac= new $.Ninja.Autocomplete(self.searchInput, {
+        submit:function() {
+            submitPageForm('search');
+        },
         get:function (q, callback) {
             self.searchQuery = q;
             if(q == self.lastRequestQuery) 

@@ -127,7 +127,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
 
             if($lines < count($changes)) {
                 echo " | ";
-                echo "<a href='javascript:getMoreChanges($project->id, ". ($lines - 1).", " . confGet('MORE_CHANGELINES') . ");' "
+                echo "<a href='#' data-more-changes='[$project->id, ". ($lines - 1).", " . confGet('MORE_CHANGELINES') . "]'"
                 . '>'
                 . __('Show more')
                 . '</a>';

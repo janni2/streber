@@ -196,6 +196,15 @@ $g_config= array(
     'DEFAULT_LOCALE'          =>'USE_TRANSLATION',
 
     /**
+    * sources which are accepted by browsers. Scripts are only executed from files, not inside of the html.
+    * - images from other servers can be included in wiki texts
+    * - set to NULL to disable it
+    */
+    'CONTENT_SECURITY_POLICY' => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data:;"
+                               . " frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none';"
+                               . " base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+
+    /**
     * failed logins within this time, before further ones are refused. Set a number to 0 to disable it.
     * - with a proxy, all people share its address unless the web server is configured to use the original one
     */

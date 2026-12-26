@@ -12,6 +12,7 @@ from html.parser import HTMLParser
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8080').rstrip('/') + '/'
 SKIP = re.compile(r'delete|remove|submit|logout|toggle|restore|revert|undo|SetPubLevel|markAll|flushNotif|Collapse|Expand|showLog', re.I)
 BAD = re.compile(r'fatal error|Uncaught|A fatal error occured|Database exception|(?:WARNING|NOTICE|UNHANDLED ERROR): [^<\n]{5,}', re.I)
+INLINE = re.compile(r'<script(?![^>]*\ssrc=)[^>]*>|<[a-z][^<>]*\son[a-z]+\s*=[^<>]*>|(?:href|src)=["\']?javascript:[^<>]*', re.I)   # blocked by the Content-Security-Policy
 jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 problems = collections.OrderedDict()
@@ -56,6 +57,7 @@ def request(url, data=None, headers=None, label=None):
     times[label] = time.time() - start
     found = ['HTTP %d' % status] if status >= 400 else []
     found += [html.unescape(re.sub(r'<[^>]+>', '', body[m.start():m.start() + 230])).split('\n')[0] for m in BAD.finditer(body)]
+    if '<body' in body: found += ['inline script: ' + m.group()[:120] for m in INLINE.finditer(body)]
     with lock:
         for f in found: problems.setdefault(f, label)
     return final, body

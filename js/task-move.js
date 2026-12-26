@@ -28,5 +28,8 @@ function initMoveTasksUI()
 {
 	$("#target_prj").change( function(e) {
 		getAjaxListProjectFolders( this.value);
-	});
+	}).trigger('change');
 }
+
+$(initMoveTasksUI);
+

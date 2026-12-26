@@ -39,6 +39,8 @@ MySQL data to PostgreSQL yet.
 - Changing requests need a token. A page that changes data has to be a `PageHandleFunc` or `PageHandleSubm`, or set
   `'requires_token' => true` in `pages/_handles.inc.php`.
 - The installer is locked after the installation. Create `ENABLE_INSTALLER` in the settings directory to upgrade.
+- A Content-Security-Policy only allows scripts from files. Instead of inline scripts, add attributes to the html and
+  handle them in `js/page.js`. `CONTENT_SECURITY_POLICY` in `customize.inc.php` replaces the policy.
 - After 10 failed logins for a nickname from the same address, or 50 from one address, further ones are refused for
   15 minutes. Change `LOGIN_LIMIT_...` in `customize.inc.php` to adapt it. Behind a proxy, configure the web server to use
   the original address (e.g. `mod_remoteip`), otherwise all people are counted together.

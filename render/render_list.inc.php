@@ -784,8 +784,7 @@ class BlockFunction_grouping extends BlockFunction
         if(!$this->groupings) {
             return;
         }
-        $name_select= "style_grouping";
-        $buffer = "\n\n\r<select name='style_grouping' onChange=\"javascript:window.location=(document.my_form.{$name_select}.options[document.my_form.{$name_select}.selectedIndex].value);\">";
+        $buffer = "\n\n\r<select name='style_grouping' data-navigate>";
 
         $this->getActiveFromCookie();
 
@@ -1323,7 +1322,6 @@ class ListBlock extends PageBlock
 
         #--- footer extras ----
 
-        $context_menu_def="";
         $context_menu_rows="";
 
         if($this->show_footer && ($this->show_pages || $this->show_functions || $this->show_icons)) {
@@ -1338,7 +1336,7 @@ class ListBlock extends PageBlock
                         $tooltip=$f->tooltip
                             ? "title='" . asHtml($f->tooltip) . "'"
                             : "title='" . asHtml($f->name)    . "'";
-                        echo "<a $tooltip href=\"javascript:document.my_form.go.value='$f->target';document.my_form.submit();\"><img src='". getThemeFile('icons/' . $f->icon . ".gif") . "'></a>";
+                        echo "<a $tooltip href='#' data-go='$f->target'><img src='". getThemeFile('icons/' . $f->icon . ".gif") . "'></a>";
                     }
                     else{
                         echo "&nbsp;";
@@ -1356,7 +1354,7 @@ class ListBlock extends PageBlock
                         $tooltip=$f->tooltip
                             ? "title='" . asHtml($f->tooltip) . "'"
                             : "title='" . asHtml($f->name)    . "'";
-                        echo "<a $tooltip href=\"javascript:document.my_form.go.value='$f->target';document.my_form.submit();\">" . asHtml($f->label) . "</a>";
+                        echo "<a $tooltip href='#' data-go='$f->target'>" . asHtml($f->label) . "</a>";
                     }
                 }
                 echo "</span>";
@@ -1371,7 +1369,7 @@ class ListBlock extends PageBlock
 
                 $buffer.= "<span class=functions>";
                 $buffer.= "";
-                $buffer.= "<select class=menu name='$name_select' size=1 onChange=\"javascript:document.my_form.go.value=document.my_form.$name_select.options[document.my_form.$name_select.selectedIndex].value;document.my_form.submit();\">";
+                $buffer.= "<select class=menu name='$name_select' size=1 data-go-select>";
                 $buffer.= "<option value='home' selected>" . __("do...") . "</option>";
                 foreach($this->functions as $f) {
                     if(!$f->icon) {
@@ -1410,26 +1408,16 @@ class ListBlock extends PageBlock
 
             foreach($this->functions as $f) {
                 if($f->context_menu) {
-                    $context_menu_def.="{type:'submit', name:'$f->name',   go:'$f->target'},\n";
-                    $context_menu_rows.="<tr><td class=menuItem>$f->name</td></tr>\n";
+                    $context_menu_rows.="<tr><td class=menuItem data-menu-go='$f->target'>$f->name</td></tr>\n";
                 }
             }
         }
         #parent::render_blockEnd();
 
         #--- write context-menu-definition -------------
-        if($context_menu_def) {
+        if($context_menu_rows) {
 
-            echo "<script  type='text/javascript'>
-                    cMenu.menus['$this->id']=
-                    {   menuID:'contextMenu_{$this->id}',
-                        items:[
-                        $context_menu_def
-                    ] };</script>";
-
-            echo "\n<div id='contextMenu_{$this->id}' class='contextMenus' onclick='hideContextMenus( )'"
-                ." onmouseup='execMenu(event)' onmouseover='toggleHighlight(event)'"
-                ." onmouseout='toggleHighlight(event)' style='display:none'>"
+            echo "\n<div id='contextMenu_{$this->id}' class='contextMenus' data-table='$this->id' style='display:none'>"
                 ."<table><tbody>"
                 .$context_menu_rows
                 ."</tbody></table>"

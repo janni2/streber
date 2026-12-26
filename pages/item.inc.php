@@ -475,7 +475,7 @@ function itemViewDiff()
 
             echo "<table class=nav><tr>";
             echo "<td class=older>"
-                . "<select onChange='location.href=this.options[this.selectedIndex].value'>"
+                . "<select data-navigate>"
                 . join(array_reverse($options_left))
                 . "</select>"
                 . '<br><b class=doclear></b>'
@@ -484,7 +484,7 @@ function itemViewDiff()
 
 
             echo "<td class=newer>"
-                . "<select onChange='location.href=this.options[this.selectedIndex].value'>"
+                . "<select data-navigate>"
                 . join(array_reverse($options_right))
                 . "</select>"
                 . '<br><b class=doclear></b>'
