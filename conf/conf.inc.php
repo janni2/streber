@@ -459,9 +459,10 @@ if(!confGet('EMAIL_ADMINISTRATOR') && isset($_SERVER["HTTP_HOST"])) {
 * maps directory name => Title in person profile
 */
 $g_themes=array(
-    'clean'         => 'Clean',
+    'modern'        => 'Modern',        # the position is stored for each person
     #'webbplatsen'   => 'webbplatsen',
     'custom'        => 'Custom',
+    'clean'         => 'Clean',
     #'webbplatsen_dark'=> 'webbplatsen_dark',
 #    'default'=>'Default',
 #    'forclients' =>'Client Theme',

@@ -1,0 +1,20 @@
+/* small screens, loaded after styles.css */
+@import url(../clean/mobile.css);
+
+#header #logo                 { padding: 8px 12px 6px; }
+#header #user_functions       { line-height: 36px; }
+div#sections                  { padding: 0 8px; }
+div#sections span.section     { line-height: 34px; margin-top: 2px; }
+div#nav_sub                   { overflow-y: hidden; }
+div#nav_sub span              { flex: none; }
+div#nav_sub span.breadcrumbs a,
+div#nav_sub span.options a    { padding-top: 0; padding-bottom: 0; }
+
+div.page_functions            { flex-wrap: wrap; margin: 0 8px 8px; }
+div.page_functions a, div.page_functions a.last { line-height: 24px; }
+#headline                     { padding: 10px 10px 8px; }
+.button, input[type=submit], input[type=button], button { min-height: 36px; }
+
+.projViewTasks div.page-content { padding-top: 0; }
+.projViewTasks div.shade-pagecontent { height: 0; }
+div.details-container         { border-left: 0; border-top: 1px solid var(--line-strong); }

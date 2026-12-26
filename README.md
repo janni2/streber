@@ -43,6 +43,12 @@ MySQL data to PostgreSQL yet.
   configured accordingly.
 - Set `STREBER_DEBUG=0` in production to hide details of errors.
 
+## Themes
+
+`themes/modern` is the default. It keeps the structure of the original look (`themes/clean`) and only replaces colors,
+type and images; the variables at the top of its `styles.css` are the place to adapt it. Each person can select the theme
+in the profile. `confChange('THEME_DEFAULT', 2)` in `customize.inc.php` shows the original look to visitors and new people.
+
 ## Development
 
 ```

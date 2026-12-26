@@ -81,7 +81,7 @@ function render_measures() {
         $buffer.=
             "<td>$key </td>".
             "<td>$time_ms</td>".
-            '<td><img src="themes/'.getCurTheme().'/img/pixel.gif" style="height:3px;width:'.$width.'; background-color:#f00;"></td>';
+            '<td><img src="'.getThemeFile('img/pixel.gif').'" style="height:3px;width:'.$width.'; background-color:#f00;"></td>';
         $buffer.="</tr>";
     }
     $buffer.='</table>';

@@ -34,5 +34,7 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Replace jQuery 1.x
 - [x] Script error on the login page (autocomplete without search field)
 - [x] Usable on small screens, while keeping the look
+- [x] Modern theme with the same navigation, the old look is still available as theme "Clean"
+- [ ] Dark colors for the modern theme
 - [ ] Dragging tasks on touch screens
 - [ ] Time tracking loads d3 3.x from d3js.org, replace or include it

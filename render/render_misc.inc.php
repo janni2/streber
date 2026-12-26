@@ -74,8 +74,8 @@ function getCurTheme()
 */
 function getThemeFile($filepath)
 {
-    $theme= getCurTheme();
-    $path= "/themes/".getCurTheme()."/".$filepath;
+    $filepath= ltrim($filepath, '/');
+    $path= "themes/".getCurTheme()."/".$filepath;
     if(file_exists($path)) {
         return $path;
     }
