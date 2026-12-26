@@ -656,7 +656,7 @@ $g_lang_table= array(
 'Occasion|form label'         =>'Anledning',  # line 333
 'Public to|form label'        =>'Publik till',  # line 338
 'Select some comments to delete'=>'Välj kommentarer att radera',  # line 449
-'WARNING: Failed to delete %s comments'=>'VARNING: Det gick inte att radera % kommentarer',  # line 468
+'WARNING: Failed to delete %s comments'=>'VARNING: Det gick inte att radera %s kommentarer',  # line 468
 'Moved %s comments to trash'=>'Flyttat %s kommentarer till papperskorg',  # line 471
 'Select some comments to move'=>'Välj kommentarer att flytta',  # line 577
 
@@ -1389,7 +1389,7 @@ $g_lang_table= array(
 'Database exception. Please read <a href="http://streber.pixtur.de/index.php?go=taskView&tsk=1272">next steps on database errors.</a>'=>'Databas undantag. Läs <a href="http://streber.pixtur.de/index.php?go=taskView&tsk=1272">nästa steg vid databas fel.</a>',  # line 38
 
 ### ../db/db_item.inc.php   ###
-'<b>%s</b> isn`t a known format for date.'=>'<b>%</b> är inte ett kännt datumformat.',  # line 237
+'<b>%s</b> isn`t a known format for date.'=>'<b>%s</b> är inte ett kännt datumformat.',  # line 237
 'Unknown'                     =>'Okänt',  # line 1297
 'Item has been modified during your editing by %s (%s minutes ago). Your changes can not be submitted.'=>'Posten har modifierats av %s för %s minuter sedan du började ändra. Dina ändringar kan inte sparas.',  # line 1302
 
@@ -1559,7 +1559,7 @@ $g_lang_table= array(
 'No open tasks for this milestone'=>'Inga pågående uppgifter till denna milstolpe',  # line 500
 
 ### ../render/render_fields.inc.php   ###
-'<b>%s</b> isn`t a known format for date.'=>'<b>%</b> är inte ett kännt datumformat.',  # line 292
+'<b>%s</b> isn`t a known format for date.'=>'<b>%s</b> är inte ett kännt datumformat.',  # line 292
 
 ### ../render/render_form.inc.php   ###
 'Wiki format'                 =>'Wiki format',  # line 310
@@ -1928,7 +1928,7 @@ $g_lang_table= array(
 ### ../render/render_list_column_special.inc.php ###
 'Status|Short status column header'=>'Status', # line 273
 'Item is published to' =>'Posten är publik till', # line 330
-'Publish to %s' =>'Publik till %a', # line 347
+'Publish to %s' =>'Publik till %s', # line 347
 'Select / Deselect' =>'Välj', # line 364
 
 ### ../render/render_misc.inc.php ###
@@ -1952,7 +1952,7 @@ $g_lang_table= array(
 
 ### ../render/render_wiki.inc.php ###
 'from' =>'från', # line 306
-'Wiki-format: <b>%s</b> is not a valid link-type'=>'Wiki-format: <b>$s</b> är inte en giltig länktyp', # line 1011
+'Wiki-format: <b>%s</b> is not a valid link-type'=>'Wiki-format: <b>%s</b> är inte en giltig länktyp', # line 1011
 
 ### ../std/class_auth.inc.php ###
 'Unable to automatically detect client time zone'=>'Det gickinte att automatiskt hitta kundens tidszon', # line 222
@@ -2103,7 +2103,7 @@ $g_lang_table= array(
 'Restore'                     =>'Återställ',  # line 94
 'Select some comments to restore'=>'Välja kommentarer som ska återställas',  # line 537
 'Failed to restore %s comments'=>'Det gick inte att återställa %s kommentarer',  # line 563
-'Restored %s comments'        =>'Återställt % kommentarer',  # line 566
+'Restored %s comments'        =>'Återställt %s kommentarer',  # line 566
 
 ### ../pages/item.inc.php   ###
 'Select some items(s) to change pub level'=>'Välj post(er) för att ändra nivå',  # line 59
@@ -2379,7 +2379,7 @@ $g_lang_table= array(
 'Efforts on team member'      =>'Försök av gruppmedlem',  # line 28
 
 ### ../lists/list_effortstask.inc.php   ###
-'Total effort sum: %s hours'  =>'Försök totalt: % timmar ',  # line 98
+'Total effort sum: %s hours'  =>'Försök totalt: %s timmar ',  # line 98
 
 ### ../lists/list_effortspersoncalculation.inc.php   ###
 'Role|columnheader'           =>'Roll',  # line 101
@@ -2518,7 +2518,7 @@ $g_lang_table= array(
 
 ### ../pages/project_more.inc.php   ###
 'Reanimated person %s as team-member'=>'Återuppliva användare %s som gruppmedlem',  # line 2388
-'Person %s already in project'=>'Användaren % är redan med i projektet',  # line 2392
+'Person %s already in project'=>'Användaren %s är redan med i projektet',  # line 2392
 
 ### ../pages/project_view.inc.php   ###
 'Mark this project as bookmark'=>'Markera projekt som bokmärke',  # line 102

@@ -144,16 +144,6 @@ class ItemPerson extends DbItem
         return NULL;
     }
 
-    function getItemModified(){
-        if($i = DbProjectItem::getById($this->item)){
-            $mod_date = $i->modified;
-            return $mod_date;
-        }
-        else{
-            return NULL;
-        }
-    }
-
     static function getAll($args=NULL){
 
         global $auth;
@@ -268,47 +258,7 @@ class ItemPerson extends DbItem
             return NULL;
         }
     }
-    
-    static function checkChangedItem($args=NULL){
-        global $auth;
-        
-        $prefix = confGet('DB_TABLE_PREFIX');
-        $dbh = new DB_Mysql;
 
-        ## default parameter ##
-        $item             = NULL;
-        $notify_on_change = NULL;
-
-        ### filter params ###
-        if($args) {
-            foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
-                    trigger_error("unknown parameter",E_USER_NOTICE);
-                }
-                else {
-                    $$key = $value;
-                }
-            }
-        }
-        
-        $str_query = "SELECT * FROM {$prefix}itemperson
-                      WHERE item = " . intval($item) . "
-                      AND notify_on_change = " . intval($notify_on_change) . "
-                      AND person != " . $auth->cur_user->id . ";";
-
-        $sth = $dbh->prepare($str_query);
-        $sth->execute("",1);
-        $tmp = $sth->fetchall_assoc();
-        
-        if($tmp){
-            return $tmp;
-        }
-        else{
-            return NULL;
-        }
-        
-        return NULL;
-    }
     
     static function getPeople($item=NULL,$notify_on_change=NULL)
     {

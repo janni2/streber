@@ -951,67 +951,6 @@ class Person extends DbProjectItem {
         return $efforts;
     }
 
-
-    /**
-    * get the task-assignments for a person
-    * - this is a very basic function with validation of visbibility-rights
-    * - used for notification
-    */
-    function getTaskAssignments()
-    {
-        $dbh = new DB_Mysql;
-        $prefix= confGet('DB_TABLE_PREFIX');
-
-        $sth= $dbh->prepare(
-
-        "
-        SELECT  itp.*, tp.* from {$prefix}taskperson tp, {$prefix}item itp
-        WHERE
-                   tp.person = {$this->id}
-               AND tp.id = itp.id
-                       AND itp.state = 1
-        ");
-
-        $sth->execute("",1);
-        $tmp=$sth->fetchall_assoc();
-        $taskpeople=array();
-        require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
-
-        foreach($tmp as $tp) {
-            $taskpeople[]=new TaskPerson($tp);
-        }
-        return $taskpeople;
-
-    }
-    
-    function getTaskAssignment($task_id=NULL)
-    {
-        $dbh = new DB_Mysql;
-        $prefix= confGet('DB_TABLE_PREFIX');
-        $task_id = intval($task_id);
-        $sth= $dbh->prepare(
-
-        "
-        SELECT  itp.*, tp.* from {$prefix}taskperson tp, {$prefix}item itp
-        WHERE tp.person = {$this->id}
-        AND tp.task = {$task_id}
-        AND tp.id = itp.id
-        AND itp.state = 1
-        ");
-
-        $sth->execute("",1);
-        $tmp=$sth->fetch_row();
-        $taskperson=0;
-        require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
-        
-        //foreach($tmp as $tp) {
-        if($tmp){
-            $taskperson=new TaskPerson($tmp[0]);
-        }
-        return $taskperson;
-
-    }
-
     #---------------------------
     # get Companies
     #---------------------------

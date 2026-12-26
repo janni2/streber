@@ -96,7 +96,7 @@ global $PH;
         echo "projects\t";
         foreach( $sorted_people_ids as $person_id) {
             $person= $people[$person_id];
-            echo $person->nickname . "\t";
+            echo asHtml($person->nickname) . "\t";
         
         }
         echo "\n";
@@ -105,7 +105,7 @@ global $PH;
         foreach($projects_with_efforts as $project_id => $project_member_efforts) {
 
             $project= Project::getById( $project_id);
-            echo $project->name;
+            echo asHtml($project->name);
             echo "\t";
 
 

@@ -26,7 +26,7 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Replace `strftime()` / `gmstrftime()`, which are deprecated
 - [ ] Migrate existing MySQL data to PostgreSQL
 - [ ] Test or remove the `mysqli` driver
-- [ ] Port or remove the old SimpleTest suites
+- [x] Port the old SimpleTest suites, see `tests/rights_test.py`
 
 ## User interface
 
@@ -40,7 +40,7 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 
 ## Next
 
-- [ ] Clean up unused files and code
+- [x] Clean up unused files and code
 - [ ] Standard directory structure (e.g. `public/`, `src/`, `templates/`)
 - [ ] Quick start with screenshots
 - [ ] Decide how to develop streber further, based on its original intention

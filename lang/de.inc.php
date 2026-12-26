@@ -1424,7 +1424,7 @@ $g_lang_table= array(
 'adjust your profile|notification'=>'passen Sie bitte Ihr Profil an.',
 'Thanks for your time|notication'=>'Danke für Ihre Zeit,',
 'the management|notication'   =>'Die Verwaltung',
-'No news for <b>%s</b>'       =>'Nichts neues für %',
+'No news for <b>%s</b>'       =>'Nichts neues für %s',
 
 'Planned for'                 =>'Geplant für',
 

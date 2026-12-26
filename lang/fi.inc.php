@@ -892,7 +892,7 @@ $g_lang_table= array(
 'Cannot start before end.'    =>'Ei voi aloittaa ennen lopetusta.',  # line 782
 'Select some efforts to delete'=>'Valitse työtehtäviä poistaaksesi',  # line 814
 'Failed to delete %s efforts' =>'%s työtehtävän poistaminen epäonnistui',  # line 833
-'Moved %s efforts to trash'   =>'% työtehtävää siirrettiin roskakoriin',  # line 836
+'Moved %s efforts to trash'   =>'%s työtehtävää siirrettiin roskakoriin',  # line 836
 
 ### ../pages/error.inc.php   ###
 'Error|top navigation tab'    =>'Virhe',  # line 29
@@ -1292,7 +1292,7 @@ $g_lang_table= array(
 'Edit %s|Page title'          =>'Muokkaa %s',  # line 400
 'New milestone'               =>'Uusi etappi',  # line 407
 'New task'                    =>'Uusi tehtävä',  # line 1286
-'for %s|e.g. new task for something'=>'mille: %',  # line 412
+'for %s|e.g. new task for something'=>'mille: %s',  # line 412
 
 ### ../std/constant_names.inc.php   ###
 'undefined'                   =>'määrittämätön',  # line 153
@@ -1710,7 +1710,7 @@ $g_lang_table= array(
 'Hello %s,|notification'      =>'Hei %s',  # line 134
 'with this automatically created e-mail we want to inform you that|notification'=>'tällä automaattisesti luodulla viestillä haluamme tiedottaa sinua, että',  # line 136
 'since %s'                    =>'sitten %s',  # line 141
-'following happened at %s |notification'=>'& tapahtui',  # line 148
+'following happened at %s |notification'=>'%s tapahtui',  # line 148
 'Your account has been created.|notification'=>'Sinun käyttäjätilisi on luotu.',  # line 158
 'Please set a password to activate it.|notification'=>'Ole hyvä ja anna salasana aktivoidaksesi tilisi.',  # line 160
 'You have been assigned to projects:|notification'=>'Sinut on vastuutettu seuraavaan projektiin:',  # line 175

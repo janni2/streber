@@ -222,22 +222,6 @@ function getOnePassedId($name=false,$wild=false, $abort_on_failure=true,$message
     return $ids[0];
 }
 
-
-
-/**
-* sometimes useful for debugging
-* - note the print of a double % which will trigger a warning for debug out
-*   in unit tests
-*
-*/
-function printFormVars()
-{
-    global $g_request_vars;
-    echo "%" . "%<pre>";
-    print_r($g_request_vars);
-    echo "</pre>";
-}
-
 function debugMessage($message)
 {
     echo "<div class=debugMessage><pre>";
@@ -379,7 +363,7 @@ function parse_mysqli_dump($url, $table_prefix, $sql_obj)
 
                 ### print errors ###
                 if(!$result = $sql_obj->execute($query)) {
-                    trace($sql_obj);
+                    debugMessage($sql_obj->error);
                     return false;
                 }
                 $query = "";
@@ -722,22 +706,6 @@ function clientTimeStrToGMTString($str)
     return getGMTString( strToGMTime($str) - $time_offset  -  confGet('SERVER_TIME_OFFSET'));
 }
 
-
-/**
-* converts a time in seconds from the client's timezone to database GMT-String
-*/
-function clientTimeToGMTString($time)
-{
-    global $auth;
-    $time_offset= 0;
-    if(isset($auth->cur_user)) {
-        $time_offset= $auth->cur_user->time_offset;
-    }
-    return getGMTString( $time - $time_offset -  confGet('SERVER_TIME_OFFSET'));
-}
-
-
-
 /**
 * returns GMT-date formated as Y-m-d H:i:s
 * - if no argument given, Now is used.
@@ -766,31 +734,6 @@ function strToClientTime($str)
     }
     return strToTime($str . " GMT")  + $time_offset +  confGet('SERVER_TIME_OFFSET');
 }
-
-
-/**
-* converts GMT (in seconds) to Client time (in seconds)
-*/
-function GMTToClientTime($time)
-{
-    global $auth;
-    $time_offset= 0;
-    if(isset($auth->cur_user)) {
-        $time_offset= $auth->cur_user->time_offset;
-    }
-    return $time + $time_offset + confGet('SERVER_TIME_OFFSET');
-}
-
-
-
-function getBaseDirectory()
-{
-    $locationOfIndexPhp =  $_SERVER['PHP_SELF'];
-    $baseDirectory = str_replace("index.php", '', $locationOfIndexPhp );
-    return $baseDirectory;
-}
-
-
 
 /**
 * Rollout a tree structure in a list
@@ -883,32 +826,6 @@ function clearCachedTimeFormats()
 
     global $g_userFormatDate;
     $g_userFormatDate = NULL;
-}
-
-/**
-* Map firephp trace function for easy disabling
-*/
-function trace($message, $options= '')
-{
-    if (confGet('USE_FIREPHP')) {
-        global $g_firephp;
-        if (!isset($g_firephp)) {
-            require_once('lib/firephp/FirePHP.class.php');
-            #require_once('lib/firephp/fb.php');
-            $g_firephp = FirePHP::getInstance(true);
-            $options = array('maxObjectDepth' => 1,
-                 'maxArrayDepth' => 1,
-                 'useNativeJsonEncode' => true,
-                 'includeLineNumbers' => true
-                 );
-
-             $g_firephp->setOptions($options);
-        }
-        $g_firephp->trace($message, $options);
-    }
-    else {
-        debugMessage($message);
-    }
 }
 
 ?>

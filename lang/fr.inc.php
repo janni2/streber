@@ -1239,7 +1239,7 @@ $g_lang_table= array(
 'Activation mail has been sent.'=>'Le email d´activation  été envoyé',
 'Select some people to notify'=>'Sélectionner les contacts  notifiés',
 'Failed to mail %s people'=>'Echec de l´envoi de mail aux contacts %s',
-'Sent notification to %s person(s)'=>'Envoi de la notification  % contacts',
+'Sent notification to %s person(s)'=>'Envoi de la notification  %s contacts',
 
 ### ../pages/proj.inc   ###
 'Your tasks'                  =>'Vos tâches',
@@ -1699,7 +1699,7 @@ $g_lang_table= array(
 ' -- '                        =>' -- ',
 'prev change'                 =>'changement précédent',
 'next'                        =>'suivant',
-'Item did not exists at %s'   =>'object %s inéxistant dans %s',
+'Item did not exists at %s'   =>'object inéxistant dans %s',
 'no changes between %s and %s'=>'pas de changement entre le %s et %s',
 'ok'                          =>'ok',
 'For editing all tasks must be of same project.'=>'Pour modifier, toutes les tâches doivent-être du même projet',

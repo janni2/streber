@@ -1948,7 +1948,7 @@ global $g_lang_table;$g_lang_table= array(
 #------------------------------
 # ../render/render_wiki.inc.php
 #------------------------------
-'Read more about %s.'         => 'Узать подробнее о $s.',          #1088
+'Read more about %s.'         => 'Узать подробнее о %s.',          #1088
 'from'                        => 'из',                             #366
 'Image details'               => 'Свойства изображения',           #997
 'Unknown File-Id:'            => 'Неизвестный ID файла',           #1010

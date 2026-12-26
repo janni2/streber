@@ -60,7 +60,7 @@ function testInstallDirectoryExists() {
             $buffer= "<h2>Install-directory still present</h2>"
                   . "<ul>"
                   . "<li>For security reasons it needs to be removed before you can proceed. (<a href='" . confGet('STREBER_WIKI_URL') . "3385'>read more</a>)."
-                  . "<li>You can try <a href='install/remove_install_dir.php'>remove install directory now</a>. If this fails, please use your FTP-client to delete it manually.</ul>";
+                  . "<li>Please delete the directory <b>install</b> on your server.</ul>";
             return $buffer;
         }
     }

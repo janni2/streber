@@ -142,7 +142,7 @@ def main():
     for path in ('.git/config', '.env', '_settings/db_settings.php', '_settings/', '_tmp/errors.log.php', '_files/', 'composer.json',
                  'docker-compose.yml', 'Dockerfile', 'db/db.inc.php', 'std/security.inc.php', 'customize.inc.php', 'tests/smoke.py',
                  'vendor/autoload.php', 'README.md', 'install/create_structure_pgsql_v0.0971.sql', 'install/install.php',
-                 'install/remove_install_dir.php', 'lib/firephp/FirePHP.class.php', 'install/db_backup.php'):
+                 'lib/class_feedcreator.inc.php'):
         smoke.problems.clear(); request(path)
         check('forbidden: ' + path, 'HTTP 403' in smoke.problems)
     for path in ('js/misc.js', 'themes/clean/styles.css'):

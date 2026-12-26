@@ -2021,10 +2021,6 @@ class FormatBlockTable extends FormatBlock
     }
 }
 
-function wikiAsHtml($wikitext) {
-    
-}
-
 function wikifieldAsHtml($item, $field_name=NULL, $args= NULL)
 {
     if(is_null($item) || !is_object($item)) {

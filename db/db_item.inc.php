@@ -283,23 +283,6 @@ abstract class DbItem {
         return $tmp[0]['type'];
     }
 
-
-
-    static function getItemState($id)
-    {
-        $id= intval($id);
-        $prefix= confGet('DB_TABLE_PREFIX');
-        $dbh = new DB_Mysql;
-        $sth= $dbh->prepare("SELECT state FROM {$prefix}item i
-            WHERE
-                  i.id = $id
-            " );
-        $sth->execute("",1);
-        $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['state'];
-    }
-
-
     /**
     *
     */

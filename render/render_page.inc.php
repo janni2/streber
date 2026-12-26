@@ -523,13 +523,6 @@ class PageHtmlStart extends PageElement {
         .'<link rel="SHORTCUT ICON" href="./favicon.ico">'
         ."<title>$title</title>";
 
-        /**
-        * use Starlight syntax highlighting if enabled and client uses Gecko
-        */
-        if(confGet('LINK_STAR_LIGHT') && preg_match("/Gecko/i", getServerVar('HTTP_USER_AGENT'),$matches)) {
-            $buffer.= "<link rel=\"stylesheet\" href=\"themes/starlight/star-light.css\" type=\"text/css\"/>";
-        }
-
         $buffer.= "<link rel=\"stylesheet\" title=\"top\" media=\"screen\" type=\"text/css\" href=\"". getThemeFile("styles.css") . "?v=" . confGet('STREBER_VERSION') ."\">";
         $buffer.= "<!--[if IE]><link rel=\"stylesheet\" title=\"ie\" media=\"screen\" type=\"text/css\" href=\"". getThemeFile("styles_ie.css") . "?v=" . confGet('STREBER_VERSION') ."\"><![endif]-->";
 

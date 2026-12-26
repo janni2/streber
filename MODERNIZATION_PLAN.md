@@ -173,7 +173,7 @@ function get($key) {
 **Goal:** Add tests without changing existing code
 
 #### 8.1 PHPUnit Setup
-- [ ] Replace SimpleTest with PHPUnit
+- [x] Replace SimpleTest with PHPUnit
 - [ ] Create test helpers/fixtures
 - [ ] Add integration tests for critical flows
 

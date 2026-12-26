@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8080').rstrip('/') + '/'
 SKIP = re.compile(r'delete|remove|submit|logout|toggle|restore|revert|undo|SetPubLevel|markAll|flushNotif|Collapse|Expand|showLog', re.I)
+UNESCAPED = re.compile(r'<x>|&amp;lt;x&amp;gt;')      # part of the names, see create_items()
 BAD = re.compile(r'fatal error|Uncaught|A fatal error occured|Database exception|(?:WARNING|NOTICE|UNHANDLED ERROR): [^<\n]{5,}', re.I)
 INLINE = re.compile(r'<script(?![^>]*\ssrc=)[^>]*>|<[a-z][^<>]*\son[a-z]+\s*=[^<>]*>|(?:href|src)=["\']?javascript:[^<>]*', re.I)   # blocked by the Content-Security-Policy
 jar = http.cookiejar.CookieJar()
@@ -51,12 +52,13 @@ def request(url, data=None, headers=None, label=None):
     start = time.time()
     try:
         with opener.open(urllib.request.Request(urllib.parse.quote(urllib.parse.urljoin(BASE, url), safe="%/:=&?~#+!$,;'@()*[]"), data, headers or {}), timeout=60) as r:
-            status, final, body = r.status, r.geturl(), r.read().decode('utf-8', 'replace')
+            status, final, body, kind = r.status, r.geturl(), r.read().decode('utf-8', 'replace'), r.headers.get_content_type()
     except urllib.error.HTTPError as e:
-        status, final, body = e.code, url, e.read().decode('utf-8', 'replace')
+        status, final, body, kind = e.code, url, e.read().decode('utf-8', 'replace'), e.headers.get_content_type()
     times[label] = time.time() - start
     found = ['HTTP %d' % status] if status >= 400 else []
     found += [html.unescape(re.sub(r'<[^>]+>', '', body[m.start():m.start() + 230])).split('\n')[0] for m in BAD.finditer(body)]
+    if kind == 'text/html': found += ['wrong escaping: ' + body[max(0, m.start() - 80):m.end() + 20] for m in UNESCAPED.finditer(body)][:1]
     if '<body' in body: found += ['inline script: ' + m.group()[:120] for m in INLINE.finditer(body)]
     with lock:
         for f in found: problems.setdefault(f, label)
@@ -94,21 +96,21 @@ def first_id(body, *patterns):
 
 def create_items(tag, password):
     text = "Es gibt Ümläute, 'quotes', \"double\" and C:\\path\\new.\n\n== Head ==\n* one\n* two"
-    submit('index.php?go=companyNew', company_name='Firma ' + tag)
-    submit('index.php?go=projNew', project_name='Projekt ' + tag)
+    submit('index.php?go=companyNew', company_name='Firma ' + tag + ' <x>')
+    submit('index.php?go=projNew', project_name='Projekt ' + tag + ' <x>')
     _, body = request('index.php?go=projList')
     pid = first_id(body, r'href=["\'](?:[^"\']*[=/])?(\d+)["\'][^>]*>[^<]*Projekt ' + tag)
-    submit('index.php?go=personNew', person_name="Pat O'Neil " + tag, person_nickname='pat' + tag, person_can_login='1',
+    submit('index.php?go=personNew', person_name="Pat O'Neil " + tag + ' <x>', person_nickname='pat' + tag, person_can_login='1',
            person_office_email='pat@example.test', person_password1=password, person_password2=password, assigned_prj=pid)
-    submit('index.php?go=taskNew&prj=' + pid, task_name='Aufgabe ' + tag, task_description=text)
+    submit('index.php?go=taskNew&prj=' + pid, task_name='Aufgabe ' + tag + ' <x>', task_description=text + ' <x>')
     _, body = request('index.php?go=projViewTasks&prj=' + pid)
     tid = first_id(body, r"data-id='(\d+)'(?:(?!data-id).)*?Aufgabe " + tag)
-    submit('index.php?go=commentNew&parent_task=%s&prj=%s' % (tid, pid), comment_name='Kommentar ' + tag, comment_description=text)
-    submit('index.php?go=effortNew&parent_task=%s&prj=%s' % (tid, pid), effort_name='Aufwand ' + tag)
-    submit('index.php?go=taskEdit&tsk=' + tid, task_description=text + '\n\nchanged')
+    submit('index.php?go=commentNew&parent_task=%s&prj=%s' % (tid, pid), comment_name='Kommentar ' + tag + ' <x>', comment_description=text + ' <x>')
+    submit('index.php?go=effortNew&parent_task=%s&prj=%s' % (tid, pid), effort_name='Aufwand ' + tag + ' <x>')
+    submit('index.php?go=taskEdit&tsk=' + tid, task_description=text + ' <x>\n\nchanged')
     # uploading shows a form to enter the details, which has to be submitted, too
     body = submit('index.php?go=taskView&tsk=' + tid, files=('note.txt', b'hello ' + tag.encode()), go='filesUpload')
-    submit('fileEdit after upload', body=body, file_name='note' + tag)
+    submit('fileEdit after upload', body=body, file_name='note' + tag + ' <x>')
     _, body = request('index.php?go=projViewFiles&prj=' + pid)
     fid = first_id(body, r'href=["\'](?:[^"\']*[=/])?(\d+)["\'][^>]*>[^<]*note' + tag)
     if request('index.php?go=fileDownload&file=' + fid)[1] != 'hello ' + tag: problems['downloaded file differs'] = fid

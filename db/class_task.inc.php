@@ -745,107 +745,6 @@ foreach($filters_str as $fs=>$value) {
         );
     }
 
-
-
-    /**
-    * getHomeTasks($project=false)
-    */
-    public static function getHomeTasks($order_by=" is_folder DESC,  parent_task, prio ASC, project, name")
-    {
-        global $auth;
-        $prefix= confGet('DB_TABLE_PREFIX');
-        $dbh = new DB_Mysql;
-
-        #--- select all visible tasks in home ---
-        switch($auth->cur_user->show_tasks_at_home) {
-        case SHOW_ASSIGNED_ONLY:
-
-            $query_str= "
-            SELECT  i.*, t.* from {$prefix}item i, {$prefix}task t, {$prefix}project p, {$prefix}projectperson upp, {$prefix}taskperson tp, {$prefix}item itp
-            WHERE
-                    upp.person = {$auth->cur_user->id}
-                AND upp.state = 1
-                AND upp.project = p.id   /* all user projectpeople */
-
-                AND p.state = 1
-                AND p.status >=1
-                AND p.status <= ".STATUS_OPEN."
-
-                AND p.id = i.project
-
-                AND i.type = '".ITEM_TASK."'
-                AND t.is_folder = 0
-                AND i.pub_level >= upp.level_view
-                AND i.state = 1
-                AND i.project = p.id
-
-                AND t.id= i.id
-                AND t.status <= ". STATUS_COMPLETED."
-
-                /* filter assigned */
-                AND t.id = tp.task
-                       AND tp.person = {$auth->cur_user->id}
-                       AND tp.id = itp.id
-                               AND itp.state = 1
-                               AND (itp.pub_level >= upp.level_view
-                                    OR
-                                   itp.created_by = {$auth->cur_user->id}
-                               )
-
-
-
-            ". getOrderByString($order_by);
-            break;
-
-
-
-        case SHOW_ALSO_UNASSIGNED:
-            trigger_error("filtering unassigned tasks has not been implemented yet",E_USER_NOTICE);
-        case SHOW_ALL_OPEN:
-
-            $query_str= "SELECT  i.*, t.* from {$prefix}item i, {$prefix}task t, {$prefix}project p, {$prefix}projectperson upp
-            WHERE
-                    upp.person = {$auth->cur_user->id}
-                AND upp.state = 1
-                AND upp.project = p.id   /* all user projectpeople */
-
-                AND p.state = 1
-                AND p.status >=1
-                AND p.status <= ".STATUS_OPEN."
-
-                AND p.id = i.project
-
-                AND i.type = '".ITEM_TASK."'
-                AND t.is_folder = 0
-                AND i.pub_level >= upp.level_view   /* @@@ add created_by support */
-                AND i.state = 1
-                AND i.project = p.id
-
-                AND t.id= i.id
-                AND t.status <= ".STATUS_BLOCKED."
-
-            ". getOrderByString($order_by);
-            break;
-        default:
-            trigger_error("Unknown setting for home task-list",E_USER_NOTICE);
-        }
-
-        $sth= $dbh->prepare($query_str);
-        $sth->execute("",1);
-        $tmp=$sth->fetchall_assoc();
-
-        $tasks=array();
-        foreach($tmp as $t) {
-
-            unset($t['due_sort']);                          # remove temporary sql-variable
-            $task=new Task($t);
-
-            $tasks[]=$task;
-        }
-        return $tasks;
-    }
-
-
     /**
     * return tasks of project
     *
@@ -1543,14 +1442,7 @@ foreach($filters_str as $fs=>$value) {
         }
         return false;        
     }
-    
-    public function isDocumentation() {
-        return $this->isOfCategory(TCATEGORY_DOCU);
-    }
 
-    public function isBug() {
-        return $this->isOfCategory(TCATEGORY_BUG);
-    }
 }
 
 Task::init();

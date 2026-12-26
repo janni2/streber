@@ -214,29 +214,6 @@ class PageHandler extends BaseObject
         $this->hash[$phandle->id]=$phandle;
     }
 
-
-    /**
-    * returns url of the curret page (with all necessary parameters)
-    *
-    * This function only returns valid Links for 'Normal' pages (not for forms, etc)
-    * for all other, it returns NULL
-    *
-    * if flag_exit is set, returns link to valid original page
-    */
-    public function getClientViewUrl($flag_exit=false)
-    {
-        if(get_class($this->cur_page) == 'PageHandle') {
-            if(!isset($this->page_params) || !$params=$this->page_params) {
-                $params=array();
-            }
-            if(!$flag_exit) {
-                $params['show_client_view']=1;
-            }
-
-            return $this->getUrl($this->cur_page->id,$params);
-        }
-    }
-
     /**
     * return valid url to this page, checks rights & parameters
     *

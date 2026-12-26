@@ -22,7 +22,7 @@ $g_lang_table= array(
 '%b %e, %Y|strftime format string'=>'%e %b %Y',
 '%I:%M%P|strftime format string'=>'%H:%M hrs',
 '%a %b %e, %Y %I:%M%P|strftime format string'=>'%a %e %b del %Y a las %H:%M hrs',
-'%s min'                      =>'% minutos',
+'%s min'                      =>'%s minutos',
 '%A, %B %e|strftime format string'=>'',  
 'en_US.utf8,en_US,enu|list of locales'=>'LC_ALL,es-ES.utf8,es_ES,es,sp,spanish,es_ES@euro,esp_ESP,es-ES.iso8859-1,esp-ESP.iso8859-1,es-ES.iso-8859-1,esp-ESP.iso-8859-1,es-iso-8859-1',
 
@@ -1324,7 +1324,7 @@ $g_lang_table= array(
 'FATAL: operation aborted with an fatal error (%s).'=>'FATAL: Operación abortada con error fatal ',
 'Error: insufficient rights'    =>'ERROR: Derechos insuficientes',
 'NOTE: %s|Message when operation aborted'=>'NOTA: %s',
-'ERROR: %s|Message when operation aborted'=>'ERROR: &s',
+'ERROR: %s|Message when operation aborted'=>'ERROR: %s',
 
 
 'No element selected? (could not find id)|Message if a function started without items selected'=>'Ningun Elemento Seleccionado? (no se pudo encontrar id)',
@@ -1705,11 +1705,11 @@ $g_lang_table= array(
 'prev change'                 =>'cambio ant.',
 'next'                        =>'próximo',
 'Item did not exists at %s'   =>'Este item no existe en %s',
-'no changes between %s and %s'=>'no hay cambios entre %s y $s',
+'no changes between %s and %s'=>'no hay cambios entre %s y %s',
 'ok'                          =>'ok',
 'For editing all tasks must be of same project.'=>'Para editar todas las tareas, éstas deben ser del mismo proyecto.',
 'Edit multiple tasks|Page title'=>'Editar múltiples tareas',
-'Edit %s tasks|Page title'    =>'Editar la tarea $s',
+'Edit %s tasks|Page title'    =>'Editar la tarea %s',
 'keep different'              =>'dejar las diferentes',
 'Prio'                        =>'Prio',
 'none'                        =>'ninguna',

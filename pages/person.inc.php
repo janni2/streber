@@ -1548,7 +1548,7 @@ function personEdit($person=NULL)
                     __('Never')                     =>  0,
                 );
                 $p= $person->notification_period;
-                if(!$person->settings & USER_SETTING_NOTIFICATIONS) {
+                if($person->id && !($person->settings & USER_SETTING_NOTIFICATIONS)) {
                     $p= 0;
                 }
                 $tab->add(new Form_Dropdown('person_notification_period',  __("Send notifications","form label"), $a, $p));
@@ -2115,8 +2115,8 @@ function personEditSubmit()
                         $prj_person = new ProjectPerson(array(
                                 'person' => $person->id,
                                 'project' => $p->id,
-                                'name' => $g_user_profile_names[$person->profile],
                                 ));
+                        $prj_person->initWithUserProfile($person->profile);
                         $prj_person->insert();
                     }
                 }

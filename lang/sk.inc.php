@@ -1653,7 +1653,7 @@ $g_lang_table= array(
 
 ### ../lists/list_efforts.inc.php   ###
 'Effort description'          =>'Popis úsilia',
-'%s effort(s) with %s hours'  =>'%s úsilia s % hodinami',
+'%s effort(s) with %s hours'  =>'%s úsilia s %s hodinami',
 'Effort name. More Details as tooltips'=>'Názov úsilia. Viac detailov ako popis nástroja',
 
 ### ../lists/list_files.inc.php   ###

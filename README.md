@@ -75,7 +75,7 @@ STREBER_PASSWORD=... python tests/smoke.py
 `tests/security_test.py` is used the same way and tries known attacks. Both create data, so don't run them against an
 installation that is in use. `tests/install.py` completes the installer of a fresh installation.
 
-The old SimpleTest suites in `tests/` have not been ported.
+`tests/rights_test.py` checks what people with different profiles can see and change.
 
 ## License
 

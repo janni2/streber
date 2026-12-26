@@ -104,9 +104,6 @@ function personRegister($person=NULL)
                 __('Never')                     =>0,
             );
             $p= $person->notification_period;
-            if(!$person->settings & USER_SETTING_NOTIFICATIONS) {
-                $p= 0;
-            }
             $form->add(new Form_Dropdown('person_notification_period',  __("Send notifications","form label"), $a, $p));
             #$form->add(new Form_checkbox("person_html_mail",__('Send mail as html','form label'),$person->settings & USER_SETTING_HTML_MAIL));
         }

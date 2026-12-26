@@ -65,11 +65,6 @@ if(file_exists('customize.inc.php')) {
 
 sendSecurityHeaders();
 
-### start output-buffering? ###
-if(confGet('USE_FIREPHP')) {
-    ob_start();
-}
-
 filterGlobalArrays();
 
 

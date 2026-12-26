@@ -11,9 +11,9 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights test: `tests/rights_test.py`
 - The application is accessed through `index.php`
-- Testing: PHPUnit in `/tests/unit/`. The old SimpleTest suites in `/tests/` do not run with PHP 8
+- Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
 
 ## Architecture
@@ -183,12 +183,10 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 
 ### Testing
 
-**Unit tests** (in `/tests/` directory):
-- Old suites, not ported to PHP 8 yet: SimpleTest framework (in `/tests/simpletest/`)
-- Test files: `test_*.php`
-- Test suites: `testsuite_*.php`
-- Attack tests against a running installation: `tests/security_test.py`
-- Tests use separate database with `test_` prefix
+- `tests/unit/`: PHPUnit, without database
+- `tests/smoke.py`: creates items, visits all pages, reports php errors, wrong escaping of names and inline scripts
+- `tests/rights_test.py`: what people with different profiles can see and change, all languages
+- `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes
 
@@ -212,7 +210,6 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 **Error Handling:**
 - Errors logged to `errors.log` (configurable)
 - Display level controlled via `DISPLAY_ERROR_LIST` and `DISPLAY_ERROR_FULL`
-- Use FirePHP for development debugging (set `USE_FIREPHP` to true)
 
 **Clean URLs (mod_rewrite):**
 - Enable via `confChange('USE_MOD_REWRITE', true)`

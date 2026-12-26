@@ -241,55 +241,13 @@ parameters:
 			path: pages/task_more.inc.php
 
 		-
-			message: '#^Call to static method getEditableById\(\) on an unknown class Version\.$#'
-			identifier: class.notFound
-			count: 3
-			path: pages/version.inc.php
-
-		-
-			message: '#^Call to static method getVisibleById\(\) on an unknown class Version\.$#'
-			identifier: class.notFound
-			count: 1
-			path: pages/version.inc.php
-
-		-
-			message: '#^Instantiated class Version not found\.$#'
-			identifier: class.notFound
-			count: 2
-			path: pages/version.inc.php
-
-		-
 			message: '#^Class Form_CustomHTML referenced with incorrect case\: Form_CustomHtml\.$#'
 			identifier: class.nameCase
 			count: 2
 			path: render/render_fields.inc.php
 
 		-
-			message: '#^Function trigger_warning not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: render/render_list.inc.php
-
-		-
-			message: '#^Instantiated class ListFilter_project not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: render/render_list.inc.php
-
-		-
-			message: '#^Instantiated class ListFilter_status not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: render/render_list.inc.php
-
-		-
 			message: '#^Undefined variable\: \$for_milestone$#'
-			identifier: variable.undefined
-			count: 1
-			path: render/render_list.inc.php
-
-		-
-			message: '#^Undefined variable\: \$id$#'
 			identifier: variable.undefined
 			count: 1
 			path: render/render_list.inc.php

@@ -293,21 +293,6 @@ class Project extends DbProjectItem
         return $taskpeople;
     }
 
-
-    /**
-    * get Efforts sum
-    */
-    function getEffortsSum()
-    {
-        $sum=0.0;
-        if($efforts= $this->getEfforts()) {
-            foreach($efforts as $e) {
-                $sum+= 1.0*strToGMTime($e->time_end)-1.0*strToGMTime($e->time_start);
-            }
-        }
-        return $sum;
-    }
-
     /**
     * get Open Efforts sum
     * sums up open and new efforts (e.I. everything that's not closed, balanced or not billable)
@@ -328,22 +313,6 @@ class Project extends DbProjectItem
         
         return $sum;
     }
-
-
-
-    function getProgressSum()
-    {
-
-        $sum=0;
-        if($tasknum = $this->getNumTasks()) {
-            if($tasksum = $this->getSumTasksProgress()) {
-                    $sum=($tasksum/$tasknum*100)/100;
-            }
-        }
-        return $sum;
-    }
-
-
 
     /**
     * NOTE: actually this function is obselete. better use Task::getAll()
@@ -387,29 +356,6 @@ class Project extends DbProjectItem
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['cnt'];
     }
-
-    /**
-    * get num of open tasks
-    *
-    * @@@ check for user-rights
-    */
-    function getSumTasksProgress()
-    {
-        $prefix= confGet('DB_TABLE_PREFIX');
-        $dbh = new DB_Mysql;
-        $sth= $dbh->prepare("SELECT  SUM(t.completion) AS csum FROM {$prefix}item i, {$prefix}task t
-            WHERE
-                i.project = \"$this->id\"
-            AND i.type=  ". ITEM_TASK . "
-            AND i.state= ".  ITEM_STATE_OK . "
-            AND t.is_folder = 0
-            AND t.id= i.id
-            AND t.status < ". STATUS_CLOSED );
-        $sth->execute("",1);
-        $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['csum'];
-    }
-
 
     /**
     * getComments($project=false)
@@ -651,27 +597,6 @@ class Project extends DbProjectItem
             return isset($this->_visible_team[$person_or_id]);
         }
     }
-
-    /**
-    * wrapper-function for visibility-check
-    *
-    * - @@@ refactory here:
-    *   this function does not make sense, since the
-    *   visibility of a person should be be defined by it's team-member-ship
-    *   but by it's visibility over all projects like it's filtered in the
-    *   personList() view.
-    *    But for a fast visibility-check we need sql-views, which are not
-    *   supported until mySQL v5.x
-    */
-    function getVisiblePersonById($id) {
-        $id = intval($id);
-        $p=Person::getById($id);
-        if($p->id && $this->isPersonVisibleTeamMember($p->id)) {
-            return $p;
-        }
-        return NULL;
-    }
-
 
     /**
     * get projectAssigments (not people but their assigments to the current project)
@@ -1044,43 +969,6 @@ class Project extends DbProjectItem
         $projects = self::queryFromDb($str);
         
         return $projects;
-    }
-    
-    /**
-    * get projects from db
-    */
-    public static function getActive($order_by=NULL)
-    {
-        if($order_by && !is_string($order_by)) {
-            trigger_error("requires string", E_USER_WARNING);
-            return;
-        }
-        return self::getAll(array(
-            'order_by'  => $order_by,
-        ));
-    }
-
-    public static function getClosed($order_by=NULL){
-        if($order_by && !is_string($order_by)) {
-            trigger_error("requires string", E_USER_WARNING);
-            return;
-        }
-        return self::getAll(array(
-            'order_by'  => $order_by,
-            'status_min'=> STATUS_BLOCKED,
-            'status_max'=> STATUS_CLOSED,
-        ));
-    }
-    public static function getTemplates($order_by=NULL){
-        if($order_by && !is_string($order_by)) {
-            trigger_error("requires string", E_USER_WARNING);
-            return;
-        }
-        return self::getAll(array(
-            'order_by'  => $order_by,
-            'status_min'=> STATUS_TEMPLATE,
-            'status_max'=> STATUS_TEMPLATE,
-        ));
     }
 
     /**
@@ -1507,17 +1395,5 @@ class Project extends DbProjectItem
 }
 
 Project::initFields();
-
-
-function cmp_comments($a,$b) {
-    if($a->path < $b->path) {
-        return -1;
-    }
-    else if($a->path > $b->path) {
-        return 1;
-    }
-    return 0;
-}
-
 
 ?>

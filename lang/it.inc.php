@@ -673,7 +673,7 @@ $g_lang_table= array(
 'On task %s|page title add on'=>'Attività: %s',  # line 297
 
 ### ../pages/file.inc.php   ###
-'On project %s|page title add on'=>'Progetto: %S',  # line 392
+'On project %s|page title add on'=>'Progetto: %s',  # line 392
 
 ### ../pages/comment.inc.php   ###
 'Occasion|form label'         =>'Occasione',  # line 333

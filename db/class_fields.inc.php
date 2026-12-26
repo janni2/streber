@@ -46,7 +46,6 @@ class Field
     public      $tooltip    ='';
     public      $invalid;                   # current value marked as invalid (use for rerendering forms with invalid data)
 
-    public      $func_renderToForm;         # function name for rendering the field / automatically defined
     public      $func_parseForm;            # function name for parse entered data / automatically defined
     public      $func_renderListHead;
     public      $func_renderListRow;
@@ -77,7 +76,6 @@ class Field
         #--- try to automatically assign functions for rendering...
         if($this->view_in_forms) {
             foreach(array(
-            '_renderToForm',
             '_parseForm',
             '_getFormElement'
             ) as $fn_append) {
@@ -118,31 +116,6 @@ class Field
         if(!$this->title) {
             $this->title= ucwords(str_replace('_',' ',$this->name));
         }
-    }
-
-    #---------------------------------------------------------------------
-    # converts a string into a valid value for database
-    #---------------------------------------------------------------------
-    public function value2db($value=FALSE)
-    {
-        return $value;
-    }
-
-    #------------------------------------------------------------------------
-    # converts values from db into meaningful string-formats
-    #------------------------------------------------------------------------
-    public function db2value($value=FALSE)
-    {
-        return $value;
-    }
-
-    public function render2form(&$obj)
-    {
-        if(isset($this->func_renderToForm)) {
-            $fn= $this->func_renderToForm;
-            return $fn($this,$obj);
-        }
-        return false;                   # TODO: add warning
     }
 
     public function parseForm(&$obj)

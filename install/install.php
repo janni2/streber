@@ -864,38 +864,3 @@ function writeSettingsFile($filename, $args) {
 
 }
 
-
-/**
-* make sure, errors.log.php is secure by adding a forward-line to beginning of file
-*
-*/
-function checkLogfileIsSecure()
-{
-    $error_flag = false;
-    print_testStart("Check errors.inc.php is secure");
-
-    ### check if errors.log.php is secure
-    if($FO = @fopen(confGet('DIR_TEMP') . "/errors.log.php", "r")) {
-        $first_line= fgets  ( $FO );
-        fclose( $FO );
-
-        if(stristr($first_line, "../index.php") ) {
-            print_testResult(RESULT_GOOD,"Already secure");
-            return $error_flag;
-        }
-    }
-
-    ### try to create
-    if($FO = @fopen(confGet('DIR_TEMP') . "/errors.log.php", "w")) {
-        @fputs($FO,'<? header("Location: ../index.php");exit(); ?>');
-        fclose($FO);
-    }
-    else {
-        print_testResult(RESULT_FAILED,"Failed to create secure version of error.log.php.");
-        $error_flag = true;
-    }
-
-    return $error_flag;
-}
-
-
