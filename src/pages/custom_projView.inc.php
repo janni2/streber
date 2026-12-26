@@ -221,9 +221,7 @@ function ProjView()
 
 
     #--- list team -----------------------------------------------------------
-    /*
-    {
-
+    if($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
         $list= new ListBlock_projectTeam();
         $list->title= __('Team members');
         $list->show_icons=true;
@@ -231,7 +229,6 @@ function ProjView()
         $list->print_automatic($project);
     }
     measure_stop('team');
-    */
 
     echo(new PageContentNextCol);
 

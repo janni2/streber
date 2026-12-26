@@ -4,6 +4,12 @@ Streber is a free, wiki driven project management tool written in PHP. Freelance
 projects and keep track of tasks, issues, bugs, efforts etc. Project-User-Rights can be adjusted, e.g. to provide clients
 a limited view of the current project state. It is available in a couple of languages and adapts to small screens.
 
+![Tasks of a project, grouped by milestones](docs/images/tasks.png)
+
+![Time tracking](docs/images/time-tracking.png)
+
+The **[quick start](docs/quick-start.md)** shows the way from the installation to the first project.
+
 This is a modernized version of [pixtur/streber](https://github.com/pixtur/streber) by Thomas Mann and the Streber
 Development Team (see also [streber-pm.org](http://www.streber-pm.org)). It runs with **PHP 8.3** and **PostgreSQL**.
 
@@ -21,7 +27,7 @@ Open http://localhost:8080 and complete the installer. Host, user and database n
 password is `streber`. To use another port or password, create a `.env` file with `STREBER_PORT` and `DB_PASSWORD`
 before the first start.
 
-`docker compose down` stops streber and keeps the data. Adding `-v` deletes the database and all uploaded files.
+The [quick start](docs/quick-start.md) explains the next steps. `docker compose down` stops streber and keeps the data. Adding `-v` deletes the database and all uploaded files.
 
 ## Databases
 
@@ -59,6 +65,7 @@ MySQL data to PostgreSQL yet.
 | `src/` | PHP code: `pages/`, `lists/`, `blocks/`, `render/`, `db/`, `std/`, `lib/` and `install/` |
 | `config/` | Defaults in `conf.inc.php`, your changes in `customize.inc.php` |
 | `lang/` | Translations |
+| `docs/` | Quick start |
 | `tests/` | Unit tests and tests of a running installation |
 
 To update an installation from the time before these directories, move your `customize.inc.php` to `config/` and your own
@@ -88,6 +95,8 @@ STREBER_PASSWORD=... python tests/smoke.py
 installation that is in use. `tests/install.py` completes the installer of a fresh installation.
 
 `tests/rights_test.py` checks what people with different profiles can see and change.
+
+`tests/demo_data.py` fills an empty installation with the example project of the quick start.
 
 ## License
 

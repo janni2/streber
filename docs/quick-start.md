@@ -1,0 +1,160 @@
+# Quick start
+
+This guide takes you from an empty computer to a project with tasks, booked hours and a client who can look over your
+shoulder. It takes about 15 minutes.
+
+1. [Start streber](#1-start-streber)
+2. [Add yourself and your team](#2-add-yourself-and-your-team)
+3. [Create a project](#3-create-a-project)
+4. [Plan with milestones and tasks](#4-plan-with-milestones-and-tasks)
+5. [Track your time](#5-track-your-time)
+6. [Invite your client](#6-invite-your-client)
+7. [Everyday tips](#7-everyday-tips)
+
+## 1. Start streber
+
+You need [Docker](https://docs.docker.com/get-docker/) and git.
+
+```
+git clone https://github.com/janni2/streber.git
+cd streber
+docker compose up -d --build
+```
+
+Open http://localhost:8080. The installer checks the environment and asks for the settings:
+
+![Settings of the installer](images/installer.png)
+
+- **Password (for Database)** is `streber`, unless you set `DB_PASSWORD` in a `.env` file before the first start.
+- Choose your own **Streber administrator password**.
+- The other values are already correct.
+
+Press **install / upgrade** and log in as `admin`.
+
+> Just looking around? [Fill streber with the example project](#example-project) of this guide.
+
+## 2. Add yourself and your team
+
+The administrator is meant for setting things up. For the daily work, create an account for yourself: **People** >
+**New person**.
+
+![Form for a new person](images/person.png)
+
+The **profile** decides what somebody can do:
+
+| Profile | Can |
+| --- | --- |
+| Project manager | Create projects, plan, manage people and see the efforts of all |
+| Developer, Artist, Tester | Work on the tasks of their projects and book efforts |
+| Client | See what you publish to clients, comment and suggest tasks |
+| Client trusted | Like a client, but also sees what is open to the team |
+
+Choose **Project manager** for yourself, then log out and log in with the new account.
+
+## 3. Create a project
+
+If you work for a client, add their company first: **Companies** > **Company**. Then choose **Projects** and, next to
+*New project from*, **scratch**.
+
+![Form for a new project](images/project-new.png)
+
+The project page shows the description, the current milestone and what has changed since your last visit:
+
+![Overview of a project](images/project.png)
+
+**Team members** on the right lists who takes part. The plus adds people who already have an account. When the
+administrator creates a new person, **Assigne to project** does the same in one step.
+
+## 4. Plan with milestones and tasks
+
+A milestone is a date with a result, like *Beta for friends*. Create it with **Milestones** > **New milestone**. Tasks are
+grouped by milestone, and the list shows how much is left to do:
+
+![List of milestones](images/milestones.png)
+
+The tab **Tasks** is where you will spend most of the time. **Add new** below a milestone creates a task. Select one to read
+and discuss it on the right, double click a text to change it, and drag tasks to sort them or to move them to another
+milestone.
+
+![Tasks of a project](images/tasks.png)
+
+**Edit** opens the form with everything else, such as priority, estimated time and who should do it. Finished tasks get the
+status *done?*. They need approval by the project manager, who sets them to *approved* or *closed*.
+
+Use **New bug** for problems, with fields for the steps to reproduce them, and **New topic** for pages that should last,
+like a style guide or meeting notes.
+
+### Wiki format
+
+Descriptions and comments can be formatted:
+
+| Text | Result |
+| --- | --- |
+| `== Goals ==` | Heading |
+| `* Order online` | List |
+| `*important*` | **Bold** |
+| `#14` | Link to the item with this number |
+
+## 5. Track your time
+
+**Home** > **Time tracking** shows your last two weeks. Drag the blue block to the time you have worked, select project and
+task, and submit:
+
+![Time tracking](images/time-tracking.png)
+
+**Book Effort** on the page of a task does the same as a form.
+
+The project manager finds all hours in the tab **Efforts** of the project. Select efforts to change their status, e.g. to
+*balanced* once they are paid, or use **Export as CSV** for the invoice.
+
+![Efforts of a project](images/efforts.png)
+
+## 6. Invite your client
+
+Create a person with the profile **Client** and assign them to the project. Clients only see what you publish to them,
+everything else stays inside the team. To publish a task, choose **Edit** > **Display** > **Publish to** > *client*. Comments,
+milestones and topics have the same setting.
+
+This is the project of the pictures above, as seen by the client:
+
+![The same project seen by a client](images/client.png)
+
+The bug, the payment task, the internal comment and the booked hours are missing, and there is no hint that Tom is part of
+the team.
+
+- Clients see the person who created the project. To show them other people, select these in **Team members**, choose the
+  pencil and set **Publish to** to *client*. Comments of people they can't see stay hidden, even if they are published.
+- Tasks created by clients are *suggested*. The project manager sees them and can open them for the team.
+- Log in as a test client before you invite the real one, to see what they will see.
+
+## 7. Everyday tips
+
+- **Home** lists what others have changed. New and changed items are marked until you have read them.
+- **Home** > **Your Tasks** collects your tasks of all projects.
+- The search field in the header finds tasks, people, projects and comments.
+- Each person can choose language, theme and time zone with **Edit your Profile**.
+- Streber also works on your phone:
+
+<img src="images/phone.png" width="260" alt="Tasks on a phone">
+
+### Example project
+
+To try everything with the project of this guide, fill a **new and empty** installation. This needs Python 3.9 or newer. The
+first password is the one of your administrator, the second one is new and used for `anna` (project manager), `tom`
+(developer) and `carla` (client):
+
+```
+STREBER_PASSWORD=... DEMO_PASSWORD=... python tests/demo_data.py http://localhost:8080
+```
+
+In PowerShell:
+
+```powershell
+$env:STREBER_PASSWORD='...'; $env:DEMO_PASSWORD='...'; python tests/demo_data.py http://localhost:8080
+```
+
+### Next steps
+
+- To run streber on a server, read [Security](../README.md#security) first.
+- `docker compose down` stops streber and keeps the data, `docker compose up -d` starts it again.
+- Settings are changed in `config/customize.inc.php`.
