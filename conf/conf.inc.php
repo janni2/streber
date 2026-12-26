@@ -14,6 +14,15 @@ require_once("defines.inc.php");
 * assoc. array holding initial configuration variables
 */
 global $g_config;
+
+/**
+* directories which are written by streber
+*
+* Set the environment variable STREBER_DATA_DIR to keep them outside of the document root. It has to contain the
+* directories "settings", "tmp", "files", "image_cache" and "rss" (the installer creates them if it has the permission).
+*/
+$data_dir= getenv('STREBER_DATA_DIR') ? rtrim(getenv('STREBER_DATA_DIR'), '/') . '/' : dirname(__DIR__) . '/_';
+
 $g_config= array(
 
     'STREBER_VERSION'       => '0.0971',
@@ -24,11 +33,11 @@ $g_config= array(
     'PHP_VERSION_REQUIRED'  =>  '8.3.0',
     'INCLUDE_PATH'          => ".",
     'DIR_STREBER'           => "./",
-    'DIR_TEMP'              => "./_tmp/",
-    'DIR_IMAGE_CACHE'       => "./_image_cache",
-    'DIR_RSS'               => "./_rss/",
-    'DIR_FILES'             => "./_files/",
-    'DIR_SETTINGS'          => "./_settings/",
+    'DIR_TEMP'              => $data_dir . "tmp/",
+    'DIR_IMAGE_CACHE'       => $data_dir . "image_cache",
+    'DIR_RSS'               => $data_dir . "rss/",
+    'DIR_FILES'             => $data_dir . "files/",
+    'DIR_SETTINGS'          => $data_dir . "settings/",
     'FILE_DB_SETTINGS'      => "db_settings.php",
     'SITE_SETTINGS'         => "site_settings.php",
 
@@ -179,14 +188,20 @@ $g_config= array(
     'THEME_OVERWRITE'       => NULL,
 
     /**
-    * change this to override the automatic selection of the locale based on the current language
-    * value must be a comma-delimited list of locale names, see function setLang() for details
-    * use value...
-    * - 'C' to disable locales entirely, useful if your system doesn't have proper locale support
-    * - 'de_DE@euro,de_DE,deu_deu,de.utf8,deu,german' - for Germany
-    * - 'USE_TRANSLATION' - to get the translation for the american locale from the current user's language
+    * language for the names of days and months, needs the php extension intl
+    * - 'USE_TRANSLATION' - language of the current user
+    * - 'C' - always english
+    * - 'de_DE' - always this locale
     */
     'DEFAULT_LOCALE'          =>'USE_TRANSLATION',
+
+    /**
+    * failed logins within this time, before further ones are refused. Set a number to 0 to disable it.
+    * - with a proxy, all people share its address unless the web server is configured to use the original one
+    */
+    'LOGIN_LIMIT_MINUTES'     => 15,
+    'LOGIN_LIMIT_PER_NAME'    => 10,        # same nickname from the same address
+    'LOGIN_LIMIT_PER_ADDRESS' => 50,
 
     /**
     * additional message displayed at login-page

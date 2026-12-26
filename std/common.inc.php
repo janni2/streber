@@ -21,6 +21,8 @@
 * - all referred variables are combined into one assoc. array (see index.php)
 * -
 */
+require_once(dirname(__FILE__) . '/date_format.inc.php');
+
 global $g_request_vars;
 $g_request_vars=array();
 
@@ -568,33 +570,7 @@ function setLang($lang) {
     */
     clearCachedTimeFormats();
 
-    $locale = confGet('DEFAULT_LOCALE');
 
-    if($locale != 'C') {
-        // setlocale() is used to set the proper locale for date formatting
-        // As locale identifiers are platform dependent, PHP allows to specify more than one,
-        // they are tried in order until a supported one is found. Most *nix-based platforms
-        // use "xx_XX.encoding", while Windows platforms use three letter forms. The more
-        // locales are listed, the more compatible the code will be.
-        // Please refer to documentation of function setlocale() for details.
-        // TODO: should we set the locale also for LC_CTYPE and/or LC_COLLATE?
-
-        if( $locale == 'USE_TRANSLATION') {
-            $locale = __('en_US.utf8,en_US,enu', 'list of locales');
-        }
-
-        $res = setlocale(LC_TIME, explode(',', $locale));
-
-        # this warning might be annoying, but we need a way to detect that setlocale failed
-        # eventually the list of locales will be long enough to include all supported platforms
-        #
-        # pixtur: changed from warning to log_message that will only be displayed when
-        #
-
-        if($res === FALSE) {
-            log_message("Could not set locale to '$locale'", E_USER_WARNING);
-        }
-    }
 }
 
 

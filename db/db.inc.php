@@ -337,7 +337,7 @@ class _DB_Result {
   }
 }
 
-require_once(dirname(__FILE__)."/../".confGet('DIR_SETTINGS').confGet('FILE_DB_SETTINGS'));
+require_once(confGet('DIR_SETTINGS').confGet('FILE_DB_SETTINGS'));
 
 
 ?>

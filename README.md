@@ -7,8 +7,8 @@ a limited view of the current project state. It is available in a couple of lang
 This is a modernized version of [pixtur/streber](https://github.com/pixtur/streber) by Thomas Mann and the Streber
 Development Team (see also [streber-pm.org](http://www.streber-pm.org)). It runs with **PHP 8.3** and **PostgreSQL**.
 
-> The most serious security problems of the original have been fixed, but there has been no independent review and there
-> is no limit for failed logins yet. Use HTTPS, and don't expose it to the internet without further protection.
+> The most serious security problems of the original have been fixed, but there has been no independent
+> review. Use HTTPS, and don't expose it to the internet without further protection.
 > See [Security](#security).
 
 ## Getting started
@@ -38,7 +38,14 @@ MySQL data to PostgreSQL yet.
 - Login cookies are random, `HttpOnly` and `SameSite=Lax`, and `Secure` with HTTPS. Links in mails expire after a week.
 - Changing requests need a token. A page that changes data has to be a `PageHandleFunc` or `PageHandleSubm`, or set
   `'requires_token' => true` in `pages/_handles.inc.php`.
-- The installer is locked after the installation. Create `_settings/ENABLE_INSTALLER` to upgrade.
+- The installer is locked after the installation. Create `ENABLE_INSTALLER` in the settings directory to upgrade.
+- After 10 failed logins for a nickname from the same address, or 50 from one address, further ones are refused for
+  15 minutes. Change `LOGIN_LIMIT_...` in `customize.inc.php` to adapt it. Behind a proxy, configure the web server to use
+  the original address (e.g. `mod_remoteip`), otherwise all people are counted together.
+- Settings, uploads and temporary files are written to `STREBER_DATA_DIR`. The Docker image uses `/var/lib/streber`.
+  Without this variable they are stored in `_settings`, `_files` etc. inside of the document root and only protected by
+  `.htaccess`. To move them, stop the web server, move `_settings` to `settings` etc. in the new directory and set the
+  variable.
 - `.htaccess` blocks internal files, so Apache needs `mod_rewrite` and `AllowOverride All`. Other web servers have to be
   configured accordingly.
 - Set `STREBER_DEBUG=0` in production to hide details of errors.

@@ -17,6 +17,18 @@
   padding-top:50px;  
 }
 
+/* touch screens, see makeListItemResortable() */
+.sortable li.dragable .drag-handle {
+  float: right;
+  width: 44px;
+  height: 36px;
+  touch-action: none;
+  cursor: move;
+  background: linear-gradient(currentColor, currentColor) center 13px / 18px 2px no-repeat,
+              linear-gradient(currentColor, currentColor) center 21px / 18px 2px no-repeat;
+  opacity: 0.4;
+}
+
 .projViewTasks div#layout {
   padding-right:0;
 }

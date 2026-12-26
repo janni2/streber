@@ -50,12 +50,12 @@ require_once(dirname(__FILE__)."/../conf/conf.inc.php");
 require_once(dirname(__FILE__)."/install_forms.inc.php");
 
 ### everybody could take over an installed streber by running the installer again ###
-$dir_settings= dirname(__FILE__) . '/../' . confGet('DIR_SETTINGS');
+$dir_settings= confGet('DIR_SETTINGS');
 if(file_exists($dir_settings . confGet('FILE_DB_SETTINGS')) && !file_exists($dir_settings . 'ENABLE_INSTALLER')) {
     http_response_code(403);
     print_InstallationHTMLOpen();
     echo "<h1>Streber is already installed</h1>"
-       . "<p>To upgrade or install it again, create an empty file named <b>" . confGet('DIR_SETTINGS') . "ENABLE_INSTALLER</b>"
+       . "<p>To upgrade or install it again, create an empty file named <b>ENABLE_INSTALLER</b> in the directory of the settings"
        . " and remove it afterwards.</p>";
     print_InstallationHTMLClose();
     exit();
@@ -132,12 +132,12 @@ function step_01_checkEvironment() {
         confGet('DIR_RSS'),    
     ) as $dir) {
         print_testStart("check write-permissions for settings directory '<b>$dir</b>'?");
-        if(!is_writeable('../'. $dir)) {
-            if(!is_dir('../'. $dir)){
-                @mkdir('../'. $dir);
+        if(!is_writeable($dir)) {
+            if(!is_dir($dir)){
+                @mkdir($dir);
             }
-            @chmod('../'. $dir, 0777);
-            if(!is_writeable('../'. $dir)){
+            @chmod($dir, 0777);
+            if(!is_writeable($dir)){
                 print_testResult(RESULT_FAILED,"Please grant write-permissions for this directory.");
               $flag_errors= true;
             }else{
@@ -153,7 +153,7 @@ function step_01_checkEvironment() {
     ### check db-setting exists ###
     {
         print_testStart("check previous db-settings in'<b>". confGet('DIR_SETTINGS') ."</b>'...");
-        $filepath_db_settings= '../'. confGet('DIR_SETTINGS'). confGet('FILE_DB_SETTINGS');
+        $filepath_db_settings= confGet('DIR_SETTINGS'). confGet('FILE_DB_SETTINGS');
 
         if(file_exists($filepath_db_settings)) {
             print_testResult(RESULT_GOOD,"Good: Upgrading...");
@@ -161,11 +161,11 @@ function step_01_checkEvironment() {
 
         }
         ### check if old style .inc setting exists...
-        else if(file_exists('../'. confGet('DIR_SETTINGS'). "db_settings.inc.php")) {
-            require_once('../'. confGet('DIR_SETTINGS'). "db_settings.inc.php");
+        else if(file_exists(confGet('DIR_SETTINGS'). "db_settings.inc.php")) {
+            require_once(confGet('DIR_SETTINGS'). "db_settings.inc.php");
             print_testResult(RESULT_PROBLEM,"'db_settings.inc.php' found. This extension has been depreciated. Trying to rename to ".confGet('DIR_SETTINGS'));
-            if(!rename('../'. confGet('DIR_SETTINGS'). "db_settings.inc.php",
-                   '../'. confGet('DIR_SETTINGS'). confGet('FILE_DB_SETTINGS'))
+            if(!rename(confGet('DIR_SETTINGS'). "db_settings.inc.php",
+                   confGet('DIR_SETTINGS'). confGet('FILE_DB_SETTINGS'))
             ) {
                 print_testResult(RESULT_PROBLEM,"Renaming failed. Please remove manually.");
             }
@@ -409,7 +409,7 @@ function step_02_proceed()
                 }
                 else 
                 {
-                    $filename= '../'. confGet('DIR_SETTINGS').  confGet('FILE_DB_SETTINGS');
+                    $filename= confGet('DIR_SETTINGS').  confGet('FILE_DB_SETTINGS');
                     print_testStart("writing configuration file '$filename'...");
                     $write_ok = writeSettingsFile($filename, array(
                         'DB_TYPE'       => $f_db_type,
@@ -573,9 +573,9 @@ function step_02_proceed()
 
 
         ### settings-directory already exists? ###
-        if(!file_exists('../'. confGet('DIR_SETTINGS'))) {
+        if(!file_exists(confGet('DIR_SETTINGS'))) {
             print_testStart("try to create ".confGet('DIR_SETTINGS')."...");
-            if(!mkdir('../'. confGet('DIR_SETTINGS'))) {
+            if(!mkdir(confGet('DIR_SETTINGS'))) {
                 print_testResult(RESULT_FAILED,"could not create directory. This could be a file permission problem...");
             }
             else {
@@ -591,7 +591,7 @@ function step_02_proceed()
         	
         	/* Write general site settings */
         	
-        	$filename = "../" . confGet("DIR_SETTINGS") . confGet("SITE_SETTINGS");
+        	$filename = confGet("DIR_SETTINGS") . confGet("SITE_SETTINGS");
         	print_testStart("writing configuration file '" . $filename . "'...");
         	$settings = array(
         		"APP_NAME"	          => $g_form_fields["site_name"]["value"],
@@ -614,7 +614,7 @@ function step_02_proceed()
         
         	/* Write database settings */
         	
-            $filename='../'. confGet('DIR_SETTINGS').  confGet('FILE_DB_SETTINGS');
+            $filename=confGet('DIR_SETTINGS').  confGet('FILE_DB_SETTINGS');
             print_testStart("writing configuration file '$filename'...");
             $settings= array(
                 'DB_TYPE'       => $f_db_type,
@@ -638,9 +638,9 @@ function step_02_proceed()
         }
 
         ### tmp-directory already exists? ###
-        if(!file_exists('../'. confGet('DIR_TEMP'))) {
+        if(!file_exists(confGet('DIR_TEMP'))) {
             print_testStart("try to create directory of tempory files ".confGet('DIR_TEMP')."...");
-            if(!mkdir('../'. confGet('DIR_TEMP'))) {
+            if(!mkdir(confGet('DIR_TEMP'))) {
                 print_testResult(RESULT_FAILED,"could not create directory. This could be a file permission problem...");
             }
             else {
@@ -768,7 +768,7 @@ function upgrade($args=NULL)
     
     ### rewrite setting-file ###
     {
-    	$filename = "../" . confGet("DIR_SETTINGS") . confGet("SITE_SETTINGS");
+    	$filename = confGet("DIR_SETTINGS") . confGet("SITE_SETTINGS");
     	print_testStart("writing configuration file '" . $filename . "'...");
     	$write_ok= writeSettingsFile($filename, $settings = array(
     		"APP_NAME"	          => $g_form_fields["site_name"]["value"],
@@ -790,7 +790,7 @@ function upgrade($args=NULL)
             print_testResult(RESULT_GOOD);
         }
     	
-        $filename='../'. confGet('DIR_SETTINGS').  confGet('FILE_DB_SETTINGS');
+        $filename=confGet('DIR_SETTINGS').  confGet('FILE_DB_SETTINGS');
         print_testStart("writing configuration file '$filename'...");
         $write_ok= writeSettingsFile($filename, array(
             'DB_TYPE'       => $db_type,
@@ -875,7 +875,7 @@ function checkLogfileIsSecure()
     print_testStart("Check errors.inc.php is secure");
 
     ### check if errors.log.php is secure
-    if($FO = @fopen("../" . confGet('DIR_TEMP') . "/errors.log.php", "r")) {
+    if($FO = @fopen(confGet('DIR_TEMP') . "/errors.log.php", "r")) {
         $first_line= fgets  ( $FO );
         fclose( $FO );
 
@@ -886,7 +886,7 @@ function checkLogfileIsSecure()
     }
 
     ### try to create
-    if($FO = @fopen("../" . confGet('DIR_TEMP') . "/errors.log.php", "w")) {
+    if($FO = @fopen(confGet('DIR_TEMP') . "/errors.log.php", "w")) {
         @fputs($FO,'<? header("Location: ../index.php");exit(); ?>');
         fclose($FO);
     }

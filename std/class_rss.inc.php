@@ -147,7 +147,7 @@ class RSS
         * save the rss 2.0 feed to rss/rss_$project->id.xml ...
         * false stands for not showing the resulting feed file -> create in background
         */
-        $rss->saveFeed("RSS2.0", "_rss/proj_$project->id.xml", false);
+        $rss->saveFeed("RSS2.0", confGet('DIR_RSS') . "proj_$project->id.xml", false);
     }
 }
 

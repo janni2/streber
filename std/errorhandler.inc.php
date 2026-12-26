@@ -166,7 +166,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
     }
 
     ### Log to a user-defined filename
-    error_log($error_buffer, 3, dirname(__FILE__)."/../_tmp/errors.log.php");
+    error_log($error_buffer, 3, getLogFilePath());
 
     ### html output ###
     if(function_exists('confGet') && confGet('DISPLAY_ERROR_LIST')=='LIST') {
@@ -206,6 +206,15 @@ set_error_handler("customHandler");
 
 
 /**
+* errors might occur before the configuration has been loaded
+*/
+function getLogFilePath()
+{
+    return (function_exists('confGet') ? confGet('DIR_TEMP') : dirname(__DIR__) . '/_tmp/') . 'errors.log.php';
+}
+
+
+/**
 * add additional message to log-file
 */
 function log_message($message, $level= false, $traceback= false)
@@ -218,7 +227,7 @@ function log_message($message, $level= false, $traceback= false)
         $message = preg_replace("/\n/", $prepend, $message);
 
 
-        if(!error_log($message, 3, dirname(__FILE__)."/../_tmp/errors.log.php")) {
+        if(!error_log($message, 3, getLogFilePath())) {
             trigger_error("log message failed",E_USER_NOTICE);
         }
     }

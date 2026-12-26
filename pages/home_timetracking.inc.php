@@ -43,7 +43,6 @@ function homeTimetracking()
         $page= new Page(array('use_jscalendar'=>true));
         $page->cur_tab='home';
         $page->title=__("Time tracking");
-        $page->use_d3js = true;
 
         $page->extra_header_html .= '<script type="text/javascript" src="js/timetracking.js'  . "?v=" . confGet('STREBER_VERSION'). '"></script>';
         $page->extra_header_html .= '<script type="text/javascript" src="js/jquery.rating.js'  . "?v=" . confGet('STREBER_VERSION'). '"></script>';

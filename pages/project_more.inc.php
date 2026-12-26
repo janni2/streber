@@ -2458,12 +2458,8 @@ function projViewAsRSS()
     }
 
 
-    ### used cached? ###
-    $filepath = "_rss/proj_$project->id.xml";
-    if(file_exists($filepath) || getGMTString(filemtime($filepath)) ."<". $project->modified) {
-        RSS::updateRSS($project);
-    }
-    readfile_chunked($filepath);
+    RSS::updateRSS($project);
+    readfile_chunked(confGet('DIR_RSS') . "proj_$project->id.xml");
 
     exit();
 }

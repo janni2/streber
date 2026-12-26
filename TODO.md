@@ -15,16 +15,15 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] CSRF tokens for all forms and for links which change data
 - [x] Lock the installer once streber is installed
 - [x] Review all queries which are built from request variables
-- [ ] Move `_settings`, `_tmp` and `_files` out of the document root
+- [x] Move `_settings`, `_tmp` and `_files` out of the document root (`STREBER_DATA_DIR`)
 - [x] Do not log function arguments, they might contain passwords
-
-- [ ] Limit failed logins
+- [x] Limit failed logins
 - [ ] Content-Security-Policy, needs scripts without inline code
 
 ## Code
 
 - [ ] Work off `phpstan-baseline.neon`
-- [ ] Replace `strftime()` / `gmstrftime()`, which are deprecated
+- [x] Replace `strftime()` / `gmstrftime()`, which are deprecated
 - [ ] Migrate existing MySQL data to PostgreSQL
 - [ ] Test or remove the `mysqli` driver
 - [ ] Port or remove the old SimpleTest suites
@@ -35,6 +34,6 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Script error on the login page (autocomplete without search field)
 - [x] Usable on small screens, while keeping the look
 - [x] Modern theme with the same navigation, the old look is still available as theme "Clean"
-- [ ] Dark colors for the modern theme
-- [ ] Dragging tasks on touch screens
-- [ ] Time tracking loads d3 3.x from d3js.org, replace or include it
+- [x] Dark colors for the modern theme, selected by the system
+- [x] Dragging tasks on touch screens
+- [x] Time tracking without d3 from d3js.org

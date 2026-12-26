@@ -5,11 +5,11 @@ services:
       - "127.0.0.1:${STREBER_PORT:-8080}:80"
     volumes:
       - .:/var/www/html
-      - settings_data:/var/www/html/_settings
-      - tmp_data:/var/www/html/_tmp
-      - files_data:/var/www/html/_files
-      - image_cache_data:/var/www/html/_image_cache
-      - rss_data:/var/www/html/_rss
+      - settings_data:/var/lib/streber/settings
+      - tmp_data:/var/lib/streber/tmp
+      - files_data:/var/lib/streber/files
+      - image_cache_data:/var/lib/streber/image_cache
+      - rss_data:/var/lib/streber/rss
     environment:
       # defaults offered by the installer form
       DB_TYPE: pgsql

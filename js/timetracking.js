@@ -58,58 +58,48 @@ function TimeTrackingTable() {
         }
         data.push(tempBlock);
 
-        var selection= d3.select("div.d3")
-                .selectAll("a")
-                .data(data);
+        // keep the elements, otherwise their animation would start again each second
+        var $container= $("div.d3");
+        var $blocks= $container.children("a");
+        $blocks.slice(data.length).remove();
 
-        selection
-            .enter()
-                .append('a');
+        $.each(data, function(i, d) {
+            var $block= i < $blocks.length ? $blocks.eq(i) : $("<a>").appendTo($container);
+            var day= ttt.daysSinceToday(d.start);
 
-        selection
-            .data(data)
-            .attr("class", function(d) {
-                return "timeblock" + ((d.id == 0) ? " new":'' );
-            })
-            .style("background-color", function(d,i) { 
-                return d.color; 
-            } )
-            .style("left", function(d,i) { 
-                return (ttt.xFromTime(d.start) - 1) + "px"; 
-            } )
-            .style("top", function(d,i) { 
-                var d = ttt.daysSinceToday(d.start);
-                return  (ttt.height + (d-1) * ttt.DAY_HEIGHT - ttt.TIMELINE_HEIGHT + 2 ) + "px";
-             } )
-            .style("width", function(d,i) { 
-                return Math.floor(ttt.xFromTime(d.start + d.duration) - ttt.xFromTime(d.start)) + "px";
-            } )
-            .style("height", function(d,i) { 
-                //return (ttt.DAY_HEIGHT  * d.productivity / 5) + "px";
-                return (ttt.DAY_HEIGHT - 5) + "px";
-            } )
-            .attr('href', function(d,i) {
-                return d.id;
-            })
-            .attr('title', function(d,i) {
-                return d.tooltip;
-            })
-            .text( function(d,i) {
-                return (d.title);
-            })
-            ;
+            $block
+                .attr("class", "timeblock" + ((d.id == 0) ? " new" : ""))
+                .attr("href", d.id)
+                .attr("title", d.tooltip || null)
+                .css({
+                    backgroundColor: d.color || "",
+                    left:   (ttt.xFromTime(d.start) - 1) + "px",
+                    top:    (ttt.height + (day-1) * ttt.DAY_HEIGHT - ttt.TIMELINE_HEIGHT + 2) + "px",
+                    width:  Math.floor(ttt.xFromTime(d.start + d.duration) - ttt.xFromTime(d.start)) + "px",
+                    height: (ttt.DAY_HEIGHT - 5) + "px"
+                })
+                .text(d.title);
+        });
+    }
 
-        selection
-            .exit()
-                .remove();
+    function appendSvg(parent, name, attributes, text)
+    {
+        var elem= document.createElementNS("http://www.w3.org/2000/svg", name);
+        for(var key in attributes) {
+            elem.setAttribute(key, attributes[key]);
+        }
+        if(text !== undefined) {
+            elem.textContent= text;
+        }
+        parent.appendChild(elem);
+        return elem;
     }
 
     this.createGrid = function() {
         $('div.timetable svg').remove();
 
-        var svgTable= d3.select("div.timetable")
-                    .style('height', (this.NUM_DAYS_SHOWN * this.DAY_HEIGHT + this.TIMELINE_HEIGHT) + "px")
-                    .append("svg");
+        var $table= $("div.timetable").css('height', (this.NUM_DAYS_SHOWN * this.DAY_HEIGHT + this.TIMELINE_HEIGHT) + "px");
+        var svgTable= appendSvg($table[0], 'svg', {});
 
         ttt.width= $("body").width();
         ttt.height= ttt.NUM_DAYS_SHOWN * ttt.DAY_HEIGHT + ttt.TIMELINE_HEIGHT;
@@ -121,41 +111,18 @@ function TimeTrackingTable() {
             var isWeekend = (day == 6) || (day == 0);                 
 
             var y = Math.floor(i * ttt.DAY_HEIGHT);
-            svgTable
-                .append('rect')
-                .attr('x', 0)
-                .attr('width', '100%')
-                .attr('height', 1)
-                .attr('y', y)
-                ;
+            appendSvg(svgTable, 'rect', {x: 0, y: y, width: '100%', height: 1});
 
             if( i >= ttt.NUM_DAYS_SHOWN) 
                 continue;
 
-    
-            svgTable
-                .append('text')
-                .attr('y', y + ttt.DAY_HEIGHT - 5)
-                .attr('x', 5)
-                .style('fill', isWeekend ? "#D13A4C" : "rgba(0,0,0,0.3)")
-                .text( function(d) {
-                    var f = d3.time.format("%b %d – %a");
-                    return f(dateOfRow);
-                })
+            var label= dateOfRow.toLocaleDateString('en', {month: 'short', day: '2-digit'})
+                        + " – " + dateOfRow.toLocaleDateString('en', {weekday: 'short'});
+            appendSvg(svgTable, 'text', {x: 5, y: y + ttt.DAY_HEIGHT - 5, 'class': isWeekend ? 'weekend' : 'day'}, label);
 
-    
             if(isWeekend) {
-                svgTable
-                    .append('rect')
-                    .attr('x', 0)
-                    .attr('width', '100%')
-                    .attr('height', ttt.DAY_HEIGHT+1)
-                    .attr('y', y)
-                    .style('fill', "rgba(0,0,0,0.05)")
-                    ;
-
+                appendSvg(svgTable, 'rect', {x: 0, y: y, width: '100%', height: ttt.DAY_HEIGHT+1, 'class': 'weekend'});
             }
-            
         }
 
         // Vertical Lines (hours)
@@ -163,22 +130,8 @@ function TimeTrackingTable() {
         for(var i=0; i <= hours; ++i) {
             var x=  Math.floor( ttt.xFromTime( (i + ttt.FIRST_HOUR) * 60*60 ));
 
-            svgTable
-                .append('rect')
-                .attr('x', x)
-                .attr('y', 0)
-                .attr('width', 1)
-                .attr('height', ttt.height- ttt.DAY_HEIGHT)
-                ;
-
-            svgTable
-                .append('text')
-                .text(i + ttt.FIRST_HOUR)
-                .attr('text-anchor', 'middle')
-                .attr('x',x)
-                .attr('y', ttt.height- 3)
-                ;
-
+            appendSvg(svgTable, 'rect', {x: x, y: 0, width: 1, height: ttt.height - ttt.DAY_HEIGHT});
+            appendSvg(svgTable, 'text', {x: x, y: ttt.height - 3, 'text-anchor': 'middle'}, i + ttt.FIRST_HOUR);
         }
     }
 

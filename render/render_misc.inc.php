@@ -835,8 +835,7 @@ function renderBacktrace($arr)
 
 /**
 * wrapper functions for formatted time output
-* cache strings to avoid too many access to the language tables and
-* to attempt to fix portability problems with strftime
+* cache strings to avoid too many access to the language tables
 */
 function getUserFormatDate()
 {
@@ -844,11 +843,6 @@ function getUserFormatDate()
     if(!$g_userFormatDate)
     {
         $g_userFormatDate = __('%b %e, %Y', 'strftime format string');
-
-        // fix %e formatter if not supported (e.g. on Windows)
-        if(strftime("%e", mktime(12, 0, 0, 1, 1)) != '1') {
-            $g_userFormatDate = str_replace("%e", "%d", $g_userFormatDate);
-        }
     }
     return $g_userFormatDate;
 }
@@ -873,11 +867,6 @@ function getUserFormatTimestamp()
     {
         //$g_userFormatTimestamp = __('%a %b %e, %Y %I:%M%P', 'strftime format string');
         $g_userFormatTimestamp = __('%a %b %e, %Y %H:%M', 'strftime format string');
-
-        # Fix %e formatter if not supported (e.g. on Windows)
-        if(strftime("%e", mktime(12, 0, 0, 1, 1)) != '1') {
-            $g_userFormatTimestamp = str_replace("%e", "%d", $g_userFormatTimestamp);
-        }
     }
     return $g_userFormatTimestamp;
 }
@@ -901,10 +890,10 @@ function renderTimestamp($t)
 
     ### omit time with exactly midnight
     if(gmdate("H:i:s",$t)=="00:00:00") {
-        $str= gmstrftime(getUserFormatDate(), $t);
+        $str= formatGmtTime(getUserFormatDate(), $t, getDateLocale());
     }
     else {
-        $str= gmstrftime(getUserFormatTimestamp(), $t);
+        $str= formatGmtTime(getUserFormatTimestamp(), $t, getDateLocale());
     }
     return $str;
 }
@@ -943,7 +932,7 @@ function renderTime($t)
     if(is_string($t)) {
         $t= strToClientTime($t);
     }
-    return gmstrftime(getUserFormatTime(), $t);
+    return formatGmtTime(getUserFormatTime(), $t, getDateLocale());
 }
 
 
@@ -1010,7 +999,7 @@ function renderDate($t, $smartnames= true) {
         #}
     }
     else {        
-        $str= gmstrftime(getUserFormatDate(), $t);
+        $str= formatGmtTime(getUserFormatDate(), $t, getDateLocale());
     }
     return $str;
 
@@ -1042,7 +1031,7 @@ function renderDateHtml($t)
     ### tooltip ? ###
     $str_tooltip='';
     if(gmdate('H:i:s',$t) != '00:00:00') {
-        $str_tooltip= gmstrftime(getUserFormatTimestamp(), $t);
+        $str_tooltip= formatGmtTime(getUserFormatTimestamp(), $t, getDateLocale());
     }
 
     if($str_tooltip){
@@ -1224,7 +1213,7 @@ function renderTitleDate($t)
     if($g_lang == 'en')
         $str = date('l, F jS', $t);
     else
-        $str = strftime(__('%A, %B %e', 'strftime format string'), $t);
+        $str = formatGmtTime(__('%A, %B %e', 'strftime format string'), $t + intval(date('Z', $t)), getDateLocale());
     return $str;
 }
 

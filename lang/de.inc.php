@@ -992,6 +992,7 @@ $g_lang_table= array(
 'Name|label in login form'    =>'Name',
 'Password|label in login form'=>'Passwort',
 'invalid login|message when login failed'=>'Anmeldung fehlgeschlagen',
+'Too many failed logins. Please try again in %s minutes.'=>'Zu viele fehlgeschlagene Anmeldungen. Bitte in %s Minuten erneut versuchen.',
 'License|page title'          =>'Lizenz',
 
 'only required if user can login (e.g. pixtur)'=>'Pflichtfeld, wenn sich Anwender anmelden kann.',

@@ -160,7 +160,9 @@ function loginFormSubmit()
         }
         else{
             log_message("invalid login. Show loginForm again", LOG_MESSAGE_DEBUG);
-            $PH->messages[]=__('invalid login','message when login failed');
+            $PH->messages[]= $auth->is_login_blocked
+                ? sprintf(__('Too many failed logins. Please try again in %s minutes.'), confGet('LOGIN_LIMIT_MINUTES'))
+                : __('invalid login','message when login failed');
             $PH->show('loginForm');
         }
     }
@@ -206,7 +208,9 @@ function loginFormSubmit()
         }
         else {
             log_message("invalid login. Show loginForm again", LOG_MESSAGE_DEBUG);
-            $PH->messages[]=__('invalid login','message when login failed');
+            $PH->messages[]= $auth->is_login_blocked
+                ? sprintf(__('Too many failed logins. Please try again in %s minutes.'), confGet('LOGIN_LIMIT_MINUTES'))
+                : __('invalid login','message when login failed');
             $PH->show('loginForm');
         }
     }

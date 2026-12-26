@@ -17,6 +17,7 @@ class Auth
 {
 
     public $cur_user=NULL;  # NOTE: this object must not be used for data-manipulation
+    public $is_login_blocked= false;    # set by tryLogin...() after too many failures
 
     /**
     * constructor
@@ -171,6 +172,37 @@ class Auth
 	
 	public function tryLoginUserByLdap($name, $password)
 	{
+		return $this->limitLogin($name, function() use ($name, $password) {
+			return $this->checkLoginByLdap($name, $password);
+		});
+	}
+
+
+    /**
+    * refuse to check passwords after too many failures
+    */
+    private function limitLogin($name, $check_login)
+    {
+        require_once(confGet('DIR_STREBER') . 'std/login_limit.inc.php');
+        $limit= new LoginLimit(confGet('DIR_TEMP'), confGet('LOGIN_LIMIT_MINUTES') * 60, confGet('LOGIN_LIMIT_PER_NAME'), confGet('LOGIN_LIMIT_PER_ADDRESS'));
+        $address= getServerVar('REMOTE_ADDR', true);
+
+        if($this->is_login_blocked= $limit->isBlocked($name, $address)) {
+            log_message("login refused after too many failures, person '$name' from $address", LOG_MESSAGE_LOGIN_FAILURE);
+            return false;
+        }
+        if($user= $check_login()) {
+            $limit->clear($name, $address);
+        }
+        else {
+            $limit->addFailure($name, $address);
+        }
+        return $user;
+    }
+
+
+	private function checkLoginByLdap($name, $password)
+	{
 		$user = Person::getByNickname($name);
 		
 		if($user->state != ITEM_STATE_OK) {
@@ -294,6 +326,14 @@ class Auth
     * @return       false if login wasn't successfull
     */
     public function tryLoginUser($name,$password)
+    {
+        return $this->limitLogin($name, function() use ($name, $password) {
+            return $this->checkLogin($name, $password);
+        });
+    }
+
+
+    private function checkLogin($name, $password)
     {
         log_message("tryLoginUser()", LOG_MESSAGE_DEBUG);
         if(!$user=Person::getByNickname($name)) {

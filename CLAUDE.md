@@ -79,8 +79,10 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 **Configuration files:**
 - `conf/conf.inc.php` - Main configuration (DO NOT edit directly)
 - `customize.inc.php` - User customizations (override settings here)
-- `_settings/db_settings.php` - Database credentials (created by installer)
-- `_settings/site_settings.php` - Site-specific settings
+- `<data>/settings/db_settings.php` - Database credentials (created by installer)
+- `<data>/settings/site_settings.php` - Site-specific settings
+
+`<data>/` is `STREBER_DATA_DIR` (`/var/lib/streber/` with Docker). Without it, the directories are `_settings`, `_tmp` etc.
 
 **Configuration functions:**
 - `confGet('KEY')` - Get configuration value

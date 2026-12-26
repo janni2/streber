@@ -63,6 +63,14 @@ div.timetable  svg text {
   text-transform:uppercase;
 }
 
+div.timetable  svg rect.weekend {
+  fill: rgba(0,0,0,0.05);
+}
+
+div.timetable  svg text.weekend {
+  fill: #D13A4C;
+}
+
 div.timetable svg {
   position: absolute;
   top:0;

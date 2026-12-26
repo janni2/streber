@@ -124,6 +124,13 @@ def main():
     session().value = old
     check('former cookie is invalid', user() is None)
 
+    # guessing passwords
+    for i in range(10):
+        message = post(go='loginFormSubmit', login_name=name, login_password='wrong%d' % i)[1]
+    check('failed logins are counted', 'Too many failed logins' not in message)
+    check('login is refused after too many failures', login(name.upper(), password + 'x') is None)
+    check('other people can still login', login('admin', admin_password) is not None)
+
     # files which are not for browsers
     for path in ('.git/config', '.env', '_settings/db_settings.php', '_settings/', '_tmp/errors.log.php', '_files/', 'composer.json',
                  'docker-compose.yml', 'Dockerfile', 'db/db.inc.php', 'std/security.inc.php', 'customize.inc.php', 'tests/smoke.py',

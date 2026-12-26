@@ -103,10 +103,10 @@ function effortShowAsCSV()
                     echo $separator;
                     switch( $matchedFormat) {
                         case "Date":        
-                            echo gmstrftime("%Y-%m-%d", strToGMTime($e->time_start)); 
+                            echo formatGmtTime("%Y-%m-%d", strToGMTime($e->time_start)); 
                             break;
                         case "Weekday":
-                            echo gmstrftime("%a", strToGMTime($e->time_start)); 
+                            echo formatGmtTime("%a", strToGMTime($e->time_start), getDateLocale()); 
                             break;
                             
                         case "Task":        

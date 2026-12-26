@@ -288,9 +288,14 @@ function makeListItemResortable(item)
       });   
    }
 
-   // dragging would prevent scrolling on touch screens
-   if(window.matchMedia('(pointer: coarse)').matches)
-      return;
+   // dragging the whole item would prevent scrolling on touch screens
+   var options = {};
+   if(window.matchMedia('(pointer: coarse)').matches) {
+      if(!$(item).is('li'))
+         return;
+      $(item).filter('li').prepend("<span class='drag-handle' aria-hidden='true'></span>");
+      options.handle = '.drag-handle';
+   }
 
    $(item).drag("start",function( ev, dd )
    {
@@ -302,7 +307,7 @@ function makeListItemResortable(item)
          .addClass("proxy")
          .appendTo( this.parentNode );
    
-   })
+   }, options)
    .drag(function( ev, dd ){
       var drop = dd.drop[0],
       method = $.data( drop || {}, "drop+reorder" );

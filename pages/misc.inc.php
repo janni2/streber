@@ -350,7 +350,7 @@ function getSysInfo() {
     #}
     #$a[__('Database Type')]= $databaseTypeMore;
 
-    $filepath='_tmp/errors.log.php';
+    $filepath= getLogFilePath();
     if(file_exists($filepath)) {
         $fsize= '('. filesize($filepath). ' bytes)';
     }
@@ -392,7 +392,7 @@ function getSysInfo() {
     $a['server port']= $_SERVER['SERVER_PORT'];
     $a['server software']= $_SERVER['SERVER_SOFTWARE'];
     $a['server os']= PHP_OS;
-    $a['current locale']= setlocale(LC_TIME, '0');
+    $a['current locale']= getDateLocale();
 
     return $a;
 
@@ -435,7 +435,7 @@ function showLog()
     echo "<pre>";
     
     ### get contents of a file into a string
-    $filename = "_tmp/errors.log.php";
+    $filename = getLogFilePath();
     $handle = fopen($filename, "r");
     $last_error_time= NULL;
     $hide_errors=get('hide_errors');
@@ -550,10 +550,10 @@ function showLog()
 function deleteLog()
 {
     global $PH;
-    $filepath= '_tmp/errors.log.php';
+    $filepath= getLogFilePath();
     if(file_exists($filepath)) {
         if(unlink($filepath)) {
-            if($FO = fopen(dirname(__FILE__)."/../_tmp/errors.log.php", "w")) {
+            if($FO = fopen($filepath, "w")) {
                 fputs($FO,'<? header("Location: ../index.php");exit(); ?>');
             }
             new FeedbackMessage('errors.log.php deleted');
