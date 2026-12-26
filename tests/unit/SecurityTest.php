@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 if (!function_exists('startedIndexPhp')) {
     function startedIndexPhp() {}
 }
-require_once __DIR__ . '/../../std/security.inc.php';
+require_once __DIR__ . '/../../src/std/security.inc.php';
 
 final class SecurityTest extends TestCase
 {

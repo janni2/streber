@@ -5,7 +5,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../../std/date_format.inc.php';
+require_once __DIR__ . '/../../src/std/date_format.inc.php';
 
 final class DateFormatTest extends TestCase
 {

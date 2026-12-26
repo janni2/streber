@@ -1,6 +1,6 @@
 <?php if(!function_exists('startedIndexPhp')) { header("location:../index.php"); exit();}
-require_once("db/class_task.inc.php");
-require_once("db/class_project.inc.php");
+require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
+require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
 
 /**
 * contains functions for querying and editing items with ajax

@@ -26,7 +26,7 @@ function taskRenderDetailsViewResponse()
     global $PH;
 
     if($task_id=intval(get('tsk'))) {
-        require_once("render/render_wiki.inc.php");
+        require_once(confGet('DIR_STREBER') . "render/render_wiki.inc.php");
 
         ### headline ###
 

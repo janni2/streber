@@ -14,7 +14,7 @@
 * 2. include config and customize
 * 3. include core-components
 * 4. authenticate the user
-* 5. render a page (which means calling a function defined in a file at pages/XXX.inc)
+* 5. render a page (which means calling a function defined in a file at src/pages/XXX.inc.php)
 *
 */
 
@@ -31,20 +31,22 @@ error_reporting (E_ERROR | E_WARNING | E_PARSE | E_NOTICE |E_PARSE|E_CORE_ERROR|
 * setup framework
 *****************************************************************************/
 
+$dir_root= dirname(__DIR__);
+
 ### create a function to make sure we started at index.php ###
 function startedIndexPhp() {  }
 
-require_once('std/initial_setup.inc.php');
+require_once($dir_root . '/src/std/initial_setup.inc.php');
 initialBasicFixes();
 initProfiler();
 
 
 ### include std functions ###
-require_once('std/common.inc.php');
-require_once('std/security.inc.php');
-require_once('std/errorhandler.inc.php');
-require_once('conf/defines.inc.php');
-require_once('conf/conf.inc.php');
+require_once($dir_root . '/src/std/common.inc.php');
+require_once($dir_root . '/src/std/security.inc.php');
+require_once($dir_root . '/src/std/errorhandler.inc.php');
+require_once($dir_root . '/config/defines.inc.php');
+require_once($dir_root . '/config/conf.inc.php');
 
 
 ### if no db_settings start installation ###
@@ -59,8 +61,8 @@ else {
 include_once(confGet('DIR_SETTINGS').confGet('SITE_SETTINGS'));
 
 ### user-settings ##
-if(file_exists('customize.inc.php')) {
-    require_once(confGet('DIR_STREBER') . 'customize.inc.php');
+if(file_exists(confGet('DIR_CONFIG') . 'customize.inc.php')) {
+    require_once(confGet('DIR_CONFIG') . 'customize.inc.php');
 }
 
 sendSecurityHeaders();
@@ -90,7 +92,7 @@ $db_type = confGet('DB_TYPE');
 if($db_type == 'mysql') {
     $db_type= 'mysqli';         # the mysql extension has been removed from php
 }
-if(file_exists("db/db_".$db_type."_class.php")){
+if(file_exists(confGet('DIR_STREBER') . "db/db_".$db_type."_class.php")){
     require_once(confGet('DIR_STREBER') . "db/db_".$db_type."_class.php");
 }
 else{

@@ -139,12 +139,12 @@ def main():
     check('other people can still login', login('admin', admin_password) is not None)
 
     # files which are not for browsers
-    for path in ('.git/config', '.env', '_settings/db_settings.php', '_settings/', '_tmp/errors.log.php', '_files/', 'composer.json',
-                 'docker-compose.yml', 'Dockerfile', 'db/db.inc.php', 'std/security.inc.php', 'customize.inc.php', 'tests/smoke.py',
-                 'vendor/autoload.php', 'README.md', 'install/create_structure_pgsql_v0.0971.sql', 'install/install.php',
-                 'lib/class_feedcreator.inc.php'):
+    for path in ('.git/config', '.env', '.htaccess', '_settings/db_settings.php', '_settings/', '_tmp/errors.log.php', '_files/', 'composer.json',
+                 'docker-compose.yml', 'README.md', 'config/conf.inc.php', 'config/customize.inc.php', 'src/db/db.inc.php',
+                 'src/std/security.inc.php', 'src/install/create_structure_pgsql_v0.0971.sql', 'src/', 'lang/de.inc.php', 'tests/smoke.py',
+                 'vendor/autoload.php', 'themes/modern/theme_config.inc.php', 'install/install.php', '../config/conf.inc.php', '..%2fconfig/conf.inc.php'):
         smoke.problems.clear(); request(path)
-        check('forbidden: ' + path, 'HTTP 403' in smoke.problems)
+        check('not available: ' + path, any(p in smoke.problems for p in ('HTTP 400', 'HTTP 403', 'HTTP 404')))
     for path in ('js/misc.js', 'themes/clean/styles.css'):
         smoke.problems.clear(); request(path)
         check('available: ' + path, not any(p.startswith('HTTP') for p in smoke.problems))

@@ -388,8 +388,8 @@ abstract class DbItem {
     */
     public function nowChangedByUser()
     {
-        require_once('std/mail.inc.php');
-        require_once('db/db_itemperson.inc.php');
+        require_once(confGet('DIR_STREBER') . 'std/mail.inc.php');
+        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
         global $auth;
 
         if ($ips = ItemPerson::getAll(array(
@@ -1449,42 +1449,42 @@ class DbProjectItem extends DbItem {
         if($type = $item->type){
             switch($type) {
                 case ITEM_TASK:
-                    require_once("db/class_task.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     $item_full = Task::getVisibleById($item->id);
                     break;
 
                 case ITEM_COMMENT:
-                    require_once("db/class_comment.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
                     $item_full = Comment::getVisibleById($item->id);
                     break;
 
                 case ITEM_PERSON:
-                    require_once("db/class_person.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
                     $item_full = Person::getVisibleById($item->id);
                     break;
 
                 case ITEM_EFFORT:
-                    require_once("db/class_effort.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
                     $item_full = Effort::getVisibleById($item->id);
                     break;
 
                 case ITEM_FILE:
-                    require_once("db/class_file.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                     $item_full = File::getVisibleById($item->id);
                     break;
 
                 case ITEM_PROJECT:
-                    require_once("db/class_project.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
                     $item_full = Project::getVisibleById($item->id);
                     break;
 
                 case ITEM_COMPANY:
-                    require_once("db/class_company.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
                     $item_full = Company::getVisibleById($item->id);
                     break;
 
                 case ITEM_VERSION:
-                    require_once("db/class_task.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     $item_full = Task::getVisibleById($item->id);
                     break;
 

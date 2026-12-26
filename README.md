@@ -25,9 +25,9 @@ before the first start.
 
 ## Databases
 
-The queries are written in the MySQL dialect. For PostgreSQL, `db/db_pgsql_class.php` translates them and converts written
+The queries are written in the MySQL dialect. For PostgreSQL, `src/db/db_pgsql_class.php` translates them and converts written
 values to the type of their column. New tables and columns have to be added to
-`install/create_structure_pgsql_v*.sql`. Requires PostgreSQL 13 or newer with the `citext` extension.
+`src/install/create_structure_pgsql_v*.sql`. Requires PostgreSQL 13 or newer with the `citext` extension.
 
 The `mysqli` driver is still included, but it has not been tested with this version. There is no migration of existing
 MySQL data to PostgreSQL yet.
@@ -37,26 +37,38 @@ MySQL data to PostgreSQL yet.
 - Passwords are stored with `password_hash()`. MD5 hashes of older versions are replaced at the next login.
 - Login cookies are random, `HttpOnly` and `SameSite=Lax`, and `Secure` with HTTPS. Links in mails expire after a week.
 - Changing requests need a token. A page that changes data has to be a `PageHandleFunc` or `PageHandleSubm`, or set
-  `'requires_token' => true` in `pages/_handles.inc.php`.
+  `'requires_token' => true` in `src/pages/_handles.inc.php`.
 - The installer is locked after the installation. Create `ENABLE_INSTALLER` in the settings directory to upgrade.
 - A Content-Security-Policy only allows scripts from files. Instead of inline scripts, add attributes to the html and
-  handle them in `js/page.js`. `CONTENT_SECURITY_POLICY` in `customize.inc.php` replaces the policy.
+  handle them in `public/js/page.js`. `CONTENT_SECURITY_POLICY` in `config/customize.inc.php` replaces the policy.
 - After 10 failed logins for a nickname from the same address, or 50 from one address, further ones are refused for
-  15 minutes. Change `LOGIN_LIMIT_...` in `customize.inc.php` to adapt it. Behind a proxy, configure the web server to use
+  15 minutes. Change `LOGIN_LIMIT_...` in `config/customize.inc.php` to adapt it. Behind a proxy, configure the web server to use
   the original address (e.g. `mod_remoteip`), otherwise all people are counted together.
 - Settings, uploads and temporary files are written to `STREBER_DATA_DIR`. The Docker image uses `/var/lib/streber`.
-  Without this variable they are stored in `_settings`, `_files` etc. inside of the document root and only protected by
-  `.htaccess`. To move them, stop the web server, move `_settings` to `settings` etc. in the new directory and set the
-  variable.
-- `.htaccess` blocks internal files, so Apache needs `mod_rewrite` and `AllowOverride All`. Other web servers have to be
-  configured accordingly.
+  Without this variable they are stored in `_settings`, `_files` etc. next to the source code. To move them, stop the web
+  server, move `_settings` to `settings` etc. in the new directory and set the variable.
+- Only `public/` should be the document root. If that can't be changed, the `.htaccess` in the main directory redirects
+  all requests to it. This needs Apache with `mod_rewrite` and `AllowOverride All`.
 - Set `STREBER_DEBUG=0` in production to hide details of errors.
+
+## Directories
+
+| Directory | Content |
+| --- | --- |
+| `public/` | Document root: `index.php`, installer, `js/` and `themes/` |
+| `src/` | PHP code: `pages/`, `lists/`, `blocks/`, `render/`, `db/`, `std/`, `lib/` and `install/` |
+| `config/` | Defaults in `conf.inc.php`, your changes in `customize.inc.php` |
+| `lang/` | Translations |
+| `tests/` | Unit tests and tests of a running installation |
+
+To update an installation from the time before these directories, move your `customize.inc.php` to `config/` and your own
+pages to `src/pages/`. Paths like `pages/custom_projView.inc.php` in `customize.inc.php` stay the same.
 
 ## Themes
 
-`themes/modern` is the default. It keeps the structure of the original look (`themes/clean`) and only replaces colors,
+`public/themes/modern` is the default. It keeps the structure of the original look (`public/themes/clean`) and only replaces colors,
 type and images; the variables at the top of its `styles.css` are the place to adapt it. Each person can select the theme
-in the profile. `confChange('THEME_DEFAULT', 2)` in `customize.inc.php` shows the original look to visitors and new people.
+in the profile. `confChange('THEME_DEFAULT', 2)` in `config/customize.inc.php` shows the original look to visitors and new people.
 
 ## Development
 

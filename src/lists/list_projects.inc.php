@@ -17,7 +17,7 @@ class ListGroupingCompany extends ListGrouping {
     */
     public function render(&$item)
     {
-        require_once "db/class_company.inc.php";
+        require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
         if(isset($item->company)) {
             if($c= Company::getVisibleById($item->company)) {
                 return $c->getLink();

@@ -41,13 +41,13 @@ if(function_exists('mysqli_connect')){
 
 
 
-require_once(dirname(__FILE__)."/../std/common.inc.php");
-require_once(dirname(__FILE__)."/../std/security.inc.php");
-#require_once(dirname(__FILE__)."/../std/errorhandler.inc.php");
-require_once(dirname(__FILE__)."/../conf/defines.inc.php");
-require_once(dirname(__FILE__)."/../conf/conf.inc.php");
+require_once(dirname(__DIR__, 2)."/src/std/common.inc.php");
+require_once(dirname(__DIR__, 2)."/src/std/security.inc.php");
+#require_once(dirname(__DIR__, 2)."/src/std/errorhandler.inc.php");
+require_once(dirname(__DIR__, 2)."/config/defines.inc.php");
+require_once(dirname(__DIR__, 2)."/config/conf.inc.php");
 
-require_once(dirname(__FILE__)."/install_forms.inc.php");
+require_once(dirname(__DIR__, 2)."/src/install/install_forms.inc.php");
 
 ### everybody could take over an installed streber by running the installer again ###
 $dir_settings= confGet('DIR_SETTINGS');
@@ -275,7 +275,7 @@ function step_02_proceed()
     }
     $f_continue_on_sql_errors = $g_form_fields['continue_on_sql_errors']['value'];
     
-    require_once(dirname(__FILE__)."/../db/db_".$f_db_type."_class.php");
+    require_once(dirname(__DIR__, 2)."/src/db/db_".$f_db_type."_class.php");
 
     ### check mysql-connection ###
     {
@@ -447,16 +447,16 @@ function step_02_proceed()
         ### creating database-structure ###
         print_testStart("creating table structure...");
 
-        $filename= "./create_structure_v".confGet('DB_CREATE_DUMP_VERSION').".sql";
+        $filename= confGet('DIR_STREBER') . "install/create_structure_v".confGet('DB_CREATE_DUMP_VERSION').".sql";
         $upgradeFromVersion = confGet('DB_CREATE_DUMP_VERSION');
 
         ### the structure for postgres is always up to date ###
         if($f_db_type == 'pgsql') {
-            $filename= "./create_structure_pgsql_v".confGet('STREBER_VERSION').".sql";
+            $filename= confGet('DIR_STREBER') . "install/create_structure_pgsql_v".confGet('STREBER_VERSION').".sql";
             $upgradeFromVersion = confGet('STREBER_VERSION');
         }
         else if(!file_exists($filename)) {
-            $filenames = glob("./create_structure_v*.sql");
+            $filenames = glob(confGet('DIR_STREBER') . "install/create_structure_v*.sql");
             if($filenames) {
                 rsort($filenames);
                 print_testResult(RESULT_PROBLEM,"Required file $filename is missing, trying to use $filenames[0] instead and then upgrade.");
@@ -668,7 +668,7 @@ function upgrade($args=NULL)
     $flag_continue_on_sql_errors= $args['continue_on_sql_errors'];
     $db_version=        $args['db_version'];            # set to NULL if autodetect
 
-    require_once(dirname(__FILE__)."/../db/db_".$db_type."_class.php");
+    require_once(dirname(__DIR__, 2)."/src/db/db_".$db_type."_class.php");
 
     echo "<h2>Upgrading...</h2>";
     print_testStart("getting original version...");
@@ -721,7 +721,7 @@ function upgrade($args=NULL)
 
 
     $update_queries=array();
-    require(dirname(__FILE__)."/db_updates.inc.php");
+    require(dirname(__DIR__, 2)."/src/install/db_updates.inc.php");
 
 
     print_testStart("doing " .count($update_queries). " changes to database...");

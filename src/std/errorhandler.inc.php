@@ -41,9 +41,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
     }
 
     ### strip absolute path from filenames
-    $path= dirname(__FILE__)
-         ? str_replace('std', '', dirname(__FILE__))
-         : '';
+    $path= dirname(__DIR__, 2) . DIRECTORY_SEPARATOR;
 
     $file= str_replace($path, '', $file);
 
@@ -210,7 +208,7 @@ set_error_handler("customHandler");
 */
 function getLogFilePath()
 {
-    return (function_exists('confGet') ? confGet('DIR_TEMP') : dirname(__DIR__) . '/_tmp/') . 'errors.log.php';
+    return (function_exists('confGet') ? confGet('DIR_TEMP') : dirname(__DIR__, 2) . '/_tmp/') . 'errors.log.php';
 }
 
 

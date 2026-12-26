@@ -31,7 +31,7 @@ This is a **PHP-based web application** with no build system. Changes to PHP fil
 
 ### Page Handler System
 
-The application uses a **PageHandler** pattern where all pages are defined as PageHandle objects in `pages/_handles.inc.php`.
+The application uses a **PageHandler** pattern where all pages are defined as PageHandle objects in `src/pages/_handles.inc.php`.
 
 **Page types:**
 - `PageHandle` - Normal pages (views, lists)
@@ -54,14 +54,14 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 
 ### Database Layer (ORM)
 
-**DbItem and DbProjectItem** (in `db/db_item.inc.php`) provide base classes for database objects:
+**DbItem and DbProjectItem** (in `src/db/db_item.inc.php`) provide base classes for database objects:
 - `DbItem` - Base class for all database items
 - `DbProjectItem` - Extended class for project-related items (tasks, projects, etc.)
 - All database classes inherit from these and define fields using Field objects
 - Lazy loading of data from database
 - SQL is constructed dynamically based on field definitions
 
-**Database classes** (in `/db/` directory):
+**Database classes** (in `/src/db/`):
 - `class_task.inc.php` - Tasks
 - `class_project.inc.php` - Projects
 - `class_person.inc.php` - Users/People
@@ -71,14 +71,14 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 - `class_company.inc.php` - Companies
 
 **Database handler:**
-- `db/db_pgsql_class.php` (default, translates the MySQL dialect of the queries) or `db/db_mysqli_class.php` (untested)
+- `src/db/db_pgsql_class.php` (default, translates the MySQL dialect of the queries) or `src/db/db_mysqli_class.php` (untested)
 - Tables prefixed by `DB_TABLE_PREFIX` configuration
 
 ### Configuration System
 
 **Configuration files:**
-- `conf/conf.inc.php` - Main configuration (DO NOT edit directly)
-- `customize.inc.php` - User customizations (override settings here)
+- `config/conf.inc.php` - Main configuration (DO NOT edit directly)
+- `config/customize.inc.php` - User customizations (override settings here)
 - `<data>/settings/db_settings.php` - Database credentials (created by installer)
 - `<data>/settings/site_settings.php` - Site-specific settings
 
@@ -90,7 +90,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 
 ### Rendering System
 
-**Rendering files** (in `/render/` directory):
+**Rendering files** (in `/src/render/`):
 - `render_page.inc.php` - Page scaffolding, headers, footers
 - `render_form.inc.php` - Form rendering helpers
 - `render_list.inc.php` - List/table rendering
@@ -101,33 +101,36 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 ### Directory Structure
 
 ```
-/blocks/          - Reusable UI blocks (login, project summary, etc.)
-/conf/            - Configuration and defines
-/db/              - Database classes and ORM
-/install/         - Installation scripts
-/js/              - JavaScript files
+/public/          - Document root
+  index.php       - Entry point
+  install/        - Installer page (code and sql files are in /src/install/)
+  js/, themes/    - JavaScript files and CSS themes
+/src/             - PHP code, `confGet('DIR_STREBER')`
+  blocks/         - Reusable UI blocks (login, project summary, etc.)
+  db/             - Database classes and ORM
+  install/        - Installation forms, sql files, updates of the database
+  lib/            - Third-party libraries
+  lists/          - List rendering definitions
+  pages/          - Page implementations (functions)
+  render/         - Rendering helper functions
+  std/            - Standard utilities, authentication, common functions
+/config/          - conf.inc.php, defines.inc.php, customize.inc.php
 /lang/            - Translation files (de.inc.php, fr.inc.php, etc.)
-/lib/             - Third-party libraries
-/lists/           - List rendering definitions
-/pages/           - Page implementations (functions)
-/render/          - Rendering helper functions
-/std/             - Standard utilities, authentication, common functions
-/tests/           - Unit tests
-/themes/          - CSS themes
-/_files/          - Uploaded files
-/_tmp/            - Temporary files
-/_settings/       - Generated settings (db credentials)
+/tests/           - Unit tests and tests of a running installation
 ```
+
+Include files with `require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php')`. The working directory is `/public/`.
+Paths of page handles (`req`) are relative to `/src/`.
 
 ### Authentication & Rights
 
-**Authentication** (`std/class_auth.inc.php`):
+**Authentication** (`src/std/class_auth.inc.php`):
 - Users authenticated via cookies
 - Anonymous user support (configurable)
 - HTTP auth for RSS feeds
 - User activation via email links (TUID - temporary user ID)
 
-**User rights** (defined in `conf/defines.inc.php`):
+**User rights** (defined in `config/defines.inc.php`):
 - Bitfield-based rights system
 - Rights defined as constants (e.g., `RIGHT_PROJECT_EDIT`)
 - User profiles (Admin, PM, Developer, Client, etc.)
@@ -159,7 +162,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 - Use `get('param')` function to retrieve parameters safely
 - HTML entities escaped via `asHtml()`
 - SQL is built from strings: cast ids with `intval()`, escape text with `asCleanString()` etc., sort with `asOrderBy()`
-- Passwords, tokens and CSRF helpers are in `std/security.inc.php`. Pages that change data need `requires_token` (default for `PageHandleFunc` and `PageHandleSubm`)
+- Passwords, tokens and CSRF helpers are in `src/std/security.inc.php`. Pages that change data need `requires_token` (default for `PageHandleFunc` and `PageHandleSubm`)
 - Cross-site scripting prevention configured via `CLEAN_REFERRED_VARS`
 
 **From-Handle System:**
@@ -191,8 +194,8 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 ### Important Notes
 
 **Customization:**
-- NEVER edit `conf/conf.inc.php` directly
-- Use `customize.inc.php` to override settings
+- NEVER edit `config/conf.inc.php` directly
+- Use `config/customize.inc.php` to override settings
 - Custom page implementations can be defined via `postInitCustomize()` function
 - Example: `$PH->hash['projView']->req = 'pages/custom_projView.inc.php';`
 
@@ -200,7 +203,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 - Item table is central - all project items reference it
 - Two-table pattern: `item` table + specific table (e.g., `task`)
 - `item.id` = `task.id` (shared primary key)
-- Item types defined in `conf/defines.inc.php` (e.g., `ITEM_TASK = 4`)
+- Item types defined in `config/defines.inc.php` (e.g., `ITEM_TASK = 4`)
 
 **Profiling:**
 - Enable via `confChange('USE_PROFILER', true)`

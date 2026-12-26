@@ -10,7 +10,7 @@ my $show_linenumbers=0;
 my %all_language_keys={};               # keep track of defined keys
 my @all_language_keys_list=[];           # keep list in correct order
 
-scan_dir("../*");
+scan_dir("../src");
 scan_language_defs();
 
 sub scan_dir {

@@ -538,7 +538,7 @@ function setLang($lang) {
         $g_lang= 'en';
     }
     else {
-        $filepath= "lang/{$lang}.inc.php";
+        $filepath= confGet('DIR_LANG') . "{$lang}.inc.php";
         if(file_exists($filepath)) {
             require($filepath);
             $g_lang= $lang;

@@ -430,7 +430,7 @@ function helpLicense()
     echo (new PageContentOpen);
 
     echo "<div class=license>";
-    require_once(confGet('DIR_STREBER') . 'lang/license.html');
+    require_once(confGet('DIR_LANG') . 'license.html');
     echo "</div>";
 
     echo (new PageContentClose);

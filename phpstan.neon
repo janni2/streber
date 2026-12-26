@@ -1,7 +1,9 @@
 parameters:
     level: 0
     phpVersion: 80300
-    paths: [blocks, conf, db, install, lists, pages, render, std, index.php]
-    scanDirectories: [lib, lang]
+    paths: [config, public/index.php, public/install, src]
+    excludePaths:
+        analyse: [src/lib]
+    scanDirectories: [src/lib, lang]
 includes:
     - phpstan-baseline.neon

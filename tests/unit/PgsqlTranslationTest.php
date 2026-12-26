@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 if (!function_exists('startedIndexPhp')) {
     function startedIndexPhp() {}
 }
-require_once __DIR__ . '/../../db/db_pgsql_class.php';
+require_once __DIR__ . '/../../src/db/db_pgsql_class.php';
 
 final class PgsqlTranslationTest extends TestCase
 {

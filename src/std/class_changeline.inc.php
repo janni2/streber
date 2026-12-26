@@ -360,7 +360,7 @@ class ChangeLine extends BaseObject
                     *
                     */
 
-                    require_once "db/class_taskperson.inc.php";
+                    require_once(confGet('DIR_STREBER') . "db/class_taskperson.inc.php");
                     $count_assignments=0;
                     if($assignments= TaskPerson::getTaskPeople(array(
                         'task'      => $task->id,
@@ -396,7 +396,7 @@ class ChangeLine extends BaseObject
                     /**
                     * any recents attachments by last editor ?
                     */
-                    require_once "db/class_file.inc.php";
+                    require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                     if($files= File::getAll(array(
                         'parent_item'      => $task->id,
                         'project'   => $task->project,

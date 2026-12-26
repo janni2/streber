@@ -18,7 +18,7 @@ global $g_config;
 /**
 * directories which are written by streber
 *
-* Set the environment variable STREBER_DATA_DIR to keep them outside of the document root. It has to contain the
+* Set the environment variable STREBER_DATA_DIR to keep them outside of the directory of the source code. It has to contain the
 * directories "settings", "tmp", "files", "image_cache" and "rss" (the installer creates them if it has the permission).
 */
 $data_dir= getenv('STREBER_DATA_DIR') ? rtrim(getenv('STREBER_DATA_DIR'), '/') . '/' : dirname(__DIR__) . '/_';
@@ -32,7 +32,9 @@ $g_config= array(
     'APP_PAGE_URL'          => 'http://www.streber-pm.org',
     'PHP_VERSION_REQUIRED'  =>  '8.3.0',
     'INCLUDE_PATH'          => ".",
-    'DIR_STREBER'           => "./",
+    'DIR_STREBER'           => dirname(__DIR__) . '/src/',
+    'DIR_CONFIG'            => __DIR__ . '/',
+    'DIR_LANG'              => dirname(__DIR__) . '/lang/',
     'DIR_TEMP'              => $data_dir . "tmp/",
     'DIR_IMAGE_CACHE'       => $data_dir . "image_cache",
     'DIR_RSS'               => $data_dir . "rss/",
@@ -425,6 +427,9 @@ $g_config= array(
 if(isset($_SERVER['SCRIPT_NAME']) && isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] && preg_match("/\/index\.php/",$_SERVER['SCRIPT_NAME'])
 ) {
     $url= asCleanString($_SERVER['HTTP_HOST'] .$_SERVER['SCRIPT_NAME']);
+    if(!str_contains($_SERVER['REQUEST_URI'] ?? '', '/public/')) {
+        $url= str_replace('/public/index.php', '/index.php', $url);     # redirected by .htaccess
+    }
     confChange('SELF_URL', $url);
 }
 elseif( $_SERVER['HTTP_HOST'] )

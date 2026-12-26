@@ -4,418 +4,418 @@ parameters:
 			message: '#^Class Form_HiddenField referenced with incorrect case\: Form_Hiddenfield\.$#'
 			identifier: class.nameCase
 			count: 2
-			path: blocks/login_block.inc.php
+			path: src/blocks/login_block.inc.php
 
 		-
 			message: '#^Undefined variable\: \$filepath$#'
 			identifier: variable.undefined
 			count: 1
-			path: db/class_file.inc.php
+			path: src/db/class_file.inc.php
 
 		-
 			message: '#^Array has 2 duplicate keys with value ''num_need_approval'' \(''num_need_approval'', ''num_need_approval''\)\.$#'
 			identifier: array.duplicateKey
 			count: 1
-			path: db/class_task.inc.php
+			path: src/db/class_task.inc.php
 
 		-
 			message: '#^Class FieldDatetime referenced with incorrect case\: FieldDateTime\.$#'
 			identifier: class.nameCase
 			count: 2
-			path: db/class_task.inc.php
+			path: src/db/class_task.inc.php
 
 		-
 			message: '#^Undefined variable\: \$PH$#'
 			identifier: variable.undefined
 			count: 2
-			path: db/class_task.inc.php
+			path: src/db/class_task.inc.php
 
 		-
 			message: '#^Access to an undefined property sql_class\:\:\$errorno\.$#'
 			identifier: property.notFound
 			count: 1
-			path: db/db_mysqli_class.php
+			path: src/db/db_mysqli_class.php
 
 		-
 			message: '#^Call to an undefined static method DbProjectItem\:\:getChanges\(\)\.$#'
 			identifier: staticMethod.notFound
 			count: 1
-			path: lists/list_changes.inc.php
+			path: src/lists/list_changes.inc.php
 
 		-
 			message: '#^Class ListBlockColDate referenced with incorrect case\: listBlockColDate\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: lists/list_changes.inc.php
+			path: src/lists/list_changes.inc.php
 
 		-
 			message: '#^Instantiated class ListBlockCol_ChangesByPerson not found\.$#'
 			identifier: class.notFound
 			count: 1
-			path: lists/list_changes.inc.php
+			path: src/lists/list_changes.inc.php
 
 		-
 			message: '#^Instantiated class ListBlockCol_ChangesEditType not found\.$#'
 			identifier: class.notFound
 			count: 1
-			path: lists/list_changes.inc.php
+			path: src/lists/list_changes.inc.php
 
 		-
 			message: '#^Instantiated class ListBlockCol_ChangesItemType not found\.$#'
 			identifier: class.notFound
 			count: 1
-			path: lists/list_changes.inc.php
+			path: src/lists/list_changes.inc.php
 
 		-
 			message: '#^Undefined variable\: \$renderTimestampHtml$#'
 			identifier: variable.undefined
 			count: 1
-			path: lists/list_changes.inc.php
+			path: src/lists/list_changes.inc.php
 
 		-
 			message: '#^Access to an undefined property ListBlockCol_EffortName\:\:\$format\.$#'
 			identifier: property.notFound
 			count: 1
-			path: lists/list_efforts.inc.php
+			path: src/lists/list_efforts.inc.php
 
 		-
 			message: '#^Class ListBlockCol_MilestoneDate referenced with incorrect case\: listBlockCol_MilestoneDate\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: lists/list_milestones.inc.php
+			path: src/lists/list_milestones.inc.php
 
 		-
 			message: '#^Class ListBlockColDate referenced with incorrect case\: listBlockColDate\.$#'
 			identifier: class.nameCase
 			count: 2
-			path: lists/list_tasks.inc.php
+			path: src/lists/list_tasks.inc.php
 
 		-
 			message: '#^Array has 2 duplicate keys with value ''valid_for_crawlers'' \(''valid_for_crawlers'', ''valid_for_crawlers''\)\.$#'
 			identifier: array.duplicateKey
 			count: 3
-			path: pages/_handles.inc.php
+			path: src/pages/_handles.inc.php
 
 		-
 			message: '#^Class Form_Checkbox referenced with incorrect case\: Form_checkbox\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/bookmark.inc.php
+			path: src/pages/bookmark.inc.php
 
 		-
 			message: '#^Class NaviOption referenced with incorrect case\: naviOption\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/effort.inc.php
+			path: src/pages/effort.inc.php
 
 		-
 			message: '#^Class NaviOption referenced with incorrect case\: naviOption\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/effort_show_as_csv.inc.php
+			path: src/pages/effort_show_as_csv.inc.php
 
 		-
 			message: '#^Class File referenced with incorrect case\: file\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/file.inc.php
+			path: src/pages/file.inc.php
 
 		-
 			message: '#^Undefined variable\: \$file$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/file.inc.php
+			path: src/pages/file.inc.php
 
 		-
 			message: '#^Class ListBlock_changes referenced with incorrect case\: ListBlock_Changes\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/home.inc.php
+			path: src/pages/home.inc.php
 
 		-
 			message: '#^Class NaviOption referenced with incorrect case\: naviOption\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/home_monthly_report.inc.php
+			path: src/pages/home_monthly_report.inc.php
 
 		-
 			message: '#^Class Form_Checkbox referenced with incorrect case\: Form_checkbox\.$#'
 			identifier: class.nameCase
 			count: 6
-			path: pages/person.inc.php
+			path: src/pages/person.inc.php
 
 		-
 			message: '#^Class Form_HiddenField referenced with incorrect case\: Form_Hiddenfield\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/person.inc.php
+			path: src/pages/person.inc.php
 
 		-
 			message: '#^Class Form_Password referenced with incorrect case\: Form_password\.$#'
 			identifier: class.nameCase
 			count: 2
-			path: pages/person.inc.php
+			path: src/pages/person.inc.php
 
 		-
 			message: '#^Undefined variable\: \$person$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/person.inc.php
+			path: src/pages/person.inc.php
 
 		-
 			message: '#^Class Form_Password referenced with incorrect case\: Form_password\.$#'
 			identifier: class.nameCase
 			count: 2
-			path: pages/person_register.inc.php
+			path: src/pages/person_register.inc.php
 
 		-
 			message: '#^Class Form_Checkbox referenced with incorrect case\: Form_checkbox\.$#'
 			identifier: class.nameCase
 			count: 7
-			path: pages/project_more.inc.php
+			path: src/pages/project_more.inc.php
 
 		-
 			message: '#^Class Form_HiddenField referenced with incorrect case\: Form_Hiddenfield\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/project_more.inc.php
+			path: src/pages/project_more.inc.php
 
 		-
 			message: '#^Undefined variable\: \$milestone$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/project_view_tasks_in_groups.inc.php
+			path: src/pages/project_view_tasks_in_groups.inc.php
 
 		-
 			message: '#^Undefined variable\: \$preset$#'
 			identifier: variable.undefined
 			count: 2
-			path: pages/project_view_tasks_in_groups.inc.php
+			path: src/pages/project_view_tasks_in_groups.inc.php
 
 		-
 			message: '#^Undefined variable\: \$preset_id$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/project_view_tasks_in_groups.inc.php
+			path: src/pages/project_view_tasks_in_groups.inc.php
 
 		-
 			message: '#^Array has 2 duplicate keys with value ''would'' \("would", "would"\)\.$#'
 			identifier: array.duplicateKey
 			count: 1
-			path: pages/search.inc.php
+			path: src/pages/search.inc.php
 
 		-
 			message: '#^Class DbProjectItem referenced with incorrect case\: DBProjectItem\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/search.inc.php
+			path: src/pages/search.inc.php
 
 		-
 			message: '#^Undefined variable\: \$rate_deleted$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/search.inc.php
+			path: src/pages/search.inc.php
 
 		-
 			message: '#^Class Form_CustomHTML referenced with incorrect case\: Form_CustomHtml\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/task_edit.inc.php
+			path: src/pages/task_edit.inc.php
 
 		-
 			message: '#^Class NaviOption referenced with incorrect case\: naviOption\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: pages/task_more.inc.php
+			path: src/pages/task_more.inc.php
 
 		-
 			message: '#^Undefined variable\: \$prj$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/task_more.inc.php
+			path: src/pages/task_more.inc.php
 
 		-
 			message: '#^Undefined variable\: \$task$#'
 			identifier: variable.undefined
 			count: 1
-			path: pages/task_more.inc.php
+			path: src/pages/task_more.inc.php
 
 		-
 			message: '#^Class Form_CustomHTML referenced with incorrect case\: Form_CustomHtml\.$#'
 			identifier: class.nameCase
 			count: 2
-			path: render/render_fields.inc.php
+			path: src/render/render_fields.inc.php
 
 		-
 			message: '#^Undefined variable\: \$for_milestone$#'
 			identifier: variable.undefined
 			count: 1
-			path: render/render_list.inc.php
+			path: src/render/render_list.inc.php
 
 		-
 			message: '#^Access to an undefined property ListBlockCol\:\:\$functions\.$#'
 			identifier: property.notFound
 			count: 1
-			path: render/render_list_column.inc.php
+			path: src/render/render_list_column.inc.php
 
 		-
 			message: '#^Access to an undefined property ListBlockColFormat\:\:\$format\.$#'
 			identifier: property.notFound
 			count: 2
-			path: render/render_list_column_special.inc.php
+			path: src/render/render_list_column_special.inc.php
 
 		-
 			message: '#^Access to an undefined property ListBlockColMethod\:\:\$func\.$#'
 			identifier: property.notFound
 			count: 1
-			path: render/render_list_column_special.inc.php
+			path: src/render/render_list_column_special.inc.php
 
 		-
 			message: '#^Call to an undefined method PageElement\:\:__toString\(\)\.$#'
 			identifier: method.notFound
 			count: 2
-			path: render/render_page.inc.php
+			path: src/render/render_page.inc.php
 
 		-
 			message: '#^Access to an undefined property FormatBlockCode\:\:\$str_code\.$#'
 			identifier: property.notFound
 			count: 3
-			path: render/render_wiki.inc.php
+			path: src/render/render_wiki.inc.php
 
 		-
 			message: '#^Access to an undefined property FormatBlockListLine\:\:\$type\.$#'
 			identifier: property.notFound
 			count: 1
-			path: render/render_wiki.inc.php
+			path: src/render/render_wiki.inc.php
 
 		-
 			message: '#^Access to an undefined property FormatBlockQuote\:\:\$children\.$#'
 			identifier: property.notFound
 			count: 2
-			path: render/render_wiki.inc.php
+			path: src/render/render_wiki.inc.php
 
 		-
 			message: '#^Access to an undefined property Email\:\:\$subject\.$#'
 			identifier: property.notFound
 			count: 1
-			path: std/class_email.inc.php
+			path: src/std/class_email.inc.php
 
 		-
 			message: '#^Call to an undefined method Email\:\:initSubject\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: std/class_email.inc.php
+			path: src/std/class_email.inc.php
 
 		-
 			message: '#^Undefined variable\: \$to$#'
 			identifier: variable.undefined
 			count: 1
-			path: std/class_email.inc.php
+			path: src/std/class_email.inc.php
 
 		-
 			message: '#^Access to an undefined property EmailNotification\:\:\$subject\.$#'
 			identifier: property.notFound
 			count: 2
-			path: std/class_email_notification.inc.php
+			path: src/std/class_email_notification.inc.php
 
 		-
 			message: '#^Access to an undefined property EmailPasswordReminder\:\:\$subject\.$#'
 			identifier: property.notFound
 			count: 2
-			path: std/class_email_password_reminder.inc.php
+			path: src/std/class_email_password_reminder.inc.php
 
 		-
 			message: '#^Access to an undefined property EmailWelcome\:\:\$subject\.$#'
 			identifier: property.notFound
 			count: 2
-			path: std/class_email_welcome.inc.php
+			path: src/std/class_email_welcome.inc.php
 
 		-
 			message: '#^Array has 2 duplicate keys with value 512 \(\\RIGHT_PERSON_CREATE, \\RIGHT_PERSON_EDIT\)\.$#'
 			identifier: array.duplicateKey
 			count: 1
-			path: std/constant_names.inc.php
+			path: src/std/constant_names.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$in_seq\.$#'
 			identifier: property.notFound
 			count: 4
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$lcs\.$#'
 			identifier: property.notFound
 			count: 7
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$seq\.$#'
 			identifier: property.notFound
 			count: 12
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$xchanged\.$#'
 			identifier: property.notFound
 			count: 3
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$xind\.$#'
 			identifier: property.notFound
 			count: 2
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$xv\.$#'
 			identifier: property.notFound
 			count: 5
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$ychanged\.$#'
 			identifier: property.notFound
 			count: 4
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$yind\.$#'
 			identifier: property.notFound
 			count: 2
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _DiffEngine\:\:\$yv\.$#'
 			identifier: property.notFound
 			count: 5
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _HWLDF_WordAccumulator\:\:\$_group\.$#'
 			identifier: property.notFound
 			count: 3
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _HWLDF_WordAccumulator\:\:\$_line\.$#'
 			identifier: property.notFound
 			count: 5
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _HWLDF_WordAccumulator\:\:\$_lines\.$#'
 			identifier: property.notFound
 			count: 6
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Access to an undefined property _HWLDF_WordAccumulator\:\:\$_tag\.$#'
 			identifier: property.notFound
 			count: 4
-			path: std/difference_engine.inc.php
+			path: src/std/difference_engine.inc.php
 
 		-
 			message: '#^Call to sprintf contains 1 placeholder, 2 values given\.$#'
 			identifier: argument.sprintf
 			count: 1
-			path: std/errorhandler.inc.php
+			path: src/std/errorhandler.inc.php

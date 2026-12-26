@@ -1,32 +1,3 @@
-# Cleanurls with Apache 2.0
-Options +FollowSymLinks
+# The document root should be the directory "public". This is only for web servers where it can't be changed.
 RewriteEngine on
-
-# Only index.php, the installer and static files are requested by browsers
-RewriteRule (^|/)\. - [F]
-RewriteRule ^(_|(blocks|conf|db|lang|lists|pages|render|std|tests|vendor|docs?)/) - [F]
-RewriteRule ^install/(?!install\.php$|.*\.(css|png|gif|jpg)$). - [F]
-RewriteRule ^lib/.*\.php$ - [F]
-RewriteRule \.(sql|md|neon|lock|yml|xml|json|py|inc\.php)$|^(Dockerfile|LICENSE)$ - [F]
-
-RewriteRule ^([0-9]+)$ index.php?go=itemView&id=$1 [L]
-RewriteRule ^([a-zA-Z]+)$ index.php?go=globalView&id=$1 [L]
-
-
-<IfModule mod_expires.c>
-ExpiresActive On
-ExpiresDefault A2592000
-ExpiresByType image/x-icon A2592000
-# ask each time whether they have been changed
-ExpiresByType text/javascript A0
-ExpiresByType application/javascript A0
-ExpiresByType text/css A0
-ExpiresByType image/gif A604800
-ExpiresByType image/png A604800
-ExpiresByType image/jpeg A604800
-ExpiresByType application/x-shockwave-flash A604800
-ExpiresByType video/x-flv A604800
-ExpiresByType application/pdf A604800
-ExpiresByType text/html A1
-</IfModule>
-
+RewriteRule ^(.*)$ public/$1 [L]

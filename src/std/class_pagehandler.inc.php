@@ -750,7 +750,7 @@ class PageHandler extends BaseObject
             $this->abortWarning("insufficient rights");
         }
 
-        require_once($handle->req);
+        require_once(confGet('DIR_STREBER') . $handle->req);
 
 
         #--- set page-handler-curpage ---

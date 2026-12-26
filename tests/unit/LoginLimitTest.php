@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../../std/login_limit.inc.php';
+require_once __DIR__ . '/../../src/std/login_limit.inc.php';
 
 final class LoginLimitTest extends TestCase
 {

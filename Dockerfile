@@ -9,6 +9,9 @@ RUN apt-get update \
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
+# only this directory is reachable by browsers
+RUN sed -i 's#/var/www/html#/var/www/html/public#' /etc/apache2/sites-available/000-default.conf
+
 WORKDIR /var/www/html
 COPY . .
 

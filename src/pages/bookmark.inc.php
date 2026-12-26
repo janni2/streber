@@ -224,56 +224,56 @@ function itemBookmarkEdit($bookmark=NULL)
         if($type = $item->type){
             switch($type) {
                 case ITEM_TASK:
-                    require_once("db/class_task.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     if($task = Task::getVisibleById($item->id)) {
                         $str_name = $task->name;
                     }
                     break;
     
                 case ITEM_COMMENT:
-                    require_once("db/class_comment.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
                     if($comment = Comment::getVisibleById($item->id)) {
                         $str_name = $comment->name;
                     }
                     break;
     
                 case ITEM_PERSON:
-                    require_once("db/class_person.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
                     if($person = Person::getVisibleById($item->id)) {
                         $str_name = $person->name;
                     }
                     break;
     
                 case ITEM_EFFORT:
-                    require_once("db/class_effort.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
                     if($e = Effort::getVisibleById($item->id)) {
                         $str_name = $e->name;
                     }
                     break;
     
                 case ITEM_FILE:
-                    require_once("db/class_file.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                     if($f = File::getVisibleById($item->id)) {
                         $str_name = $f->org_filename;
                     }
                     break;
     
                 case ITEM_PROJECT:
-                    require_once("db/class_project.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
                     if($prj = Project::getVisibleById($item->id)) {
                         $str_name = $prj->name;
                     }
                     break;
     
                 case ITEM_COMPANY:
-                    require_once("db/class_company.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
                     if($c = Company::getVisibleById($item->id)) {
                         $str_name = $c->name;
                     }
                     break;
     
                 case ITEM_VERSION:
-                    require_once("db/class_task.inc.php");
+                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     if($tsk = Task::getVisibleById($item->id)) {
                         $str_name = $tsk->name;
                     }
@@ -535,56 +535,56 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
             if($type = $item->type){
                 switch($type) {
                     case ITEM_TASK:
-                        require_once("db/class_task.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                         if($task = Task::getVisibleById($item->id)) {
                             $str_link = $task->getLink(false);
                         }
                         break;
         
                     case ITEM_COMMENT:
-                        require_once("db/class_comment.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
                         if($comment = Comment::getVisibleById($item->id)) {
                             $str_link = $comment->getLink(false);
                         }
                         break;
         
                     case ITEM_PERSON:
-                        require_once("db/class_person.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
                         if($person = Person::getVisibleById($item->id)) {
                             $str_link = $person->getLink(false);
                         }
                         break;
         
                     case ITEM_EFFORT:
-                        require_once("db/class_effort.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
                         if($e = Effort::getVisibleById($item->id)) {
                             $str_link = $e->getLink(false);
                         }
                         break;
         
                     case ITEM_FILE:
-                        require_once("db/class_file.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                         if($f = File::getVisibleById($item->id)) {
                             $str_link = $f->getLink(false);
                         }
                         break;
         
                     case ITEM_PROJECT:
-                        require_once("db/class_project.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
                         if($prj = Project::getVisibleById($item->id)) {
                             $str_link = $prj->getLink(false);
                         }
                         break;
         
                     case ITEM_COMPANY:
-                        require_once("db/class_company.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
                         if($c = Company::getVisibleById($item->id)) {
                             $str_link = $c->getLink(false);
                         }
                         break;
         
                     case ITEM_VERSION:
-                        require_once("db/class_task.inc.php");
+                        require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                         if($tsk = Task::getVisibleById($item->id)) {
                             $str_link = $tsk->getLink(false);
                         }

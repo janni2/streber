@@ -41,6 +41,6 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 ## Next
 
 - [x] Clean up unused files and code
-- [ ] Standard directory structure (e.g. `public/`, `src/`, `templates/`)
+- [x] Standard directory structure (`public/`, `src/`, `config/`, `lang/`)
 - [ ] Quick start with screenshots
 - [ ] Decide how to develop streber further, based on its original intention
