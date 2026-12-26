@@ -513,12 +513,10 @@ function fileEditSubmit()
                         : NULL;
 
         $file->tmp_filename= get('file_tmp_filename')
-                        ? urldecode(get('file_tmp_filename'))
+                        ? asFilename(urldecode(get('file_tmp_filename')))
                         : NULL;
 
-        $file->tmp_dir= get('file_tmp_dir')
-                        ? get('file_tmp_dir')
-                        : NULL;
+        ### note: tmp_dir is set by File->insert()
 
 
         ### make sure file is not already uploaded ###
@@ -553,7 +551,7 @@ function fileEditSubmit()
 
 
 
-    $file->project=get('file_project');
+    $file->project= intval(get('file_project'));
     if(!$project = Project::getVisibleById($file->project)) {
         $PH->abortWarning(__("Could not get project of file"));
     }
@@ -710,6 +708,7 @@ function fileDownload()
 */
 function fileDownloadAsImage()
 {
+    global $PH;
 
     ### get file ####
     $id= getOnePassedId('file','files_*');

@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`. The old SimpleTest suites in `/tests/` do not run with PHP 8
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -156,7 +156,8 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 - All GET/POST parameters filtered via `filterGlobalArrays()`
 - Use `get('param')` function to retrieve parameters safely
 - HTML entities escaped via `asHtml()`
-- SQL injection prevented via prepared statements
+- SQL is built from strings: cast ids with `intval()`, escape text with `asCleanString()` etc., sort with `asOrderBy()`
+- Passwords, tokens and CSRF helpers are in `std/security.inc.php`. Pages that change data need `requires_token` (default for `PageHandleFunc` and `PageHandleSubm`)
 - Cross-site scripting prevention configured via `CLEAN_REFERRED_VARS`
 
 **From-Handle System:**
@@ -184,7 +185,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 - Old suites, not ported to PHP 8 yet: SimpleTest framework (in `/tests/simpletest/`)
 - Test files: `test_*.php`
 - Test suites: `testsuite_*.php`
-- Run tests via HTTP with User-Agent: `streber_unit_tester`
+- Attack tests against a running installation: `tests/security_test.py`
 - Tests use separate database with `test_` prefix
 
 ### Important Notes

@@ -9,7 +9,8 @@
 */
 
 confChange('LOG_LEVEL', LOG_MESSAGE_ALL);
-confChange('DISPLAY_ERROR_LIST', 'DETAILS');
+### details of errors are only for developers, see docker-compose.yml ###
+confChange('DISPLAY_ERROR_LIST', getenv('STREBER_DEBUG') ? 'DETAILS' : 'NONE');
 confChange('USE_MOD_REWRITE', true);
 confChange('STOP_IF_INSTALL_DIRECTORY_EXISTS', false);
 confChange('HIDE_OTHER_PEOPLES_DETAILS', true);

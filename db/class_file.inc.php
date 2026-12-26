@@ -293,8 +293,8 @@ class File extends DbProjectItem
                  $str_parent_item
                  $str_org_file
                  $str_latest_only
-                 AND f.status >= $status_min
-                 AND f.status <= $status_max
+                 AND f.status >= " . intval($status_min) . "
+                 AND f.status <= " . intval($status_max) . "
                  $str_date_max
                  $str_date_min
 
@@ -315,8 +315,8 @@ class File extends DbProjectItem
              $str_created_by
              $str_parent_item
              $str_latest_only
-             AND f.status >= $status_min
-             AND f.status <= $status_max
+             AND f.status >= " . intval($status_min) . "
+             AND f.status <= " . intval($status_max) . "
              $str_org_file
              $str_date_max
              $str_date_min
@@ -398,32 +398,11 @@ class File extends DbProjectItem
     public function getCachedUrl($max_size= 0) {
         
         $max_size = intval($max_size);
-        if($max_size) {
-        
-            if (!$dimensions= $this->getImageDimensions($max_size)) {
-                return "";
-            }
-            $filepath   = $dimensions['filepath'];
-            $new_width  = $dimensions['new_width'];
-            $new_height = $dimensions['new_height'];
-            $width  = $dimensions['width'];
-            $height = $dimensions['height'];
-            $filesize= filesize($filepath);
-
-            if ($dimensions['downscale'] ) {
-
-                ### check if cached file exists
-                $md5= md5( http_build_query(array('filepath'=> $filepath,
-                                'new_width' => $new_width,
-                                'new_height' => $new_height,
-                            )));
-                $cached_filepath= confGet('DIR_IMAGE_CACHE') . "/" . $md5 . ".jpg";
-
-                if( file_exists($cached_filepath )) {
-                    return $cached_filepath;
-                }
-            }
+        if($max_size && !$this->getImageDimensions($max_size)) {
+            return "";
         }
+
+        ### the cache can't be requested directly, because rights have to be checked ###
         global $PH;
         return $PH->getUrl('fileDownloadAsImage', array('file'=>$this->id,'max_size'=>$max_size));
         #return "index.php&go=fileDownloadAsImage&file=" . $this->id;
@@ -481,7 +460,7 @@ class File extends DbProjectItem
             return NULL;
         }
 
-        $tmp_filename   = preg_replace("/[^a-z0-9-_]/i", '_', $org_filename);
+        $tmp_filename   = asFilename($org_filename);
 
         ### figure mimetype ###
         {
@@ -533,6 +512,8 @@ class File extends DbProjectItem
     */
     public function insert()
     {
+        $this->tmp_filename= asFilename($this->tmp_filename);
+        $this->project= intval($this->project);
         $upload_filepath= confGet('DIR_TEMP') . 'uploads/' . $this->tmp_filename;
         if(!file_exists($upload_filepath)) {
             trigger_error("Uploaded field no longer exists in $upload_filepath",  E_USER_WARNING);
@@ -590,8 +571,8 @@ class File extends DbProjectItem
 
         if(file_exists($filepath)) {
             header('Content-Length: '   . filesize($filepath));
-            header('Content-Type: '     . $this->mimetype);
-            header("Content-Disposition: attachment; filename=\"$this->org_filename\"");
+            header('Content-Type: '     . $this->getSafeMimetype());
+            header('Content-Disposition: attachment; filename="' . $this->getSafeFilename() . '"');
             header("Cache-Control: public");
             readfile_chunked($filepath);
         }
@@ -600,14 +581,27 @@ class File extends DbProjectItem
         }
     }
 
+    private function getSafeMimetype()
+    {
+        return preg_match('/^[\w.+-]+\/[\w.+-]+$/D', (string)$this->mimetype) ? $this->mimetype : 'application/octet-stream';
+    }
+
+    private function getSafeFilename()
+    {
+        return preg_replace('/[\x00-\x1f"\\\\]/', '_', (string)$this->org_filename);
+    }
+
     public function view()
     {
         $filepath= confGet('DIR_FILES') . $this->tmp_dir . '/' . $this->tmp_filename;
         $filesize= filesize($filepath);
         if(file_exists($filepath)) {
             header('Content-Length: '   . $filesize);
-            header('Content-Type: '     . $this->mimetype);
-            header("Content-Disposition: inline; filename=\"$this->org_filename\"");
+            header('Content-Type: '     . $this->getSafeMimetype());
+
+            ### the type comes from the uploader. Never let html or svg run scripts in here ###
+            $disposition= preg_match('/^image\/(png|jpe?g|pjpeg|gif|webp|bmp)$/iD', $this->mimetype) ? 'inline' : 'attachment';
+            header('Content-Disposition: ' . $disposition . '; filename="' . $this->getSafeFilename() . '"');
             header("Cache-Control: public");
             header('Last-Modified: '    . gmdate("D, j M Y G:i:s T", strToClientTime($this->modified)));
             if( $filesize > 1000000) {

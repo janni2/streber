@@ -13,6 +13,8 @@ services:
     environment:
       # defaults offered by the installer form
       DB_TYPE: pgsql
+      # show details of errors, never use this in production
+      STREBER_DEBUG: ${STREBER_DEBUG:-1}
       DB_HOST: db
       DB_NAME: streber
       DB_USER: streber

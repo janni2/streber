@@ -41,7 +41,8 @@ class Auth
         global $PH;
 
         if(!$cookie_string) {
-            if(!$cookie_string= get('NORD_UID')) {
+            global $g_login_cookie;                 # only set by the cookie header, see filterGlobalArrays()
+            if(!$cookie_string= $g_login_cookie) {
                 #log_message(" Failed: no cookie", LOG_MESSAGE_DEBUG);
                 return false;
             }
@@ -60,7 +61,7 @@ class Auth
             return false;
         }
 
-        if(!$user->can_login) {
+        if(!$user->can_login || $user->state != ITEM_STATE_OK) {
             new FeedbackWarning( __("Your account has been disabled. "));
             log_message(" Failed: User disabled", LOG_MESSAGE_DEBUG);
             $this->removeUserCookie();
@@ -131,7 +132,7 @@ class Auth
             return false;
         }
 
-        if(!$user->can_login) {
+        if(!$user->can_login || $user->state != ITEM_STATE_OK) {
             return false;
         }
 
@@ -144,7 +145,7 @@ class Auth
         /**
         * create new cookie
         */
-        if(confGet('CHECK_IP_ADDRESS')) {
+        if(confGet('CHECK_IP_ADDRESS') || !isSecretToken($this->cur_user->cookie_string)) {
             $this->cur_user->cookie_string= $this->cur_user->calcCookieString();
         }
 
@@ -214,15 +215,12 @@ class Auth
         if(
             confGet('CHECK_IP_ADDRESS')
             ||
-            $this->cur_user->cookie_string == ""
-            ||
-            $this->cur_user->cookie_string == "0"
+            !isSecretToken($this->cur_user->cookie_string)
         ) {
             log_message("tryLoginUser()->calcCookieString()", LOG_MESSAGE_DEBUG);
 
             $this->cur_user->cookie_string= $this->cur_user->calcCookieString();
 
-            log_message("cookie is (".$this->cur_user->cookie_string.")", LOG_MESSAGE_DEBUG);
         }
 
         $this->cur_user->ip_address= asCleanString(getServerVar('REMOTE_ADDR'));
@@ -295,11 +293,12 @@ class Auth
     *
     * @return       false if login wasn't successfull
     */
-    public function tryLoginUser($name,$password_md5)
+    public function tryLoginUser($name,$password)
     {
         log_message("tryLoginUser()", LOG_MESSAGE_DEBUG);
         if(!$user=Person::getByNickname($name)) {
             log_message("login failed, unknown person '$name' from ". getServerVar('REMOTE_ADDR', true) , LOG_MESSAGE_LOGIN_FAILURE);
+            verifyPassword('', '');
             return false;
         }
         if( $user->state != ITEM_STATE_OK) {
@@ -314,12 +313,21 @@ class Auth
             return false;
         }
 
-        if (!hash_equals((string)$user->password, (string)$password_md5)) {
+        if (!verifyPassword($password, $user->password)) {
             log_message("login failed, wrong password for person '$name' / from ". getServerVar('REMOTE_ADDR', true) , LOG_MESSAGE_LOGIN_FAILURE);
             return false;
         }
 
         $this->cur_user= $user;
+
+        ### replace hashes of former versions, and the cookies created with them ###
+        if(passwordNeedsRehash($user->password)) {
+            if(isLegacyPasswordHash($user->password)) {
+                $user->cookie_string= $user->calcCookieString();
+            }
+            $user->password= hashPassword($password);
+            $user->update(array('password'), false);
+        }
 
         /**
         * if cookie-string is empty add appropriate setting
@@ -337,15 +345,12 @@ class Auth
         if(
             confGet('CHECK_IP_ADDRESS')
             ||
-            $this->cur_user->cookie_string == ""
-            ||
-            $this->cur_user->cookie_string == "0"
+            !isSecretToken($this->cur_user->cookie_string)
         ) {
             log_message("tryLoginUser()->calcCookieString()", LOG_MESSAGE_DEBUG);
 
             $this->cur_user->cookie_string= $this->cur_user->calcCookieString();
 
-            log_message("cookie is (".$this->cur_user->cookie_string.")", LOG_MESSAGE_DEBUG);
         }
 
         $this->cur_user->ip_address= asCleanString(getServerVar('REMOTE_ADDR', true));
@@ -413,27 +418,23 @@ class Auth
     public function storeUserCookie()
     {
         if($this->cur_user) {
-            #log_message("storeUserCookie(".$this->cur_user->cookie_string.")", LOG_MESSAGE_DEBUG);
 
             /**
             * since the user might have been edited, the auth->cur_user object might no longer
             * be up to date. So first get it fresh from db...
             */
-            if(!$this->cur_user= Person::getVisibleById($this->cur_user->id)) {
+            if(!$this->cur_user= Person::getVisibleById($this->cur_user->id, false)) {
                 trigger_error("storeUserCookie() could not get current person from db?", E_USER_ERROR);
                 exit();
             }
             if(!setcookie(
                 'NORD_UID',
                 $this->cur_user->cookie_string,
-                time()+confGet('COOKIE_LIFETIME'),
-                '',
-                '',
-                0)
+                getCookieOptions(confGet('COOKIE_LIFETIME')))
             ) {
                 global $PH;
                 new FeedbackError(__('Could not set cookie.'));
-                log_message("storeUserCookie(".$this->cur_user->cookie_string.") Failed", LOG_MESSAGE_DEBUG);
+                log_message("storeUserCookie() Failed", LOG_MESSAGE_DEBUG);
                 return false;
             }
         }
@@ -447,9 +448,10 @@ class Auth
     */
     public function removeUserCookie()
     {
-        if(get('NORD_UID')) {
-            log_message("removeUserCookie(".get('NORD_UID').")", LOG_MESSAGE_DEBUG);
-            setcookie('NORD_UID','',time()+60*60*24*30,'','',1);
+        global $g_login_cookie;
+        if($g_login_cookie) {
+            log_message("removeUserCookie()", LOG_MESSAGE_DEBUG);
+            setcookie('NORD_UID', '', getCookieOptions(-60*60*24));
         }
         else {
             log_message("removeUserCookie(was not set)", LOG_MESSAGE_DEBUG);
@@ -510,7 +512,7 @@ class Auth
         if(isset($_SERVER['PHP_AUTH_USER'])) {
             $username=asCleanString($_SERVER['PHP_AUTH_USER']);        
             if(isset($_SERVER['PHP_AUTH_PW'])) {
-                $password=asCleanString($_SERVER['PHP_AUTH_PW']);        
+                $password=$_SERVER['PHP_AUTH_PW'];        
             }
         }
     
@@ -520,12 +522,13 @@ class Auth
         */
         else  {
             $tmp= base64_decode( substr($tmp_auth,6));
-            list($username, $password) = explode(':', $tmp);
+            list($username, $password) = explode(':', $tmp . ':', 2);
+            $password= substr($password, 0, -1);
         }
         
         ### try to login with nickname / password ###
         global $auth;
-        return $auth->tryLoginUser($username,md5($password));
+        return $auth->tryLoginUser($username, $password);
     }
 
 

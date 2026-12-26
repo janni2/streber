@@ -34,6 +34,7 @@ function globalView()
                 $PH->show('loginForm');
                 return;
             }
+            $PH->validateRequestToken($phandle->id);
             $PH->show($phandle->id);
             return;
         }
@@ -50,6 +51,7 @@ function globalView()
                 $PH->show('home');
             }
             else {
+                $PH->validateRequestToken($go);
                 $PH->show($go);
             }
             return;
@@ -521,7 +523,7 @@ function showLog()
                     if(!isset($hide_error_hash[$file.':'.$line])) {
                         if($time != $last_error_time) {
                             echo $PH->getLink('showLog', $time, array('time'=> $time));
-                            echo " $type: <b>$file:$line</b> -  $rest (";
+                            echo " $type: <b>" . asHtml("$file:$line") . "</b> -  " . asHtml($rest) . " (";
                             echo $PH->getLink('showLog',__('hide'), array('hide_errors'=> $hide_errors.','.$file.':'.$line));
                             echo ")<br>";
                             $last_error_time= $time;
@@ -530,14 +532,14 @@ function showLog()
                 }
             }
             else if(get('showlog')) {
-                echo "$line";
+                echo asHtml($line);
             }
         }
     }
     fclose($handle);
     if(get('newbots')) {
         foreach($new_bots as $bot=>$count) {
-            printf("%6d  %s<br>", $count, $bot);
+            printf("%6d  %s<br>", $count, asHtml($bot));
         }
     }
 }

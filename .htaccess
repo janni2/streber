@@ -1,6 +1,14 @@
 # Cleanurls with Apache 2.0
 Options +FollowSymLinks
 RewriteEngine on
+
+# Only index.php, the installer and static files are requested by browsers
+RewriteRule (^|/)\. - [F]
+RewriteRule ^(_|(blocks|conf|db|lang|lists|pages|render|std|tests|vendor|docs?)/) - [F]
+RewriteRule ^install/(?!install\.php$|.*\.(css|png|gif|jpg)$). - [F]
+RewriteRule ^lib/.*\.php$ - [F]
+RewriteRule \.(sql|md|neon|lock|yml|xml|json|py|inc\.php)$|^(Dockerfile|LICENSE)$ - [F]
+
 RewriteRule ^([0-9]+)$ index.php?go=itemView&id=$1 [L]
 RewriteRule ^([a-zA-Z]+)$ index.php?go=globalView&id=$1 [L]
 
@@ -20,8 +28,3 @@ ExpiresByType application/pdf A604800
 ExpiresByType text/html A1
 </IfModule>
 
-ErrorDocument 400 /streber/index.php
-ErrorDocument 401 /streber/index.php
-ErrorDocument 403 /streber/index.php
-ErrorDocument 404 /streber/index.php
-ErrorDocument 500 /streber/index.php

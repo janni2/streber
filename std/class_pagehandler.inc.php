@@ -21,6 +21,7 @@ class PageHandle extends BaseObject
     public  $rights_required    = 0;
     public  $valid_for_anonymous= false;
     public  $valid_for_tuid     = false;
+    public  $requires_token     = NULL;     # protection against forged requests, by default for 'func' and 'subm'
     public  $http_auth          = false;    # enables http authentication e.g. for RSS feeds
 
     public  $ignore_from_handles=0;         # this blocks invalid from-handle-warnings
@@ -44,6 +45,10 @@ class PageHandle extends BaseObject
         foreach($args as $key=>$value) {
             is_null($this->$key);           # cause a notice-message if undefined member used
             $this->$key= $value;
+        }
+
+        if(is_null($this->requires_token)) {
+            $this->requires_token= ($this->type == 'func' || $this->type == 'subm') && !$this->valid_for_anonymous;
         }
 
         if(!$this->id || !$this->req) {
@@ -333,6 +338,10 @@ class PageHandler extends BaseObject
             }
         }
 
+        if($phandle->requires_token && isset($auth->cur_user)) {
+            $str_params.= $amp . 'csrf_token=' . getCsrfToken($auth->cur_user->cookie_string);
+        }
+
         $buffer= "index.php?go={$id}{$str_params}";
 
         if(confGet('USE_MOD_REWRITE')) {
@@ -360,7 +369,7 @@ class PageHandler extends BaseObject
             }
             */
 
-            if($url= $phandle->cleanurl) {
+            if(($url= $phandle->cleanurl) && !$phandle->requires_token) {
                 if($phandle->cleanurl_mapping) {
                     foreach($phandle->cleanurl_mapping as $old => $new) {
                         if(isset($params[$old])) {
@@ -378,6 +387,65 @@ class PageHandler extends BaseObject
         return $buffer;
     }
 
+
+
+    /**
+    * does this page change data and must only be requested by links and forms of streber itself?
+    */
+    public function requiresToken($id)
+    {
+        return isset($this->hash[$id]) && $this->hash[$id]->requires_token;
+    }
+
+
+    /**
+    * Aborts if the request might have been forged by another site.
+    *
+    * Has to be called for each page-id that comes from the request, before showing it. Posted data always needs a
+    * token, even if the page does not change anything.
+    */
+    public function validateRequestToken($id)
+    {
+        global $auth;
+
+        $is_post= getServerVar('REQUEST_METHOD') == 'POST';
+
+        if($is_post && !isRequestFromSameSite($_SERVER)) {
+            $this->abortForgedRequest($id);
+        }
+
+        ### without login there is nothing to protect ###
+        if(!isset($auth->cur_user) || Auth::isAnonymousUser() || !isset($this->hash[$id])) {
+            return;
+        }
+        if($this->hash[$id]->valid_for_anonymous && !$this->requiresToken($id)) {
+            return;
+        }
+        if(!$is_post && !$this->requiresToken($id)) {
+            return;
+        }
+        $token= getServerVar('HTTP_X_CSRF_TOKEN') ?: get('csrf_token');
+        if(!isValidCsrfToken($token, $auth->cur_user->cookie_string)) {
+            $this->abortForgedRequest($id);
+        }
+    }
+
+
+    private function abortForgedRequest($id)
+    {
+        global $auth;
+        log_message("request without valid token for '" . asAlphaNumeric($id) . "' from " . getServerVar('REMOTE_ADDR', true), LOG_MESSAGE_HACKING_ALERT);
+        http_response_code(403);
+
+        $message= __("Your request could not be verified. Please go back, reload the page and try again.");
+        if(getServerVar('HTTP_X_REQUESTED_WITH')) {
+            echo asHtml($message);
+            exit();
+        }
+        new FeedbackWarning($message);
+        $this->show(isset($auth->cur_user) ? 'home' : 'loginForm');
+        exit();
+    }
 
 
     /**
@@ -501,7 +569,7 @@ class PageHandler extends BaseObject
         $stored_handles=array();
 
         ### use modified version of user-cookie as filename ###
-        $filename= confGet('DIR_TEMP').md5($auth->cur_user->id . $auth->cur_user->identifier);
+        $filename= confGet('DIR_TEMP').hash('sha256', 'from' . $auth->cur_user->id . $auth->cur_user->cookie_string);
 
 
         ### read current from-handles ###
@@ -568,7 +636,7 @@ class PageHandler extends BaseObject
 
 
         ### use modified version of user-cookie as filename ###
-        $filename= confGet('DIR_TEMP').md5($auth->cur_user->id . $auth->cur_user->identifier);
+        $filename= confGet('DIR_TEMP').hash('sha256', 'from' . $auth->cur_user->id . $auth->cur_user->cookie_string);
 
 
         ### read current from-handles ###
@@ -697,19 +765,12 @@ class PageHandler extends BaseObject
         }
         
         ### hide modification pages from guests ###
-        /**
-        * Note: for some reason, this interfers with unit testing. Using the user agent for this
-        * check here is extremely dirty, because it can be faked from attackers. This will not lead
-        * to a result, because it switches the database for unit testing, though.
-        */    
-        if(getServerVar('HTTP_USER_AGENT') != 'streber_unit_tester') {
-            if( isset($auth) 
-                && $auth->isAnonymousUser()
-                && !$handle->valid_for_anonymous
-                && ($handle->type == 'form' || $handle->type == 'subm' || $handle->type == 'func')
-            ) {
-                $this->abortWarning("insufficient rights");
-            }
+        if( isset($auth) 
+            && $auth->isAnonymousUser()
+            && !$handle->valid_for_anonymous
+            && ($handle->type == 'form' || $handle->type == 'subm' || $handle->type == 'func')
+        ) {
+            $this->abortWarning("insufficient rights");
         }
 
         require_once($handle->req);
@@ -724,12 +785,8 @@ class PageHandler extends BaseObject
         $this->cur_page= $handle;
 
 
-        ### submit ###
-        if($handle->type='subm') {
-            $tmp= get('from');
-            if($tmp) {
-                $this->cur_page_md5=$tmp;
-            }
+        if($tmp= get('from')) {
+            $this->cur_page_md5= asKey($tmp);
         }
 
         #--- set params ---        

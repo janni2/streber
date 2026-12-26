@@ -236,7 +236,7 @@ function buildListEntryForTask($task)
     }
     return 
      "<li id='task-{$task->id}' data-id='{$task->id}' class='$classIsDone dragable'>"
-    ."<section class='itemfield' item_id='{$task->id}'' field_name='name'>$task->name $newMarker</section>"
+    ."<section class='itemfield' item_id='{$task->id}'' field_name='name'>" . asHtml($task->name) . " $newMarker</section>"
     ."<small>$additionalInfo $assignments</small>"
     ."</li>";
 }

@@ -168,5 +168,6 @@ def main():
     print('%d problems' % len(problems))
     return 1 if problems else 0
 
-sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-sys.exit(main())
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.exit(main())

@@ -186,11 +186,11 @@ class ItemPerson extends DbItem
         }
 
         $str_id = $id
-            ? "AND ip.id = " . $id .""
+            ? "AND ip.id = " . intval($id)
             : "";
 
         $str_item = $item
-            ? "AND ip.item = " . $item .""
+            ? "AND ip.item = " . intval($item)
             : "";
 
        if(is_null($is_bookmark)){
@@ -211,7 +211,7 @@ class ItemPerson extends DbItem
        else{
            
            if( is_int($feedback_requested_by) || is_string($feedback_requested_by)){
-               $str_feedback = "AND ip.feedback_requested_by = int($feedback_requested_by)";
+               $str_feedback = "AND ip.feedback_requested_by = " . intval($feedback_requested_by);
            }
            else{
                $str_feedback = "AND ip.feedback_requested_by != 0";
@@ -220,21 +220,21 @@ class ItemPerson extends DbItem
 
         
         if(!is_null($notify_on_change)){
-            $str_notify_on_change = 'AND ip.notify_on_change = ' . $notify_on_change;
+            $str_notify_on_change = 'AND ip.notify_on_change = ' . intval($notify_on_change);
         }
         else{
             $str_notify_on_change = '';
         }
         
         if(!is_null($notify_if_unchanged_min)){
-            $str_notify_if_unchanged_min = 'AND ip.notify_if_unchanged >= ' . $notify_if_unchanged_min;
+            $str_notify_if_unchanged_min = 'AND ip.notify_if_unchanged >= ' . intval($notify_if_unchanged_min);
         }
         else{
             $str_notify_if_unchanged_min = '';
         }
         
         if(!is_null($notify_if_unchanged_max)){
-            $str_notify_if_unchanged_max = 'AND ip.notify_if_unchanged <= ' . $notify_if_unchanged_max;
+            $str_notify_if_unchanged_max = 'AND ip.notify_if_unchanged <= ' . intval($notify_if_unchanged_max);
         }
         else{
             $str_notify_if_unchanged_max = '';
@@ -242,7 +242,7 @@ class ItemPerson extends DbItem
         
         if(!is_null($person)){
             $str_query = "SELECT ip.* FROM {$prefix}itemperson ip,  {$prefix}item i
-                          WHERE ip.person = " . $person . "
+                          WHERE ip.person = " . intval($person) . "
                           AND i.id = ip.item
                           $str_item
                           $str_bookmark
@@ -292,8 +292,8 @@ class ItemPerson extends DbItem
         }
         
         $str_query = "SELECT * FROM {$prefix}itemperson
-                      WHERE item = " . $item . "
-                      AND notify_on_change = " . $notify_on_change . "
+                      WHERE item = " . intval($item) . "
+                      AND notify_on_change = " . intval($notify_on_change) . "
                       AND person != " . $auth->cur_user->id . ";";
 
         $sth = $dbh->prepare($str_query);
@@ -320,8 +320,8 @@ class ItemPerson extends DbItem
         if(!is_null($item) && !is_null($notify_on_change)){
             $str_query = "SELECT ip.person, p.office_email, p.personal_email 
                           FROM {$prefix}itemperson ip, {$prefix}person p
-                          WHERE ip.item = " . $item . "
-                          AND ip.notify_on_change = " . $notify_on_change . "
+                          WHERE ip.item = " . intval($item) . "
+                          AND ip.notify_on_change = " . intval($notify_on_change) . "
                           AND ip.person = p.id;";
             $sth = $dbh->prepare($str_query);
             $sth->execute("",1);

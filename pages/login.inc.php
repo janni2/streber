@@ -121,14 +121,6 @@ function loginFormSubmit()
     $name = get('login_name');
     $password = get('login_password');
     
-    if(!is_null(get('login_password'))) {
-        $password_md5= md5(get('login_password'));
-    }
-    
-    else if(!is_null(get('login_password_md5'))) {                  # required for auto login
-        $password_md5= get('login_password_md5');
-    }
-    
     /**
     * try to login using ldap
     */
@@ -146,7 +138,7 @@ function loginFormSubmit()
             $projects=$auth->cur_user->getProjects();
                     
             ### if go-parameter was present before logging in
-            if($go_after= get('go_after')) {
+            if(($go_after= get('go_after')) && !$PH->requiresToken($go_after)) {
                 $params=array();
                 foreach($g_valid_login_params as $var) {
                     if(get($var)) {
@@ -177,7 +169,7 @@ function loginFormSubmit()
         * try to login with nickname / password
         */
         if(
-            $auth->tryLoginUser($name,$password_md5)
+            $auth->tryLoginUser($name, $password)
     
         ) {
             $PH->messages= array();
@@ -192,7 +184,7 @@ function loginFormSubmit()
             $projects=$auth->cur_user->getProjects();
                     
             ### if go-parameter was present before logging in
-            if($go_after= get('go_after')) {
+            if(($go_after= get('go_after')) && !$PH->requiresToken($go_after)) {
                 $params=array();
                 foreach($g_valid_login_params as $var) {
                     if(get($var)) {

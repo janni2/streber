@@ -42,11 +42,24 @@ if(function_exists('mysqli_connect')){
 
 
 require_once(dirname(__FILE__)."/../std/common.inc.php");
+require_once(dirname(__FILE__)."/../std/security.inc.php");
 #require_once(dirname(__FILE__)."/../std/errorhandler.inc.php");
 require_once(dirname(__FILE__)."/../conf/defines.inc.php");
 require_once(dirname(__FILE__)."/../conf/conf.inc.php");
 
 require_once(dirname(__FILE__)."/install_forms.inc.php");
+
+### everybody could take over an installed streber by running the installer again ###
+$dir_settings= dirname(__FILE__) . '/../' . confGet('DIR_SETTINGS');
+if(file_exists($dir_settings . confGet('FILE_DB_SETTINGS')) && !file_exists($dir_settings . 'ENABLE_INSTALLER')) {
+    http_response_code(403);
+    print_InstallationHTMLOpen();
+    echo "<h1>Streber is already installed</h1>"
+       . "<p>To upgrade or install it again, create an empty file named <b>" . confGet('DIR_SETTINGS') . "ENABLE_INSTALLER</b>"
+       . " and remove it afterwards.</p>";
+    print_InstallationHTMLClose();
+    exit();
+}
 
 print_InstallationHTMLOpen();
 
@@ -225,7 +238,7 @@ function step_02_form_submit()
 
         echo "Please proceed by either...";
         echo "<ul>";
-        echo "<li><a href='remove_install_dir.php'>try to delete installation-directory</a> now";
+        echo "<li>The installer is locked now. You may also delete the directory <b>install/</b>.";
         echo "<li>".getStreberWikiLink('first steps','read a fast tutorial about first steps');
         echo "<li><a href='../index.php'>login</a>";
         echo "</ul>";
@@ -501,7 +514,7 @@ function step_02_proceed()
         
         ### create admin entry entry ###
         print_testStart("add admin-user entry 1/2");
-        $password_md5=md5($f_user_admin_password);
+        $password_hash= hashPassword($f_user_admin_password);
         $str_query= "INSERT into {$f_db_table_prefix}person
                           (id,
                           name,
@@ -518,7 +531,7 @@ function step_02_proceed()
                           1,
                           '" . $sql_obj->secure($f_user_admin_name) . "',
                           '" . $sql_obj->secure($f_user_admin_name) . "',
-                          '$password_md5',
+                          '$password_hash',
                           268435455, /* all rights */
                           1,
                           1,

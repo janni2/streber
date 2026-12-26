@@ -7,8 +7,9 @@ a limited view of the current project state. It is available in a couple of lang
 This is a modernized version of [pixtur/streber](https://github.com/pixtur/streber) by Thomas Mann and the Streber
 Development Team (see also [streber-pm.org](http://www.streber-pm.org)). It runs with **PHP 8.3** and **PostgreSQL**.
 
-> **Do not expose this version to the internet yet.** Passwords are still stored as unsalted MD5, forms have no CSRF
-> protection and the installer stays reachable until you remove it. See [TODO.md](TODO.md).
+> The most serious security problems of the original have been fixed, but there has been no independent review and there
+> is no limit for failed logins yet. Use HTTPS, and don't expose it to the internet without further protection.
+> See [Security](#security).
 
 ## Getting started
 
@@ -31,6 +32,17 @@ values to the type of their column. New tables and columns have to be added to
 The `mysqli` driver is still included, but it has not been tested with this version. There is no migration of existing
 MySQL data to PostgreSQL yet.
 
+## Security
+
+- Passwords are stored with `password_hash()`. MD5 hashes of older versions are replaced at the next login.
+- Login cookies are random, `HttpOnly` and `SameSite=Lax`, and `Secure` with HTTPS. Links in mails expire after a week.
+- Changing requests need a token. A page that changes data has to be a `PageHandleFunc` or `PageHandleSubm`, or set
+  `'requires_token' => true` in `pages/_handles.inc.php`.
+- The installer is locked after the installation. Create `_settings/ENABLE_INSTALLER` to upgrade.
+- `.htaccess` blocks internal files, so Apache needs `mod_rewrite` and `AllowOverride All`. Other web servers have to be
+  configured accordingly.
+- Set `STREBER_DEBUG=0` in production to hide details of errors.
+
 ## Development
 
 ```
@@ -44,6 +56,9 @@ docker compose exec web composer analyse
 ```
 STREBER_PASSWORD=... python tests/smoke.py
 ```
+
+`tests/security_test.py` is used the same way and tries known attacks. Both create data, so don't run them against an
+installation that is in use. `tests/install.py` completes the installer of a fresh installation.
 
 The old SimpleTest suites in `tests/` have not been ported.
 

@@ -213,7 +213,7 @@ function personRegisterSubmit()
             $person->fields['password']->required=true;
             $flag_ok = false;
             $flag_password_ok = false;
-            $person->cookie_string= $auth->cur_user->calcCookieString();
+            $person->cookie_string= $person->calcCookieString();
         }
     }
     
@@ -231,7 +231,7 @@ function personRegisterSubmit()
     }
 
     if($flag_password_ok) {
-        $person->password= md5($t_password1);
+        $person->password= hashPassword($t_password1);
     }
 
 
@@ -305,7 +305,7 @@ function personRegisterSubmit()
         ### automatically login ###
         $foo= array(
             'login_name' => $person->nickname,
-            'login_password_md5' => $person->password,
+            'login_password' => $t_password1,
         );
         addRequestVars($foo);
         $PH->show('loginFormSubmit',array());

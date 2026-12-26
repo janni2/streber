@@ -24,6 +24,8 @@ class Email
 {
     protected $keep_cur_user;
     protected $recipient;
+    protected $has_new_identifier= false;
+    protected $reply;
     protected $body_html;
     protected $body_plaintext;
     protected $from_domain;
@@ -186,7 +188,13 @@ class Email
 
     protected function buildActivationUrl() 
     {
-        return $this->url . "?go=activateAccount&tuid=". $this->recipient->identifier;        
+        ### every mail gets a new link, new people already have one, but are not stored yet ###
+        if(!$this->has_new_identifier && $this->recipient->id) {
+            $this->recipient->identifier= $this->recipient->calcIdentifierString();
+            $this->recipient->update(array('identifier'), false);
+        }
+        $this->has_new_identifier= true;
+        return $this->url . "?go=activateAccount&tuid=". $this->recipient->identifier;
     }
 
 

@@ -636,7 +636,7 @@ function readfile_chunked($filename, $retbytes=true) {
 
 
 function createRandomString() {
-    return  md5( time().microtime() . rand(12312,time()) . rand(234423,123213));
+    return createSecretToken();
 }
 
 
@@ -689,10 +689,10 @@ function asSecureString($str)
 
 function getOrderByString($f_order_str=NULL, $default='')
 {
-    if($tmp= asCleanString($f_order_str)) {
+    if($tmp= asOrderBy($f_order_str)) {
         return 'ORDER BY '. $tmp;
     }
-    else if($tmp= asCleanString($default)) {
+    else if($tmp= asOrderBy($default)) {
         return 'ORDER BY '. $tmp;
     }
     return '';

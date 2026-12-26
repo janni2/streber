@@ -39,7 +39,8 @@ function itemLoadField()
     }
 
     
-    if(!isset($object->fields[$field_name])) {
+    if(!isInlineEditable($object, $field_name)) {
+        print "Failure: invalid field";
         return NULL;
     }
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
@@ -52,6 +53,23 @@ function itemLoadField()
         print getOneWikiChapter($object->$field_name, $chapter);
     }
 }
+
+/**
+* Only text that is rendered with inline editing may be read or written by name. All other fields
+* (passwords, rights, owners...) have their own forms, which validate the values.
+*/
+function isInlineEditable($object, $field_name)
+{
+    if(!isset($object->fields[$field_name])) {
+        return false;
+    }
+    if($object->type == ITEM_PERSON) {
+        return $field_name == 'description';
+    }
+    $field= $object->fields[$field_name];
+    return $field->view_in_forms && ($field instanceof FieldString || $field instanceof FieldText);
+}
+
 
 /**
 * save field value of an item which has been edited inplace
@@ -107,7 +125,8 @@ function itemSaveField()
     if(get('field')) {
         $field_name= asCleanString(get('field'));
     }
-    if(!isset($object->fields[$field_name])) {
+    if(!isInlineEditable($object, $field_name)) {
+        print "Failure: invalid field";
         return NULL;
     }
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
@@ -160,7 +179,7 @@ function itemSaveField()
     }
 
     if($plainmode) {
-        print $object->$field_name;
+        print asHtml($object->$field_name);
     }
     else {
         print wiki2purehtml($object->$field_name);     

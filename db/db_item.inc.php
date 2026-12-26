@@ -45,7 +45,7 @@ abstract class DbItem {
                 $def_value=gmdate("Y-m-d");
             }
             else if($def_value === FINIT_RAND_MD5) {
-                 $def_value= md5(time().microtime(). rand(12312,123213). rand(234423,123213)); #@@@ those numbers don't look very nice
+                 $def_value= createSecretToken();
             }
             else if($def_value === FINIT_CUR_USER) {
                 global $auth;
@@ -752,7 +752,8 @@ class DbProjectItem extends DbItem {
             }
         }
         else if($this->type == ITEM_PERSON) {
-            return $this->isEditable();
+            require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
+            return (bool)Person::getEditableById($this->id);
         }
         else if($p= Project::getById($this->project)) {
             if($p->validateEditItem($this, false)) { # do not abort on error
@@ -1323,11 +1324,11 @@ class DbProjectItem extends DbItem {
             : '';
 
         if(is_array($type)) {
-            $str_type=  "AND i.type in ( ". implode("," , $type). ")";
+            $str_type=  "AND i.type in ( ". implode("," , array_map('intval', $type)). ")";
         }
         else {
             $str_type= $type
-                    ? "AND i.type = $type"
+                    ? "AND i.type = " . intval($type)
                     : "";
         }
 

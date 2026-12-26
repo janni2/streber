@@ -569,6 +569,12 @@ class PageHtmlStart extends PageElement {
         $buffer.='
         <script type="text/javascript">
         ';
+
+        if(isset($auth->cur_user)) {
+            $buffer.= "$.ajaxSetup({ beforeSend: function(xhr, settings) {
+                if(!settings.crossDomain) { xhr.setRequestHeader('X-CSRF-Token', '" . getCsrfToken($auth->cur_user->cookie_string) . "'); }
+            }});";
+        }
         
         if(confGet('TASKDETAILS_IN_SIDEBOARD')) {
             $buffer.="var g_enable_sideboard= true;";                    
@@ -733,6 +739,9 @@ class PageHeader extends PageElement
                 : 'index.php';
 
         $buffer= '<form id="my_form" name="my_form" action="'. $submit_url .'" method="post" enctype="multipart/form-data" >';
+        if($auth->cur_user) {
+            $buffer.= '<input type="hidden" name="csrf_token" value="' . getCsrfToken($auth->cur_user->cookie_string) . '">';
+        }
         $buffer.="\n<div id=\"header\">
                 <div id=\"logo\">";
         $buffer.="<div class=\"text\">"

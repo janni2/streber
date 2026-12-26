@@ -79,6 +79,13 @@ function filterGlobalArrays()
         }
     }
 
+    ### the login cookie must not be passed as get or post parameter ###
+    global $g_login_cookie;
+    $g_login_cookie= isset($_COOKIE['NORD_UID']) && is_string($_COOKIE['NORD_UID'])
+                   ? $_COOKIE['NORD_UID']
+                   : NULL;
+    unset($_COOKIE['NORD_UID']);
+
     clearRequestVars();
     addRequestVars($_GET);
     addRequestVars($_POST);

@@ -382,11 +382,11 @@ class Effort extends DbProjectItem
         }
         
         $str_person = $person
-                    ? "AND e.person = " . $person
+                    ? "AND e.person = " . intval($person)
                     : "";
                     
         if(!is_null($task)){
-            $str_task = "AND e.task = " . $task;
+            $str_task = "AND e.task = " . intval($task);
         }
         else{
             $str_task = "";
@@ -400,7 +400,7 @@ class Effort extends DbProjectItem
          {
              $query_str = "SELECT SUM(unix_timestamp(e.time_end) - unix_timestamp(e.time_start)) as sum_efforts
                            FROM {$prefix}item i, {$prefix}effort e
-                           WHERE e.project = $project
+                           WHERE e.project = " . intval($project) . "
                            $str_person
                            $str_task
                            $str_status
@@ -416,7 +416,7 @@ class Effort extends DbProjectItem
             return $sum;
         }
         
-        return sum;
+        return $sum;
     }
     
     static function getEffortPeople($args=NULL)
@@ -452,7 +452,7 @@ class Effort extends DbProjectItem
             : '';
         
         $str_task = $task
-            ? "AND e.task = '" . $task ."'"
+            ? "AND e.task = '" . intval($task) ."'"
             : '';
             
         if($effort_status_min != $effort_status_max){
@@ -466,7 +466,7 @@ class Effort extends DbProjectItem
          {
              $query_str = "SELECT DISTINCT e.person, e.project {$str_st}
                            FROM {$prefix}item i, {$prefix}effort e
-                           WHERE e.project = {$project}
+                           WHERE e.project = " . intval($project) . "
                            AND i.type = '".ITEM_EFFORT."'
                            AND e.id = i.id
                            $str_status_min
@@ -520,7 +520,7 @@ class Effort extends DbProjectItem
             : '';
         
         $str_person = $person
-            ? "AND e.person = '" . $person ."'"
+            ? "AND e.person = '" . intval($person) ."'"
             : '';
             
         if($effort_status_min != $effort_status_max){
@@ -534,7 +534,7 @@ class Effort extends DbProjectItem
          {
              $query_str = "SELECT DISTINCT e.task, e.project {$str_st}
                            FROM {$prefix}item i, {$prefix}effort e
-                           WHERE e.project = {$project}
+                           WHERE e.project = " . intval($project) . "
                            AND i.type = '".ITEM_EFFORT."'
                            AND e.id = i.id
                            $str_status_min

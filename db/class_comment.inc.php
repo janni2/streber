@@ -219,11 +219,11 @@ class Comment extends DbProjectItem
         : '';
 
         $AND_project1= $project
-        ? "AND upp.project= $project"
+        ? "AND upp.project= " . intval($project)
         : "";
 
         $AND_project2= $project
-        ? "AND i.project= $project"
+        ? "AND i.project= " . intval($project)
         : "";
 
         $AND_date_min= $date_min

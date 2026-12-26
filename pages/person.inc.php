@@ -2005,6 +2005,7 @@ function personEditSubmit()
     $t_password1= get('person_password1');
     $t_password2= get('person_password2');
     $flag_password_ok=true;
+    $flag_password_changed= false;
     if(($t_password1 || $t_password2) && $t_password1!="__dont_change__") {
 
         ### check if password match ###
@@ -2031,7 +2032,9 @@ function personEditSubmit()
         }
 
         if($flag_password_ok) {
-            $person->password= md5($t_password1);
+            $person->password= hashPassword($t_password1);
+            $person->cookie_string= $person->calcCookieString();       # logout everywhere else
+            $flag_password_changed= true;
         }
     }
 
@@ -2084,8 +2087,6 @@ function personEditSubmit()
         }
 
         $person->notification_last = getGMTString(time() - $person->notification_period * 60*60*24 - 1);
-
-        $person->cookie_string= $person->calcCookieString();
 
         if($person->insert()) {
 
@@ -2141,8 +2142,7 @@ function personEditSubmit()
     $person->nowChangedByUser();
 
     ### store cookie, if accountActivation ###
-    if(get('tuid')) {
-        $auth->removeUserCookie();
+    if(get('tuid') || ($flag_password_changed && $auth->cur_user->id == $person->id)) {
         $auth->storeUserCookie();
         
     }

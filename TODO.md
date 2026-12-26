@@ -8,15 +8,18 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] PostgreSQL driver and structure
 - [x] Docker setup, unit tests for the driver, smoke test, static analysis
 
-## Security (before running it publicly)
+## Security
 
-- [ ] Store passwords with `password_hash()`, upgrade old hashes at login
-- [ ] Random login cookies, with `HttpOnly`, `Secure` and `SameSite`
-- [ ] CSRF tokens for all forms and for links which change data
-- [ ] Lock the installer once streber is installed
-- [ ] Review all queries which are built from request variables
+- [x] Store passwords with `password_hash()`, upgrade old hashes at login
+- [x] Random login cookies, with `HttpOnly`, `Secure` and `SameSite`
+- [x] CSRF tokens for all forms and for links which change data
+- [x] Lock the installer once streber is installed
+- [x] Review all queries which are built from request variables
 - [ ] Move `_settings`, `_tmp` and `_files` out of the document root
-- [ ] Do not log function arguments, they might contain passwords
+- [x] Do not log function arguments, they might contain passwords
+
+- [ ] Limit failed logins
+- [ ] Content-Security-Policy, needs scripts without inline code
 
 ## Code
 

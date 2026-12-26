@@ -110,9 +110,8 @@ function customHandler($number, $error_string, $file, $line, $context = array())
                          ?       $trace[$x]['line']
                          : '';
 
-            $str_args    = isset($trace[$x]['args'])
-                         ? implodeArgs($trace[$x]['args'])
-                         : '';
+            ### only the number of arguments, because they might contain passwords ###
+            $str_args    = isset($trace[$x]['args']) ? count($trace[$x]['args']) : '';
 
             $error_buffer .= sprintf("%29s :%4s -> %s%s(%s)\n", $str_file, $str_line, $str_class,$str_function, $str_args); # $str_line -> $str_function()";
         }
@@ -201,57 +200,6 @@ function customHandler($number, $error_string, $file, $line, $context = array())
     }
 }
 
-
-/**
-* implodes argument-list
-*/
-function implodeArgs($args)
-{
-    $arr= array();
-    foreach($args as $a) {
-        $out= '';
-        switch(gettype($a)) {
-        case 'boolean':
-            $out= $a
-                ? 'true'
-                : 'false';
-            break;
-        case 'array':
-            $out= '['.count($a). ']';
-            break;
-
-        case 'integer':
-        case 'float':
-        case 'double':
-            $out= 'int'.$a;
-            break;
-
-        case 'string':
-            $a= str_replace("\n", '\n', $a);
-            $a= str_replace("\r", '\r', $a);
-            $a= str_replace("\t", '\t', $a);
-            $a= substr($a, 0, 30);                          # trim string to certain length
-
-            $out= '"'.$a.'"';
-            break;
-
-        case 'NULL':
-            $out= 'NULL';
-            break;
-
-        case 'resouce':
-            $out= "".$a;
-            break;
-
-        case 'object':
-            $out= '*' . get_class($a);
-            break;
-
-        }
-        $arr[]= $out;
-    }
-    return implode(', ', $arr);
-}
 
 set_error_handler("customHandler");
 

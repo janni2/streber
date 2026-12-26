@@ -32,7 +32,7 @@ class EmailPasswordReminder extends Email
         . __('Your login name is','notification') . " <b>" . asHtml($this->recipient->nickname) . "</b>.<br><br>"
         . __('Please use the following link to') 
         .' ' 
-        . "<a href=\"" . $this->url . "?go=activateAccount&tuid=" . $this->recipient->identifier . "\">"
+        . "<a href=\"" . $this->buildActivationUrl() . "\">"
         . __('update your account settings')
         . "</a>...<br>"
         . "<br>"
@@ -50,7 +50,7 @@ class EmailPasswordReminder extends Email
                 . __('Your login name is','notification') . " '" . asHtml($this->recipient->nickname) . "'.\n"
                 . "\n"
                 . __('Please use the following link to update your account settings:')  . "\n"
-                . $this->url . "?go=activateAccount&tuid=" . $this->recipient->identifier . "\n"
+                . $this->buildActivationUrl() . "\n"
                 . "\n"
                 . "\n"
                 . "   " . __('Thanks for your time','notification') . "\n"

@@ -41,6 +41,7 @@ initProfiler();
 
 ### include std functions ###
 require_once('std/common.inc.php');
+require_once('std/security.inc.php');
 require_once('std/errorhandler.inc.php');
 require_once('conf/defines.inc.php');
 require_once('conf/conf.inc.php');
@@ -62,14 +63,7 @@ if(file_exists('customize.inc.php')) {
     require_once(confGet('DIR_STREBER') . 'customize.inc.php');
 }
 
-/**
-* overwrite db-settings if page requested while unit testing
-* read more at www.streber-pm.org/7276
-*/
-if(getServerVar('HTTP_USER_AGENT') == 'streber_unit_tester') {
-    confChange('DB_TABLE_PREFIX', 'test_' . confGet('DB_TABLE_PREFIX'));
-    confChange('LOG_LEVEL', '');    
-}
+sendSecurityHeaders();
 
 ### start output-buffering? ###
 if(confGet('USE_FIREPHP')) {
@@ -193,6 +187,7 @@ if($g_tags_removed) {
 
 
 $requested_page= $PH->getRequestedPage();
+$PH->validateRequestToken($requested_page->id);
 
 ### pages with http auth ###
 if($requested_page->http_auth) {
@@ -241,7 +236,7 @@ else if($requested_page_id && $requested_page && $requested_page->valid_for_anon
 ### identified by tuid (email notification, etc.)
 else if(get('tuid') && $requested_page && $requested_page->valid_for_tuid) {
     if($auth->setCurUserByIdentifier(get('tuid'))) {
-        log_message('...valid identifier-string(' . get('tuid') . ')', LOG_MESSAGE_DEBUG);
+        log_message('...valid identifier-string', LOG_MESSAGE_DEBUG);
 
         ### set language ###
         if(isset($auth->cur_user->language)
@@ -260,7 +255,7 @@ else if(get('tuid') && $requested_page && $requested_page->valid_for_tuid) {
     }
     else {
         new FeedbackWarning(__("Sorry, but this activation code is no longer valid. Please use the <b>forgot password link</b> below."));
-        log_message('...invalid identifier-string(' . get('tuid') . ')', LOG_MESSAGE_DEBUG);
+        log_message('...invalid identifier-string', LOG_MESSAGE_DEBUG);
     }
 }
 

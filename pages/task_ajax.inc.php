@@ -37,7 +37,7 @@ function taskRenderDetailsViewResponse()
             $editable= true;
         }
         else if(!$task=Task::getVisibleById($task_id)) {
-            echo "Error: Can read Task #$task_id";
+            echo "Error: Can not read Task";
             return;
         }
 
@@ -184,7 +184,7 @@ function taskSetProperty() {
     $value = ''.$value; // convert to string
 
     $field_name = "".get('field_name');
-    if(!$field = $task->fields[$field_name]) {
+    if(!isset($task->fields[$field_name]) || !($field= $task->fields[$field_name])) {
         echo __("invalid field");
         return;        
     }
@@ -192,14 +192,14 @@ function taskSetProperty() {
     if($field_name != "view_collapsed") {
         $options = _getTastFieldOptions($task, $field);
         
-        if(!$options[$value]) {
+        if(!isset($options[$value])) {
             echo __("Failed: invalid option");
             return;
         }        
     }
     $task->$field_name= $value;
     $task->update(array($field_name));
-    echo $options[$value];
+    echo isset($options[$value]) ? $options[$value] : asHtml($value);
     return true;
 }
 
@@ -382,9 +382,16 @@ function taskAjaxCreateNewTask()
 {
     require_once(confGet('DIR_STREBER') . "pages/project_view_tasks_in_groups.inc.php");
 
+    $project_id= intval(get('project_id'));
+    global $auth;
+    if(!($project= Project::getVisibleById($project_id)) || !$project->isPersonVisibleTeamMember($auth->cur_user)) {
+        print json_encode(array("error" => "Failed to create new task"));
+        return;
+    }
+
     $new_task = new Task(array(
             'id'            => 0,
-            'project'       => intval(get('project_id')),
+            'project'       => $project_id,
             'for_milestone' => intval(get('milestone_id')),
             'order_id'      => intval(get('order_id')),
             'name'          => get('name'),
@@ -403,7 +410,7 @@ function taskBuildListEntryResponse()
     require_once(confGet('DIR_STREBER') . "pages/project_view_tasks_in_groups.inc.php");
 
     if(!$task=Task::getVisibleById( intval(get('task_id')))) {
-        echo "Error: Can read Task #$task_id";
+        echo "Error: Can not read Task";
         return;
     }
 
@@ -476,7 +483,7 @@ function taskSetOrderId()
         return false;
     }
     
-    if(!$task = Task::getVisibleById($task_id)) {
+    if(!$task = Task::getEditableById($task_id)) {
         echo json_encode(array( 'error' => "Task inaccessible" ));    
         return false;
     }

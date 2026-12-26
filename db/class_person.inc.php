@@ -696,10 +696,13 @@ class Person extends DbProjectItem {
     }
 
     #------------------------------------------------------------
-    # get person by cookie_string (md5)
+    # get person by cookie_string
     #------------------------------------------------------------
     public static function getByCookieString($f_cookie_string)
     {
+        if(!isSecretToken($f_cookie_string)) {
+            return false;
+        }
         $prefix= confGet('DB_TABLE_PREFIX');
 
         $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE cookie_string='".asAlphaNumeric($f_cookie_string)."'");
@@ -710,10 +713,13 @@ class Person extends DbProjectItem {
     }
 
     #------------------------------------------------------------
-    # get person by identifer_string (md5)
+    # get person by identifer_string
     #------------------------------------------------------------
     public static function getByIdentifierString($f_identifier_string)
     {
+        if(!isValidAccessToken($f_identifier_string)) {
+            return false;
+        }
         $prefix= confGet('DB_TABLE_PREFIX');
 
         $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE identifier='".asAlphaNumeric($f_identifier_string)."'");
@@ -1071,26 +1077,18 @@ class Person extends DbProjectItem {
     */
     public function calcCookieString()
     {
-        if(!function_exists('md5')) {
-            trigger_error('md5() is not available.', E_USER_ERROR);
-            return NULL;
-        }
-        return  md5($this->name . $this->password. md5(time().microtime(). rand(12312,123213). rand(234423,123213)));
+        return createSecretToken();
     }
 
 
 
     /**
     * The identifier-string is used as token for notification-mails and password-remind mails
-    * It is created out of the user-id and password. It is only recomputed, after password or
-    * nickname of person has been changed.
+    * It is random and expires after some days (see createAccessToken())
     */
     public function calcIdentifierString()
     {
-        if(!function_exists('md5')) {
-            trigger_error('md5() is not available.', E_USER_ERROR);
-        }
-        return  md5($this->name .$this->nickname. $this->password);
+        return createAccessToken();
     }
 }
 

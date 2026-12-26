@@ -395,6 +395,7 @@ new PageHandle(array('id'=>'projViewTasks',
 
 ));
 new PageHandleFunc(array('id'=>'projNew',
+    'requires_token'=>false,
     'req'=>'pages/project_more.inc.php',
     'title'=>__('New project'),
     'rights_required'=>RIGHT_PROJECT_CREATE,
@@ -483,6 +484,7 @@ new PageHandleSubm(array('id'=>'projAddPersonSubmit',
 * currently implemented with proj.inc->addPerson()
 *
 new PageHandleFunc(array('id'=>'projectPersonNew',
+    'requires_token'=>false,
     'req'       =>'pages/projectperson.inc.php',
     'title'     =>__('Add Team member'),
     'rights_required'=>RIGHT_PROJECT_ASSIGN,
@@ -648,6 +650,7 @@ new PageHandleFunc(array('id'=>'tasksReopen',
 
 
 new PageHandleFunc(array('id'=>'taskNew',
+    'requires_token'=>false,
     'req'=>'pages/task_more.inc.php',
     'title'=>__('New task'),
     'valid_params'=>array(  'prj'=>'\d*',
@@ -665,6 +668,7 @@ new PageHandleFunc(array('id'=>'taskNew',
 
 ));
 new PageHandleFunc(array('id'=>'taskNewDocu',
+    'requires_token'=>false,
     'req'=>'pages/task_more.inc.php',
     'title'=>__('New task'),
     'valid_params'=>array(  'prj'=>'\d*',
@@ -682,6 +686,7 @@ new PageHandleFunc(array('id'=>'taskNewDocu',
 
 
 new PageHandleFunc(array('id'=>'taskNewBug',
+    'requires_token'=>false,
     'req'=>'pages/task_more.inc.php',
     'title'=>__('New bug'),
     'valid_params'=>array(  'prj'=>'\d*',
@@ -698,6 +703,7 @@ new PageHandleFunc(array('id'=>'taskNewBug',
 
 
 new PageHandleFunc(array('id'=>'taskNewFolder',
+    'requires_token'=>false,
     'req'=>'pages/task_more.inc.php',
     'title'=>__('New folder'),
     'valid_params'=>array(  'prj'=>'\d*',
@@ -714,6 +720,7 @@ new PageHandleFunc(array('id'=>'taskNewFolder',
 ));
 
 new PageHandleFunc(array('id'=>'taskNewMilestone',
+    'requires_token'=>false,
     'req'=>'pages/task_more.inc.php',
     'title'=>__('New milestone'),
     'valid_params'=>array(  'prj'=>'\d*',
@@ -725,6 +732,7 @@ new PageHandleFunc(array('id'=>'taskNewMilestone',
 ));
 
 new PageHandleFunc(array('id'=>'taskNewVersion',
+    'requires_token'=>false,
     'req'=>'pages/task_more.inc.php',
     'title'=>__('New released Version'),
     'valid_params'=>array(  'prj'=>'\d*',
@@ -817,6 +825,7 @@ new PageHandle(array('id'=>'effortViewMultiple',
     'valid_for_crawlers'=>false,
 ));
 new PageHandleFunc(array('id'=>'effortNew',
+    'requires_token'=>false,
     'req'=>'pages/effort.inc.php',
     'title'=>__('Log hours'),
 
@@ -883,6 +892,7 @@ new PageHandle(array('id'=>'commentView',
 ));
 
 new PageHandleFunc(array('id'=>'commentNew',
+    'requires_token'=>false,
     'req'=>'pages/comment.inc.php',
     'title'=>__('Create comment'),
     'valid_params'=>array(
@@ -1053,6 +1063,7 @@ new PageHandle(array('id'=>'companyView',
     'cleanurl_mapping'=>array('company' => '_ITEM_'),
 ));
 new PageHandleFunc(array('id'=>'companyNew',
+    'requires_token'=>false,
     'req'=>'pages/company.inc.php',
     'title'=>__('New company'),
     'rights_required'=>RIGHT_COMPANY_CREATE,
@@ -1124,6 +1135,7 @@ new PageHandle(array('id'=>'personView',
     'cleanurl_mapping'=>array('person' => '_ITEM_'),
 ));
 new PageHandleFunc(array('id'=>'personNew',
+    'requires_token'=>false,
     'req'=>'pages/person.inc.php',
     'title'=>__('New person'),
     'rights_required'=>RIGHT_PERSON_CREATE,
@@ -1289,6 +1301,7 @@ new PageHandleFunc(array('id'=>'triggerSendNotifications',
 * Renders a captcha image with using the given number
 */
 new PageHandleFunc(array('id'=>'imageRenderCaptcha',
+    'requires_token'=>false,
     'req'       =>'pages/misc.inc.php',
     'valid_for_anonymous'=>true,
     'valid_params'=>array(
@@ -1491,30 +1504,35 @@ new PageHandle(array('id'=>'taskBuildListEntryResponse',
 ));
 
 new PageHandle(array('id'=>'taskSetOrderId',
+    'requires_token'=>true,
     'req'=>'pages/task_ajax.inc.php',
     'title'=>__(''),
     'valid_for_crawlers'=>false,
 ));
 
 new PageHandle(array('id'=>'taskAjaxCreateNewTask',
+    'requires_token'=>true,
     'req'=>'pages/task_ajax.inc.php',
     'title'=>__(''),
     'valid_for_crawlers'=>false,
 ));
 
 new PageHandle(array('id'=>'taskAddComment',
+    'requires_token'=>true,
     'req'=>'pages/task_ajax.inc.php',
     'title'=>__(''),
     'valid_for_crawlers'=>false,
 ));
 
 new PageHandle(array('id'=>'taskSetProperty',
+    'requires_token'=>true,
     'req'=>'pages/task_ajax.inc.php',
     'title'=>__(''),
     'valid_for_crawlers'=>false,
 ));
 
 new PageHandle(array('id'=>'taskAssignToPerson',
+    'requires_token'=>true,
     'req'=>'pages/task_ajax.inc.php',
     'title'=>__(''),
     'valid_for_crawlers'=>false,
@@ -1527,6 +1545,7 @@ new PageHandle(array('id'=>'itemLoadField',
 ));
 
 new PageHandle(array('id'=>'itemSaveField',
+    'requires_token'=>true,
     'req'=>'pages/item_ajax.inc.php',
     'title'=>__('Save Field'),
     'valid_for_crawlers'=>false,

@@ -121,12 +121,6 @@ parameters:
 			path: pages/file.inc.php
 
 		-
-			message: '#^Undefined variable\: \$PH$#'
-			identifier: variable.undefined
-			count: 1
-			path: pages/file.inc.php
-
-		-
 			message: '#^Undefined variable\: \$file$#'
 			identifier: variable.undefined
 			count: 1
@@ -341,12 +335,6 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: render/render_wiki.inc.php
-
-		-
-			message: '#^Access to an undefined property Email\:\:\$reply\.$#'
-			identifier: property.notFound
-			count: 2
-			path: std/class_email.inc.php
 
 		-
 			message: '#^Access to an undefined property Email\:\:\$subject\.$#'
