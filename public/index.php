@@ -128,7 +128,19 @@ if(!$requested_page_id = get('go')) {
 */
 measure_start('authorize');
 
-if(!$user = $auth->setCurUserByCookie()) {
+require_once( confGet('DIR_STREBER') . 'std/access_token.inc.php');
+$access_token= getBearerToken();
+if(!is_null($access_token)) {
+    ### programs neither use nor get a cookie ###
+    require_once( confGet('DIR_STREBER') . 'db/class_person.inc.php');
+    if(!$user = getPersonByAccessToken($access_token)) {
+        header('WWW-Authenticate: Bearer');
+        sendJson(array('error' => 'invalid access token'), 401);
+        exit();
+    }
+    $auth->cur_user = $user;
+}
+else if(!$user = $auth->setCurUserByCookie()) {
     $user = $auth->setCurUserAsAnonymous();
 }
 measure_stop('authorize');
@@ -139,7 +151,9 @@ measure_stop('authorize');
 {
     measure_start('language');
     if($user && !Auth::isAnonymousUser()) {
-        $auth->storeUserCookie();                               # refresh user-cookie
+        if(is_null($access_token)) {
+            $auth->storeUserCookie();                           # refresh user-cookie
+        }
 
         if(isset($auth->cur_user->language)
             && $auth->cur_user->language != ""
@@ -184,6 +198,21 @@ if($g_tags_removed) {
 
 
 $requested_page= $PH->getRequestedPage();
+
+### access tokens open pages for programs and nothing else, and these pages can't be opened without ###
+if(!is_null($access_token) || $requested_page->valid_for_token) {
+    if(is_null($access_token)) {
+        header('WWW-Authenticate: Bearer');
+        sendJson(array('error' => 'access token required'), 401);
+    }
+    else if(!$requested_page->valid_for_token) {
+        sendJson(array('error' => 'this page can not be opened with an access token'), 403);
+    }
+    else {
+        $PH->show($requested_page->id);
+    }
+    exit();
+}
 $PH->validateRequestToken($requested_page->id);
 
 ### pages with http auth ###

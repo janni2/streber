@@ -63,6 +63,15 @@ function personView()
         $page->crumbs = build_person_crumbs($person);
         $page->options= build_person_options($person);
 
+        require_once(confGet('DIR_STREBER') . 'pages/access_tokens.inc.php');
+        if(canEditAccessTokens($person)) {
+            $page->add_function(new PageFunction(array(
+                'target'=>'personAccessTokens',
+                'params'=>array('person'=>$person->id),
+                'name'=>__('Access tokens'),
+            )));
+        }
+
         ### skip edit functions ###
         if($edit= Person::getEditableById($person->id)) {
 

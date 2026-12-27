@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -128,6 +128,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Users authenticated via cookies
 - Anonymous user support (configurable)
 - HTTP auth for RSS feeds
+- Programs send an access token (`Authorization: Bearer`, `src/std/access_token.inc.php`). It opens only page handles with `valid_for_token`, which answer with json (`src/pages/api.inc.php`). These pages can't be opened with a cookie
 - User activation via email links (TUID - temporary user ID)
 
 **User rights** (defined in `config/defines.inc.php`):
@@ -204,6 +205,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/plan_test.py`: "Your plan" at home, and which tabs and buttons each profile gets
 - `tests/visibility_test.py`: layers on pages, moving items, "Who sees what" compared with the real pages
 - `tests/decision_test.py`: accepting and rejecting suggestions, approving completed tasks
+- `tests/token_test.py`: access tokens and the profile Agent
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes

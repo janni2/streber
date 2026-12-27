@@ -579,6 +579,14 @@ $g_user_profiles=array(
         'level_delete'          => PUB_LEVEL_CLIENTEDIT,
         'level_reduce'          => PUB_LEVEL_NOTHING,
     ),
+    PROFILE_AGENT=>array(                                       # reads like the team, but can only suggest
+        'default_user_rights'   => RIGHT_NONE,
+        'level_create'          => PUB_LEVEL_SUGGESTED,
+        'level_edit'            => PUB_LEVEL_NOTHING,
+        'level_view'            => PUB_LEVEL_OPEN,
+        'level_delete'          => PUB_LEVEL_NOTHING,
+        'level_reduce'          => PUB_LEVEL_NOTHING,
+    ),
     PROFILE_GUEST=>array(
         'default_user_rights'   => RIGHT_NONE,
         'level_create'          => PUB_LEVEL_SUGGESTED,

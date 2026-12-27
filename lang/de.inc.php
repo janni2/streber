@@ -2402,6 +2402,28 @@ $g_lang_table= array(
 'does not see it'                           =>'sieht es nicht',
 'Closed tasks and things which others keep private are not listed.'=>'Geschlossene Aufgaben und Privates anderer sind nicht aufgeführt.',
 
+### src/pages/access_tokens.inc.php
+'Access tokens'                             =>'Zugangs-Token',
+'New access token'                          =>'Neues Zugangs-Token',
+'Copy the token now. It is shown only once.'=>'Kopieren Sie das Token jetzt. Es wird nur einmal angezeigt.',
+'With an access token a program can read what %s can read. Whoever has the token has this access, so treat it like a password.'=>'Mit einem Zugangs-Token kann ein Programm lesen, was %s lesen kann. Wer das Token hat, hat diesen Zugang. Behandeln Sie es deshalb wie ein Passwort.',
+'Last used'                                 =>'Zuletzt benutzt',
+'Valid until'                               =>'Gültig bis',
+'Valid for'                                 =>'Gültig für',
+'never|access token'                        =>'nie',
+'unlimited|access token'                    =>'unbegrenzt',
+'expired|access token'                      =>'abgelaufen',
+'Revoke'                                    =>'Widerrufen',
+'Create a token'                            =>'Token erstellen',
+'e.g. the program which uses it'            =>'z.B. das Programm, das es benutzt',
+'30 days'                                   =>'30 Tage',
+'90 days'                                   =>'90 Tage',
+'one year'                                  =>'ein Jahr',
+'Please enter a name, so you know later which token to revoke.'=>'Bitte geben Sie einen Namen ein, damit Sie später wissen, welches Token Sie widerrufen.',
+'This person can not log in, so the token does not work yet.'=>'Diese Person kann sich nicht anmelden, das Token funktioniert deshalb noch nicht.',
+'The token has been revoked.'               =>'Das Token wurde widerrufen.',
+'Agent|profile name'                        =>'Agent',
+
 ### src/pages/decision.inc.php
 'Team|author of a comment who can not be seen'=>'Team',
 'Accept'                                    =>'Annehmen',

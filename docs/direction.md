@@ -168,7 +168,9 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
 4. **Decisions in the plan of the project manager.** Suggestions and approvals with accept and reject. It is useful for
    clients today and for agents later. *Done, see `src/pages/decision.inc.php` and `tests/decision_test.py`. A rejection needs
    a reason, which appears in the plan of whoever suggested it.*
-5. **Profile Agent and access tokens.** A token belongs to a person, can be revoked and is not a password.
+5. **Profile Agent and access tokens.** A token belongs to a person, can be revoked and is not a password. *Done, see
+   `src/std/access_token.inc.php` and `tests/token_test.py`. A token opens only pages made for programs, the first one is the
+   own plan as json.*
 6. **MCP server**, as a separate small program in this repository, first read-only, then with suggestions.
 7. **Agents with different roles**: the view "only assigned to me", which is useful for people from outside too, then the
    three profiles, tried out with a small real project.

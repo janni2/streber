@@ -140,6 +140,27 @@ new PageHandleFunc(array('id'=>'itemsSetPubLevel',
     'valid_params'=> array('item'=>'\d+', 'item_\d+'=>'\d+', 'from'=>'.*', 'item_pub_level' => '\d+'),
 ));
 
+new PageHandleForm(array('id'=>'personAccessTokens',
+    'title'=>__('Access tokens'),
+    'req'=>'pages/access_tokens.inc.php',
+    'valid_params'=> array('person'=>'\d+', 'from'=>'.*'),
+));
+
+new PageHandleSubm(array('id'=>'accessTokenCreateSubmit',
+    'req'=>'pages/access_tokens.inc.php',
+));
+
+new PageHandleFunc(array('id'=>'accessTokenRevoke',
+    'title'=>__('Revoke'),
+    'req'=>'pages/access_tokens.inc.php',
+    'valid_params'=> array('person'=>'\d+', 'token'=>'[0-9a-f]+', 'from'=>'.*'),
+));
+
+new PageHandle(array('id'=>'apiPlan',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
 new PageHandleFunc(array('id'=>'decisionAccept',
     'title'=>__('Accept'),
     'req'=>'pages/decision.inc.php',

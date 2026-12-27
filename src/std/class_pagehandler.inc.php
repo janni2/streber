@@ -21,6 +21,7 @@ class PageHandle extends BaseObject
     public  $rights_required    = 0;
     public  $valid_for_anonymous= false;
     public  $valid_for_tuid     = false;
+    public  $valid_for_token    = false;    # can only be opened by programs with an access token
     public  $requires_token     = NULL;     # protection against forged requests, by default for 'func' and 'subm'
     public  $http_auth          = false;    # enables http authentication e.g. for RSS feeds
 

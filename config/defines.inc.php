@@ -48,6 +48,7 @@ define('PROFILE_CLIENT',6);
 define('PROFILE_CLIENT_TRUSTED',7);
 define('PROFILE_GUEST',8);
 define('PROFILE_ANONYMOUS',9);
+define('PROFILE_AGENT',10);
 
 
 define('RIGHT_PROJECT_CREATE',      1<<1);

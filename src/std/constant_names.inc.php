@@ -38,6 +38,7 @@ $g_user_profile_names=array(
     PROFILE_CLIENT            => __('Client', 'profile name'),
     PROFILE_CLIENT_TRUSTED    => __('Client trusted', 'profile name'),
     PROFILE_GUEST             => __('Guest', 'profile name'),
+    PROFILE_AGENT             => __('Agent', 'profile name'),
 );
 
 

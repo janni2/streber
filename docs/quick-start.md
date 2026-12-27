@@ -10,6 +10,7 @@ shoulder. It takes about 15 minutes.
 5. [Track your time](#5-track-your-time)
 6. [Invite your client](#6-invite-your-client)
 7. [Everyday tips](#7-everyday-tips)
+8. [Agents and other programs](#8-agents-and-other-programs)
 
 ## 1. Start streber
 
@@ -162,7 +163,21 @@ the team.
 
 <img src="images/phone.png" width="260" alt="Tasks on a phone">
 
-### Example project
+## 8. Agents and other programs
+
+A person can also be a program, e.g. an AI agent. Create a person with the profile **Agent** and add it to a project. It reads
+what the team reads, but can't edit anything: tasks it creates are suggestions, which the project manager accepts or rejects.
+
+To let the program in, open the person, choose **Access tokens** and create one. The token is shown once. It is not a
+password: it opens only pages made for programs, and can be revoked at any time.
+
+```
+curl -H "Authorization: Bearer streber_..." "http://localhost:8080/index.php?go=apiPlan"
+```
+
+This returns the plan of the person as JSON.
+
+## Example project
 
 To try everything with the project of this guide, fill a **new and empty** installation. This needs Python 3.9 or newer. The
 first password is the one of your administrator, the second one is new and used for `anna` (project manager), `tom`
@@ -178,7 +193,7 @@ In PowerShell:
 $env:STREBER_PASSWORD='...'; $env:DEMO_PASSWORD='...'; python tests/demo_data.py http://localhost:8080
 ```
 
-### Next steps
+## Next steps
 
 - To run streber on a server, read [Security](../README.md#security) first.
 - `docker compose down` stops streber and keeps the data, `docker compose up -d` starts it again.

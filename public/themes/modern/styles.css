@@ -715,3 +715,11 @@ table.visibility td.no        { color: var(--line-strong); }
 /* ==== decisions ========================================= */
 .plan_decision                { margin-left: 14px; }
 .plan_decision a              { display: inline-block; margin-right: 6px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 12px; font-weight: 400; line-height: 19px; }
+
+
+/* ==== access tokens ===================================== */
+code.access_token              { display: inline-block; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 14px; word-break: break-all; user-select: all; }
+.access_token_text            { padding: 12px 16px; }
+.access_token_text p          { margin: 0 0 6px; }
+table.access_tokens           { width: 100%; }
+table.access_tokens td a      { color: var(--accent); }
