@@ -181,6 +181,18 @@ function _moveTask($task_id, $target_project_id, $target_task_id)
         return false;
     }
 
+    ### check this before changing anything, because comments, efforts and subtasks are moved, too ###
+    if($target_project_id != $task->project) {
+        global $auth;
+        $target_project= Project::getVisibleById($target_project_id);
+        if(!$target_project
+            || (!($auth->cur_user->user_rights & RIGHT_EDITALL) && !$target_project->isPersonVisibleTeamMember($auth->cur_user))
+        ) {
+            new FeedbackWarning(__("insufficient rights"));
+            return false;
+        }
+    }
+
     $target_parents = _getParentOfTaskId($target_task_id);
     if(_isTaskInList($task, $target_parents)) {
         new FeedbackWarning(sprintf(__("Can not move task <b>%s</b> to own child."), $task->name));

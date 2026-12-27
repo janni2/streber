@@ -117,8 +117,9 @@ class CommentsOnItemBlock extends PageBlock
 
                 ### publish ###
                 if( 
-                    ($parent_task= Task::getEditableById($c->task))
-                    && ($c->pub_level < PUB_LEVEL_OPEN) 
+                    $c->pub_level < PUB_LEVEL_OPEN
+                    && $c->isEditable()
+                    && $c->canSetPubLevel(PUB_LEVEL_OPEN)
                 ) {
                     echo " - " .  $PH->getLink('itemsSetPubLevel', __('Publish'), array( 'item'=>$c->id, 'item_pub_level'=>PUB_LEVEL_OPEN));
                 }

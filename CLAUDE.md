@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights test: `tests/rights_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -139,7 +139,8 @@ Paths of page handles (`req`) are relative to `/src/`.
 **Pub Levels** (publication levels):
 - Control item visibility within projects
 - `PUB_LEVEL_PRIVATE`, `PUB_LEVEL_OPEN`, `PUB_LEVEL_CLIENT`, etc.
-- Each user has view/edit/create/delete pub levels per project
+- Each user has view/edit/create/delete/reduce pub levels per project
+- `DbProjectItem::insert()` lowers the level of new tasks, comments, efforts and files to what the user may create, `update()` aborts on a level that is not allowed. Pages ask `$item->canSetPubLevel($level)` before
 
 ### Language & Translation
 
@@ -189,6 +190,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/unit/`: PHPUnit, without database
 - `tests/smoke.py`: creates items, visits all pages, reports php errors, wrong escaping of names and inline scripts
 - `tests/rights_test.py`: what people with different profiles can see and change, all languages
+- `tests/levels_test.py`: every way to save an item, with each profile and publication level
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes

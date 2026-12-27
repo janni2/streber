@@ -42,8 +42,10 @@ function taskRenderDetailsViewResponse()
         }
 
         echo "<div class='page-functions'>";
-        echo $PH->getLink('taskEdit',  __("Edit"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
-        echo $PH->getLink('tasksDelete',  __("Delete"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
+        if($editable) {
+            echo $PH->getLink('taskEdit',  __("Edit"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
+            echo $PH->getLink('tasksDelete',  __("Delete"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
+        }
         echo "</div>";
 
         ### Headline and status ###
@@ -330,8 +332,9 @@ function _renderComments($task)
 
             ### publish ###
             if( 
-                ($parent_task= Task::getEditableById($c->task))
-                && ($c->pub_level < PUB_LEVEL_OPEN) 
+                $c->pub_level < PUB_LEVEL_OPEN
+                && $c->isEditable()
+                && $c->canSetPubLevel(PUB_LEVEL_OPEN)
             ) {
                 echo " - " .  $PH->getLink('itemsSetPubLevel', __('Publish'), array( 'item'=>$c->id, 'item_pub_level'=>PUB_LEVEL_OPEN));
             }

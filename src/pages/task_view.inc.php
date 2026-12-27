@@ -340,7 +340,7 @@ function TaskView()
         global $g_pub_level_names;
         if($task->pub_level != PUB_LEVEL_OPEN && isset($g_pub_level_names[$task->pub_level])) {
             echo "<div class=labeled><label>".__("Publish to","Label in Task summary")."</label>".$g_pub_level_names[$task->pub_level] ;
-            if($editable) {
+            if($editable && $task->canSetPubLevel(PUB_LEVEL_OPEN)) {
                 echo '<br>('
                     . $PH->getLink('itemsSetPubLevel',__('Set to Open'), array('item' => $task->id,'item_pub_level' => PUB_LEVEL_OPEN))
                     . ')';
@@ -828,7 +828,7 @@ function taskViewAsDocu()
         global $g_pub_level_names;
         if($task->pub_level != PUB_LEVEL_OPEN && isset($g_pub_level_names[$task->pub_level])) {
             echo "<div class=labeled><label>".__("Publish to","Label in Task summary")."</label>".$g_pub_level_names[$task->pub_level] ;
-            if($editable) {
+            if($editable && $task->canSetPubLevel(PUB_LEVEL_OPEN)) {
                 echo '<br>('
                     . $PH->getLink('itemsSetPubLevel',__('Set to Open'), array('item' => $task->id,'item_pub_level' => PUB_LEVEL_OPEN))
                     . ')';

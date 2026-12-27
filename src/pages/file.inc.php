@@ -571,16 +571,8 @@ function fileEditSubmit()
 
     ### pub level ###
     if($pub_level=get('file_pub_level')) {
-
-        ### not a new file ###
-        if($file->id) {
-             if($pub_level > $file->getValidUserSetPublicLevels() ) {
-                 $PH->abortWarning('invalid data',ERROR_RIGHTS);
-             }
-        }
-        else {
-            #@@@ check for person create rights
-            $foo= true;
+        if($file->id && !$file->canSetPubLevel($pub_level)) {
+            $PH->abortWarning('invalid data',ERROR_RIGHTS);
         }
         $file->pub_level = $pub_level;
     }

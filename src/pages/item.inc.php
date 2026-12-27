@@ -88,7 +88,7 @@ function itemsSetPubLevel()
     $num_errors = 0;
 
     foreach($ids as $id) {
-        if($item = DbProjectItem::getEditableById($id)) {
+        if(($item = DbProjectItem::getEditableById($id)) && $item->canSetPubLevel($new_pub_level)) {
 
             $count++;
             $item->pub_level = $new_pub_level;

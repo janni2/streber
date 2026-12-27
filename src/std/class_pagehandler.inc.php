@@ -545,6 +545,11 @@ class PageHandler extends BaseObject
         $flag_already_stored=false;
         $stored_handles=array();
 
+        ### pages requested at the same time must not drop the handles of each other ###
+        if($lock= fopen(confGet('DIR_TEMP') . 'from_handles.lock', 'c')) {
+            flock($lock, LOCK_EX);
+        }
+
         ### use modified version of user-cookie as filename ###
         $filename= confGet('DIR_TEMP').hash('sha256', 'from' . $auth->cur_user->id . $auth->cur_user->cookie_string);
 
@@ -590,6 +595,9 @@ class PageHandler extends BaseObject
             $tmp_filename= tempnam(confGet('DIR_TEMP'), 'from');
             file_put_contents($tmp_filename, join("\n", $stored_handles));
             rename($tmp_filename, $filename);
+        }
+        if($lock) {
+            fclose($lock);      # releases the lock, too
         }
         #--- write to file --
         #$result=chmod ("$tmp_dir/$filename", 0777);

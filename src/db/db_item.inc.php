@@ -779,13 +779,8 @@ class DbProjectItem extends DbItem {
             trigger_error("need members to update to database. e.g. 'firstname,lastname,data'", E_USER_WARNING);
         }
 
-        /**
-        * @@@ WE NEED AN AUTHORISATION-CHECK HERE @@@
-        *
-        * we also should lock those to into ONE transaction
-        *
-        *
-        */
+        ### NOTE: we should lock those into ONE transaction ###
+        $this->restrictPubLevelOfNew();
 
         #--- first write item-fields ---
         #
@@ -876,13 +871,9 @@ class DbProjectItem extends DbItem {
             trigger_error("need members to update to database. e.g. 'firstname,lastname,data'", E_USER_WARNING);
         }
 
-        /**
-        * @@@ WE NEED AN AUTHORISATION-CHECK HERE @@@
-        *
-        * we also should lock those to into ONE transaction
-        *
-        *
-        */
+        ### NOTE: we should lock those into ONE transaction ###
+        $this->validateChangedPubLevel($update_fields);
+
         if($update_modifier && $auth->cur_user) {
             $this->modified_by= $auth->cur_user->id;
             $this->modified=  getGMTString();
@@ -1111,7 +1102,7 @@ class DbProjectItem extends DbItem {
                 WHERE
                         upp.person = {$auth->cur_user->id}
                     AND upp.state = 1
-                    AND upp.project = $this->project
+                    AND upp.project = " . intval($this->project) . "
 
                     AND i.type = '".ITEM_PROJECTPERSON."'
                     AND i.id = upp.id
@@ -1173,6 +1164,106 @@ class DbProjectItem extends DbItem {
             }
         }
         return NULL;
+    }
+
+
+
+    /**
+    * can the current user move this item to another publication level?
+    *
+    * - compares with the level in the database, so it doesn't matter if pub_level has already been changed
+    * - keeping the current level is always possible
+    */
+    public function canSetPubLevel($pub_level)
+    {
+        global $auth;
+        $pub_level= intval($pub_level);
+        $current= intval($this->_values_org['pub_level'] ?? $this->pub_level);
+
+        if($this->id && $pub_level == $current) {
+            return true;
+        }
+        if($pub_level < PUB_LEVEL_PRIVATE || $pub_level > PUB_LEVEL_CLIENTEDIT) {
+            return false;
+        }
+        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+            return true;
+        }
+        if(!$pp= $this->getProjectPerson()) {
+            return false;
+        }
+        if(!$this->id) {
+            return $pub_level <= $pp->level_create;
+        }
+        if($current < $pp->level_edit && $this->created_by != $pp->person) {
+            return false;
+        }
+        return $pub_level >= $pp->level_reduce && $pub_level <= $pp->level_create;
+    }
+
+
+    /**
+    * Everything people write has a publication level that depends on their rights. Companies, people and
+    * the assignments to projects and tasks have their own rules.
+    */
+    private function hasRestrictedPubLevel()
+    {
+        global $auth;
+        return isset($auth->cur_user) && $auth->cur_user
+            && in_array($this->type, array(ITEM_TASK, ITEM_COMMENT, ITEM_EFFORT, ITEM_FILE));
+    }
+
+
+    /**
+    * new items are not published further than the current user may
+    */
+    private function restrictPubLevelOfNew()
+    {
+        global $auth;
+        global $PH;
+
+        if(!$this->hasRestrictedPubLevel()) {
+            return;
+        }
+        $highest= PUB_LEVEL_CLIENTEDIT;
+        if(!($auth->cur_user->user_rights & RIGHT_EDITALL)) {
+            if(!$pp= $this->getProjectPerson()) {
+                $PH->abortWarning(__('only team members can create items'), ERROR_RIGHTS);
+                exit();
+            }
+            $highest= $pp->level_create;
+        }
+        $this->pub_level= max(PUB_LEVEL_PRIVATE, min(intval($this->pub_level), $highest));
+        if(!$this->id) {
+            $this->_values_org['pub_level']= $this->pub_level;
+        }
+    }
+
+
+    /**
+    * aborts if the publication level has been changed without the right to do so
+    *
+    * This is the last line of defence. Pages should ask canSetPubLevel() before.
+    */
+    private function validateChangedPubLevel($update_fields)
+    {
+        global $PH;
+
+        if(!$this->hasRestrictedPubLevel()) {
+            return;
+        }
+
+        ### moved to another project, where the user might have other rights ###
+        if((!$update_fields || isset($update_fields['project']))
+            && isset($this->_values_org['project']) && $this->_values_org['project'] != $this->project) {
+            $this->restrictPubLevelOfNew();
+            return;
+        }
+
+        if((!$update_fields || isset($update_fields['pub_level'])) && !$this->canSetPubLevel($this->pub_level)) {
+            $PH->abortWarning(__('Publish to'), ERROR_RIGHTS);
+            exit();
+        }
     }
 
 

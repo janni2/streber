@@ -250,14 +250,9 @@ function projectPersonEditSubmit()
 
     ### pub level ###
     if($pub_level=get('projectperson_pub_level')) {
-        if($pp->id) {
-             if($pub_level > $pp->getValidUserSetPublicLevels() ) {
-                 $PH->abortWarning('invalid data',ERROR_RIGHTS);
-             }
+        if(!$pp->canSetPubLevel($pub_level)) {
+            $PH->abortWarning('invalid data',ERROR_RIGHTS);
         }
-        #else {
-        #    #@@@ check for person create rights
-        #}
         $pp->pub_level = $pub_level;
     }
 

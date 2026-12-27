@@ -124,7 +124,7 @@ the team.
 
 - Clients see the person who created the project. To show them other people, select these in **Team members**, choose the
   pencil and set **Publish to** to *client*. Comments of people they can't see stay hidden, even if they are published.
-- Tasks created by clients are *suggested*. The project manager sees them and can open them for the team.
+- Everything clients write, like tasks and comments, is *suggested*. The project manager sees it and can open it for the team.
 - Log in as a test client before you invite the real one, to see what they will see.
 
 ## 7. Everyday tips

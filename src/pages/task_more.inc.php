@@ -1417,7 +1417,7 @@ function taskEditMultipleSubmit()
             if($pub_level && $pub_level != '__dont_change__' && $pub_level != $task->pub_level) {
 
 
-               if($pub_level > $task->getValidUserSetPublicLevel() ) {
+               if(!$task->canSetPubLevel($pub_level)) {
                    $PH->abortWarning('invalid data',ERROR_RIGHTS);
                }
                $task->pub_level= $pub_level;

@@ -94,7 +94,8 @@ STREBER_PASSWORD=... python tests/smoke.py
 `tests/security_test.py` is used the same way and tries known attacks. Both create data, so don't run them against an
 installation that is in use. `tests/install.py` completes the installer of a fresh installation.
 
-`tests/rights_test.py` checks what people with different profiles can see and change.
+`tests/rights_test.py` checks what people with different profiles can see and change. `tests/levels_test.py` checks that nobody
+moves an item to a publication level their profile does not allow.
 
 `tests/demo_data.py` fills an empty installation with the example project of the quick start.
 

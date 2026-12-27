@@ -296,7 +296,7 @@ function newEffortFromTimeTracking()
 
     ### display taskView ####
     if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$effort->project));
+        $PH->show('projView',array('prj'=>$new_effort->project));
     }
 }
 

@@ -908,14 +908,9 @@ function taskEditSubmit()
 
     ### pub level ###
     if($pub_level=get('task_pub_level')) {
-        if($task->id) {
-             if($pub_level > $task->getValidUserSetPublicLevels() ) {
-                 $PH->abortWarning('invalid data',ERROR_RIGHTS);
-             }
+        if($task->id && !$task->canSetPubLevel($pub_level)) {
+            $PH->abortWarning('invalid data',ERROR_RIGHTS);
         }
-        #else {
-        #    #@@@ check for person create rights
-        #}
         $task->pub_level = $pub_level;
     }
 

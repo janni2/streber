@@ -157,7 +157,7 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
 ## Steps
 
 1. **Make the onion reliable.** Apply the levels on every way to save an item, not only when showing it, with tests for each
-   profile and layer. Everything else depends on this.
+   profile and layer. Everything else depends on this. *Done, see `tests/levels_test.py`.*
 2. **Your plan.** The first page shows what waits for the person, and tabs and buttons without use for them disappear.
 3. **Make the onion visible.** Show the layer of an item in lists and pages, offer "move out" and "move back" where people
    work, and add "view as client" for the project manager.

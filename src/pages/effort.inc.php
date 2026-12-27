@@ -775,8 +775,8 @@ function effortEditSubmit()
     if($as_duration= get('effort_as_duration')) {
         $effort->as_duration= $as_duration;
 
-        ### make sure day of time_end stays the same if date changes... ###
-        if(($time_start= $effort->time_start) && ($time_end= $effort->time_end)) {
+        ### the form only has the day and the duration, so the effort starts at 00:00 of this day ###
+        if($time_end= $effort->time_end) {
 
             $effort->time_end=
                 gmdate("Y-m-d", strToClientTime($time_end) )
@@ -790,23 +790,16 @@ function effortEditSubmit()
 
         }
         else {
-            trigger_error("Getting time_start and time_end failed",E_USER_WARNING);
+            trigger_error("Getting time_end failed",E_USER_WARNING);
         }
     }
 
 
     ### pub level ###
     if($pub_level=get('effort_pub_level')) {
-
-        ### not a new effort ###
-        if($effort->id) {
-             if($pub_level > $effort->getValidUserSetPublicLevels() ) {
-                 $PH->abortWarning('invalid data',ERROR_RIGHTS);
-             }
+        if($effort->id && !$effort->canSetPubLevel($pub_level)) {
+            $PH->abortWarning('invalid data',ERROR_RIGHTS);
         }
-        #else {
-        #  #@@@ check for person create rights
-        #}
         $effort->pub_level = $pub_level;
     }
     
@@ -1129,7 +1122,7 @@ function effortEditMultipleSubmit()
             
             $pub_level = get('effort_pub_level');
             if(!is_null($pub_level) && $pub_level != -1 && $pub_level != $effort->pub_level){
-                if($pub_level > $effort->getValidUserSetPublicLevels() ) {
+                if(!$effort->canSetPubLevel($pub_level)) {
                      $PH->abortWarning('invalid data',ERROR_RIGHTS);
                 }
                 $effort->pub_level = $pub_level;

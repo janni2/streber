@@ -391,6 +391,10 @@ function commentEditSubmit(){
             $PH->abortWarning("Could not get comment");
             return;
         }
+        if(!$comment->isEditable()) {
+            $PH->abortWarning(__("insufficient rights"), ERROR_RIGHTS);
+            return;
+        }
         $comment->validateEditRequestTime();
     }
 
@@ -445,16 +449,13 @@ function commentEditSubmit(){
     validateNotSpam($comment->description ." " . $comment->name);
 
     ### get pub-level
-    $pub_level= intval(get('comment_pub_level'));
-    if(!$pub_level) {
-        $pub_level = PUB_LEVEL_OPEN;
+    # new comments are restricted to the rights of the user by insert()
+    if($pub_level= intval(get('comment_pub_level'))) {
+        if($comment->id && !$comment->canSetPubLevel($pub_level)) {
+            $PH->abortWarning('invalid data',ERROR_RIGHTS);
+        }
+        $comment->pub_level= $pub_level;
     }
-    
-    $pp= $task->getProjectPerson();
-    if($pub_level > $pp->level_create) {
-        $pub_level= $pp->level_create;
-    }
-    $comment->pub_level= $pub_level;
 
     ### write to db ###
     if($comment->id == 0) {
