@@ -479,7 +479,7 @@ function checkSuggestionLimitForApi($project)
     global $auth;
     $limit= confGet('MAX_OPEN_SUGGESTIONS');
     $count= 0;
-    foreach(getSuggestionsForProject($project->id, $auth->cur_user->id) as $item) {
+    foreach(getSuggestionsForProjects(array($project->id), $auth->cur_user->id) as $item) {
         $count+= $item->type != ITEM_TASK || $item->status < STATUS_APPROVED ? 1 : 0;
     }
     if($count >= $limit) {

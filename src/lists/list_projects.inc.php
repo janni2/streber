@@ -72,13 +72,7 @@ class ListBlock_projects extends ListBlock
             'tooltip'=>__("Task-Status"),
             'sort'=>0
         )));
-            $this->add_col( new ListBlockColMethod(array(
-                'id'    =>'company',
-                'key'=>'c.name',
-                'name'=>__("Company"),
-                'tooltip'=>__("Company"),
-                'func'=>'getCompanyLink',
-            )));
+        $this->add_col( new ListBlockCol_ProjectCompany);
 
         /*$this->add_col( new ListBlockColFormat(array(
             'key'=>'short',
@@ -112,14 +106,7 @@ class ListBlock_projects extends ListBlock
         
         $this->add_col( new ListBlockCol_ProjectEffortSum);
 
-        $this->add_col( new ListBlockColMethod(array(
-            'name'=>__("Tasks"),
-            'tooltip'=>__("Number of open Tasks"),
-            'sort'=>0,
-            'func'=>'getNumTasks',
-            'style' =>'right',
-            'id'    =>'tasks',
-        )));
+        $this->add_col( new ListBlockCol_ProjectNumTasks);
         $this->add_col( new ListBlockColDate(array(
             'key'=>'date_start',
             'name'=>__("Opened"),
@@ -305,6 +292,7 @@ class ListBlockCol_ProjectPeople extends ListBlockCol
     public $tooltip;
     public $id='people';
     public $width="70%";
+    private $has_loaded_people= false;
 
     public function __construct($args=NULL) {
         parent::__construct($args);
@@ -316,6 +304,11 @@ class ListBlockCol_ProjectPeople extends ListBlockCol
     function render_tr(&$project, $style="")
     {
         global $PH;
+
+        if(!$this->has_loaded_people) {
+            Person::loadVisible();
+            $this->has_loaded_people= true;
+        }
 
         print "<td>";
         if($pps= $project->getProjectPeople()) {
@@ -363,7 +356,63 @@ class ListBlockCol_ProjectName extends ListBlockCol
 
 
 
+class ListBlockCol_ProjectCompany extends ListBlockCol
+{
+    public $id='company';
+    public $key='c.name';
+    private $companies= NULL;       # all visible ones, by id
+
+    public function __construct($args=NULL)
+    {
+        parent::__construct($args);
+        $this->name= __('Company');
+        $this->tooltip= __('Company');
+    }
+
+    function render_tr(&$project, $style="")
+    {
+        if(is_null($this->companies)) {
+            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
+            $this->companies= array();
+            foreach(Company::getAll() as $c) {
+                $this->companies[$c->id]= $c;
+            }
+        }
+        $link= '';
+        if($project->company) {
+            $link= isset($this->companies[$project->company]) ? $this->companies[$project->company]->getLink() : '-';
+        }
+        print "<td>$link</td>";
+    }
+}
+
+
+
+class ListBlockCol_ProjectNumTasks extends ListBlockCol
+{
+    public $id='tasks';
+    private $num_tasks= NULL;       # of all projects, by project-id
+
+    public function __construct($args=NULL)
+    {
+        parent::__construct($args);
+        $this->name= __('Tasks');
+        $this->tooltip= __('Number of open Tasks');
+    }
+
+    function render_tr(&$project, $style="")
+    {
+        if(is_null($this->num_tasks)) {
+            $this->num_tasks= Project::getNumTasksOfAll();
+        }
+        print "<td class='right'>" . ($this->num_tasks[$project->id] ?? 0) . '</td>';
+    }
+}
+
+
+
 class ListBlockCol_ProjectEffortSum extends ListBlockCol{
+    private $sums= NULL;            # of all projects, by project-id
     public $name='Open Efforts';
     public $tooltip="Not cleared project efforts in hours";
     public $id='efforts';
@@ -380,7 +429,11 @@ class ListBlockCol_ProjectEffortSum extends ListBlockCol{
         }
 
         //$value= round($project->getEffortsSum()/60/60,1);
-        $value = round($project->getOpenEffortsSum()/60/60,1);
+        if(is_null($this->sums)) {
+            require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
+            $this->sums= Effort::getOpenSumsOfProjects();
+        }
+        $value = round(($this->sums[$project->id] ?? 0)/60/60,1);
         if($value) {
             print "<td>"
                 . $PH->getLink('projViewEfforts', $value ."h", array('prj'=> $project->id, 'preset' => 'open_efforts' ))

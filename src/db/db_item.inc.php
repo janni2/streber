@@ -21,6 +21,7 @@ abstract class DbItem {
     public $id=-1;                 # all items need to have an id
     public $_type;              # name of table like "user", etc. Needed to be set by derived class
     public $fields;             # reference to global assoc. array of Field-Objects
+    private $_views= NULL;              # what the current user has seen of this item, see getViewsOfUser()
     private $field_states;      # assoc. array of field-names and field states. Required for lazy loading.
     public static $fields_static;   # do not overwrite in derived classes!
 
@@ -344,11 +345,7 @@ abstract class DbItem {
             return 0;
         }
 
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-        if($item_people = ItemPerson::getAll(array(
-            'person'=>$auth->cur_user->id,
-            'item' => $this->id
-        ))) {
+        if($item_people= $this->getViewsOfUser()) {
             $ip= $item_people[0];
             if($ip->viewed_last < $this->modified) {
                 return 2;
@@ -370,16 +367,48 @@ abstract class DbItem {
     {
         global $auth;
 
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-        if($item_people = ItemPerson::getAll(array(
-            'person'=>$auth->cur_user->id,
-            'item' => $this->id,
-            'feedback_requested_by' => true,
-        ))) {
-            $ip= $item_people[0];
-            return $ip->feedback_requested_by;
+        foreach($this->getViewsOfUser() as $ip) {
+            if($ip->feedback_requested_by) {
+                return $ip->feedback_requested_by;
+            }
         }
         return 0;
+    }
+
+    private function getViewsOfUser()
+    {
+        global $auth;
+        if(!is_null($this->_views)) {
+            return $this->_views;
+        }
+        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
+        return ItemPerson::getAll(array(
+            'person'=> $auth->cur_user->id,
+            'item'  => $this->id,
+        ));
+    }
+
+    /**
+    * lists call this before they ask each item isChangedForUser(), so this needs only one query
+    */
+    public static function loadViewsOfUser($items)
+    {
+        global $auth;
+        $items= array_filter((array)$items, function($item) { return $item instanceof DbItem && $item->id > 0; });
+        if(!$items) {
+            return;
+        }
+        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
+        $views= array();
+        foreach(ItemPerson::getAll(array(
+            'person'    => $auth->cur_user->id,
+            'items'     => array_map(function($item) { return $item->id; }, $items),
+        )) as $ip) {
+            $views[$ip->item][]= $ip;
+        }
+        foreach($items as $item) {
+            $item->_views= $views[$item->id] ?? array();
+        }
     }
 
     /**
@@ -539,65 +568,37 @@ class DbProjectItem extends DbItem {
 
             global $g_item_fields;
 
-            #--- try to find in item-table ---
-            {
-                $dbh = new DB_Mysql;
-                $str_download_fields="";
-                $str_delimiter= '';
-                foreach($g_item_fields as $f) {
-                    $str_download_fields.= $str_delimiter . $f->name;
-                    $str_delimiter=',';
-                }
-                $prefix= confGet('DB_TABLE_PREFIX');
-                $query = "SELECT $str_download_fields from {$prefix}item WHERE id = $id";
-                $data = $dbh->prepare($query)->execute()->fetch_assoc();
-                if($data) {
-                    foreach( $data as $attr => $value ) {
-
-                        is_null($this->$attr);   # cause E_NOTICE if member not defined
-                        $this->_values_org[$attr]= $this->$attr = $value;
-                    }
-                }
-
-                #--- not found in item-table ---
-                else {
-                    /**
-                    * this might happen very often (like when searching for id)
-                    */
-                    #trigger_error("item id='$id' not found in table", E_USER_WARNING);
-                    return NULL;
-                }
+            #--- the common fields are in the item-table, the others in the table of the type ---
+            $prefix= confGet('DB_TABLE_PREFIX');
+            $columns= array();
+            foreach($g_item_fields as $f) {
+                $columns[]= 'i.' . $f->name;
             }
-
-            #--- now find the other fields in the appropriate table ---
-            if($this->_type && $this->_type != 'dbprojectitem') {
-                $dbh = new DB_Mysql;
-                $str_download_fields="";
-                $str_delimiter= '';
+            $has_own_table= $this->_type && $this->_type != 'dbprojectitem';
+            $join= '';
+            if($has_own_table) {
+                $columns[]= 't.id AS id_in_table';
                 foreach($this->fields as $f) {
-                    #--- ignore project item fields ---
                     if(!isset($g_item_fields[$f->name])) {
-                        $str_download_fields.= $str_delimiter . $f->name;
-                        $str_delimiter=',';
+                        $columns[]= 't.' . $f->name;
                     }
                 }
-                $prefix= confGet('DB_TABLE_PREFIX');
-                $query = "SELECT $str_download_fields from {$prefix}$this->_type WHERE id = $id";
-                $data = $dbh->prepare($query)->execute()->fetch_assoc();
-                if($data) {
-                    foreach( $data as $attr => $value ) {
-                        is_null($this->$attr);                                          # cause E_NOTICE if member not defined
-                        $this->_values_org[$attr]= $this->$attr = $value;
-                    }
-                }
-
-                #--- not found in item-table ---
-                else {
-                    trigger_error("item #$id not found in db-table '$this->_type'",E_USER_WARNING);
-                    return NULL;
-                }
+                $join= "LEFT JOIN {$prefix}$this->_type t ON t.id = i.id";
             }
-
+            $dbh = new DB_Mysql;
+            $data = $dbh->prepare('SELECT ' . join(', ', $columns) . " from {$prefix}item i $join WHERE i.id = $id")->execute()->fetch_assoc();
+            if(!$data) {
+                return;     # this happens often, e.g. when searching for an id
+            }
+            if($has_own_table && !$data['id_in_table']) {
+                trigger_error("item #$id not found in db-table '$this->_type'",E_USER_WARNING);
+                $data= array_intersect_key($data, $g_item_fields);
+            }
+            unset($data['id_in_table']);
+            foreach($data as $attr => $value) {
+                is_null($this->$attr);   # cause E_NOTICE if member not defined
+                $this->_values_org[$attr]= $this->$attr = $value;
+            }
         }
         #--- just empty ----
         else {

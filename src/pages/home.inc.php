@@ -81,17 +81,9 @@ function home() {
         /**
         * get companies
         */
+        $projects_by_company= Project::getAllByCompany();
         foreach(Company::getAll() as $c) {
-            
-            /**
-            * get project for company
-            *
-            * @NOTE single sql requests are not the fastes solution here...
-            */
-            if($projects= Project::getAll(array(
-               'order_by'   => 'c.name',
-               'company'    => $c->id,
-            ))) {
+            if($projects= $projects_by_company[$c->id] ?? NULL) {
                 echo "<span class=sub>" . __("for","short for client")  . '</span> <b>' . $c->getLink() . "</b>:";
                 echo '<ul>';
                 foreach($projects as $project){
@@ -100,10 +92,7 @@ function home() {
                 echo '</ul>';                
             }                                   
         }
-        if($projects= Project::getAll(array(
-           'order_by'   => 'c.name',
-           'company'    => 0,
-        ))) {
+        if($projects= $projects_by_company[0] ?? NULL) {
             echo __("without client");
             echo '<ul>';
             foreach($projects as $project){

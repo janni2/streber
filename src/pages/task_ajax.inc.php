@@ -407,7 +407,7 @@ function taskAjaxCreateNewTask()
         print json_encode(array("error" => "Failed to create new task"));
         return;
     }
-    print buildListEntryForTask($new_task);    
+    print buildListEntryForTask($new_task, $new_task->getAssignments(), 0);    
     return true;
 }
 
@@ -420,7 +420,7 @@ function taskBuildListEntryResponse()
         return;
     }
 
-    print buildListEntryForTask($task);    
+    print buildListEntryForTask($task, $task->getAssignments(), count($task->getComments()));    
     return true;   
 }
 

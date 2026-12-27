@@ -155,6 +155,7 @@ class ItemPerson extends DbItem
         $id               = NULL;
         $person           = $auth->cur_user->id;
         $item             = NULL;
+        $items            = NULL;       # several ids
         $viewed           = NULL;
         $is_bookmark      = NULL;
         $feedback_requested_by = NULL;
@@ -182,6 +183,9 @@ class ItemPerson extends DbItem
         $str_item = $item
             ? "AND ip.item = " . intval($item)
             : "";
+        if($items) {
+            $str_item.= " AND ip.item IN (" . join(',', array_map('intval', $items)) . ")";
+        }
 
        if(is_null($is_bookmark)){
             $str_bookmark = "";

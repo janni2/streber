@@ -71,6 +71,19 @@ def main():
     proposed = [f['fields']['effort_time_end_time'] for f in form.forms if 'effort_time_end_time' in f['fields']]
     check('first effort starts with an empty duration %s' % proposed, proposed == ['00:00'])
 
+    # somebody works in two projects, others only see the efforts of their own project
+    login('admin', admin_password)
+    submit('index.php?go=personNew', person_name='both ' + tag, person_nickname='both' + tag, person_can_login='1', person_profile=DEVELOPER,
+           person_office_email='pat@example.test', person_password1=password, person_password2=password, assigned_prj=projects['Offen'])
+    both = find('both', tag); post(csrf_token=token(), go='projAddPersonSubmit', project=projects['Geheim'], person=both)
+    login('both' + tag, password)
+    for key in ('Offen', 'Geheim'):
+        submit('index.php?go=effortNew&prj=' + projects[key], effort_name='Aufwand%s %s' % (key, tag))
+    for name, allowed in (('both', ['Offen', 'Geheim']), ('dev', ['Offen']), ('stranger', ['Geheim'])):
+        login(name + tag, password)
+        seen = [key for key in ('Offen', 'Geheim') if visible('index.php?go=personViewEfforts&person=' + both, 'Aufwand%s %s' % (key, tag))]
+        check('%s sees efforts of own projects %s' % (name, seen), seen == allowed)
+
     # a member deletes tasks, the project manager reverts it
     login('dev' + tag, password); me = re.search(r"class='name' href=\"(\d+)\"", request('index.php?go=home')[1]).group(1)
     submit('index.php?go=taskNew&prj=' + projects['Offen'], task_name='Eigene ' + tag)

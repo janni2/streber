@@ -116,6 +116,8 @@ function projViewTasks()
 
     echo "<div class='task-list'>";
 
+    $num_comments= array_count_values(array_map(function($c) { return $c->task; }, $project->getComments(array('on_task' => 'any'))));
+
     #--- without milestone ------------------------------------
     $tasks = Task::getAll(array(
         //'is_milestone'=>true,
@@ -127,7 +129,7 @@ function projViewTasks()
         'order_by'=>'order_id',
     ));
 
-    renderTaskGroup($tasks, "Without Group", 0, $project->id, false);
+    renderTaskGroup($tasks, "Without Group", 0, $project->id, false, $num_comments);
 
 
     #--- for milestones -------------------------------------
@@ -151,7 +153,7 @@ function projViewTasks()
             'for_milestone' => $milestone->id,
             'order_by' => 'order_id',
         ));        
-        renderTaskGroup($tasks, $milestone->name, $milestone->id, $project->id, $milestone->view_collapsed);
+        renderTaskGroup($tasks, $milestone->name, $milestone->id, $project->id, $milestone->view_collapsed, $num_comments);
     }
     echo "</div>";  // /task-list
 
@@ -165,7 +167,10 @@ function projViewTasks()
 
 }
 
-function renderTaskGroup($tasks, $title, $milestone_id, $project_id, $view_collapsed)
+/**
+* @param $num_comments     by task-id
+*/
+function renderTaskGroup($tasks, $title, $milestone_id, $project_id, $view_collapsed, $num_comments)
 {
     echo "<div class='task-group' data-milestone-id='$milestone_id'  data-project-id='$project_id' >";
     echo "<h2>";
@@ -184,8 +189,10 @@ function renderTaskGroup($tasks, $title, $milestone_id, $project_id, $view_colla
 
     echo "</h2>";
     echo "<ol class='sortable $collapsedClass'>";
+    DbProjectItem::loadViewsOfUser($tasks);
+    $assignments= Task::getAssignmentsOfTasks($tasks);
     foreach($tasks as $task ) {
-        echo buildListEntryForTask($task);
+        echo buildListEntryForTask($task, $assignments[$task->id], $num_comments[$task->id] ?? 0);
     }
     echo "<li class='new-task-link'>";
     echo "<a class='new-task'>".__("Add new") . "</a>";
@@ -196,7 +203,7 @@ function renderTaskGroup($tasks, $title, $milestone_id, $project_id, $view_colla
 }
 
 
-function buildListEntryForTask($task) 
+function buildListEntryForTask($task, $task_assignments, $num_comments)
 {
     global $auth;
     $classIsDone = $task->isDone() ? "isDone":'';
@@ -204,7 +211,7 @@ function buildListEntryForTask($task)
 
     $assignments='';
     $sep = '';
-    foreach($task->getAssignments() as $assignment) {
+    foreach($task_assignments as $assignment) {
         if(!$person= Person::getVisibleById($assignment->person)) {
             continue;
         }
@@ -234,9 +241,8 @@ function buildListEntryForTask($task)
     $additionalInfo = $task->buildTypeText();
     require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
     $layer= $task->pub_level != PUB_LEVEL_OPEN ? buildLayerBadge($task) : '';
-    $comments = $task->getComments();
-    if( count($comments) ) {
-        $additionalInfo.= " / ". sprintf(__("%s comments"), count($comments));
+    if($num_comments) {
+        $additionalInfo.= " / ". sprintf(__("%s comments"), $num_comments);
     }
     return 
      "<li id='task-{$task->id}' data-id='{$task->id}' class='$classIsDone dragable'>"

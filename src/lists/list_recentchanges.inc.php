@@ -22,8 +22,9 @@ function printRecentChanges($projects, $print_project_headlines= true)
     global $PH;
     global $auth;
     /**
-    * first get all changelines for projects to filter out projects without changes
+    * first get the changelines to filter out projects without changes, until there are enough to fill the block
     */
+    $num_lines= 0;
     $projects_with_changes= array();    # array with projects
     $project_changes= array();          # hash with project id and changelist
 
@@ -46,6 +47,11 @@ function printRecentChanges($projects, $print_project_headlines= true)
         if($changes= ChangeLine::getChangeLines($options)) {
             $projects_with_changes[]= $project;
             $project_changes[$project->id]= $changes;                    
+
+            $num_lines+= min(count($changes), confGet('MAX_CHANGELINES_PER_PROJECT'));
+            if($num_lines >= confGet('MAX_CHANGELINES')) {
+                break;
+            }
         }
     }
 
@@ -103,6 +109,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
 
             echo "<ul id='changesOnProject_$project->id'>";
             $lines= 0;
+            DbProjectItem::loadViewsOfUser(array_map(function($c) { return $c->item; }, array_slice($changes, 0, (int)ceil($changelines_per_project))));
             foreach($changes as $c) {
                 $lines++;
                 printChangeLine($c);

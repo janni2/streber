@@ -195,6 +195,26 @@ class Effort extends DbProjectItem
     * - refacture status_min/max evaluation only if !is_null
     *
     */
+    /**
+    * in seconds
+    */
+    public function getDuration()
+    {
+        return 1.0*strToGMTime($this->time_end) - 1.0*strToGMTime($this->time_start);
+    }
+
+    /**
+    * get the sum of all visible open efforts in seconds, for each project-id which has some
+    */
+    static function getOpenSumsOfProjects()
+    {
+        $sums= array();
+        foreach(Effort::getAll(array('effort_status_max' => EFFORT_STATUS_OPEN)) as $e) {
+            $sums[$e->project]= ($sums[$e->project] ?? 0) + $e->getDuration();
+        }
+        return $sums;
+    }
+
     static function getAll( $args=NULL)
     {
         global $auth;
@@ -280,7 +300,7 @@ class Effort extends DbProjectItem
         }
         else
         {
-            $str_projectperson = "AND upp.person = {$auth->cur_user->id}";
+            $str_projectperson = "AND upp.person = {$auth->cur_user->id} AND upp.state = 1";
         }
 
         $str_match= $search
@@ -306,6 +326,7 @@ class Effort extends DbProjectItem
                       i.created_by = {$auth->cur_user->id}
                 )
                 AND i.project = p.id
+                AND upp.project = i.project     /* being member of another project is not enough */
 
                 AND i.id = e.id
                  $str_task

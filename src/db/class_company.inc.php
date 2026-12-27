@@ -386,6 +386,31 @@ class Company extends DbProjectItem
         return $projects;
     }
 
+    /**
+    * get the companies people work for, as list for each person-id
+    */
+    static function getAllByPerson()
+    {
+        $prefix= confGet('DB_TABLE_PREFIX');
+        $dbh = new DB_Mysql;
+        $sth= $dbh->prepare("SELECT ic.*, c.*, em.person AS employee
+            FROM {$prefix}employment em, {$prefix}item i, {$prefix}company c, {$prefix}item ic
+            WHERE i.type= ".ITEM_EMPLOYMENT."
+            AND   i.state=1
+            AND   i.id = em.id
+            AND   c.id = em.company
+            AND   ic.id = c.id
+            ORDER BY em.id");
+        $sth->execute("",1);
+        $companies= array();
+        foreach($sth->fetchall_assoc() as $row) {
+            $person= $row['employee'];
+            unset($row['employee']);
+            $companies[$person][]= new Company($row);
+        }
+        return $companies;
+    }
+
     #---------------------------
     # get Employments
     #---------------------------

@@ -47,12 +47,8 @@ function getPlan()
     }
 
     ### decisions of project managers ###
-    foreach(Project::getAll() as $project) {
-        $pp= $project->getCurrentProjectPerson();
-        if(!$pp || $pp->level_edit > PUB_LEVEL_SUGGESTED || $pp->level_view > PUB_LEVEL_SUGGESTED) {
-            continue;
-        }
-        foreach(getSuggestionsForProject($project->id) as $item) {
+    if($managed_projects= getProjectsWithDecisions()) {
+        foreach(getSuggestionsForProjects($managed_projects) as $item) {
             if($item->type == ITEM_TASK) {
                 if($item->status < STATUS_APPROVED) {
                     addToPlan($entries, PLAN_SUGGESTION, $item, $item);
@@ -64,13 +60,14 @@ function getPlan()
             }
         }
         foreach(Task::getAll(array(
-            'project'       => $project->id,
             'status_min'    => STATUS_COMPLETED,
             'status_max'    => STATUS_COMPLETED,
             'category_in'   => array(TCATEGORY_TASK, TCATEGORY_BUG),
             'visible_only'  => true,
         )) as $task) {
-            addToPlan($entries, PLAN_APPROVAL, $task, $task);
+            if(in_array($task->project, $managed_projects)) {
+                addToPlan($entries, PLAN_APPROVAL, $task, $task);
+            }
         }
     }
 
@@ -93,6 +90,28 @@ function getPlan()
     $entries= array_values($entries);
     usort($entries, 'comparePlanEntries');
     return $entries;
+}
+
+
+/**
+* returns the ids of the projects in which the current user sees and edits suggestions
+*/
+function getProjectsWithDecisions()
+{
+    global $auth;
+    $prefix= confGet('DB_TABLE_PREFIX');
+    $dbh= new DB_Mysql;
+    $sth= $dbh->prepare(
+        "SELECT pp.project from {$prefix}projectperson pp, {$prefix}item i
+        WHERE pp.person = " . intval($auth->cur_user->id) . "
+            AND pp.state = 1
+            AND pp.level_edit <= " . PUB_LEVEL_SUGGESTED . "
+            AND pp.level_view <= " . PUB_LEVEL_SUGGESTED . "
+            AND i.id = pp.id
+            AND i.state = " . ITEM_STATE_OK
+    );
+    $sth->execute("",1);
+    return array_column($sth->fetchall_assoc(), 'project');
 }
 
 
@@ -267,16 +286,16 @@ function getRejectedSuggestions()
 
 
 /**
-* what others suggested in a project, or what one person suggested
+* what others suggested in these projects, or what one person suggested
 */
-function getSuggestionsForProject($project_id, $person_id= NULL)
+function getSuggestionsForProjects($project_ids, $person_id= NULL)
 {
     global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
     $dbh= new DB_Mysql;
     $sth= $dbh->prepare(
         "SELECT i.id from {$prefix}item i
-        WHERE i.project = " . intval($project_id) . "
+        WHERE i.project IN (" . join(',', array_map('intval', $project_ids)) . ")
             AND i.state = " . ITEM_STATE_OK . "
             AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
             AND i.created_by " . ($person_id ? '= ' . intval($person_id) : '!= ' . intval($auth->cur_user->id)) . "

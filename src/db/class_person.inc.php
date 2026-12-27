@@ -18,6 +18,8 @@
 */
 global $g_cache_people;
 $g_cache_people=array();
+global $g_cache_visible_people;         # only those the current user may see, see Person::getVisibleById()
+$g_cache_visible_people=array();
 
 
 
@@ -400,6 +402,34 @@ class Person extends DbProjectItem {
     }
 
     /**
+    * lists call this before they use getById(), so this needs only one query
+    */
+    static function loadByIds($ids)
+    {
+        global $g_cache_people;
+        $ids= array_diff(array_map('intval', $ids), array_keys($g_cache_people));
+        if(!$ids) {
+            return;
+        }
+        $prefix= confGet('DB_TABLE_PREFIX');
+        foreach(Person::queryFromDb("SELECT i.*, pers.* from {$prefix}person pers, {$prefix}item i
+            WHERE i.id = pers.id AND pers.id IN (" . join(',', $ids) . ")") as $p) {
+            $g_cache_people[$p->id]= $p;
+        }
+    }
+
+    /**
+    * lists call this before they use getVisibleById(), so this needs only one query
+    */
+    static function loadVisible()
+    {
+        global $g_cache_visible_people;
+        foreach(Person::getPeople() as $p) {
+            $g_cache_visible_people[$p->id]= $p;
+        }
+    }
+
+    /**
     * query if visible for current user
     *
     * - returns NULL if failed
@@ -412,10 +442,9 @@ class Person extends DbProjectItem {
         }
 
         $id = intval($id);
-        global $g_cache_people;
-        if($use_cache && isset($g_cache_people[$id])) {
-            $p= $g_cache_people[$id];
-            return $p;
+        global $g_cache_visible_people;
+        if($use_cache && isset($g_cache_visible_people[$id])) {
+            return $g_cache_visible_people[$id];
         }
         else {
             $p=NULL;
@@ -427,7 +456,7 @@ class Person extends DbProjectItem {
 
                 if($people[0]->id) {
                     $p=$people[0];
-                    $g_cache_people[$p->id]= $p;
+                    $g_cache_visible_people[$p->id]= $p;
                     return $p;
                 }
             }
@@ -1017,7 +1046,11 @@ class Person extends DbProjectItem {
 
     function getCompanyLinks($show_max_number=3)
     {
-        $cs= $this->getCompanies();
+        return Person::buildCompanyLinks($this->getCompanies(), $show_max_number);
+    }
+
+    static function buildCompanyLinks($cs, $show_max_number=3)
+    {
         $buffer= '';
         $sep= ', ';
         $num=0;

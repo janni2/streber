@@ -268,7 +268,7 @@ class File extends DbProjectItem
 		}
 		else
 		{
-			$str_projectperson = "AND upp.person = {$auth->cur_user->id}";
+			$str_projectperson = "AND upp.person = {$auth->cur_user->id} AND upp.state = 1";
 		}
 
         if($visible_only) {
@@ -276,6 +276,7 @@ class File extends DbProjectItem
             "SELECT DISTINCT i.*, f.* from {$prefix}item i, {$prefix}file f, {$prefix}projectperson upp
             WHERE
                     i.type = '".ITEM_FILE."'
+                AND upp.project = i.project
                 $str_project
                 $str_projectperson
                 $str_project2

@@ -1527,6 +1527,8 @@ class ListBlock extends PageBlock
             }
             
             if($list) {
+                DbProjectItem::loadViewsOfUser($list);
+
                 ### grouping ###
                 if($this->groupings && $this->active_block_function == 'grouped' && $this->groupings->active_grouping_obj) {
                     $last_group= NULL;

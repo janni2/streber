@@ -67,11 +67,7 @@ class ListBlock_people extends ListBlock
             'name'=>__("Tagline"),
             'format'=>'{?tagline}'
         )));
-        $this->add_col( new ListBlockColMethod(array(
-            'name'=>__("Companies"),
-            'func'=>'getCompanyLinks',
-            'id'=>'companies',
-        )));
+        $this->add_col( new ListBlockCol_PersonCompanies());
         $this->add_col( new ListBlockCol_PersonProjects());
         $this->add_col( new ListBlockColTimeAgo(array(
             'name'=>__("last login"),
@@ -204,6 +200,27 @@ class ListBlock_people extends ListBlock
 }
 
 
+
+class ListBlockCol_PersonCompanies extends ListBlockCol
+{
+    public $id= 'companies';
+    private $companies= NULL;       # of all people, by person-id
+
+    public function __construct($args=NULL)
+    {
+        parent::__construct($args);
+        $this->name= __('Companies');
+    }
+
+    function render_tr(&$person, $style="")
+    {
+        if(is_null($this->companies)) {
+            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
+            $this->companies= Company::getAllByPerson();
+        }
+        print '<td>' . Person::buildCompanyLinks($this->companies[$person->id] ?? array()) . '</td>';
+    }
+}
 
 class ListBlockCol_PersonNickname extends ListBlockCol
 {

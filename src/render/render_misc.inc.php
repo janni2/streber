@@ -506,11 +506,9 @@ function buildProjectSelector()
     $buffer.="<span id=projectselector class=selector>&nbsp;</span>";
     $buffer.= "<span style='display:none;' id='projectselectorlist' class=selectorlist><span class=selectorlist_content>";
 
+    $projects_by_company= Project::getAllByCompany();
     foreach(Company::getAll() as $c) {
-	    if($projects= Project::getAll(array(
-	    	'order_by'   => 'c.name',
-	        'company'    => $c->id,
-	    ))) {
+	    if($projects= $projects_by_company[$c->id] ?? NULL) {
 	        $buffer .= "<div class='companies'><span style='float:left;margin-right:3px;'>" . __("for","short for client") . "</span>" . $c->getLink() . "</div>";
 	        $buffer .= "<div class='projects'><ul>";
 	        foreach($projects as $p) {
@@ -520,10 +518,7 @@ function buildProjectSelector()
 	    }
     }
 	/* projects without client */
-	if($projects= Project::getAll(array(
-       'order_by'   => 'c.name',
-       'company'    => 0,
-    ))) {
+	if($projects= $projects_by_company[0] ?? NULL) {
         $buffer .= "<div class='companies'><span style='float:left;margin-right:3px;'>" . __("without client","short for client") . "</span>&nbsp;</div>";
 		$buffer .= "<div class='projects'><ul>";
         foreach($projects as $p){

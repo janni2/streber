@@ -177,8 +177,6 @@ class Project extends DbProjectItem
             if(!$p) {
                 return NULL;
             }
-            $g_cache_projects[$p->id]= $p;
-
             if($p && $p->validateView(
                 STATUS_UPCOMING,
                 STATUS_CLOSED,
@@ -308,7 +306,7 @@ class Project extends DbProjectItem
         ));
         
         foreach($efforts as $e) {
-            $sum+= 1.0*strToGMTime($e->time_end)-1.0*strToGMTime($e->time_start);
+            $sum+= $e->getDuration();
         }
         
         return $sum;
@@ -371,7 +369,7 @@ class Project extends DbProjectItem
         $order_by=      'name';
         $visible_only=  true;   # use project rights settings
         $alive_only=    true;   # ignore deleted
-        $on_task=       0;      # only project-tasks by default
+        $on_task=       0;      # only comments on the project by default, 'any' for all
         $limit=         NULL;   # limit number of results
 
 
@@ -388,7 +386,10 @@ class Project extends DbProjectItem
         }
 
         $str_parent_task="";
-        if($on_task) {
+        if($on_task === 'any') {
+            $str_parent_task='';
+        }
+        else if($on_task) {
             $str_parent_task='AND c.task='. intVal($on_task);
         }
         else {
@@ -783,6 +784,7 @@ class Project extends DbProjectItem
     {
         $ppeople= $this->getProjectPeople(NULL, true, $visible_only);
         $people= array();
+        Person::loadByIds(array_map(function($pp) { return $pp->person; }, $ppeople));
         foreach($ppeople as $pp) {
             if($p= Person::getById($pp->person)) {
                 $people[]= $p;
@@ -969,6 +971,37 @@ class Project extends DbProjectItem
         $projects = self::queryFromDb($str);
         
         return $projects;
+    }
+
+    /**
+    * all visible open projects, as list for each company-id. Those without a company are in 0.
+    */
+    public static function getAllByCompany()
+    {
+        $projects= array();
+        foreach(Project::getAll(array('order_by' => 'name')) as $p) {
+            $projects[intval($p->company)][]= $p;
+        }
+        return $projects;
+    }
+
+    /**
+    * get number of open tasks, for each project-id which has some
+    */
+    public static function getNumTasksOfAll()
+    {
+        $prefix= confGet('DB_TABLE_PREFIX');
+        $dbh = new DB_Mysql;
+        $sth= $dbh->prepare("SELECT i.project, COUNT(*) AS cnt FROM {$prefix}item i, {$prefix}task t
+            WHERE
+                i.type=  ". ITEM_TASK . "
+            AND i.state= ".  ITEM_STATE_OK . "
+            AND t.is_folder = 0
+            AND t.id= i.id
+            AND t.status < ". STATUS_CLOSED . "
+            GROUP BY i.project");
+        $sth->execute("",1);
+        return array_column($sth->fetchall_assoc(), 'cnt', 'project');
     }
 
     /**

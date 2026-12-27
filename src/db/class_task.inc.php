@@ -278,7 +278,7 @@ foreach($filters_str as $fs=>$value) {
     static function getVisibleById($id)
     {
         if($id && $t= Task::getById(intval($id))) {
-            if($p= Project::getById($t->project)) {
+            if($p= Project::getById($t->project, true)) {
                 if($p->validateViewItem($t)) {
                     return $t;
                 }
@@ -1163,6 +1163,23 @@ foreach($filters_str as $fs=>$value) {
     * getAssignments
     */
     function getAssignments() {
+        return Task::getAssignmentsOfTasks(array($this))[$this->id];
+    }
+
+
+    /**
+    * get the assignments of several tasks at once, as list for each task-id
+    */
+    static function getAssignmentsOfTasks($tasks) {
+        $assignments= array();
+        foreach($tasks as $t) {
+            $assignments[$t->id]= array();
+        }
+        if(!$assignments) {
+            return $assignments;
+        }
+        $task_ids= join(',', array_map('intval', array_keys($assignments)));
+
         $prefix = confGet('DB_TABLE_PREFIX');
         require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
         $dbh = new DB_Mysql;
@@ -1179,7 +1196,7 @@ foreach($filters_str as $fs=>$value) {
                 pers.state = 1
 
             AND pers.id = tp.person
-                      AND tp.task= $this->id
+                      AND tp.task IN ($task_ids)
                       AND tp.id = itp.id
                               AND itp.state = 1
 
@@ -1187,12 +1204,10 @@ foreach($filters_str as $fs=>$value) {
 
         $sth= $dbh->prepare($query_str);
         $sth->execute("",1);
-        $tmp=$sth->fetchall_assoc();
-        $tps=array();
-        foreach($tmp as $tp) {
-            $tps[]=new TaskPerson($tp);
+        foreach($sth->fetchall_assoc() as $tp) {
+            $assignments[$tp['task']][]= new TaskPerson($tp);
         }
-        return $tps;
+        return $assignments;
     }
 
 

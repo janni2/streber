@@ -59,6 +59,7 @@ def request(url, data=None, headers=None, label=None):
     found = ['HTTP %d' % status] if status >= 400 else []
     found += [html.unescape(re.sub(r'<[^>]+>', '', body[m.start():m.start() + 230])).split('\n')[0] for m in BAD.finditer(body)]
     if kind == 'text/html': found += ['wrong escaping: ' + body[max(0, m.start() - 80):m.end() + 20] for m in UNESCAPED.finditer(body)][:1]
+    if kind == 'text/html' and '<html' in body and '</html>' not in body: found += ['the page stops before its end']
     if '<body' in body: found += ['inline script: ' + m.group()[:120] for m in INLINE.finditer(body)]
     with lock:
         for f in found: problems.setdefault(f, label)

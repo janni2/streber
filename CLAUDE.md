@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`, `tests/planner_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`, `tests/planner_test.py`, `tests/queries_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -132,6 +132,12 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `src/pages/mcp.inc.php` is the MCP server (`/mcp`). Its tools call the functions of these pages with `callApi()`, which check the rights. Answer with `answerApi()` there. What is written with a token is `PUB_LEVEL_SUGGESTED`, except for the project role `PROFILE_AGENT_PLANNER` (`src/std/planner.inc.php`)
 - User activation via email links (TUID - temporary user ID)
 
+**Few queries:**
+- Don't query in a loop over a list. Load what the rows need before, e.g. `Person::loadByIds()`, `DbProjectItem::loadViewsOfUser()`, `Task::getAssignmentsOfTasks()`, `Project::getAllByCompany()`, or once in the column of the list
+- Prefer several simple queries to a big one
+- `Person::getById()` ignores rights, only `getVisibleById()` checks them
+- Queries with the membership `upp` need `upp.project = i.project`
+
 **User rights** (defined in `config/defines.inc.php`):
 - Bitfield-based rights system
 - Rights defined as constants (e.g., `RIGHT_PROJECT_EDIT`)
@@ -212,6 +218,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/mcp_test.py`: the MCP server as an AI client uses it
 - `tests/assigned_test.py [people|agents]`: the view "only what is assigned to me" on all pages, reporting tasks as done, the limit for suggestions
 - `tests/planner_test.py`: what the profile Agent: Planner can plan and decide, and what stays with humans
+- `tests/queries_test.py`: pages must not need more queries with more projects, people or tasks
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes
