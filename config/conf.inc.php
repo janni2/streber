@@ -401,6 +401,11 @@ $g_config= array(
     'MAX_OPEN_SUGGESTIONS' => 10,
 
     /**
+    * how many items of a project the profile "Agent: Planner" can create or change within 24 hours
+    */
+    'MAX_PLANNER_CHANGES' => 50,
+
+    /**
     * details on how the project changes are displayed in the dashboard
     */
     'MAX_CHANGELINES_PER_PROJECT'=> 5,
@@ -591,6 +596,14 @@ $g_user_profiles=array(
         'level_view'            => PUB_LEVEL_OPEN,
         'level_delete'          => PUB_LEVEL_NOTHING,
         'level_reduce'          => PUB_LEVEL_NOTHING,
+    ),
+    PROFILE_AGENT_PLANNER=>array(          # creates and assigns tasks, see std/planner.inc.php
+        'default_user_rights'   => RIGHT_NONE,
+        'level_create'          => PUB_LEVEL_OPEN,
+        'level_edit'            => PUB_LEVEL_SUGGESTED,
+        'level_view'            => PUB_LEVEL_SUGGESTED,
+        'level_delete'          => PUB_LEVEL_NOTHING,
+        'level_reduce'          => PUB_LEVEL_OPEN,
     ),
     PROFILE_AGENT_DEVELOPER=>array(        # sees only tasks which are assigned to it
         'default_user_rights'   => RIGHT_NONE,

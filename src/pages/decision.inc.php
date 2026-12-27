@@ -24,18 +24,11 @@ function decisionAccept()
     list($item, $decision)= getItemToDecide();
     $name= '<b>' . asHtml(getNameToDecide($item)) . '</b>';
 
+    acceptItem($item, $decision);
     if($decision == PLAN_APPROVAL) {
-        $item->status= STATUS_APPROVED;
-        $item->date_closed= gmdate("Y-m-d", time());
-        $item->completion= 100;
-        $item->update();
-        $item->nowChangedByUser();
         new FeedbackMessage(sprintf(__('Approved: %s.'), $name));
     }
     else {
-        $item->pub_level= PUB_LEVEL_OPEN;
-        $item->update();
-        $item->nowChangedByUser();
         $edit= $item->type == ITEM_TASK
             ? ' ' . $PH->getLink('taskEdit', __('Assign and plan it'), array('tsk' => $item->id))
             : '';
@@ -45,6 +38,24 @@ function decisionAccept()
     if(!$PH->showFromPage()) {
         $PH->show('home');
     }
+}
+
+
+/**
+* the decision itself, without any check
+*/
+function acceptItem($item, $decision)
+{
+    if($decision == PLAN_APPROVAL) {
+        $item->status= STATUS_APPROVED;
+        $item->date_closed= gmdate("Y-m-d", time());
+        $item->completion= 100;
+    }
+    else {
+        $item->pub_level= PUB_LEVEL_OPEN;
+    }
+    $item->update();
+    $item->nowChangedByUser();
 }
 
 
@@ -123,6 +134,20 @@ function decisionRejectSubmit()
         exit();
     }
 
+    rejectItem($item, $decision, $reason);
+    new FeedbackMessage(sprintf($decision == PLAN_APPROVAL ? __('Sent back: %s.') : __('Rejected: %s.'), '<b>' . asHtml($item->name) . '</b>'));
+
+    if(!$PH->showFromPage()) {
+        $PH->show('home');
+    }
+}
+
+
+/**
+* closes a suggestion or opens a completed task again, without any check
+*/
+function rejectItem($item, $decision, $reason)
+{
     ### everybody concerned has to be able to read the reason ###
     $level= $decision == PLAN_APPROVAL ? PUB_LEVEL_OPEN : PUB_LEVEL_INTERNAL;
     foreach(getRecipientsOfDecision($item, $decision) as $pp) {
@@ -150,11 +175,6 @@ function decisionRejectSubmit()
     }
     $item->update();
     $item->nowChangedByUser();
-    new FeedbackMessage(sprintf($decision == PLAN_APPROVAL ? __('Sent back: %s.') : __('Rejected: %s.'), '<b>' . asHtml($item->name) . '</b>'));
-
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
-    }
 }
 
 

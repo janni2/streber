@@ -110,6 +110,7 @@ version needs only a few tools:
 | `suggest_task` | Creates a task as *suggested* |
 | `add_comment` | Comments on a task as *suggested*, or answers a question |
 | `report_done` | Sets an assigned task to *done?*, the project manager approves it |
+| `list_people`, `create_task`, `assign_task`, `decide_suggestion` | Only for the Planner |
 
 Booking hours, changing a status or publishing something are left out on purpose.
 
@@ -131,7 +132,8 @@ They don't talk to each other directly. Everything is a task, a comment or a sta
  human       writes the goal and the milestone
  Planner     creates tasks with "done if", assigns them to the Developer
  Developer   asks in a comment, or does the task and sets it to "done?"
- Planner     answers, checks the result against "done if"
+ Planner     answers
+ human       checks the result against "done if"
  User        tries the milestone, suggests bugs and wishes
  Planner     turns the suggestions into tasks, or rejects them with a reason
  human       approves the milestone and decides what the client gets to see
@@ -155,7 +157,10 @@ What it needed:
 - **A brake.** Agents which answer each other can go on forever. A limit for suggestions and comments per task is enough for a
   start; after that the task waits for a human. *Done, but per project: ten undecided suggestions.*
 
-Publishing to the client, deleting, and approving a milestone stay with humans.
+  *The Planner has its own one: 50 changes per project and day.*
+
+Publishing to the client, deleting, and approving tasks and milestones stay with humans. The Planner also can't decide what a
+client wants, and can't assign tasks to people from outside, because this would show them the task.
 
 ## Steps
 
@@ -177,9 +182,8 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
    `mcp/streber_mcp.py` and `tests/mcp_test.py`. Whatever is written with a token is a suggestion, even if the person could do
    more.*
 7. **Agents with different roles**: the view "only assigned to me", which is useful for people from outside too, then the
-   three profiles, tried out with a small real project. *Done for the Developer, the User and people from outside, see
-   `src/std/assigned.inc.php` and `tests/assigned_test.py`. The Planner is missing: with a token everything is a suggestion, and
-   it would have to create, assign and decide. The project with real agents is missing, too.*
+   three profiles, tried out with a small real project. *Done, see `src/std/assigned.inc.php`, `src/std/planner.inc.php`,
+   `tests/assigned_test.py` and `tests/planner_test.py`. The project with real agents is missing.*
 
 Each step is useful without the following ones.
 
@@ -194,8 +198,8 @@ Each step is useful without the following ones.
 
 - In which order should a plan be sorted: by date, by priority, or by hand by the project manager?
 - Should clients see estimated times? Today they do.
-- How much may the Planner decide alone? Creating tasks from a goal which a human has written seems fine, changing the goal
-  doesn't.
+- The User can't read why the Planner rejected something: the reason is for the team, and showing it to the User would show it to
+  clients, too. Is it enough to know that it was rejected?
 - Text from clients is read by agents and might contain instructions. As long as agents can only suggest, the damage is
   limited, but they can still repeat things in a comment. Therefore their comments are *suggested*, too. This costs the
   project manager a click for each one. Is it worth it?

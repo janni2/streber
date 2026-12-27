@@ -2423,6 +2423,7 @@ $g_lang_table= array(
 'This person can not log in, so the token does not work yet.'=>'Diese Person kann sich nicht anmelden, das Token funktioniert deshalb noch nicht.',
 'The token has been revoked.'               =>'Das Token wurde widerrufen.',
 'Agent|profile name'                        =>'Agent',
+'Agent: Planner|profile name'               =>'Agent: Planer',
 'Agent: Developer|profile name'             =>'Agent: Entwickler',
 'Agent: User|profile name'                  =>'Agent: Anwender',
 'External|profile name'                     =>'Extern',

@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`, `tests/planner_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -129,7 +129,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Anonymous user support (configurable)
 - HTTP auth for RSS feeds
 - Programs send an access token (`Authorization: Bearer`, `src/std/access_token.inc.php`). It opens only page handles with `valid_for_token`, which answer with json (`src/pages/api.inc.php`). These pages can't be opened with a cookie
-- `mcp/streber_mcp.py` translates between MCP and these pages, without rights of its own. What is written with a token is always `PUB_LEVEL_SUGGESTED`
+- `mcp/streber_mcp.py` translates between MCP and these pages, without rights of its own. What is written with a token is `PUB_LEVEL_SUGGESTED`, except for the project role `PROFILE_AGENT_PLANNER` (`src/std/planner.inc.php`)
 - User activation via email links (TUID - temporary user ID)
 
 **User rights** (defined in `config/defines.inc.php`):
@@ -211,6 +211,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/token_test.py`: access tokens and the profile Agent
 - `tests/mcp_test.py`: the MCP server as an AI client uses it
 - `tests/assigned_test.py [people|agents]`: the view "only what is assigned to me" on all pages, reporting tasks as done, the limit for suggestions
+- `tests/planner_test.py`: what the profile Agent: Planner can plan and decide, and what stays with humans
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes

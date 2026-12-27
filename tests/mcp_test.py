@@ -81,8 +81,8 @@ def main():
     agent.process.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
     check('notifications are not answered, ping is', agent.ask('ping')['result'] == {})
     tools = agent.ask('tools/list')['result']['tools']
-    check('tools have a schema and hints', len(tools) == 8 and all(t['inputSchema']['type'] == 'object' and t['description'] for t in tools))
-    check('only three of them write', [t['name'] for t in tools if not t['annotations']['readOnlyHint']] == ['suggest_task', 'add_comment', 'report_done'])
+    check('tools have a schema and hints', len(tools) == 12 and all(t['inputSchema']['type'] == 'object' and t['description'] for t in tools))
+    check('half of them write', [t['name'] for t in tools if not t['annotations']['readOnlyHint']] == ['suggest_task', 'add_comment', 'report_done', 'create_task', 'assign_task', 'decide_suggestion'])
 
     # protocol of 2026
     found = agent.modern('server/discover')['result']

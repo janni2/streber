@@ -39,6 +39,7 @@ $g_user_profile_names=array(
     PROFILE_CLIENT_TRUSTED    => __('Client trusted', 'profile name'),
     PROFILE_GUEST             => __('Guest', 'profile name'),
     PROFILE_AGENT             => __('Agent', 'profile name'),
+    PROFILE_AGENT_PLANNER     => __('Agent: Planner', 'profile name'),
     PROFILE_AGENT_DEVELOPER   => __('Agent: Developer', 'profile name'),
     PROFILE_AGENT_USER        => __('Agent: User', 'profile name'),
     PROFILE_EXTERNAL          => __('External', 'profile name'),

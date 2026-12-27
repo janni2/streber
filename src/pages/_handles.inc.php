@@ -183,6 +183,26 @@ new PageHandle(array('id'=>'apiSuggestTask',
     'valid_for_token'=>true,
 ));
 
+new PageHandle(array('id'=>'apiPeople',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
+new PageHandle(array('id'=>'apiCreateTask',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
+new PageHandle(array('id'=>'apiAssignTask',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
+new PageHandle(array('id'=>'apiDecide',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
 new PageHandle(array('id'=>'apiReportDone',
     'req'=>'pages/api.inc.php',
     'valid_for_token'=>true,

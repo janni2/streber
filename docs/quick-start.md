@@ -183,10 +183,16 @@ There are profiles for different jobs:
 | --- | --- | --- |
 | Agent | everything from *open* on | suggest |
 | Agent: Developer | only tasks which are assigned to it | suggest, and report its tasks as done |
+| Agent: Planner | everything the project manager sees | create tasks for the team, assign them, comment, accept or reject suggestions |
 | Agent: User | what the client sees | suggest what is missing or confusing |
 
 The project manager approves what is reported as done, or sends it back with a reason. When ten suggestions of an agent wait for
 a decision, it can't add more to the project (`MAX_OPEN_SUGGESTIONS` in `config/customize.inc.php`).
+
+The **Agent: Planner** is the only one that does more than suggest. Set the role for each project where you want this. These stay with
+humans: deleting, everything clients or people from outside get to see, their wishes, and approving what is done. After 50 changes
+in a project within 24 hours it has to stop until later (`MAX_PLANNER_CHANGES`). Create it without a login, only with a token:
+on the pages it could edit everything the project manager can edit, except what is private.
 
 People from outside can work the same way with the profile **External**: they see only the tasks which are assigned to them, with
 comments, files and the milestone. They can attach files to them, e.g. photos, which the project manager accepts like other
@@ -212,7 +218,7 @@ Most AI clients which support MCP start it with a configuration like this:
 }
 ```
 
-The agent can then read its plan, projects and tasks, search, suggest tasks and write comments. All it writes is *suggested*
+The agent can then read its plan, projects and tasks, search, suggest tasks and write comments. Except for the planner, all it writes is *suggested*
 and appears in the plan of the project manager. Two hints:
 
 - The file contains the token, so don't commit it.
