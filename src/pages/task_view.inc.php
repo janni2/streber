@@ -71,6 +71,20 @@ function TaskView()
         ### page functions ###
         if($project->isPersonVisibleTeamMember($auth->cur_user)) {
             if($editable) {
+                require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
+                if($decision= getDecision($task)) {
+                    $page->add_function(new PageFunction(array(
+                        'target'=>'decisionAccept',
+                        'params'=>array('item'=>$task->id),
+                        'name'=> $decision == PLAN_APPROVAL ? __('Approve','What to do in the plan') : __('Accept'),
+                    )));
+                    $page->add_function(new PageFunction(array(
+                        'target'=>'decisionReject',
+                        'params'=>array('item'=>$task->id),
+                        'name'=> $decision == PLAN_APPROVAL ? __('Send back') : __('Reject'),
+                    )));
+                }
+
                 $page->add_function(new PageFunction(array(
                     'target'=>'taskEdit',
                     'params'=>array('tsk'=>$task->id),

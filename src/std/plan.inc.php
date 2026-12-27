@@ -19,6 +19,7 @@ define('PLAN_SUGGESTION', 2);       # somebody suggested something, only for pro
 define('PLAN_APPROVAL', 3);         # a task is completed, only for project managers
 define('PLAN_TASK', 4);             # an assigned task
 define('PLAN_BLOCKED', 5);          # an assigned task that has to wait
+define('PLAN_REJECTED', 6);         # an own suggestion has been rejected, until the person has read it
 
 
 /**
@@ -81,6 +82,11 @@ function getPlan()
         'visible_only'  => true,
     )) as $task) {
         addToPlan($entries, $task->status == STATUS_BLOCKED ? PLAN_BLOCKED : PLAN_TASK, $task, $task);
+    }
+
+    ### answers to own suggestions ###
+    foreach(getRejectedSuggestions() as $task) {
+        addToPlan($entries, PLAN_REJECTED, $task, $task);
     }
 
     $entries= array_values($entries);
@@ -148,6 +154,78 @@ function comparePlanEntries($a, $b)
         );
     };
     return $key($a) <=> $key($b);
+}
+
+
+/**
+* what has to be decided about this item by the current user: PLAN_SUGGESTION, PLAN_APPROVAL or NULL
+*/
+function getDecision($item)
+{
+    global $auth;
+    if($item->state != ITEM_STATE_OK || !in_array($item->type, array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT))) {
+        return NULL;
+    }
+    $project= Project::getVisibleById($item->project);
+    if(!$project || !$project->isCurrentUserManager() || !$item->isEditable()) {
+        return NULL;
+    }
+    if($item->pub_level == PUB_LEVEL_SUGGESTED && $item->created_by != $auth->cur_user->id && $item->canSetPubLevel(PUB_LEVEL_OPEN)
+        && ($item->type != ITEM_TASK || $item->status < STATUS_APPROVED)) {
+        return PLAN_SUGGESTION;
+    }
+    if($item->type == ITEM_TASK && $item->status == STATUS_COMPLETED && in_array($item->category, array(TCATEGORY_TASK, TCATEGORY_BUG))) {
+        return PLAN_APPROVAL;
+    }
+    return NULL;
+}
+
+
+/**
+* links to decide about an item
+*/
+function buildDecisionLinks($item)
+{
+    global $PH;
+    $params= array('item' => $item->id);
+    switch(getDecision($item)) {
+        case PLAN_APPROVAL:
+            return array($PH->getLink('decisionAccept', __('Approve','What to do in the plan'), $params), $PH->getLink('decisionReject', __('Send back'), $params));
+        case PLAN_SUGGESTION:
+            return array($PH->getLink('decisionAccept', __('Accept'), $params), $item->type == ITEM_TASK
+                ? $PH->getLink('decisionReject', __('Reject'), $params)
+                : $PH->getLink('decisionKeepInternal', __('Keep internal'), $params));
+    }
+    return array();
+}
+
+
+/**
+* rejected suggestions of the current user which have not been viewed since
+*/
+function getRejectedSuggestions()
+{
+    global $auth;
+    $prefix= confGet('DB_TABLE_PREFIX');
+    $dbh= new DB_Mysql;
+    $sth= $dbh->prepare(
+        "SELECT i.id from {$prefix}item i, {$prefix}task t
+        WHERE t.id = i.id
+            AND i.state = " . ITEM_STATE_OK . "
+            AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
+            AND i.created_by = " . intval($auth->cur_user->id) . "
+            AND t.status = " . STATUS_CLOSED . "
+            AND t.resolve_reason = " . RESOLVED_REJECTED
+    );
+    $sth->execute("",1);
+
+    $tasks= array();
+    foreach($sth->fetchall_assoc() as $row) {
+        if(($task= Task::getVisibleById($row['id'])) && $task->isChangedForUser()) {
+            $tasks[]= $task;
+        }
+    }
+    return $tasks;
 }
 
 

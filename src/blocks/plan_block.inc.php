@@ -61,6 +61,7 @@ class PlanBlock extends PageBlock
             PLAN_APPROVAL   => __('Approve','What to do in the plan'),
             PLAN_TASK       => __('Task','What to do in the plan'),
             PLAN_BLOCKED    => __('Blocked','What to do in the plan'),
+            PLAN_REJECTED   => __('Rejected','What to do in the plan'),
         );
         $item= $entry['item'];
         $task= $entry['task'];
@@ -103,9 +104,16 @@ class PlanBlock extends PageBlock
         echo "<tr class='plan_reason_{$entry['reason']}'>"
             . "<td><nobr>" . $reasons[$entry['reason']] . "</nobr></td>"
             . "<td><nobr>$due</nobr></td>"
-            . "<td class=plan_item><b>$link</b>" . ($notes ? "<div class=sub>" . join(' &middot; ', $notes) . "</div>" : '') . "</td>"
+            . "<td class=plan_item><b>$link</b>" . $this->buildDecisionLinks($item, $entry['reason']) . ($notes ? "<div class=sub>" . join(' &middot; ', $notes) . "</div>" : '') . "</td>"
             . "<td class=plan_project>" . $PH->getLink('projView', $entry['project']->getShort(), array('prj' => $entry['project']->id)) . "</td>"
             . "</tr>\n";
+    }
+
+
+    private function buildDecisionLinks($item, $reason)
+    {
+        $links= $reason == PLAN_SUGGESTION || $reason == PLAN_APPROVAL ? buildDecisionLinks($item) : array();
+        return $links ? "<span class=plan_decision>" . join(' ', $links) . "</span>" : '';
     }
 
 

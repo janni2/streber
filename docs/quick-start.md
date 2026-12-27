@@ -138,15 +138,18 @@ The bug, the payment task, the internal comment and the booked hours are missing
 the team.
 
 - Clients see the person who created the project. To show them other people, select these in **Team members**, choose the
-  pencil and set **Publish to** to *client*. Comments of people they can't see stay hidden, even if they are published.
-- Everything clients write, like tasks and comments, is *suggested*. The project manager sees it and can open it for the team.
+  pencil and set **Publish to** to *client*. Published comments of people they can't see
+  are shown without a name below their own tasks, and stay hidden everywhere else.
+- Everything clients write, like tasks and comments, is *suggested*. The project manager accepts it,
+  so the team sees it, or rejects it with a reason.
 - Look at **Who sees what** > **View as** before you invite the client.
 - If a task is assigned to somebody who can't see it, its page shows a warning.
 
 ## 7. Everyday tips
 
 - **Home** starts with **Your plan**: questions to you, your tasks by date and priority, and what is blocked. Project
-  managers also find suggestions and completed tasks which wait for a decision. The changes of others follow below.
+  managers also find suggestions and completed tasks, and decide with a click: *Accept* or *Reject*, *Approve* or
+  *Send back*. Rejecting needs a reason, and whoever is concerned finds it in the own plan. The changes of others follow below.
 
   ![Your plan](images/plan.png)
 - To ask somebody, write a comment below a task and enter their nickname at **Request feedback**. The task stays in their

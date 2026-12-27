@@ -97,7 +97,8 @@ installation that is in use. `tests/install.py` completes the installer of a fre
 `tests/rights_test.py` checks what people with different profiles can see and change. `tests/levels_test.py` checks that nobody
 moves an item to a publication level their profile does not allow.
 `tests/plan_test.py` checks "Your plan" at home, and which tabs and buttons each profile gets. `tests/visibility_test.py`
-compares "Who sees what" with the pages people really get.
+compares "Who sees what" with the pages people really get. `tests/decision_test.py` accepts and rejects suggestions and
+completed tasks.
 
 `tests/demo_data.py` fills an empty installation with the example project of the quick start.
 

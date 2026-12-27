@@ -140,6 +140,28 @@ new PageHandleFunc(array('id'=>'itemsSetPubLevel',
     'valid_params'=> array('item'=>'\d+', 'item_\d+'=>'\d+', 'from'=>'.*', 'item_pub_level' => '\d+'),
 ));
 
+new PageHandleFunc(array('id'=>'decisionAccept',
+    'title'=>__('Accept'),
+    'req'=>'pages/decision.inc.php',
+    'valid_params'=> array('item'=>'\d+', 'from'=>'.*'),
+));
+
+new PageHandleForm(array('id'=>'decisionReject',
+    'title'=>__('Reject'),
+    'req'=>'pages/decision.inc.php',
+    'valid_params'=> array('item'=>'\d+', 'from'=>'.*'),
+));
+
+new PageHandleSubm(array('id'=>'decisionRejectSubmit',
+    'req'=>'pages/decision.inc.php',
+));
+
+new PageHandleFunc(array('id'=>'decisionKeepInternal',
+    'title'=>__('Keep internal'),
+    'req'=>'pages/decision.inc.php',
+    'valid_params'=> array('item'=>'\d+', 'from'=>'.*'),
+));
+
 new PageHandleFunc(array('id'=>'itemsMoveOut',
     'title'=>__('Move one layer out'),
     'req'=>'pages/item.inc.php',

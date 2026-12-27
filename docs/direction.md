@@ -166,7 +166,8 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
    `tests/visibility_test.py`. "View as" is a list of what somebody sees, and not a login as this person: that would also show
    projects the project manager has no access to.*
 4. **Decisions in the plan of the project manager.** Suggestions and approvals with accept and reject. It is useful for
-   clients today and for agents later.
+   clients today and for agents later. *Done, see `src/pages/decision.inc.php` and `tests/decision_test.py`. A rejection needs
+   a reason, which appears in the plan of whoever suggested it.*
 5. **Profile Agent and access tokens.** A token belongs to a person, can be revoked and is not a password.
 6. **MCP server**, as a separate small program in this repository, first read-only, then with suggestions.
 7. **Agents with different roles**: the view "only assigned to me", which is useful for people from outside too, then the
