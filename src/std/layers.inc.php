@@ -79,6 +79,19 @@ function isPersonConcerned($item, $person_id)
 
 
 /**
+* can the current user attach files to an item? Who suggested a task or works on it can do this without the right to edit it.
+*/
+function canAttachFiles($item)
+{
+    if($item->state != ITEM_STATE_OK || Auth::isAnonymousUser() || !($project= Project::getVisibleById($item->project))) {
+        return false;
+    }
+    return $project->validateEditItem($item, false)
+        || ($item instanceof Task && $project->validateViewItem($item) && isCurrentUserConcerned($item));
+}
+
+
+/**
 * the comments which are shown below an item, as array(comment, author). The author is NULL for people the current
 * user can't see. Only those who are concerned get their comments.
 */

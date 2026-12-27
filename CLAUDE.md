@@ -183,6 +183,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `src/std/layers.inc.php` shows them: `buildLayerBadge()`, `buildLayerStrip()` with links to move an item, `buildLayerSummary()` with everybody who sees it
 - `canMemberSeeItem()` has to follow the same rule as `Project::validateViewItem()`
 - `level_view` `PUB_LEVEL_ASSIGNED` shows only assigned tasks with their comments, files and milestone. The rule is only in `src/std/assigned.inc.php`. Each query with `i.pub_level >= upp.level_view` for tasks, comments, files or items needs `getSqlForAssigned()`
+- `canAttachFiles($item)` also allows files for those who suggested a task or work on it. `validateFormCrc()` accepts the checksum of any own form, so never rely on it for rights
 - `$project->isCurrentUserManager()` decides who gets "Seen by" and the page `projViewVisibility`
 
 **Feedback Messages:**

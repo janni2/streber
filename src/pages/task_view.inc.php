@@ -401,7 +401,8 @@ function TaskView()
 
         $list->title=__('Attached files');
 
-        if($editable) {
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        if(canAttachFiles($task)) {
             $list->summary= buildFileUploadForm( $task );
         }
 

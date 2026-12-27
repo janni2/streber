@@ -189,7 +189,8 @@ The project manager approves what is reported as done, or sends it back with a r
 a decision, it can't add more to the project (`MAX_OPEN_SUGGESTIONS` in `config/customize.inc.php`).
 
 People from outside can work the same way with the profile **External**: they see only the tasks which are assigned to them, with
-comments, files and the milestone.
+comments, files and the milestone. They can attach files to them, e.g. photos, which the project manager accepts like other
+suggestions.
 
 ### Connect an AI agent
 

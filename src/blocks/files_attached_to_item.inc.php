@@ -62,7 +62,8 @@ class FilesAttachedToItemBlock extends PageBlock
 
         $list->title=__('Attached files');
 
-        if($this->item_with_attachments->isEditable()) {
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        if(canAttachFiles($this->item_with_attachments)) {
             $list->summary= buildFileUploadForm( $this->item_with_attachments );
         }
         

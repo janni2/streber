@@ -14,6 +14,7 @@
 require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
 require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
 require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
+require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
 
 /**
@@ -353,7 +354,7 @@ function filesUpload()
         $task_id= $task_ids[0];
     }
     if($task_id) {
-        if($task= Task::getEditableById($task_id)) {
+        if(($task= Task::getVisibleById($task_id)) && canAttachFiles($task)) {
             $new_file->parent_item= $task->id;
         }
         else {
@@ -603,6 +604,14 @@ function fileEditSubmit()
             if(!$latest_file= $org_file->getLatest()) {
                 $PH->abortWarning("unable to get latest file", ERROR_RIGHTS);
             }            
+            $file->parent_item= $org_file->parent_item;
+        }
+        else if($file->parent_item) {
+            $parent= Task::getVisibleById($file->parent_item);
+            if(!$parent || $parent->project != $file->project || !canAttachFiles($parent)) {
+                $PH->abortWarning(__('Could not edit task'), ERROR_RIGHTS);
+                exit();
+            }
         }
 
         if(!$file->insert()) {

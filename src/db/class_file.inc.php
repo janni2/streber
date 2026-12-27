@@ -460,7 +460,8 @@ class File extends DbProjectItem
             return NULL;
         }
 
-        $tmp_filename   = asFilename($org_filename);
+        ### others might upload a file with the same name before this one is saved ###
+        $tmp_filename   = bin2hex(random_bytes(16)) . '_' . substr(asFilename($org_filename), -100);
 
         ### figure mimetype ###
         {
