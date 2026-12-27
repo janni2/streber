@@ -1070,6 +1070,20 @@ class Project extends DbProjectItem
 
 
     /**
+    * does the current user decide about suggestions, and what others get to see?
+    */
+    public function isCurrentUserManager()
+    {
+        global $auth;
+        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+            return true;
+        }
+        $pp= $this->getCurrentProjectPerson();
+        return $pp && $pp->level_view <= PUB_LEVEL_SUGGESTED && $pp->level_edit <= PUB_LEVEL_SUGGESTED;
+    }
+
+
+    /**
     * is the current user working on the project, and not only looking at it?
     */
     public function isCurrentUserInTeam()

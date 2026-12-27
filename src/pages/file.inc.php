@@ -161,6 +161,8 @@ function fileView()
         if($file_latest->created != $file_latest->modified) {
             echo "<div class=labeled><label>" . __('Modified') .  "</label><span>". renderDateHtml($file_latest->created) ."</span></div>";
         }
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        echo buildLayerSummary($file, $project);
         echo "<div class=labeled><label>". __('Download'). "</label><span>". $PH->getLink('fileDownload', $file_latest->org_filename ,array('file'=>$file_latest->id))."</span></div>";
 
         $str= wikifieldAsHtml($file_latest, 'description');

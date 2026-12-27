@@ -237,9 +237,15 @@ function requestFeedback($task, $project, $nicknames, $comment=NULL)
 function getOpenQuestion($task)
 {
     global $auth;
-    $comments= Comment::getAll(array('task' => $task->id, 'order_by' => 'i.created DESC'));
-    return $comments && $comments[0]->created_by != $auth->cur_user->id
-        ? $comments[0]
+    $last= NULL;
+    foreach(Comment::getAll(array('task' => $task->id)) as $comment) {
+        ### several comments may be written within a second ###
+        if(!$last || array($comment->created, intval($comment->id)) > array($last->created, intval($last->id))) {
+            $last= $comment;
+        }
+    }
+    return $last && $last->created_by != $auth->cur_user->id
+        ? $last
         : NULL;
 }
 

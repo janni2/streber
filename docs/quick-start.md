@@ -112,8 +112,23 @@ The project manager finds all hours in the tab **Efforts** of the project. Selec
 ## 6. Invite your client
 
 Create a person with the profile **Client** and assign them to the project. Clients only see what you publish to them,
-everything else stays inside the team. To publish a task, choose **Edit** > **Display** > **Publish to** > *client*. Comments,
-milestones and topics have the same setting.
+everything else stays inside the team. Each item lies in a layer:
+
+| Layer | Who sees it |
+| --- | --- |
+| private | only the author |
+| suggested | proposed, waits for the project manager |
+| internal | only the project manager |
+| open | the team |
+| client | the client sees it, too |
+| client_edit | the client sees it and can change it |
+
+To publish a task, open it and select *client* at **Layer**. The same way brings it back. Comments have links to move them, and
+in lists **Move one layer out** works for all selected tasks. **Seen by** shows the result.
+
+The tab **Who sees what** lists the whole project. Choose a person at **View as** to see only what they see:
+
+![Who sees what in a project](images/visibility.png)
 
 This is the project of the pictures above, as seen by the client:
 
@@ -125,7 +140,8 @@ the team.
 - Clients see the person who created the project. To show them other people, select these in **Team members**, choose the
   pencil and set **Publish to** to *client*. Comments of people they can't see stay hidden, even if they are published.
 - Everything clients write, like tasks and comments, is *suggested*. The project manager sees it and can open it for the team.
-- Log in as a test client before you invite the real one, to see what they will see.
+- Look at **Who sees what** > **View as** before you invite the client.
+- If a task is assigned to somebody who can't see it, its page shows a warning.
 
 ## 7. Everyday tips
 

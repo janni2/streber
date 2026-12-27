@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -176,6 +176,11 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `getPlan()` in `src/std/plan.inc.php` returns what waits for the current user, `PlanBlock` shows it at home
 - `$project->isCurrentUserInTeam()` and `$project->canBookEfforts()` decide which tabs and buttons are shown. Hiding is no protection, handlers have to check rights themselves
 
+**Layers (publication levels):**
+- `src/std/layers.inc.php` shows them: `buildLayerBadge()`, `buildLayerStrip()` with links to move an item, `buildLayerSummary()` with everybody who sees it
+- `canMemberSeeItem()` has to follow the same rule as `Project::validateViewItem()`
+- `$project->isCurrentUserManager()` decides who gets "Seen by" and the page `projViewVisibility`
+
 **Feedback Messages:**
 - `new FeedbackMessage($text)` - Info message
 - `new FeedbackWarning($text)` - Warning message
@@ -196,6 +201,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/rights_test.py`: what people with different profiles can see and change, all languages
 - `tests/levels_test.py`: every way to save an item, with each profile and publication level
 - `tests/plan_test.py`: "Your plan" at home, and which tabs and buttons each profile gets
+- `tests/visibility_test.py`: layers on pages, moving items, "Who sees what" compared with the real pages
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes

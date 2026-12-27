@@ -113,9 +113,9 @@ class ListBlockCol_CommentPoster extends ListBlockCol
 
             $column_poster.= "<span class=date>$p_time</span>";
             ### pub level if not open ###
-            if($obj->pub_level != PUB_LEVEL_OPEN) {
-                global $g_pub_level_names;
-                $column_poster .= "<br>(". $g_pub_level_names[$obj->pub_level]. ')<br>';
+            require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+            if($obj->pub_level != PUB_LEVEL_OPEN && ($badge= buildLayerBadge($obj))) {
+                $column_poster .= "<br>$badge<br>";
             }
 
             ### get version ###
@@ -153,9 +153,7 @@ class ListBlockCol_CommentPoster extends ListBlockCol
                         # have to send the task-id otherwise the reply function doesn't work
                         $column_poster.= $PH->getLink('commentNew', __('Reply'), array( 'comment'=>$obj->id, 'parent_task'=>$obj->task));
 
-                        if($obj->pub_level != PUB_LEVEL_OPEN) {
-                            $column_poster.= $PH->getLink('itemsSetPubLevel', __('Publish'), array( 'item'=>$obj->id, 'item_pub_level'=>PUB_LEVEL_OPEN));
-                        }
+                        $column_poster.= join(' ', buildLayerMoveLinks($obj));
 
                     }
                 }

@@ -121,6 +121,19 @@ class ListBlock_files extends ListBlock
             'id'    =>'filesMoveToFolder',
             'context_menu'=>'submit'
         )));
+        $this->add_function(new ListFunction(array(
+            'target'=>$PH->getPage('itemsMoveOut')->id,
+            'name'  =>__('Move one layer out'),
+            'id'    =>'itemsMoveOut',
+            'context_menu'=>'submit',
+        )));
+        $this->add_function(new ListFunction(array(
+            'target'=>$PH->getPage('itemsMoveBack')->id,
+            'name'  =>__('Move one layer back'),
+            'id'    =>'itemsMoveBack',
+            'context_menu'=>'submit',
+        )));
+
 		$this->add_function(new ListFunction(array(
             'target'=>$PH->getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),

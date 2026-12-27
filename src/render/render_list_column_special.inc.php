@@ -351,28 +351,19 @@ class ListBlockColPubLevel extends ListBlockCol
 
     public function __construct($args=NULL) {
         parent::__construct($args);
-        $this->tooltip=__("Item is published to");
-        $this->name=__("Pub","column header for public level");
+        $this->tooltip=__('Who can see it');
+        $this->name=__('Layer');
         $this->id='pub_level';
     }
 
 	function render_tr(&$obj, $style="")
     {
 
-        global $g_pub_level_names;
-        global $g_pub_level_short_names;
-		//--- try to get param ---
-   		$pub_level= $obj->pub_level;
-
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
         $class= $this->style
             ?"class='$this->style'"
             :'';
-        $str_level=$g_pub_level_short_names[$pub_level];
-        $title= sprintf(__("Publish to %s"),$g_pub_level_names[$pub_level]);
-
-		echo "<td $class title='$title'>";
-		echo $str_level;
-		echo "</td>";
+        echo "<td $class>" . buildLayerBadge($obj) . "</td>";
 	}
 }
 

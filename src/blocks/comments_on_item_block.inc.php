@@ -111,20 +111,11 @@ class CommentsOnItemBlock extends PageBlock
             }
 
             
-            if($c->pub_level != PUB_LEVEL_OPEN)
-            {
-                echo ' - '. sprintf(__("visible as %s"), renderPubLevelName($c->pub_level));
-
-                ### publish ###
-                if( 
-                    $c->pub_level < PUB_LEVEL_OPEN
-                    && $c->isEditable()
-                    && $c->canSetPubLevel(PUB_LEVEL_OPEN)
-                ) {
-                    echo " - " .  $PH->getLink('itemsSetPubLevel', __('Publish'), array( 'item'=>$c->id, 'item_pub_level'=>PUB_LEVEL_OPEN));
-                }
-
+            require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+            foreach(array_filter(array_merge(array(buildLayerBadge($c)), buildLayerMoveLinks($c))) as $part) {
+                echo ' - ' . $part;
             }
+
 
 
 

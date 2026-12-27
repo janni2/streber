@@ -144,6 +144,8 @@ function effortView()
             
             echo "<div class=labeled><label>" . __('Productivity','label') . "</label>" . asHtml($effort->productivity) . "</div>";
             echo "<div class=labeled><label>" . __('Billing','label') . "</label>" .  $g_effort_billing_names[intval($effort->billing)] . "</div>";
+            require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+            echo buildLayerSummary($effort, $project);
         }
 
         echo "</div>";

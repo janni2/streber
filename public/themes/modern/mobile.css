@@ -25,3 +25,11 @@ div.details-container         { border-left: 0; border-top: 1px solid var(--line
 
 /* ==== your plan ========================================= */
 table.plan td                 { padding-right: 6px; white-space: normal; }
+
+
+/* ==== who sees what ===================================== */
+table.visibility .visibility_move { display: none; }
+table.visibility .visibility_layer { width: 82px; }
+table.visibility .seen        { width: 44px; }
+.layer_people a, .layer_people b { display: inline-block; line-height: 28px; }
+.layer_audience               { display: block; margin: 4px 0 0; }

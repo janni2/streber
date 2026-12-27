@@ -26,7 +26,7 @@ about it. Streber can store all of that already.
 
 ### How far it was before the plan
 
-This was the reason for step 2, only the visible borders are still open. Seen through the eyes of the three people of the example project (`tests/demo_data.py`):
+This was the reason for step 2, only the last point is still open. Seen through the eyes of the three people of the example project (`tests/demo_data.py`):
 
 - **The content is encapsulated well.** The client sees 4 of the 6 tasks, and even the number of comments leaves out the
   internal one.
@@ -83,7 +83,8 @@ Two things follow from this:
 - **Suggesting is built in.** Somebody can take part without being able to change anything: the proposal waits in an inner
   layer until the project manager moves it out.
 
-Today the onion is hard to discover. It hides behind a field called *Publish to*.
+The onion used to hide behind a field called *Publish to*. Now the layer is shown next to each item, project managers move
+things out and back with a click, and **Who sees what** lists the items of a project with everybody who can see them.
 
 ## Agents are a role, not a feature
 
@@ -161,7 +162,9 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
 2. **Your plan.** The first page shows what waits for the person, and tabs and buttons without use for them disappear.
    *Done, see `src/std/plan.inc.php` and `tests/plan_test.py`.*
 3. **Make the onion visible.** Show the layer of an item in lists and pages, offer "move out" and "move back" where people
-   work, and add "view as client" for the project manager.
+   work, and add "view as client" for the project manager. *Done, see `src/std/layers.inc.php` and
+   `tests/visibility_test.py`. "View as" is a list of what somebody sees, and not a login as this person: that would also show
+   projects the project manager has no access to.*
 4. **Decisions in the plan of the project manager.** Suggestions and approvals with accept and reject. It is useful for
    clients today and for agents later.
 5. **Profile Agent and access tokens.** A token belongs to a person, can be revoked and is not a password.

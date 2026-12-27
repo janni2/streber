@@ -1726,9 +1726,9 @@ global $g_lang_table;$g_lang_table= array(
 '%2.0f%% completed'           => '%2.0f%% завершено',              #878
 '%b %e, %Y|strftime format string'
                               => '%e %b %Y',                       #579
-'%I:%M%P|strftime format string'
+'%H:%M|strftime format string'
                               => '%H:%M',                          #592
-'%a %b %e, %Y %I:%M%P|strftime format string'
+'%a %b %e, %Y %H:%M|strftime format string'
                               => '%d.%m.%Y %H:%M',                 #601
 '%A, %B %e|strftime format string'
                               => '%e %B, %A',                      #921

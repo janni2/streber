@@ -232,6 +232,8 @@ function buildListEntryForTask($task)
     
 
     $additionalInfo = $task->buildTypeText();
+    require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+    $layer= $task->pub_level != PUB_LEVEL_OPEN ? buildLayerBadge($task) : '';
     $comments = $task->getComments();
     if( count($comments) ) {
         $additionalInfo.= " / ". sprintf(__("%s comments"), count($comments));
@@ -239,7 +241,7 @@ function buildListEntryForTask($task)
     return 
      "<li id='task-{$task->id}' data-id='{$task->id}' class='$classIsDone dragable'>"
     ."<section class='itemfield' item_id='{$task->id}'' field_name='name'>" . asHtml($task->name) . " $newMarker</section>"
-    ."<small>$additionalInfo $assignments</small>"
+    ."<small>$additionalInfo $layer $assignments</small>"
     ."</li>";
 }
 

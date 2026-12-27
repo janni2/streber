@@ -14,10 +14,10 @@ $g_lang_table= array(
 '%b %e, %Y|strftime format string'=>'%e.%b %Y', 
 
 ### 1:34pm  ->  13:34
-'%I:%M%P|strftime format string'=>'%H:%M',
+'%H:%M|strftime format string'=>'%H:%M',
 
 ### Date -> Mon, 21.Okt 2008 23:34
-'%a %b %e, %Y %I:%M%P|strftime format string'=>'%a, %e.%b %Y %H:%M', 
+'%a %b %e, %Y %H:%M|strftime format string'=>'%a, %e.%b %Y %H:%M', 
 
 ### Monday, October 12 -> "Montag, 12. Oktober"
 '%A, %B %e|strftime format string'=>'%A, %e.%B', 
@@ -1067,9 +1067,9 @@ $g_lang_table= array(
 'private|pub_level_name'      =>'Privat',
 'suggested|pub_level_name'    =>'Vorgeschlagen',
 'internal|pub_level_name'     =>'Intern',
-'open|pub_level_name'         =>'Öffentlich',
+'open|pub_level_name'         =>'Team',
 'client|pub_level_name'       =>'Kunden',
-'client_edit|pub_level_name'  =>'Kundenbearbeitung',
+'client_edit|pub_level_name'  =>'Kunden bearbeiten',
 'assigned|pub_level_name'     =>'Zugewiesen',
 'owned|pub_level_name'        =>'eigenes',
 'priv|short for public level private'=>'priv',
@@ -2375,6 +2375,32 @@ $g_lang_table= array(
 'Edit|Page function edit person'=>'Bearbeiten',
 'Edit rights|Page function for edit user rights'=>'Rechte bearbeiten',
 'Remove|Tooltip for page function'=>'Löschen',
+
+### src/std/layers.inc.php, src/pages/project_visibility.inc.php
+'only the author sees it'                   =>'nur der Autor sieht es',
+'proposed, only the project management sees it'=>'vorgeschlagen, nur die Projektleitung sieht es',
+'only the project management sees it'       =>'nur die Projektleitung sieht es',
+'the team sees it'                          =>'das Team sieht es',
+'the client sees it, too'                   =>'auch der Kunde sieht es',
+'the client sees it and can change it'      =>'der Kunde sieht es und kann es ändern',
+'Layer'                                     =>'Ebene',
+'Seen by'                                   =>'Sichtbar für',
+'Who can see it'                            =>'Wer es sehen kann',
+'Assigned to %s, who can not see it'        =>'Zugewiesen an %s, kann es aber nicht sehen',
+'Move out to %s'                            =>'Nach außen: %s',
+'Move back to %s'                           =>'Zurück nach innen: %s',
+'Move one layer out'                        =>'Eine Ebene nach außen',
+'Move one layer back'                       =>'Eine Ebene zurück nach innen',
+'Moved to %s: %s. Now %s.'                  =>'Verschoben nach %s: %s. Jetzt gilt: %s.',
+'%s could not be moved any further by you.' =>'%s konnten Sie nicht weiter verschieben.',
+'Who sees what'                             =>'Wer sieht was',
+'As seen by %s'                             =>'Aus Sicht von %s',
+'View as'                                   =>'Ansicht als',
+'Everybody'                                 =>'Alle',
+'%s of %s'                                  =>'%s von %s',
+'sees it'                                   =>'sieht es',
+'does not see it'                           =>'sieht es nicht',
+'Closed tasks and things which others keep private are not listed.'=>'Geschlossene Aufgaben und Privates anderer sind nicht aufgeführt.',
 
 ### src/blocks/plan_block.inc.php
 'Your plan'                                 =>'Ihr Plan',

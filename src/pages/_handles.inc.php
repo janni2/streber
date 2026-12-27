@@ -140,6 +140,18 @@ new PageHandleFunc(array('id'=>'itemsSetPubLevel',
     'valid_params'=> array('item'=>'\d+', 'item_\d+'=>'\d+', 'from'=>'.*', 'item_pub_level' => '\d+'),
 ));
 
+new PageHandleFunc(array('id'=>'itemsMoveOut',
+    'title'=>__('Move one layer out'),
+    'req'=>'pages/item.inc.php',
+    'valid_params'=> array('item'=>'\d+', 'from'=>'.*'),
+));
+
+new PageHandleFunc(array('id'=>'itemsMoveBack',
+    'title'=>__('Move one layer back'),
+    'req'=>'pages/item.inc.php',
+    'valid_params'=> array('item'=>'\d+', 'from'=>'.*'),
+));
+
 new PageHandleFunc(array('id'=>'itemsAsBookmark',
     'req'=>'pages/bookmark.inc.php',
     'title'=>__('Mark as bookmark'),
@@ -293,6 +305,17 @@ new PageHandle(array('id'=>'projViewMilestones',
     'valid_params'=>array(  'from'=>'.*',
                             'prj'=>'\d*',
                             'preset'=>'.*',
+                            ),
+    'test'=>'yes',
+    'test_params'=>array('prj'=>'_projectView_',),
+
+));
+new PageHandle(array('id'=>'projViewVisibility',
+    'req'       =>'pages/project_visibility.inc.php',
+    'title'     =>__('Who sees what'),
+    'valid_params'=>array(  'from'=>'.*',
+                            'prj'=>'\d*',
+                            'person'=>'\d*',
                             ),
     'test'=>'yes',
     'test_params'=>array('prj'=>'_projectView_',),

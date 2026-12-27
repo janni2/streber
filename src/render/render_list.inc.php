@@ -1602,7 +1602,7 @@ class ListBlock extends PageBlock
         ### functions of the team, clients can't use them ###
         global $auth;
         if($fn->target == 'effortNew' && !$auth->cur_user->canBookEfforts()
-            || in_array($fn->target, array('tasksApproved', 'tasksClosed', 'tasksMoveToFolder')) && !$auth->cur_user->isInTeam()
+            || in_array($fn->target, array('tasksApproved', 'tasksClosed', 'tasksMoveToFolder', 'itemsMoveOut', 'itemsMoveBack')) && !$auth->cur_user->isInTeam()
         ) {
             return;
         }

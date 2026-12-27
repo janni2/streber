@@ -211,6 +211,19 @@ class ListBlock_tasks extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
+            'target'=>$PH->getPage('itemsMoveOut')->id,
+            'name'  =>__('Move one layer out'),
+            'id'    =>'itemsMoveOut',
+            'context_menu'=>'submit',
+        )));
+        $this->add_function(new ListFunction(array(
+            'target'=>$PH->getPage('itemsMoveBack')->id,
+            'name'  =>__('Move one layer back'),
+            'id'    =>'itemsMoveBack',
+            'context_menu'=>'submit',
+        )));
+
+        $this->add_function(new ListFunction(array(
             'target'=>$PH->getPage('effortNew')->id,
             'name'  =>__('Log hours for select tasks'),
             'id'    =>'effortNew',

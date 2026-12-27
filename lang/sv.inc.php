@@ -2543,8 +2543,8 @@ $g_lang_table= array(
 ### ../render/render_misc.inc.php   ###
 'People|page option'         =>'Användare',  # line 619
 '%b %e, %Y|strftime format string'=>'%b %e, %Y',  # line 735
-'%I:%M%P|strftime format string'=>'%H:%M',  # line 749
-'%a %b %e, %Y %I:%M%P|strftime format string'=>'%a %e %b, %H:%M, %Y',  # line 759
+'%H:%M|strftime format string'=>'%H:%M',  # line 749
+'%a %b %e, %Y %H:%M|strftime format string'=>'%a %e %b, %H:%M, %Y',  # line 759
 '%s min'                      =>'%s min',  # line 854
 '%s min ago'                  =>'%s min sedan',  # line 967
 '1 hour ago'                  =>'1 timma sedan',  # line 970

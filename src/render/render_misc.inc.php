@@ -701,6 +701,14 @@ function build_projView_options($project)
             'name'=>__('Changes','Project option'),
             'target_params'=>array('prj'=>$project->id )
     ));
+
+    if($project->isCurrentUserManager()) {
+        $options[]=  new NaviOption(array(
+                'target_id'=>'projViewVisibility',
+                'name'=>__('Who sees what'),
+                'target_params'=>array('prj'=>$project->id )
+        ));
+    }
     return $options;
 }
 
@@ -859,7 +867,7 @@ function getUserFormatTime()
 {
     global $g_userFormatTime;
     if(!$g_userFormatTime) {
-        $g_userFormatTime = __('%I:%M%P', 'strftime format string');
+        $g_userFormatTime = __('%H:%M', 'strftime format string');
     }
     return $g_userFormatTime;
 }
@@ -869,7 +877,6 @@ function getUserFormatTimestamp()
     global $g_userFormatTimestamp;
     if(!$g_userFormatTimestamp)
     {
-        //$g_userFormatTimestamp = __('%a %b %e, %Y %I:%M%P', 'strftime format string');
         $g_userFormatTimestamp = __('%a %b %e, %Y %H:%M', 'strftime format string');
     }
     return $g_userFormatTimestamp;

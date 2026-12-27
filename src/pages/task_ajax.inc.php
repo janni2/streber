@@ -58,6 +58,17 @@ function taskRenderDetailsViewResponse()
 
         _renderStatusInfo($task);
 
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        if(isLayerShown($task)) {
+            echo "<div class=layer_info>" . __('Layer') . ": " . buildLayerStrip($task, array('from' => get('from_handle')));
+            if($project= Project::getVisibleById($task->project)) {
+                if($audience= buildLayerAudience($task, $project)) {
+                    echo " <span class=layer_audience>" . __('Seen by') . ": $audience</span>";
+                }
+            }
+            echo "</div>";
+        }
+
         echo  wikifieldAsHtml($task, 'description', array(
                                 'empty_text'=> "[quote]" . __("This task does not have any text yet.\nDoubleclick here to add some.") . "[/quote]",
                             ));
@@ -326,19 +337,11 @@ function _renderComments($task)
         }
 
         
-        if($c->pub_level != PUB_LEVEL_OPEN)
-        {
-            echo ' - '. sprintf(__("visible as %s"), renderPubLevelName($c->pub_level));
-
-            ### publish ###
-            if( 
-                $c->pub_level < PUB_LEVEL_OPEN
-                && $c->isEditable()
-                && $c->canSetPubLevel(PUB_LEVEL_OPEN)
-            ) {
-                echo " - " .  $PH->getLink('itemsSetPubLevel', __('Publish'), array( 'item'=>$c->id, 'item_pub_level'=>PUB_LEVEL_OPEN));
-            }
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        foreach(array_filter(array_merge(array(buildLayerBadge($c)), buildLayerMoveLinks($c, array('from' => get('from_handle'))))) as $part) {
+            echo ' - ' . $part;
         }
+
 
         ### delete
         if( $is_comment_editable) {

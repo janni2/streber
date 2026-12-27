@@ -45,4 +45,5 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Quick start with screenshots, see `docs/quick-start.md`
 - [x] Apply the publication levels on every way to save an item
 - [x] "Your plan" at home, hide pages and buttons without use for the person
+- [x] Show the layers, move items out and back, "Who sees what"
 - [ ] Decide how to develop streber further, see the proposal in `docs/direction.md`

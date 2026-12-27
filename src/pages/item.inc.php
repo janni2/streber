@@ -98,7 +98,10 @@ function itemsSetPubLevel()
             $num_errors++;
         }
     }
-    new FeedbackMessage(sprintf(__("Made %s items public to %s"),$count, $g_pub_level_names[$new_pub_level]));
+    if($count) {
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        new FeedbackMessage(sprintf(__('Moved to %s: %s. Now %s.'), $g_pub_level_names[$new_pub_level], $count, getLayerDescription($new_pub_level)));
+    }
     if($num_errors) {
         new FeedbackWarning(sprintf(__("%s error(s) occured"), $num_errors));
     }
@@ -109,6 +112,64 @@ function itemsSetPubLevel()
     }
 }
 
+
+
+/**
+* moves items one layer out, so more people see them @ingroup pages
+*/
+function itemsMoveOut()
+{
+    moveItemsToNextLayer(1);
+}
+
+
+/**
+* moves items one layer back inside, so less people see them @ingroup pages
+*/
+function itemsMoveBack()
+{
+    moveItemsToNextLayer(-1);
+}
+
+
+/**
+* each item moves one step from its own layer, as far as the current user may
+*/
+function moveItemsToNextLayer($direction)
+{
+    global $PH;
+    require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+
+    $ids= getPassedIds('item', 'items_*') ?: getPassedIds('', 'tasks_*') ?: getPassedIds('', 'files_*');
+    if(!$ids) {
+        $PH->abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
+        return;
+    }
+
+    $moved= array();
+    $num_refused= 0;
+    foreach(array_unique($ids) as $id) {
+        if(($item= DbProjectItem::getEditableById($id)) && ($level= getNextLayer($item, $direction))) {
+            $item->pub_level= $level;
+            $item->update(array('pub_level'));
+            $moved[$level]= ($moved[$level] ?? 0) + 1;
+        }
+        else {
+            $num_refused++;
+        }
+    }
+    ksort($moved);
+    foreach($moved as $level => $count) {
+        new FeedbackMessage(sprintf(__('Moved to %s: %s. Now %s.'), renderPubLevelName($level), $count, getLayerDescription($level)));
+    }
+    if($num_refused) {
+        new FeedbackWarning(sprintf(__('%s could not be moved any further by you.'), $num_refused));
+    }
+
+    if(!$PH->showFromPage()) {
+        $PH->show('home');
+    }
+}
 
 
 /**

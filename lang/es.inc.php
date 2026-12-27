@@ -20,8 +20,8 @@ $g_lang_table= array(
 
 ### language settings ###
 '%b %e, %Y|strftime format string'=>'%e %b %Y',
-'%I:%M%P|strftime format string'=>'%H:%M hrs',
-'%a %b %e, %Y %I:%M%P|strftime format string'=>'%a %e %b del %Y a las %H:%M hrs',
+'%H:%M|strftime format string'=>'%H:%M hrs',
+'%a %b %e, %Y %H:%M|strftime format string'=>'%a %e %b del %Y a las %H:%M hrs',
 '%s min'                      =>'%s minutos',
 '%A, %B %e|strftime format string'=>'',  
 'en_US.utf8,en_US,enu|list of locales'=>'LC_ALL,es-ES.utf8,es_ES,es,sp,spanish,es_ES@euro,esp_ESP,es-ES.iso8859-1,esp-ESP.iso8859-1,es-ES.iso-8859-1,esp-ESP.iso-8859-1,es-iso-8859-1',
@@ -2170,8 +2170,8 @@ $g_lang_table= array(
 'Docu|Project option'         =>'Docu',
 'Versions|Project option'     =>'Lanzamientos',
 '%b %e, %Y|strftime format string'=>'',
-'%I:%M%P|strftime format string'=>'',
-'%a %b %e, %Y %I:%M%P|strftime format string'=>'',
+'%H:%M|strftime format string'=>'',
+'%a %b %e, %Y %H:%M|strftime format string'=>'',
 '%s min'                      =>'',
 '%A, %B %e|strftime format string'=>'',
 
