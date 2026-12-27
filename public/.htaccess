@@ -5,6 +5,9 @@ RewriteEngine on
 # Only index.php, the installer and static files are requested by browsers
 RewriteRule (^|/)\.|\.inc\.php$ - [F]
 
+# address for AI agents
+RewriteRule ^mcp$ index.php?go=mcp [L]
+
 RewriteRule ^([0-9]+)$ index.php?go=itemView&id=$1 [L]
 RewriteRule ^([a-zA-Z]+)$ index.php?go=globalView&id=$1 [L]
 

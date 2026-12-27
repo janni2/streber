@@ -4,7 +4,7 @@
 
 /**\file
 * Pages for programs, which answer with json. They are opened with an access token, see std/access_token.inc.php,
-* and show only what the person of the token can see.
+* and show only what the person of the token can see. The MCP server in mcp.inc.php uses the same functions.
 */
 
 require_once(confGet('DIR_STREBER') . 'std/access_token.inc.php');
@@ -12,6 +12,57 @@ require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/planner.inc.php');
 require_once(confGet('DIR_STREBER') . 'pages/decision.inc.php');
+
+
+/**
+* the answer of a page, if it has been called by callApi()
+*/
+class ApiAnswer extends Exception
+{
+    public $data;
+
+    public function __construct($data, $status)
+    {
+        parent::__construct('', $status);
+        $this->data= $data;
+    }
+}
+
+
+/**
+* ends the page with this answer
+*/
+function answerApi($data, $status= 200)
+{
+    global $g_catches_api_answer;
+    if($g_catches_api_answer) {
+        throw new ApiAnswer($data, $status);
+    }
+    sendJson($data, $status);
+    exit();
+}
+
+
+/**
+* calls one of the functions below without sending anything, returns the data and the http status
+*/
+function callApi($function, $params)
+{
+    global $g_catches_api_answer;
+    clearRequestVars();
+    addRequestVars($params);
+    $g_catches_api_answer= true;
+    try {
+        $function();
+        trigger_error("$function() did not answer", E_USER_ERROR);
+    }
+    catch(ApiAnswer $answer) {
+        return array($answer->data, $answer->getCode());
+    }
+    finally {
+        $g_catches_api_answer= false;
+    }
+}
 
 
 /**
@@ -50,7 +101,7 @@ function apiPlan()
         }
         $plan[]= $row;
     }
-    sendJson(array('person' => (string)$auth->cur_user->name, 'plan' => $plan));
+    answerApi(array('person' => (string)$auth->cur_user->name, 'plan' => $plan));
 }
 
 
@@ -67,7 +118,7 @@ function apiProjects()
             'summary'   => (string)$project->status_summary,
         );
     }
-    sendJson(array('projects' => $projects));
+    answerApi(array('projects' => $projects));
 }
 
 
@@ -108,7 +159,7 @@ function apiTasks()
             $tasks[]= buildTaskForApi($task, $project);
         }
     }
-    sendJson(array('tasks' => array_slice($tasks, 0, $limit), 'complete' => count($tasks) <= $limit));
+    answerApi(array('tasks' => array_slice($tasks, 0, $limit), 'complete' => count($tasks) <= $limit));
 }
 
 
@@ -130,7 +181,7 @@ function apiTask()
             'text'      => (string)$comment->description,
         ) + (isLayerShown($comment) ? array('layer' => getLayerForApi($comment)) : array());
     }
-    sendJson($data);
+    answerApi($data);
 }
 
 
@@ -145,7 +196,7 @@ function apiSuggestTask()
     requireMemberForApi($project);
     checkSuggestionLimitForApi($project);
     $task->insert();
-    sendJson(buildTaskForApi(Task::getVisibleById($task->id), $project), 201);
+    answerApi(buildTaskForApi(Task::getVisibleById($task->id), $project), 201);
 }
 
 
@@ -213,7 +264,7 @@ function apiSuggestComment()
     ));
     $comment->insert();
     $task->removeFeedbackRequest();
-    sendJson(array('id' => intval($comment->id), 'task' => intval($task->id), 'layer' => getLayerForApi($comment)), 201);
+    answerApi(array('id' => intval($comment->id), 'task' => intval($task->id), 'layer' => getLayerForApi($comment)), 201);
 }
 
 
@@ -242,7 +293,7 @@ function apiReportDone()
         $comment->insert();
     }
     reportDone($task);
-    sendJson(buildTaskForApi(Task::getVisibleById($task->id), $project));
+    answerApi(buildTaskForApi(Task::getVisibleById($task->id), $project));
 }
 
 
@@ -265,7 +316,7 @@ function apiPeople()
             );
         }
     }
-    sendJson(array('people' => $people));
+    answerApi(array('people' => $people));
 }
 
 
@@ -304,7 +355,7 @@ function apiCreateTask()
     if($person_id) {
         assignForApi($task, $person_id);
     }
-    sendJson(buildTaskForApi(Task::getVisibleById($task->id), $project), 201);
+    answerApi(buildTaskForApi(Task::getVisibleById($task->id), $project), 201);
 }
 
 
@@ -326,7 +377,7 @@ function apiAssignTask()
     if(!$task->isAssignedToPerson($person)) {
         assignForApi($task, $person->id);
     }
-    sendJson(buildTaskForApi(Task::getVisibleById($task->id), $project));
+    answerApi(buildTaskForApi(Task::getVisibleById($task->id), $project));
 }
 
 
@@ -367,7 +418,7 @@ function apiDecide()
     else {
         abortApi(400, 'the decision has to be accept or reject');
     }
-    sendJson(array('id' => intval($item->id), 'decision' => $decision, 'layer' => getLayerForApi($item)));
+    answerApi(array('id' => intval($item->id), 'decision' => $decision, 'layer' => getLayerForApi($item)));
 }
 
 
@@ -439,8 +490,7 @@ function checkSuggestionLimitForApi($project)
 
 function abortApi($status, $message)
 {
-    sendJson(array('error' => $message), $status);
-    exit();
+    answerApi(array('error' => $message), $status);
 }
 
 

@@ -156,6 +156,11 @@ new PageHandleFunc(array('id'=>'accessTokenRevoke',
     'valid_params'=> array('person'=>'\d+', 'token'=>'[0-9a-f]+', 'from'=>'.*'),
 ));
 
+new PageHandle(array('id'=>'mcp',
+    'req'=>'pages/mcp.inc.php',
+    'valid_for_token'=>true,
+));
+
 new PageHandle(array('id'=>'apiPlan',
     'req'=>'pages/api.inc.php',
     'valid_for_token'=>true,

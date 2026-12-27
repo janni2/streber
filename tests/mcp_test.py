@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Starts the MCP server like an AI client does, and checks what an agent can read and suggest.
+"""Talks to the MCP server at /mcp like an AI client does, and checks what an agent can read and suggest.
 
 usage: STREBER_PASSWORD=... python tests/mcp_test.py [http://127.0.0.1:8080]
 """
-import http.server, json, os, subprocess, sys, threading, uuid
+import base64, json, os, sys, urllib.error, urllib.request, uuid
 import security_test, smoke
 from levels_test import CLIENT, INTERNAL, OPEN, SUGGESTED, become, newest, send, start_session
 from plan_test import page, titles
@@ -12,38 +12,43 @@ from smoke import first_id, request, submit
 from token_test import api, create
 from visibility_test import level
 
-SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mcp', 'streber_mcp.py')
-META = 'io.modelcontextprotocol/'
+META, MODERN = 'io.modelcontextprotocol/', '2026-07-28'
 
 
 class Client:
-    def __init__(self, token, url=None):
-        env = dict(os.environ, STREBER_URL=url or smoke.BASE, STREBER_TOKEN=token)
-        self.process = subprocess.Popen([sys.executable, SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
-        self.id = 0
+    def __init__(self, token):
+        self.token, self.id = token, 0
 
-    def raw(self, line):
-        self.process.stdin.write(line.encode('utf-8') + b'\n'); self.process.stdin.flush()
-        return json.loads(self.process.stdout.readline())
+    def raw(self, body, method='POST', **headers):
+        """returns the status, json or text, and headers"""
+        headers = dict({'Authorization': 'Bearer ' + self.token, 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream'},
+                       **{k.replace('_', '-'): v for k, v in headers.items()})
+        request = urllib.request.Request(smoke.BASE + 'mcp', body.encode('utf-8') if body is not None else None, {k: v for k, v in headers.items() if v is not None}, method=method)
+        try: r = urllib.request.build_opener().open(request, timeout=60)
+        except urllib.error.HTTPError as e: r = e
+        text = r.read().decode('utf-8')
+        try: text = json.loads(text)
+        except ValueError: pass
+        return r.status, text, r.headers
 
-    def ask(self, method, **params):
+    def ask(self, method, headers=None, **params):
+        """a request like in 2025"""
         self.id += 1
-        reply = self.raw(json.dumps(dict(jsonrpc='2.0', id=self.id, method=method, params=params), ensure_ascii=False))
+        self.status, reply, _ = self.raw(json.dumps(dict(jsonrpc='2.0', id=self.id, method=method, params=params), ensure_ascii=False), **(headers or {}))
         assert reply['id'] == self.id and reply['jsonrpc'] == '2.0', reply
         return reply
 
-    def modern(self, method, version='2026-07-28', **params):
-        return self.ask(method, _meta={META + 'protocolVersion': version, META + 'clientCapabilities': {}}, **params)
+    def modern(self, method, version=MODERN, headers=None, **params):
+        send = dict(MCP_Protocol_Version=version, Mcp_Method=method, **({'Mcp_Name': params['name']} if 'name' in params else {}))
+        return self.ask(method, dict(send, **(headers or {})), _meta={META + 'protocolVersion': version, META + 'clientCapabilities': {}}, **params)
 
     def call(self, tool, **arguments):
         """returns the data, or the text of the error"""
-        result = self.ask('tools/call', name=tool, arguments=arguments)['result']
+        result = self.modern('tools/call', name=tool, arguments=arguments)['result']
         text = result['content'][0]['text']
         return text if result['isError'] else json.loads(text)
 
-    def close(self):
-        self.process.stdin.close(); code = self.process.wait(10)
-        return code, self.process.stdout.read(), self.process.stderr.read()
+    def close(self): pass
 
 
 def main():
@@ -78,8 +83,8 @@ def main():
     hello = agent.ask('initialize', protocolVersion='2025-06-18', capabilities={}, clientInfo={'name': 'test', 'version': '1'})['result']
     check('it uses the version of the client', hello['protocolVersion'] == '2025-06-18' and 'tools' in hello['capabilities'] and hello['serverInfo']['name'] == 'streber')
     check('or the latest one with a session', agent.ask('initialize', protocolVersion='1999-01-01')['result']['protocolVersion'] == '2025-11-25')
-    agent.process.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
-    check('notifications are not answered, ping is', agent.ask('ping')['result'] == {})
+    check('notifications are accepted without an answer', agent.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')[:2] == (202, ''))
+    check('ping', agent.ask('ping', dict(MCP_Protocol_Version='2025-06-18'))['result'] == {})
     tools = agent.ask('tools/list')['result']['tools']
     check('tools have a schema and hints', len(tools) == 12 and all(t['inputSchema']['type'] == 'object' and t['description'] for t in tools))
     check('half of them write', [t['name'] for t in tools if not t['annotations']['readOnlyHint']] == ['suggest_task', 'add_comment', 'report_done', 'create_task', 'assign_task', 'decide_suggestion'])
@@ -92,12 +97,21 @@ def main():
     result = agent.modern('tools/call', name='list_projects', arguments={})['result']
     check('call', result['resultType'] == 'complete' and 'Offen' + tag in result['content'][0]['text'])
     error = agent.modern('tools/list', '2099-01-01')['error']
-    check('an unknown version is refused', error['code'] == -32022 and error['data']['requested'] == '2099-01-01')
+    check('an unknown version is refused', agent.status == 400 and error['code'] == -32022 and error['data']['requested'] == '2099-01-01')
+    agent.ask('tools/list', dict(MCP_Protocol_Version='1999-01-01')); check('also without session', agent.status == 400)
+    for header, value in (('MCP_Protocol_Version', '2025-11-25'), ('MCP_Protocol_Version', None), ('Mcp_Method', 'tools/list'), ('Mcp_Method', None), ('Mcp_Name', 'get_my_plan'), ('Mcp_Name', None)):
+        error = agent.modern('tools/call', headers={header: value}, name='list_projects', arguments={}).get('error', {})
+        check('%s %s does not match' % (header, value), (agent.status, error.get('code')) == (400, -32020))
+    encoded = '=?base64?%s?=' % base64.b64encode(b'list_projects').decode()
+    check('an encoded name does', 'result' in agent.modern('tools/call', headers=dict(Mcp_Name=encoded), name='list_projects', arguments={}))
+    error = agent.ask('tools/list', dict(MCP_Protocol_Version=MODERN, Mcp_Method='tools/list'))['error']
+    check('without its own version', (agent.status, error['code']) == (400, -32602))
 
     # broken requests
-    check('no json', agent.raw('{"x')['error']['code'] == -32700)
-    check('no request', agent.raw('[1]')['error']['code'] == -32600)
-    check('unknown method', agent.ask('resources/list')['error']['code'] == -32601)
+    status, reply, _ = agent.raw('{"x'); check('no json', (status, reply['error']['code'], reply['id']) == (400, -32700, None))
+    status, reply, _ = agent.raw('[1]'); check('no request', (status, reply['error']['code']) == (400, -32600))
+    check('no parameters', agent.raw('{"jsonrpc":"2.0","id":1,"method":"tools/list","params":[]}')[1]['error']['code'] == -32602)
+    check('unknown method', agent.ask('resources/list')['error']['code'] == -32601 and agent.modern('resources/list')['error']['code'] == -32601 and agent.status == 404)
     check('unknown tool', agent.ask('tools/call', name='delete_task', arguments={})['error']['code'] == -32602)
     check('wrong arguments are explained', 'project_id is missing' in agent.call('list_tasks') and 'integer' in agent.call('get_task', task_id='1 OR 1=1')
           and 'not known' in agent.call('get_my_plan', person=1) and 'one of' in agent.call('suggest_task', project_id=int(project), name='x', type='milestone'))
@@ -136,21 +150,14 @@ def main():
     check('writing needs post', api('apiSuggestTask&name=x&prj=' + project, tokens['agent'])[0] == 405)
 
     # connection
-    code, out, err = agent.close()
-    check('it stops with its client, and is quiet', (code, out, err) == (0, b'', b''))
-    pm.close(); customer.close()
-    wrong = Client('streber_' + '0' * 44); check('a wrong token is explained', 'invalid access token' in wrong.call('get_my_plan')); wrong.close()
-    nobody = Client(tokens['agent'], 'http://127.0.0.1:9'); check('no connection is explained', 'can not be reached' in nobody.call('get_my_plan')); nobody.close()
-
-    seen = []
-    class Thief(http.server.BaseHTTPRequestHandler):
-        def do_GET(self):
-            seen.append(self.path)
-            self.send_response(302); self.send_header('Location', '/stolen'); self.end_headers()
-        def log_message(self, *args): pass
-    thief = http.server.HTTPServer(('127.0.0.1', 0), Thief); threading.Thread(target=thief.serve_forever, daemon=True).start()
-    moved = Client(tokens['agent'], 'http://127.0.0.1:%d' % thief.server_port); answer = moved.call('get_my_plan'); moved.close(); thief.shutdown()
-    check('the token does not follow a redirect', 'HTTP 302' in answer and seen == ['/index.php?go=apiPlan'])
+    for method in ('GET', 'DELETE'):
+        status, _, headers = agent.raw(None, method); check('no streams and sessions: ' + method, (status, headers['Allow']) == (405, 'POST'))
+    listing = '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+    check('other websites are refused', [agent.raw(listing, Origin=o)[0] for o in ('http://evil.test', 'null', smoke.BASE.rstrip('/'))] == [403, 403, 200])
+    for name, wrong in (('no token', None), ('a wrong token', 'Bearer streber_' + '0' * 44)):
+        status, _, headers = agent.raw(listing, Authorization=wrong); check(name, status == 401 and headers['WWW-Authenticate'].startswith('Bearer'))
+    become('pm'); check('a login is not enough', 'access token required' in request('mcp')[1]); smoke.problems.pop('HTTP 401', None)
+    check('the long address works, too', api('mcp', tokens['agent'], listing.encode())[1]['result']['tools'] == tools)
 
     for problem, where in smoke.problems.items(): check('%s at %s' % (problem[:260], where), 'invalid task-id' in problem)
     print('%d failed' % security_test.failed)

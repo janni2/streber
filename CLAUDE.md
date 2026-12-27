@@ -129,7 +129,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Anonymous user support (configurable)
 - HTTP auth for RSS feeds
 - Programs send an access token (`Authorization: Bearer`, `src/std/access_token.inc.php`). It opens only page handles with `valid_for_token`, which answer with json (`src/pages/api.inc.php`). These pages can't be opened with a cookie
-- `mcp/streber_mcp.py` translates between MCP and these pages, without rights of its own. What is written with a token is `PUB_LEVEL_SUGGESTED`, except for the project role `PROFILE_AGENT_PLANNER` (`src/std/planner.inc.php`)
+- `src/pages/mcp.inc.php` is the MCP server (`/mcp`). Its tools call the functions of these pages with `callApi()`, which check the rights. Answer with `answerApi()` there. What is written with a token is `PUB_LEVEL_SUGGESTED`, except for the project role `PROFILE_AGENT_PLANNER` (`src/std/planner.inc.php`)
 - User activation via email links (TUID - temporary user ID)
 
 **User rights** (defined in `config/defines.inc.php`):

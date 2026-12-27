@@ -191,8 +191,8 @@ a decision, it can't add more to the project (`MAX_OPEN_SUGGESTIONS` in `config/
 
 The **Agent: Planner** is the only one that does more than suggest. Set the role for each project where you want this. These stay with
 humans: deleting, everything clients or people from outside get to see, their wishes, and approving what is done. After 50 changes
-in a project within 24 hours it has to stop until later (`MAX_PLANNER_CHANGES`). Create it without a login, only with a token:
-on the pages it could edit everything the project manager can edit, except what is private.
+in a project within 24 hours it has to stop until later (`MAX_PLANNER_CHANGES`). Let it only use a
+token and don't give its password to anybody: on the pages it could edit everything the project manager can edit, except what is private.
 
 People from outside can work the same way with the profile **External**: they see only the tasks which are assigned to them, with
 comments, files and the milestone. They can attach files to them, e.g. photos, which the project manager accepts like other
@@ -200,28 +200,34 @@ suggestions.
 
 ### Connect an AI agent
 
-`mcp/streber_mcp.py` is a small [MCP](https://modelcontextprotocol.io) server. It needs Python 3.8 or later and nothing else.
-Most AI clients which support MCP start it with a configuration like this:
+Streber is an [MCP](https://modelcontextprotocol.io) server at the address `/mcp`. There is nothing to install, the AI client needs
+only the address and the token. Many clients have a configuration like this:
 
 ```json
 {
   "mcpServers": {
     "streber": {
-      "command": "python",
-      "args": ["/path/to/streber/mcp/streber_mcp.py"],
-      "env": {
-        "STREBER_URL": "http://localhost:8080",
-        "STREBER_TOKEN": "streber_..."
-      }
+      "type": "http",
+      "url": "http://localhost:8080/mcp",
+      "headers": { "Authorization": "Bearer streber_..." }
     }
   }
 }
 ```
 
-The agent can then read its plan, projects and tasks, search, suggest tasks and write comments. Except for the planner, all it writes is *suggested*
-and appears in the plan of the project manager. Two hints:
+With Claude Code:
 
-- The file contains the token, so don't commit it.
+```
+claude mcp add --transport http streber http://localhost:8080/mcp --header "Authorization: Bearer streber_..."
+```
+
+If your web server does not support the `.htaccess`, use `/index.php?go=mcp`.
+
+The agent can then read its plan, projects and tasks, search, suggest tasks and write comments. Except for the planner, all it writes is *suggested*
+and appears in the plan of the project manager. Some hints:
+
+- The configuration contains the token, so don't commit it.
+- Use https if streber is not on the same computer, otherwise others can read the token on the way.
 - The agent sends what it reads to the company which runs the AI. Give it only projects where this is fine.
 
 ## Example project

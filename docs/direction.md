@@ -178,8 +178,9 @@ client wants, and can't assign tasks to people from outside, because this would 
 5. **Profile Agent and access tokens.** A token belongs to a person, can be revoked and is not a password. *Done, see
    `src/std/access_token.inc.php` and `tests/token_test.py`. A token opens only pages made for programs, the first one is the
    own plan as json.*
-6. **MCP server**, as a separate small program in this repository, first read-only, then with suggestions. *Done, see
-   `mcp/streber_mcp.py` and `tests/mcp_test.py`. Whatever is written with a token is a suggestion, even if the person could do
+6. **MCP server**, first read-only, then with suggestions. *Done, see
+   `src/pages/mcp.inc.php` and `tests/mcp_test.py`. It was a separate program at first and is a page of streber now, so nobody has
+   to install anything. Whatever is written with a token is a suggestion, even if the person could do
    more.*
 7. **Agents with different roles**: the view "only assigned to me", which is useful for people from outside too, then the
    three profiles, tried out with a small real project. *Done, see `src/std/assigned.inc.php`, `src/std/planner.inc.php`,
