@@ -70,8 +70,15 @@ function TaskView()
 
         ### page functions ###
         if($project->isPersonVisibleTeamMember($auth->cur_user)) {
+            require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
+            if(!$editable && canReportDone($task)) {
+                $page->add_function(new PageFunction(array(
+                    'target'=>'taskReportDone',
+                    'params'=>array('tsk'=>$task->id),
+                    'name'=>__('Report as done'),
+                )));
+            }
             if($editable) {
-                require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
                 if($decision= getDecision($task)) {
                     $page->add_function(new PageFunction(array(
                         'target'=>'decisionAccept',

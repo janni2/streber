@@ -176,7 +176,7 @@ function renderVisibilityTable($title, $rows, $team, $viewer)
 
 
 /**
-* comments are also hidden from those who can't see their author
+* comments are also hidden from those who can't see their author, except below their own tasks, see getReadableComments()
 */
 function isItemShownToMember($project_person, $item)
 {
@@ -187,6 +187,9 @@ function isItemShownToMember($project_person, $item)
     }
     $viewer= $project_person->getPerson();
     if($item->type != ITEM_COMMENT || $item->created_by == $viewer->id || $viewer->user_rights & (RIGHT_VIEWALL | RIGHT_PERSON_VIEWALL)) {
+        return true;
+    }
+    if($item->task && ($task= Task::getById($item->task)) && isPersonConcerned($task, $viewer->id)) {
         return true;
     }
     if(!isset($authors[$viewer->id])) {

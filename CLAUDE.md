@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -182,6 +182,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 **Layers (publication levels):**
 - `src/std/layers.inc.php` shows them: `buildLayerBadge()`, `buildLayerStrip()` with links to move an item, `buildLayerSummary()` with everybody who sees it
 - `canMemberSeeItem()` has to follow the same rule as `Project::validateViewItem()`
+- `level_view` `PUB_LEVEL_ASSIGNED` shows only assigned tasks with their comments, files and milestone. The rule is only in `src/std/assigned.inc.php`. Each query with `i.pub_level >= upp.level_view` for tasks, comments, files or items needs `getSqlForAssigned()`
 - `$project->isCurrentUserManager()` decides who gets "Seen by" and the page `projViewVisibility`
 
 **Feedback Messages:**
@@ -208,6 +209,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/decision_test.py`: accepting and rejecting suggestions, approving completed tasks
 - `tests/token_test.py`: access tokens and the profile Agent
 - `tests/mcp_test.py`: the MCP server as an AI client uses it
+- `tests/assigned_test.py [people|agents]`: the view "only what is assigned to me" on all pages, reporting tasks as done, the limit for suggestions
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation
 
 ### Important Notes

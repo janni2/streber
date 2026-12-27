@@ -4,6 +4,7 @@
 require_once(confGet('DIR_STREBER') . "db/db.inc.php");
 require_once(confGet('DIR_STREBER') . "db/class_fields.inc.php");
 require_once(confGet('DIR_STREBER') . "render/render_fields.inc.php");
+require_once(confGet('DIR_STREBER') . 'std/assigned.inc.php');
 
 /**\file
 * Abstract classes for storing information and storing them to an SQL database
@@ -1170,8 +1171,11 @@ class DbProjectItem extends DbItem {
                     }
                 }
 
-                ### add current value ###
-                $levels[$this->pub_level]= $g_pub_level_names[$this->pub_level];
+                ### add current value, but don't offer what insert() would lower ###
+                $level= $this->id ? $this->pub_level : min($this->pub_level, $max_pub_level);
+                if(isset($g_pub_level_names[$level])) {
+                    $levels[$level]= $g_pub_level_names[$level];
+                }
 
 
                 ### new items might by created as private ###
@@ -1461,7 +1465,7 @@ class DbProjectItem extends DbItem {
                 $str_date_min
                 $str_date_max
 
-                AND ( i.pub_level >= upp.level_view
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
                       OR
                       i.created_by = {$auth->cur_user->id}
                 )

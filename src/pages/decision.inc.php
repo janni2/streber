@@ -126,9 +126,8 @@ function decisionRejectSubmit()
     ### everybody concerned has to be able to read the reason ###
     $level= $decision == PLAN_APPROVAL ? PUB_LEVEL_OPEN : PUB_LEVEL_INTERNAL;
     foreach(getRecipientsOfDecision($item, $decision) as $pp) {
-        if($pp->level_view <= PUB_LEVEL_CLIENTEDIT) {
-            $level= max($level, $pp->level_view);
-        }
+        ### whoever sees only assigned tasks can read what is open ###
+        $level= max($level, $pp->level_view <= PUB_LEVEL_CLIENTEDIT ? $pp->level_view : PUB_LEVEL_OPEN);
     }
     $comment= new Comment(array(
         'id'            => 0,
@@ -176,6 +175,25 @@ function decisionKeepInternal()
     $item->nowChangedByUser();
     new FeedbackMessage(sprintf(__('Kept internal: %s.'), '<b>' . asHtml(getNameToDecide($item)) . '</b>'));
 
+    if(!$PH->showFromPage()) {
+        $PH->show('home');
+    }
+}
+
+
+/**
+* somebody who can't edit an assigned task tells that it is done @ingroup pages
+*/
+function taskReportDone()
+{
+    global $PH;
+    $task= Task::getVisibleById(intval(getOnePassedId('tsk')));
+    if(!$task || !canReportDone($task)) {
+        $PH->abortWarning(__('Only those who work on an open task can do this.'), ERROR_RIGHTS);
+        exit();
+    }
+    reportDone($task);
+    new FeedbackMessage(sprintf(__('Reported as done: %s. The project management will have a look.'), '<b>' . asHtml($task->name) . '</b>'));
     if(!$PH->showFromPage()) {
         $PH->show('home');
     }

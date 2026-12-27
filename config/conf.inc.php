@@ -396,6 +396,11 @@ $g_config= array(
     'HIDE_OTHER_PEOPLES_DETAILS' => false,
 
     /**
+    * programs with an access token can't suggest more, if so many of their suggestions in a project wait for a decision
+    */
+    'MAX_OPEN_SUGGESTIONS' => 10,
+
+    /**
     * details on how the project changes are displayed in the dashboard
     */
     'MAX_CHANGELINES_PER_PROJECT'=> 5,
@@ -584,6 +589,30 @@ $g_user_profiles=array(
         'level_create'          => PUB_LEVEL_SUGGESTED,
         'level_edit'            => PUB_LEVEL_NOTHING,
         'level_view'            => PUB_LEVEL_OPEN,
+        'level_delete'          => PUB_LEVEL_NOTHING,
+        'level_reduce'          => PUB_LEVEL_NOTHING,
+    ),
+    PROFILE_AGENT_DEVELOPER=>array(        # sees only tasks which are assigned to it
+        'default_user_rights'   => RIGHT_NONE,
+        'level_create'          => PUB_LEVEL_SUGGESTED,
+        'level_edit'            => PUB_LEVEL_NOTHING,
+        'level_view'            => PUB_LEVEL_ASSIGNED,
+        'level_delete'          => PUB_LEVEL_NOTHING,
+        'level_reduce'          => PUB_LEVEL_NOTHING,
+    ),
+    PROFILE_AGENT_USER=>array(        # sees what a client sees
+        'default_user_rights'   => RIGHT_NONE,
+        'level_create'          => PUB_LEVEL_SUGGESTED,
+        'level_edit'            => PUB_LEVEL_NOTHING,
+        'level_view'            => PUB_LEVEL_CLIENT,
+        'level_delete'          => PUB_LEVEL_NOTHING,
+        'level_reduce'          => PUB_LEVEL_NOTHING,
+    ),
+    PROFILE_EXTERNAL=>array(        # a person who sees only assigned tasks
+        'default_user_rights'   => RIGHT_PERSON_EDIT_SELF,
+        'level_create'          => PUB_LEVEL_SUGGESTED,
+        'level_edit'            => PUB_LEVEL_NOTHING,
+        'level_view'            => PUB_LEVEL_ASSIGNED,
         'level_delete'          => PUB_LEVEL_NOTHING,
         'level_reduce'          => PUB_LEVEL_NOTHING,
     ),

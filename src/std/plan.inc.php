@@ -12,6 +12,7 @@ require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
 require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
 require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
 require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
+require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 
 ### reasons why something waits for a person, sorted by urgency ###
 define('PLAN_FEEDBACK', 1);         # somebody asked for an answer
@@ -201,6 +202,42 @@ function buildDecisionLinks($item)
 
 
 /**
+* can the current user tell that the task is done? For people who work on it, but are not allowed to edit it.
+*/
+function canReportDone($task)
+{
+    global $auth;
+    if($task->state != ITEM_STATE_OK || $task->status < STATUS_NEW || $task->status >= STATUS_COMPLETED
+        || !in_array($task->category, array(TCATEGORY_TASK, TCATEGORY_BUG)) || Auth::isAnonymousUser()) {
+        return false;
+    }
+    $project= Project::getVisibleById($task->project);
+    if(!$project || !$project->validateViewItem($task)) {
+        return false;
+    }
+    foreach($task->getAssignedPeople(false) as $person) {
+        if($person->id == $auth->cur_user->id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
+/**
+* changes only the status, so the project manager can approve the task
+*/
+function reportDone($task)
+{
+    $task->status= STATUS_COMPLETED;
+    $task->completion= 100;
+    $task->date_closed= gmdate("Y-m-d", time());
+    $task->update(array('status', 'completion', 'date_closed', 'modified', 'modified_by'));
+    $task->removeFeedbackRequest();
+}
+
+
+/**
 * rejected suggestions of the current user which have not been viewed since
 */
 function getRejectedSuggestions()
@@ -230,9 +267,9 @@ function getRejectedSuggestions()
 
 
 /**
-* what others suggested in a project
+* what others suggested in a project, or what one person suggested
 */
-function getSuggestionsForProject($project_id)
+function getSuggestionsForProject($project_id, $person_id= NULL)
 {
     global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
@@ -242,7 +279,7 @@ function getSuggestionsForProject($project_id)
         WHERE i.project = " . intval($project_id) . "
             AND i.state = " . ITEM_STATE_OK . "
             AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
-            AND i.created_by != " . intval($auth->cur_user->id) . "
+            AND i.created_by " . ($person_id ? '= ' . intval($person_id) : '!= ' . intval($auth->cur_user->id)) . "
             AND i.type IN (" . join(',', array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT)) . ")
         ORDER BY i.created"
     );
@@ -280,12 +317,12 @@ function requestFeedback($task, $project, $nicknames, $comment=NULL)
             continue;
         }
         $person= $team[$nickname]->getPerson();
-        if($task->pub_level < $team[$nickname]->level_view && $task->created_by != $person->id && !($person->user_rights & RIGHT_VIEWALL)) {
+        if(!canMemberSeeItem($team[$nickname], $task)) {
             new FeedbackWarning(sprintf(__("%s can not see this item and will not be asked."), $name));
             continue;
         }
 
-        if($comment && $comment->pub_level < $team[$nickname]->level_view && !($person->user_rights & RIGHT_VIEWALL)) {
+        if($comment && !canMemberSeeItem($team[$nickname], $comment)) {
             new FeedbackWarning(sprintf(__("%s will be asked, but can not see your comment. Please check its publication level."), $name));
         }
 

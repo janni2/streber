@@ -148,6 +148,7 @@ function apiSuggestTask()
         abortApi(400, 'this project does not use bugs, suggest a task instead');
     }
     requireMemberForApi($project);
+    checkSuggestionLimitForApi($project);
 
     $task= new Task(array(
         'id'            => 0,
@@ -175,7 +176,9 @@ function apiSuggestComment()
     if($text === '') {
         abortApi(400, 'a text is needed');
     }
-    requireMemberForApi(Project::getVisibleById($task->project));
+    $project= Project::getVisibleById($task->project);
+    requireMemberForApi($project);
+    checkSuggestionLimitForApi($project);
 
     $comment= new Comment(array(
         'id'            => 0,
@@ -188,6 +191,53 @@ function apiSuggestComment()
     $comment->insert();
     $task->removeFeedbackRequest();
     sendJson(array('id' => intval($comment->id), 'task' => intval($task->id), 'layer' => getLayerForApi($comment)), 201);
+}
+
+
+/**
+* the person has done an assigned task. The text is optional and becomes a suggested comment. @ingroup pages
+*/
+function apiReportDone()
+{
+    requirePostForApi();
+    $task= getTaskForApi();
+    if(!canReportDone($task)) {
+        abortApi(403, 'only those who work on an open task can report it as done');
+    }
+    $project= Project::getVisibleById($task->project);
+    requireMemberForApi($project);
+    $text= trim((string)get('text'));
+    if($text !== '') {
+        $comment= new Comment(array(
+            'id'            => 0,
+            'name'          => '',
+            'description'   => $text,
+            'project'       => $task->project,
+            'task'          => $task->id,
+            'pub_level'     => PUB_LEVEL_SUGGESTED,
+        ));
+        $comment->insert();
+    }
+    reportDone($task);
+    sendJson(buildTaskForApi(Task::getVisibleById($task->id), $project));
+}
+
+
+/**
+* A brake for agents which answer each other or repeat themselves: they have to wait until somebody has decided about
+* what they suggested so far.
+*/
+function checkSuggestionLimitForApi($project)
+{
+    global $auth;
+    $limit= confGet('MAX_OPEN_SUGGESTIONS');
+    $count= 0;
+    foreach(getSuggestionsForProject($project->id, $auth->cur_user->id) as $item) {
+        $count+= $item->type != ITEM_TASK || $item->status < STATUS_APPROVED ? 1 : 0;
+    }
+    if($count >= $limit) {
+        abortApi(429, "$count of your suggestions in this project wait for a decision. Stop here and tell your user, that the project manager has to decide first");
+    }
 }
 
 

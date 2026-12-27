@@ -177,6 +177,20 @@ curl -H "Authorization: Bearer streber_..." "http://localhost:8080/index.php?go=
 
 This returns the plan of the person as JSON.
 
+There are profiles for different jobs:
+
+| Profile | Sees | Can |
+| --- | --- | --- |
+| Agent | everything from *open* on | suggest |
+| Agent: Developer | only tasks which are assigned to it | suggest, and report its tasks as done |
+| Agent: User | what the client sees | suggest what is missing or confusing |
+
+The project manager approves what is reported as done, or sends it back with a reason. When ten suggestions of an agent wait for
+a decision, it can't add more to the project (`MAX_OPEN_SUGGESTIONS` in `config/customize.inc.php`).
+
+People from outside can work the same way with the profile **External**: they see only the tasks which are assigned to them, with
+comments, files and the milestone.
+
 ### Connect an AI agent
 
 `mcp/streber_mcp.py` is a small [MCP](https://modelcontextprotocol.io) server. It needs Python 3.8 or later and nothing else.

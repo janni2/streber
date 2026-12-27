@@ -188,7 +188,7 @@ class CommentsOnItemBlock extends PageBlock
             
             ### public-level, e.g. to ask a client ###
             if(($pub_levels= $comment->getValidUserSetPublicLevels()) && count($pub_levels) > 1) {
-                $form->add(new Form_Dropdown('comment_pub_level', __('Publish to','form label'), $pub_levels, $comment->pub_level));
+                $form->add(new Form_Dropdown('comment_pub_level', __('Publish to','form label'), $pub_levels, min($comment->pub_level, max($pub_levels))));
             }
 
             ### request feedback

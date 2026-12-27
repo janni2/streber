@@ -183,6 +183,11 @@ new PageHandle(array('id'=>'apiSuggestTask',
     'valid_for_token'=>true,
 ));
 
+new PageHandle(array('id'=>'apiReportDone',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
 new PageHandle(array('id'=>'apiSuggestComment',
     'req'=>'pages/api.inc.php',
     'valid_for_token'=>true,
@@ -202,6 +207,12 @@ new PageHandleForm(array('id'=>'decisionReject',
 
 new PageHandleSubm(array('id'=>'decisionRejectSubmit',
     'req'=>'pages/decision.inc.php',
+));
+
+new PageHandleFunc(array('id'=>'taskReportDone',
+    'title'=>__('Report as done'),
+    'req'=>'pages/decision.inc.php',
+    'valid_params'=> array('tsk'=>'\d+', 'from'=>'.*'),
 ));
 
 new PageHandleFunc(array('id'=>'decisionKeepInternal',

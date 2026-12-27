@@ -281,7 +281,7 @@ class File extends DbProjectItem
                 $str_project2
 
                 $str_is_alive
-                AND ( i.pub_level >= upp.level_view
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
                       OR
                       i.created_by = {$auth->cur_user->id}
                 )

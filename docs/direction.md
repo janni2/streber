@@ -109,6 +109,7 @@ version needs only a few tools:
 | `list_projects`, `list_tasks`, `get_task`, `search_tasks` | Read what the role can see |
 | `suggest_task` | Creates a task as *suggested* |
 | `add_comment` | Comments on a task as *suggested*, or answers a question |
+| `report_done` | Sets an assigned task to *done?*, the project manager approves it |
 
 Booking hours, changing a status or publishing something are left out on purpose.
 
@@ -144,14 +145,15 @@ This has some advantages over agents in one long chat:
   a human developer with a Planner agent, or the other way round.
 - **It survives a restart.** The state is in the project and not in the memory of an agent.
 
-What is missing for it:
+What it needed:
 
-- **Seeing only assigned tasks.** The layers hide by level, not by person: today a developer sees everything which is *open*.
-  The original authors seem to have had this in mind: a level *assigned* has a name in the code, but nothing uses it.
+- **Seeing only assigned tasks.** The layers hide by level, not by person: a developer sees everything which is *open*.
+  The original authors seem to have had this in mind: a level *assigned* had a name in the code, but nothing used it.
+  *Done with the milestone, comments and files. Linked topics have to be assigned as well.*
   A task also needs its milestone and the topics it links to, otherwise the instruction is incomplete.
-- **Changing only the status** of assigned tasks, without the right to edit them.
+- **Changing only the status** of assigned tasks, without the right to edit them. *Done, with "Report as done".*
 - **A brake.** Agents which answer each other can go on forever. A limit for suggestions and comments per task is enough for a
-  start; after that the task waits for a human.
+  start; after that the task waits for a human. *Done, but per project: ten undecided suggestions.*
 
 Publishing to the client, deleting, and approving a milestone stay with humans.
 
@@ -175,7 +177,9 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
    `mcp/streber_mcp.py` and `tests/mcp_test.py`. Whatever is written with a token is a suggestion, even if the person could do
    more.*
 7. **Agents with different roles**: the view "only assigned to me", which is useful for people from outside too, then the
-   three profiles, tried out with a small real project.
+   three profiles, tried out with a small real project. *Done for the Developer, the User and people from outside, see
+   `src/std/assigned.inc.php` and `tests/assigned_test.py`. The Planner is missing: with a token everything is a suggestion, and
+   it would have to create, assign and decide. The project with real agents is missing, too.*
 
 Each step is useful without the following ones.
 
@@ -190,7 +194,6 @@ Each step is useful without the following ones.
 
 - In which order should a plan be sorted: by date, by priority, or by hand by the project manager?
 - Should clients see estimated times? Today they do.
-- Should agents see *open*, or only what is assigned to them? *Open* is simple, but includes everything the team writes.
 - How much may the Planner decide alone? Creating tasks from a goal which a human has written seems fine, changing the goal
   doesn't.
 - Text from clients is read by agents and might contain instructions. As long as agents can only suggest, the damage is

@@ -2423,6 +2423,12 @@ $g_lang_table= array(
 'This person can not log in, so the token does not work yet.'=>'Diese Person kann sich nicht anmelden, das Token funktioniert deshalb noch nicht.',
 'The token has been revoked.'               =>'Das Token wurde widerrufen.',
 'Agent|profile name'                        =>'Agent',
+'Agent: Developer|profile name'             =>'Agent: Entwickler',
+'Agent: User|profile name'                  =>'Agent: Anwender',
+'External|profile name'                     =>'Extern',
+'Report as done'                            =>'Als erledigt melden',
+'Reported as done: %s. The project management will have a look.'=>'Als erledigt gemeldet: %s. Die Projektleitung sieht es sich an.',
+'Only those who work on an open task can do this.'=>'Das können nur diejenigen, die an einer offenen Aufgabe arbeiten.',
 
 ### src/pages/decision.inc.php
 'Team|author of a comment who can not be seen'=>'Team',

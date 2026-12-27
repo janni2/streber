@@ -565,7 +565,7 @@ foreach($filters_str as $fs=>$value) {
                 AND i.type = '".ITEM_COMMENT."'
                 AND i.project = $this->project
                 AND i.state = 1
-                AND ( i.pub_level >= upp.level_view
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
                       OR
                       i.created_by = {$auth->cur_user->id}
                 )
@@ -971,7 +971,7 @@ foreach($filters_str as $fs=>$value) {
 
                     $str_is_issue
 
-                    AND ( i.pub_level >= upp.level_view
+                    AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($str_person) . "
                           OR
                           /*i.created_by = {$auth->cur_user->id}*/
 						  i.created_by = $str_person
@@ -1032,7 +1032,7 @@ foreach($filters_str as $fs=>$value) {
                     $str_label
                     $str_resolved_version
                     $str_is_news
-                    AND ( i.pub_level >= upp.level_view
+                    AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($str_person) . "
                           OR
                           /*i.created_by = {$auth->cur_user->id}*/
 						  i.created_by = $str_person

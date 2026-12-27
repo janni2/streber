@@ -418,7 +418,7 @@ class Project extends DbProjectItem
                 AND i.type = '".ITEM_COMMENT."'
                 AND i.project = $this->id
                 $str_is_alive
-                AND ( i.pub_level >= upp.level_view
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
                       OR
                       i.created_by = {$auth->cur_user->id}
                 )
@@ -1137,7 +1137,7 @@ class Project extends DbProjectItem
             $l= PUB_LEVEL_OWNED;
         }
         # \TODO check different items-types here...
-        if($l < $pp->level_view) {
+        if($l < $pp->level_view && !isVisibleAsAssigned($pp, $item)) {
             if($abort_on_error) {
                 $PH->abortWarning(__("insufficient rights"),ERROR_RIGHTS);
                 exit();

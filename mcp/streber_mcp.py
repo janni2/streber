@@ -44,6 +44,9 @@ TOOLS = [
     tool('add_comment', 'Comment on a task', 'Comment on a task, or answer a question about it. The project management reads it first, '
          'and decides who else sees it.', True, ['task_id', 'text'],
          task_id=number('id of the task'), text=text('the comment'), title=text('optional, a few words')),
+    tool('report_done', 'Report a task as done', 'Tell that you have finished a task which is assigned to you. The project manager approves it or sends it back '
+         'with a reason. Only use this if everything the task asks for is done.', True, ['task_id'],
+         task_id=number('id of the task'), text=text('optional, what you did and how to check it')),
 ]
 
 
@@ -94,6 +97,7 @@ def run_tool(name, a):
     if name == 'get_task': return call_streber('apiTask', dict(tsk=a['task_id']))
     if name == 'suggest_task':
         return call_streber('apiSuggestTask', dict(prj=a['project_id'], name=a['name'], description=a.get('description'), type=a.get('type')), True)
+    if name == 'report_done': return call_streber('apiReportDone', dict(tsk=a['task_id'], text=a.get('text')), True)
     return call_streber('apiSuggestComment', dict(tsk=a['task_id'], text=a['text'], title=a.get('title')), True)
 
 

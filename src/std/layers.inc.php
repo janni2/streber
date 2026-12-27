@@ -57,14 +57,20 @@ function isLayerShown($item)
 function isCurrentUserConcerned($item)
 {
     global $auth;
-    if($item->created_by == $auth->cur_user->id) {
+    return isPersonConcerned($item, $auth->cur_user->id);
+}
+
+
+function isPersonConcerned($item, $person_id)
+{
+    if($item->created_by == $person_id) {
         return true;
     }
     if(!$item instanceof Task) {
         return false;
     }
     foreach($item->getAssignedPeople(false) as $person) {
-        if($person->id == $auth->cur_user->id) {
+        if($person->id == $person_id) {
             return true;
         }
     }
@@ -191,7 +197,8 @@ function canMemberSeeItem($project_person, $item)
     $person= $project_person->getPerson();
     return $person && $person->user_rights & (RIGHT_VIEWALL | RIGHT_EDITALL)
         || $item->created_by == $project_person->person
-        || $item->pub_level >= $project_person->level_view;
+        || $item->pub_level >= $project_person->level_view
+        || isVisibleAsAssigned($project_person, $item);
 }
 
 

@@ -112,7 +112,11 @@ class PlanBlock extends PageBlock
 
     private function buildDecisionLinks($item, $reason)
     {
+        global $PH;
         $links= $reason == PLAN_SUGGESTION || $reason == PLAN_APPROVAL ? buildDecisionLinks($item) : array();
+        if($reason == PLAN_TASK && !$item->isEditable() && canReportDone($item)) {
+            $links[]= $PH->getLink('taskReportDone', __('Report as done'), array('tsk' => $item->id));
+        }
         return $links ? "<span class=plan_decision>" . join(' ', $links) . "</span>" : '';
     }
 
