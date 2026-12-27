@@ -177,6 +177,32 @@ curl -H "Authorization: Bearer streber_..." "http://localhost:8080/index.php?go=
 
 This returns the plan of the person as JSON.
 
+### Connect an AI agent
+
+`mcp/streber_mcp.py` is a small [MCP](https://modelcontextprotocol.io) server. It needs Python 3.8 or later and nothing else.
+Most AI clients which support MCP start it with a configuration like this:
+
+```json
+{
+  "mcpServers": {
+    "streber": {
+      "command": "python",
+      "args": ["/path/to/streber/mcp/streber_mcp.py"],
+      "env": {
+        "STREBER_URL": "http://localhost:8080",
+        "STREBER_TOKEN": "streber_..."
+      }
+    }
+  }
+}
+```
+
+The agent can then read its plan, projects and tasks, search, suggest tasks and write comments. All it writes is *suggested*
+and appears in the plan of the project manager. Two hints:
+
+- The file contains the token, so don't commit it.
+- The agent sends what it reads to the company which runs the AI. Give it only projects where this is fine.
+
 ## Example project
 
 To try everything with the project of this guide, fill a **new and empty** installation. This needs Python 3.9 or newer. The

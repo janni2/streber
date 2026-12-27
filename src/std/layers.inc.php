@@ -52,6 +52,45 @@ function isLayerShown($item)
 
 
 /**
+* did the current user create the item, or is it assigned to them?
+*/
+function isCurrentUserConcerned($item)
+{
+    global $auth;
+    if($item->created_by == $auth->cur_user->id) {
+        return true;
+    }
+    if(!$item instanceof Task) {
+        return false;
+    }
+    foreach($item->getAssignedPeople(false) as $person) {
+        if($person->id == $auth->cur_user->id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
+/**
+* the comments which are shown below an item, as array(comment, author). The author is NULL for people the current
+* user can't see. Only those who are concerned get their comments.
+*/
+function getReadableComments($item)
+{
+    $comments= array();
+    $is_concerned= isCurrentUserConcerned($item);
+    foreach($item->getComments(array('order_by' => 'created')) ?: array() as $comment) {
+        $author= Person::getVisibleById($comment->created_by);
+        if($author || $is_concerned) {
+            $comments[]= array($comment, $author ?: NULL);
+        }
+    }
+    return $comments;
+}
+
+
+/**
 * name of the layer, or nothing if it doesn't matter to the current user
 */
 function buildLayerBadge($item)

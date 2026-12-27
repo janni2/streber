@@ -106,9 +106,9 @@ version needs only a few tools:
 | Tool | Does |
 | --- | --- |
 | `get_my_plan` | The same plan a person sees on the first page |
-| `list_projects`, `list_tasks`, `get_item`, `search` | Read what the role can see |
+| `list_projects`, `list_tasks`, `get_task`, `search_tasks` | Read what the role can see |
 | `suggest_task` | Creates a task as *suggested* |
-| `add_comment` | Comments on a task |
+| `add_comment` | Comments on a task as *suggested*, or answers a question |
 
 Booking hours, changing a status or publishing something are left out on purpose.
 
@@ -171,7 +171,9 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
 5. **Profile Agent and access tokens.** A token belongs to a person, can be revoked and is not a password. *Done, see
    `src/std/access_token.inc.php` and `tests/token_test.py`. A token opens only pages made for programs, the first one is the
    own plan as json.*
-6. **MCP server**, as a separate small program in this repository, first read-only, then with suggestions.
+6. **MCP server**, as a separate small program in this repository, first read-only, then with suggestions. *Done, see
+   `mcp/streber_mcp.py` and `tests/mcp_test.py`. Whatever is written with a token is a suggestion, even if the person could do
+   more.*
 7. **Agents with different roles**: the view "only assigned to me", which is useful for people from outside too, then the
    three profiles, tried out with a small real project.
 
@@ -192,5 +194,6 @@ Each step is useful without the following ones.
 - How much may the Planner decide alone? Creating tasks from a goal which a human has written seems fine, changing the goal
   doesn't.
 - Text from clients is read by agents and might contain instructions. As long as agents can only suggest, the damage is
-  limited, but they can still repeat things in a comment. Which layer should their comments have?
+  limited, but they can still repeat things in a comment. Therefore their comments are *suggested*, too. This costs the
+  project manager a click for each one. Is it worth it?
 - Should *Publish to* be renamed, e.g. to *Visible for*?

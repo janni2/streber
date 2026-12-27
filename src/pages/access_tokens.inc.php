@@ -69,7 +69,7 @@ function personAccessTokens($new_token= NULL)
 
     $block= new PageBlock(array('id' => 'access_tokens', 'title' => __('Access tokens')));
     $block->render_blockStart();
-    echo '<div class=access_token_text><p>' . sprintf(__('With an access token a program can read what %s can read. Whoever has the token has this access, so treat it like a password.'), asHtml($person->name)) . '</p></div>';
+    echo '<div class=access_token_text><p>' . sprintf(__('With an access token a program can read what %s can read, and suggest tasks and comments. Whoever has the token has this access, so treat it like a password.'), asHtml($person->name)) . '</p></div>';
     if($tokens= getAccessTokensOfPerson($person->id)) {
         echo '<table class="list access_tokens"><thead><tr><th>' . join('</th><th>', array(__('Name'), __('Created'), __('Last used'), __('Valid until'), '')) . '</th></tr></thead><tbody>';
         foreach($tokens as $t) {

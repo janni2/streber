@@ -161,6 +161,33 @@ new PageHandle(array('id'=>'apiPlan',
     'valid_for_token'=>true,
 ));
 
+new PageHandle(array('id'=>'apiProjects',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
+new PageHandle(array('id'=>'apiTasks',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+    'valid_params'=> array('prj'=>'\d+', 'q'=>'.*', 'closed'=>'\d'),
+));
+
+new PageHandle(array('id'=>'apiTask',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+    'valid_params'=> array('tsk'=>'\d+'),
+));
+
+new PageHandle(array('id'=>'apiSuggestTask',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
+new PageHandle(array('id'=>'apiSuggestComment',
+    'req'=>'pages/api.inc.php',
+    'valid_for_token'=>true,
+));
+
 new PageHandleFunc(array('id'=>'decisionAccept',
     'title'=>__('Accept'),
     'req'=>'pages/decision.inc.php',

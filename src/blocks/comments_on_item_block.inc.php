@@ -41,25 +41,6 @@ class CommentsOnItemBlock extends PageBlock
     }
 
 
-    private function isCurrentUserConcerned()
-    {
-        global $auth;
-        $item= $this->item_with_comments;
-        if($item->created_by == $auth->cur_user->id) {
-            return true;
-        }
-        if(!$item instanceof Task) {
-            return false;
-        }
-        foreach($item->getAssignedPeople(false) as $person) {
-            if($person->id == $auth->cur_user->id) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-
     public function __toString()
     {
         global $PH;
@@ -87,8 +68,9 @@ class CommentsOnItemBlock extends PageBlock
 
 
             ### people who are concerned get the answer, but not the name of somebody they can't see
+            require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
             $creator= Person::getVisibleById($c->created_by);
-            if(!$creator && !$this->isCurrentUserConcerned()) {
+            if(!$creator && !isCurrentUserConcerned($this->item_with_comments)) {
                 continue;
             }
                         
