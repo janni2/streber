@@ -133,7 +133,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - User activation via email links (TUID - temporary user ID)
 
 **Few queries:**
-- Don't query in a loop over a list. Load what the rows need before, e.g. `Person::loadByIds()`, `DbProjectItem::loadViewsOfUser()`, `Task::getAssignmentsOfTasks()`, `Project::getAllByCompany()`, or once in the column of the list
+- Don't query in a loop over a list. Load what the rows need before, e.g. `Person::loadByIds()`, `DbProjectItem::loadViewsOfUser()`, `Task::getAssignmentsOfTasks()`, `DbProjectItem::getVisibleObjects()` (checks rights), `Project::getAllByCompany()`, or once in the column of the list
 - Prefer several simple queries to a big one
 - `Person::getById()` ignores rights, only `getVisibleById()` checks them
 - Queries with the membership `upp` need `upp.project = i.project`

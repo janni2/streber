@@ -1541,6 +1541,62 @@ class DbProjectItem extends DbItem {
 
 
     /**
+    * returns those of the items the current user can see, as objects of their type and by id. Needs one query for each
+    * type instead of several for each item. Only for things in projects.
+    *
+    * @param $types    type of the item by id
+    */
+    public static function getVisibleObjects($types)
+    {
+        global $auth;
+        $classes= array(
+            ITEM_TASK       => 'Task',
+            ITEM_COMMENT    => 'Comment',
+            ITEM_FILE       => 'File',
+            ITEM_EFFORT     => 'Effort',
+        );
+        $prefix= confGet('DB_TABLE_PREFIX');
+        $dbh= new DB_Mysql;
+
+        ### load ###
+        $items= array();
+        foreach($classes as $type => $class) {
+            $ids= array_map('intval', array_keys($types, $type));
+            if(!$ids) {
+                continue;
+            }
+            $table= strtolower($class);
+            require_once(confGet('DIR_STREBER') . "db/class_$table.inc.php");
+            $sth= $dbh->prepare("SELECT i.*, t.* from {$prefix}item i, {$prefix}$table t
+                WHERE t.id = i.id AND i.type = $type AND i.id IN (" . join(',', $ids) . ")");
+            $sth->execute("",1);
+            foreach($sth->fetchall_assoc() as $row) {
+                $items[$row['id']]= new $class($row);
+            }
+        }
+
+        ### check rights, see Project::validateViewItem() ###
+        $sees_all= $auth->cur_user->user_rights & (RIGHT_VIEWALL | RIGHT_EDITALL);
+        $members= array();              # the current user in each project
+        $visible= array();
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        foreach(array_keys($types) as $id) {
+            if(!$item= $items[$id] ?? NULL) {
+                continue;
+            }
+            if(!$sees_all && !array_key_exists($item->project, $members)) {
+                $project= Project::getById($item->project, true);
+                $members[$item->project]= $project ? $project->getCurrentProjectPerson() : NULL;
+            }
+            if($sees_all || ($members[$item->project] && canMemberSeeItem($members[$item->project], $item))) {
+                $visible[$id]= $item;
+            }
+        }
+        return $visible;
+    }
+
+
+    /**
     * returns visible object of correct type by an itemId
     *
     * this is useful, eg. if you when to access common parameters like name,

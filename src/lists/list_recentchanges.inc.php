@@ -17,42 +17,50 @@
 require_once(confGet('DIR_STREBER') . 'std/class_changeline.inc.php');
 
 
-function printRecentChanges($projects, $print_project_headlines= true)
+/**
+* returns a list of changelines for each project-id which has some, until there are enough to fill the block
+*/
+function getChangesOfProjects($projects, $limit)
 {
-    global $PH;
     global $auth;
-    /**
-    * first get the changelines to filter out projects without changes, until there are enough to fill the block
-    */
+    $project_changes= array();
     $num_lines= 0;
-    $projects_with_changes= array();    # array with projects
-    $project_changes= array();          # hash with project id and changelist
-
     foreach($projects as $project) {
-                
-        /**
-        * first query all unviewed changes
-        */
         $options = array(
             'project'           => $project->id,
             'unviewed_only'     => false,
-            'limit_rowcount'    => confGet('MAX_CHANGELINES')+ 1,  #increased by 1 to get "more link"
+            'limit_rowcount'    => $limit,
             'limit_offset'      => 0,
             'type'              => array(ITEM_TASK, ITEM_FILE),
         );
-        if($auth->cur_user->settings&USER_SETTING_FILTER_OWN_CHANGES) {
+        if($auth->cur_user->settings & USER_SETTING_FILTER_OWN_CHANGES) {
             $options['not_modified_by'] = $auth->cur_user->id;
         }
-        
         if($changes= ChangeLine::getChangeLines($options)) {
-            $projects_with_changes[]= $project;
-            $project_changes[$project->id]= $changes;                    
-
+            $project_changes[$project->id]= $changes;
             $num_lines+= min(count($changes), confGet('MAX_CHANGELINES_PER_PROJECT'));
             if($num_lines >= confGet('MAX_CHANGELINES')) {
                 break;
             }
         }
+    }
+    return $project_changes;
+}
+
+
+function printRecentChanges($projects, $print_project_headlines= true)
+{
+    global $PH;
+    global $auth;
+    /**
+    * With many projects only a few lines of each are shown, and one more tells if there is a link to more.
+    * With less than that, there is space for more lines of each.
+    */
+    $changelines_per_project= confGet('MAX_CHANGELINES_PER_PROJECT');
+    $project_changes= getChangesOfProjects($projects, $changelines_per_project + 1);
+    if(count($project_changes) < confGet('MAX_CHANGELINES') / $changelines_per_project) {
+        $project_changes= getChangesOfProjects($projects, confGet('MAX_CHANGELINES') + 1);
+        $changelines_per_project= confGet('MAX_CHANGELINES') / max(1, count($project_changes)) - 1;
     }
 
     ### Setup block ###
@@ -74,7 +82,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
 
 
     ### no changes
-    if(0 == count($projects_with_changes)) {
+    if(!$project_changes) {
 
         echo "<div class=text>" . __("No changes yet") . "</div>";
 
@@ -88,17 +96,14 @@ function printRecentChanges($projects, $print_project_headlines= true)
     ### some changes
     else {
         
-        $changelines_per_project= confGet('MAX_CHANGELINES_PER_PROJECT');
-        if(count($projects_with_changes) < confGet('MAX_CHANGELINES') / confGet('MAX_CHANGELINES_PER_PROJECT')) {
-            $changelines_per_project = confGet('MAX_CHANGELINES') / count($projects_with_changes)  - 1;
-        }
-
-        
         /**
         * count printed changelines to keep size of list
         */
         $printed_changelines = 0;
-        foreach($projects_with_changes as $project) {
+        foreach($projects as $project) {
+            if(!isset($project_changes[$project->id])) {
+                continue;
+            }
             echo "<div class=post_list_entry>";
             
             $changes= $project_changes[$project->id];

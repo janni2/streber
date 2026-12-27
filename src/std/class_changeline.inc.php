@@ -126,6 +126,9 @@ class ChangeLine extends BaseObject
         * go through list
         */
 
+        $visible_items= DbProjectItem::getVisibleObjects(array_column($changed_items, 'type', 'id'));
+        $assigned_people_of_tasks= Task::getAssignedPeopleOfTasks(array_filter($visible_items, function($item) { return $item instanceof Task; }));
+
         $changes= array();
         foreach($changed_items as $i) {
 
@@ -160,11 +163,11 @@ class ChangeLine extends BaseObject
 
                 if($i->type == ITEM_TASK) {
 
-                    if(!$task= Task::getVisibleById($i->id)) {
+                    if(!$task= $visible_items[$i->id] ?? NULL) {
                         continue 2;
                     }
 
-                    if($assigned_people= $task->getAssignedPeople()) {
+                    if($assigned_people= $assigned_people_of_tasks[$task->id]) {
                         $tmp=array();
 
                         foreach($assigned_people as $ap) {
@@ -207,7 +210,7 @@ class ChangeLine extends BaseObject
                 }
                 else if ($i->type == ITEM_FILE) {
                     require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
-                    if($file= File::getVisibleById($i->id)) {                    
+                    if($file= $visible_items[$i->id] ?? NULL) {                    
                         $change= new ChangeLine(array(
                             'item'      =>      $file,
                             'person_by' =>      $i->created_by,
@@ -234,11 +237,11 @@ class ChangeLine extends BaseObject
                 if($i->type == ITEM_TASK) {
 
 
-                    if(!$task= Task::getVisibleById($i->id)) {
+                    if(!$task= $visible_items[$i->id] ?? NULL) {
                         continue 2;
                     }
 
-                    if($assigned_people= $task->getAssignedPeople()) {
+                    if($assigned_people= $assigned_people_of_tasks[$task->id]) {
                         $tmp=array();
 
                         foreach($assigned_people as $ap) {
@@ -453,7 +456,7 @@ class ChangeLine extends BaseObject
                 else if ($i->type == ITEM_FILE)
                 {
                     require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
-                    if($file= File::getVisibleById($i->id)) {                    
+                    if($file= $visible_items[$i->id] ?? NULL) {                    
                         $change= new ChangeLine(array(
                             'item'      =>      $file,
                             'person_by' =>      $i->created_by,
@@ -477,11 +480,11 @@ class ChangeLine extends BaseObject
                 * deleted tasks
                 */
                 if($i->type == ITEM_TASK) {
-                    if(!$task= Task::getVisibleById($i->id)) {
+                    if(!$task= $visible_items[$i->id] ?? NULL) {
                         continue 2;
                     }
 
-                    if($assigned_people= $task->getAssignedPeople()) {
+                    if($assigned_people= $assigned_people_of_tasks[$task->id]) {
                         $tmp=array();
 
                         foreach($assigned_people as $ap) {
@@ -525,7 +528,7 @@ class ChangeLine extends BaseObject
                 else if($i->type == ITEM_FILE) {
 
                     require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
-                    if($file= File::getVisibleById($i->id)) {                    
+                    if($file= $visible_items[$i->id] ?? NULL) {                    
                         $change= new ChangeLine(array(
                             'item'      =>      $file,
                             'person_by' =>      $i->created_by,

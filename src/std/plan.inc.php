@@ -37,26 +37,35 @@ function getPlan()
     global $auth;
 
     $entries= array();
+    $projects= array();
+    foreach(Project::getAll() as $project) {
+        $projects[$project->id]= $project;
+    }
     $me= $auth->cur_user->id;
 
     ### questions ###
     foreach(ItemPerson::getAll(array('person' => $me, 'feedback_requested_by' => true)) as $ip) {
         if($task= Task::getVisibleById($ip->item)) {
-            addToPlan($entries, PLAN_FEEDBACK, $task, $task);
+            addToPlan($entries, $projects, PLAN_FEEDBACK, $task, $task);
         }
     }
 
     ### decisions of project managers ###
     if($managed_projects= getProjectsWithDecisions()) {
-        foreach(getSuggestionsForProjects($managed_projects) as $item) {
+        $suggestions= getSuggestionsForProjects($managed_projects);
+        $task_ids= array();         # by the id of what belongs to them
+        foreach($suggestions as $item) {
+            $task_ids[$item->id]= $item->type == ITEM_TASK ? 0 : intval($item->type == ITEM_FILE ? $item->parent_item : $item->task);
+        }
+        $tasks= DbProjectItem::getVisibleObjects(array_fill_keys(array_filter($task_ids), ITEM_TASK));
+        foreach($suggestions as $item) {
             if($item->type == ITEM_TASK) {
                 if($item->status < STATUS_APPROVED) {
-                    addToPlan($entries, PLAN_SUGGESTION, $item, $item);
+                    addToPlan($entries, $projects, PLAN_SUGGESTION, $item, $item);
                 }
             }
             else {
-                $task_id= $item->type == ITEM_FILE ? $item->parent_item : $item->task;
-                addToPlan($entries, PLAN_SUGGESTION, $item, $task_id ? Task::getVisibleById($task_id) : NULL);
+                addToPlan($entries, $projects, PLAN_SUGGESTION, $item, $tasks[$task_ids[$item->id]] ?? NULL);
             }
         }
         foreach(Task::getAll(array(
@@ -66,7 +75,7 @@ function getPlan()
             'visible_only'  => true,
         )) as $task) {
             if(in_array($task->project, $managed_projects)) {
-                addToPlan($entries, PLAN_APPROVAL, $task, $task);
+                addToPlan($entries, $projects, PLAN_APPROVAL, $task, $task);
             }
         }
     }
@@ -79,12 +88,12 @@ function getPlan()
         'category_in'   => array(TCATEGORY_TASK, TCATEGORY_BUG),
         'visible_only'  => true,
     )) as $task) {
-        addToPlan($entries, $task->status == STATUS_BLOCKED ? PLAN_BLOCKED : PLAN_TASK, $task, $task);
+        addToPlan($entries, $projects, $task->status == STATUS_BLOCKED ? PLAN_BLOCKED : PLAN_TASK, $task, $task);
     }
 
     ### answers to own suggestions ###
     foreach(getRejectedSuggestions() as $task) {
-        addToPlan($entries, PLAN_REJECTED, $task, $task);
+        addToPlan($entries, $projects, PLAN_REJECTED, $task, $task);
     }
 
     $entries= array_values($entries);
@@ -116,14 +125,17 @@ function getProjectsWithDecisions()
 
 
 /**
-* every item is listed once, with the first reason
+* every item is listed once, with the first reason. $projects remembers the visible projects by id.
 */
-function addToPlan(&$entries, $reason, $item, $task)
+function addToPlan(&$entries, &$projects, $reason, $item, $task)
 {
     if(isset($entries[$item->id])) {
         return;
     }
-    $project= Project::getVisibleById($item->project);
+    if(!array_key_exists($item->project, $projects)) {
+        $projects[$item->project]= Project::getVisibleById($item->project);
+    }
+    $project= $projects[$item->project];
     if(!$project || $project->state != ITEM_STATE_OK || $project->status < STATUS_UPCOMING || $project->status >= STATUS_COMPLETED) {
         return;
     }
@@ -294,7 +306,7 @@ function getSuggestionsForProjects($project_ids, $person_id= NULL)
     $prefix= confGet('DB_TABLE_PREFIX');
     $dbh= new DB_Mysql;
     $sth= $dbh->prepare(
-        "SELECT i.id from {$prefix}item i
+        "SELECT i.id, i.type from {$prefix}item i
         WHERE i.project IN (" . join(',', array_map('intval', $project_ids)) . ")
             AND i.state = " . ITEM_STATE_OK . "
             AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
@@ -304,13 +316,7 @@ function getSuggestionsForProjects($project_ids, $person_id= NULL)
     );
     $sth->execute("",1);
 
-    $items= array();
-    foreach($sth->fetchall_assoc() as $row) {
-        if($item= DbProjectItem::getObjectById($row['id'])) {
-            $items[]= $item;
-        }
-    }
-    return $items;
+    return array_values(DbProjectItem::getVisibleObjects(array_column($sth->fetchall_assoc(), 'type', 'id')));
 }
 
 

@@ -1250,7 +1250,26 @@ foreach($filters_str as $fs=>$value) {
     * getAssignedPeople
     */
     function getAssignedPeople($visible_only=true) {
+        return Task::getAssignedPeopleOfTasks(array($this), $visible_only)[$this->id];
+    }
+
+
+    /**
+    * get the assigned people of several tasks at once, as list for each task-id
+    */
+    static function getAssignedPeopleOfTasks($tasks, $visible_only=true) {
         global $auth;
+
+        $people= array();
+        $project_ids= array();
+        foreach($tasks as $t) {
+            $people[$t->id]= array();
+            $project_ids[$t->id]= $t->project;
+        }
+        if(!$people) {
+            return $people;
+        }
+        $task_ids= join(',', array_map('intval', array_keys($people)));
 
         $prefix = confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
@@ -1258,13 +1277,13 @@ foreach($filters_str as $fs=>$value) {
         $order_by="pers.name";
 
         $query_str=
-            "SELECT i.*, pers.* from {$prefix}item i, {$prefix}person pers, {$prefix}taskperson tp, {$prefix}item itp
+            "SELECT i.*, pers.*, tp.task AS assigned_task from {$prefix}item i, {$prefix}person pers, {$prefix}taskperson tp, {$prefix}item itp
             WHERE
                 pers.state = 1
 
             AND pers.id = i.id
             AND pers.id = tp.person
-                      AND tp.task= $this->id
+                      AND tp.task IN ($task_ids)
                       AND tp.id = itp.id
                               AND itp.state = 1
 
@@ -1272,30 +1291,26 @@ foreach($filters_str as $fs=>$value) {
 
         $sth= $dbh->prepare($query_str);
         $sth->execute("",1);
-        $tmp=$sth->fetchall_assoc();
 
-        $people=array();
+        $shows_all= !$visible_only || $auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN;
+        $projects= array();
+        foreach($sth->fetchall_assoc() as $row) {
+            $task_id= $row['assigned_task'];
+            unset($row['assigned_task']);
+            $p= new Person($row);
 
-
-        #--- return all ---
-        if(!$visible_only || $auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
-            foreach($tmp as $t) {
-                $people[]=new Person($t);
-            }
-
-            return $people;
-        }
-        else {
-            $project= Project::getById($this->project);
-            foreach($tmp as $t) {
-
-                $p=new Person($t);
-                if($project->isPersonVisibleTeamMember($p)) {
-                    $people[]= $p;
+            if(!$shows_all) {
+                $project_id= $project_ids[$task_id];
+                if(!isset($projects[$project_id])) {
+                    $projects[$project_id]= Project::getById($project_id);
+                }
+                if(!$projects[$project_id]->isPersonVisibleTeamMember($p)) {
+                    continue;
                 }
             }
-            return $people;
+            $people[$task_id][]= $p;
         }
+        return $people;
     }
 	
 
