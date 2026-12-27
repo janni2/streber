@@ -312,7 +312,7 @@ function itemBookmarkEdit($bookmark=NULL)
             $form->button_cancel = true;
     
             $form->add($editbookmark->fields['comment']->getFormElement($editbookmark));
-            $form->add(new Form_checkbox("notify_on_change", __('Notify on change'), $editbookmark->notify_on_change));
+            $form->add(new Form_Checkbox("notify_on_change", __('Notify on change'), $editbookmark->notify_on_change));
             
             $form->add(new Form_Dropdown("notify_period", __('Notify if unchanged in'), array_flip($g_notitychange_period), $editbookmark->notify_if_unchanged));
             

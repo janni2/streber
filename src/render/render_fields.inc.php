@@ -355,7 +355,7 @@ function FieldInternal_parseForm(&$field,&$obj) {
 }
 #====================================================================================
 function FieldUser_getFormElement(&$field,&$obj) {
-    return new Form_CustomHtml("");
+    return new Form_CustomHTML("");
 }
 
 function FieldUser_parseForm(&$field,&$obj) {
@@ -365,7 +365,7 @@ function FieldUser_parseForm(&$field,&$obj) {
 
 #====================================================================================
 function FieldOption_getFormElement(&$field,&$obj) {
-    return new Form_CustomHtml("");
+    return new Form_CustomHTML("");
 }
 /*
  todo: - add options-attribute to field

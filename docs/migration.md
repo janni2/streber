@@ -90,7 +90,8 @@ They can still make sense where a file is changed anyway, but none of them is pl
 
 ## Still open
 
-- 148 known messages of PHPStan at level 0, listed in `phpstan-baseline.neon`
+- PHPStan only checks at level 0, the higher ones need types
+- Sending mails: the Docker image contains no program for it, streber tells that a mail could not be sent
 - Migration of MySQL data, and testing or removing the `mysqli` driver
 
 See [TODO.md](../TODO.md).

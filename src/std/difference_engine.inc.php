@@ -133,6 +133,16 @@ class _DiffOp_Change extends _DiffOp {
  */
 class _DiffEngine
 {
+	public $xchanged;
+	public $ychanged;
+	public $xv;
+	public $yv;
+	public $xind;
+	public $yind;
+	public $seq;
+	public $in_seq;
+	public $lcs;
+
 	function diff ($from_lines, $to_lines) {
 
 		$n_from = sizeof($from_lines);
@@ -740,6 +750,11 @@ define('NBSP', '&#160;');			// iso-8859-x non-breaking space.
  * @subpackage DifferenceEngine
  */
 class _HWLDF_WordAccumulator {
+	public $_lines;
+	public $_line;
+	public $_group;
+	public $_tag;
+
 	function __construct () {
 		$this->_lines = array();
 		$this->_line = '';

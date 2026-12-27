@@ -61,15 +61,7 @@ function projViewTasks()
 
         $page->title= $project->name;
 
-        if(isset($preset['name'])) {
-            $page->title_minor= $preset['name'];
-            if($preset_id == 'next_milestone' && isset($milestone) && isset($milestone->name)) {
-                $page->title_minor = __('Milestone') .' '. $milestone->name;
-            }
-        }
-        else {
-            $page->title_minor= __("Tasks");
-        }
+        $page->title_minor= __("Tasks");
 
 
         if($project->status == STATUS_TEMPLATE) {
@@ -82,19 +74,6 @@ function projViewTasks()
             $page->type=__("Project","Page Type");
         }
 
-        ### page functions ###
-        $new_task_options = isset($preset['new_task_options'])
-                          ? $preset['new_task_options']
-                          : array();
-
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
-
-
-            #$page->add_function(new PageFunctionGroup(array(
-            #    'name'=>__('new'),
-            #)));
-
-        }
     }
 
     ### render title ###

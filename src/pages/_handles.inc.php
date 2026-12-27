@@ -711,7 +711,6 @@ new PageHandle(array('id'=>'taskViewEfforts',
     'test'=>'yes',
     'test_params'=>array('tsk'=>'_taskView_',),
     'valid_for_crawlers'=>false,
-    'valid_for_crawlers'=>false,
 ));
 
 new PageHandleFunc(array('id'=>'tasksDelete',
@@ -1018,7 +1017,6 @@ new PageHandle(array('id'=>'commentView',
     'cleanurl'=>'_ITEM_',
     'cleanurl_mapping'=>array('comment' => '_ITEM_'),
     'valid_for_crawlers'=>false,
-    'valid_for_crawlers'=>false,
 ));
 
 new PageHandleFunc(array('id'=>'commentNew',
@@ -1226,7 +1224,6 @@ new PageHandle(array('id'=>'companyLinkPeople',
 
     'test'=>'yes',
     'test_params'=>array('company'=>'_companyEdit_',),      # test aborts / not enough params
-    'valid_for_crawlers'=>false,
     'valid_for_crawlers'=>false,
 ));
 new PageHandleSubm(array('id'=>'companyLinkPeopleSubmit',

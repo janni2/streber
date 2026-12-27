@@ -33,6 +33,7 @@ class Email
     public    $errors;
     protected $from;
     public      $to;
+    protected $subject= '';
     
     public function __construct($person)
     {
@@ -53,7 +54,7 @@ class Email
 
         $this->to = $person->getValidEmailAddress();
         if(!$this->to) {
-            $this->errors[]= _('no person does not have an Email-address','notification');
+            $this->errors[]= __('This person does not have an email address','notification');
         }
         
         $this->setRecipient($person);
@@ -63,6 +64,12 @@ class Email
     }
     
     
+    protected function initSubject()
+    {
+        $this->subject= confGet('SELF_DOMAIN');
+    }
+
+
     protected function initBody()
     {
         $this->body_plaintext = $this->body_html = "...insert text here...";
@@ -114,13 +121,16 @@ class Email
         * NOTE: capturing error-output of mail is done in errorhandler.inc,
         * it sets the global variable $g_error_mail
         */
-        mail($this->to, $this->subject, $msg, $headers);
+        $is_sent= mail($this->to, $this->subject, $msg, $headers);
         
         global $g_error_mail;
         if(isset($g_error_mail)) {
-            $error= asHtml( $g_error_mail. ' ("'. $to. '" <'. $this->recipient->name .'>)' );
+            $error= asHtml( $g_error_mail. ' ("'. $this->to. '" <'. $this->recipient->name .'>)' );
             $g_error_mail= NULL;
             return $error;
+        }
+        if(!$is_sent) {
+            return __('The server could not send the mail');
         }
         return true;
     }

@@ -473,12 +473,12 @@ class PageElement extends BaseObject
     # note: derived classes should not implement render() but __toString()
     public function render($arg=false)
     {
-        if($arg) {
-            return $this->__toString($arg);
-        }
-        else {
-            return $this->__toString();
-        }
+        return $this->__toString();
+    }
+
+    public function __toString()
+    {
+        return '';
     }
 
     public function add(PageElement $child)

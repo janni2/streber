@@ -276,7 +276,6 @@ class ListBlockCol_EffortName extends ListBlockCol
         $this->name= __('Effort');
         $this->width= '50%';
         $this->tooltip= __("Effort name. More Details as tooltips");
-        $this->format= '{?name}';
     }
     function render_tr(&$obj, $style="")
     {

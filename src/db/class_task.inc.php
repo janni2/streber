@@ -153,12 +153,12 @@ class Task extends DbProjectItem
                 'view_in_forms'=>true,
                 'log_changes'=>true,
             )),
-            new FieldDateTime      (array('name'=>'planned_start',
+            new FieldDatetime      (array('name'=>'planned_start',
                 'title'=>__('Planned Start'),
                 'view_in_forms'=>true,
                 'default'=>FINIT_NEVER,
             )),
-            new FieldDateTime      (array('name'=>'planned_end',
+            new FieldDatetime      (array('name'=>'planned_end',
                 'title'=>__('Planned End'),
                 'view_in_forms'=>true,
                 'default'=>FINIT_NEVER,
@@ -401,6 +401,7 @@ foreach($filters_str as $fs=>$value) {
 
     function getMilestoneTasks($order_by=NULL)
     {
+        global $PH;
 
         if(!$project = Project::getById($this->project)) {
             $PH->abortWarning(__("task without project?"), ERROR_BUG);
@@ -422,6 +423,7 @@ foreach($filters_str as $fs=>$value) {
     */
     function getNumSubtasks()
     {
+        global $PH;
         global $auth;
 
         if(!$project= Project::getById($this->project)) {
@@ -737,7 +739,6 @@ foreach($filters_str as $fs=>$value) {
             'num_open'              => $num_open,
             'num_need_approval'     => $num_need_approval,
             'num_closed'            => $num_closed,
-            'num_need_approval'     => $num_need_approval,
             'sum_estimated_min'     => $sum_estimated_min,
             'sum_estimated_max'     => $sum_estimated_max,
             'sum_completion_min'    => $sum_completion_min,

@@ -118,12 +118,12 @@ class ListBlock_tasks extends ListBlock
         )));
         $this->add_col( new ListBlockCol_TaskAssignedTo(array('use_short_names'=>false )));
 
-        $this->add_col( new listBlockColDate(array(
+        $this->add_col( new ListBlockColDate(array(
             'key'=>'modified',
             'name'=>__('Modified','Column header'),
         )));
 
-        $this->add_col( new listBlockColDate(array(
+        $this->add_col( new ListBlockColDate(array(
             'key'=>'date_closed',
             'name'=>__('Closed'),
         )));

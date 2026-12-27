@@ -1464,7 +1464,7 @@ function personEdit($person=NULL)
             * if checkbox not rendered, submit might reset $person->can_login.
             * ...be sure the user_rights match
             */
-            $form->add(new Form_checkbox("person_can_login",__('Person with account (can login)','form label'),$person->can_login));
+            $form->add(new Form_Checkbox("person_can_login",__('Person with account (can login)','form label'),$person->can_login));
 
         }
 
@@ -1486,13 +1486,13 @@ function personEdit($person=NULL)
             * since the password as stored as md5-hash, we can initiate current password,
             * but have have to make sure the it is not changed on submit
             */
-            $fpw1=new Form_password('person_password1',__('Password','form label'),"__dont_change__", $person->fields['password']->tooltip);
+            $fpw1=new Form_Password('person_password1',__('Password','form label'),"__dont_change__", $person->fields['password']->tooltip);
             if($person->can_login) {
                 $fpw1->required= true;
             }
             $tab->add($fpw1);
 
-            $fpw2=new Form_password('person_password2',__('confirm Password','form label'),"__dont_change__",  $person->fields['password']->tooltip);
+            $fpw2=new Form_Password('person_password2',__('confirm Password','form label'),"__dont_change__",  $person->fields['password']->tooltip);
             if($person->can_login) {
                 $fpw2->required= true;
             }
@@ -1622,8 +1622,8 @@ function personEdit($person=NULL)
             $tab_group->add($tab=new Page_Tab("options",__("Options")));
 
 
-            $tab->add(new Form_checkbox("person_enable_efforts",__('Enable efforts'), $person->settings & USER_SETTING_ENABLE_EFFORTS));
-            $tab->add(new Form_checkbox("person_enable_bookmarks",__('Enable bookmarks'), $person->settings & USER_SETTING_ENABLE_BOOKMARKS));
+            $tab->add(new Form_Checkbox("person_enable_efforts",__('Enable efforts'), $person->settings & USER_SETTING_ENABLE_EFFORTS));
+            $tab->add(new Form_Checkbox("person_enable_bookmarks",__('Enable bookmarks'), $person->settings & USER_SETTING_ENABLE_BOOKMARKS));
 
 
             ### theme and language ###
@@ -1658,7 +1658,7 @@ function personEdit($person=NULL)
             
 
 
-            $tab->add(new Form_checkbox("person_filter_own_changes",__('Filter own changes from recent changes list'), $person->settings & USER_SETTING_FILTER_OWN_CHANGES));
+            $tab->add(new Form_Checkbox("person_filter_own_changes",__('Filter own changes from recent changes list'), $person->settings & USER_SETTING_FILTER_OWN_CHANGES));
         }
         
         ## internal area ##
@@ -1671,7 +1671,7 @@ function personEdit($person=NULL)
 
         ### temp uid for account activation ###
         if($tuid = get('tuid')) {
-            $form->add(new Form_Hiddenfield('tuid','',$tuid));
+            $form->add(new Form_HiddenField('tuid','',$tuid));
         }
 
         ### create another person ###
@@ -2080,7 +2080,6 @@ function personEditSubmit()
                     $person->notification_last= gmdate("Y-m-d H:i:s");
                 }
                 else if ($result !== false) {
-                    $num_warnings++;
                     new FeedbackWarning(sprintf(__('Failure sending mail: %s'), $result));
                 }
             }
@@ -2205,8 +2204,12 @@ function personSendActivation()
     {
         require_once(confGet('DIR_STREBER') . 'std/class_email_password_reminder.inc.php');
         $email= new EmailPasswordReminder($person);
-        if($email->send()) {
+        $result= $email->send();
+        if($result === true) {
             new FeedbackMessage(__("Activation mail has been sent."));
+        }
+        else {
+            new FeedbackWarning(sprintf(__('Failure sending mail: %s'), $result ?: join(', ', $email->errors)));
         }
     }
 
@@ -2328,10 +2331,10 @@ function personEditRights($person=NULL)
         $form=new PageForm();
         $form->button_cancel=true;
 
-        $form->add(new Form_checkbox("person_can_login",__('Person can login','form label'),$person->can_login));
+        $form->add(new Form_Checkbox("person_can_login",__('Person can login','form label'),$person->can_login));
 
         foreach($g_user_right_names as $value=>$key) {
-            $form->add(new Form_checkbox("right_".$value, $key, $person->user_rights & $value));
+            $form->add(new Form_Checkbox("right_".$value, $key, $person->user_rights & $value));
         }
         echo ($form);
 
@@ -2672,9 +2675,8 @@ function personToggleFilterOwnChanges()
       $auth->cur_user->settings ^= USER_SETTING_FILTER_OWN_CHANGES;    
     }
 
-    ### display taskView ####
     if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$person->project));
+        $PH->show('personView',array('person'=>$p->id));
     }
 }
 

@@ -675,7 +675,7 @@ class File extends DbProjectItem
     {
         $max_size = intval($max_size);
         if (!$dimensions= $this->getImageDimensions($max_size)) {
-            log_message("file::viewAsImage($this->id) can not find file1 '$filepath'",LOG_MESSAGE_MISSING_FILES);
+            log_message("file::viewAsImage($this->id) can not find file1 '$this->name'",LOG_MESSAGE_MISSING_FILES);
             return;
         }
         $filepath   = $dimensions['filepath'];

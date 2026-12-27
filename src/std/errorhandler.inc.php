@@ -126,7 +126,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
                     $error_buffer .= sprintf("%29s = %s\n", $name, sprint_r($value));
                 }
                 else {
-                    $error_buffer .= sprintf("%29s = NULL\n", $name, $value);
+                    $error_buffer .= sprintf("%29s = NULL\n", $name);
                 }
             }
         }

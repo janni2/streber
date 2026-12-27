@@ -83,7 +83,7 @@ abstract class ListFilter extends BaseObject
             if($this->render_string) {
                 return sprintf($this->render_string, $this->value);
             }
-            return $for_milestone;
+            return $this->value;
         }
         else {
             return '';

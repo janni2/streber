@@ -265,7 +265,7 @@ function TaskNew()
 
         $newtask->insert();
         if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$prj));
+            $PH->show('projView',array('prj'=>$prj_id));
         }
     }
 
@@ -808,7 +808,7 @@ function taskEditDescriptionSubmit()
     ### cancel? ###
     if(get('form_do_cancel')) {
         if(!$PH->showFromPage()) {
-            $PH->show('taskView',array('tsk'=>$task->id));
+            $PH->show('taskView',array('tsk'=>intval(get('task_id'))));
         }
         exit();
     }
@@ -1033,7 +1033,7 @@ function TaskEditMultiple()
         $page->cur_tab='projects';
 
 
-        $page->options[]= new naviOption(array(
+        $page->options[]= new NaviOption(array(
             'target_id'     =>'taskEdit',
         ));
 

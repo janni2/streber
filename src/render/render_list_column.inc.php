@@ -27,6 +27,7 @@ class ListBlockCol
     public $parent_block;
     public $style='';
     public $name='';
+    public $functions=array();
 
 	/**
 	* constructor
@@ -43,7 +44,6 @@ class ListBlockCol
 		if($tooltip) {
             $this->tooltip= $tooltip;
         }
-        $this->functions=array();
 
 
 		#--- either define as param-list or hash ----

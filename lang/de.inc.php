@@ -1408,7 +1408,9 @@ $g_lang_table= array(
 
 'blocked|status_name'         =>'Blockiert',
 
-'Failure sending mail: %s'    =>'Fehlen beim Verschicken der Mail.',
+'Failure sending mail: %s'    =>'Fehler beim Verschicken der Mail: %s',
+'The server could not send the mail'=>'Der Server konnte die Mail nicht verschicken',
+'This person does not have an email address|notification'=>'Diese Person hat keine E-Mail-Adresse',
 'Hello %s,|notification'      =>'Hallo %s!',
 'with this automatically created e-mail we want to inform you that|notification'=>'Diese Nachricht möchte Sie darüber informieren, dass',
 'since %s'                    =>'seit %s',

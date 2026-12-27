@@ -22,7 +22,7 @@ What has been done so far is summed up in [docs/migration.md](docs/migration.md)
 
 ## Code
 
-- [ ] Work off `phpstan-baseline.neon`
+- [x] Fix everything PHPStan reports at level 0
 - [x] Replace `strftime()` / `gmstrftime()`, which are deprecated
 - [ ] Migrate existing MySQL data to PostgreSQL
 - [ ] Test or remove the `mysqli` driver

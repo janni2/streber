@@ -39,6 +39,7 @@ class FormatBlockCode extends FormatBlock
     public $url="";
     public $code="";
     public $language= "php";
+    public $str_code;
 
 
     public function __construct($str,$options)
@@ -448,6 +449,7 @@ class FormatBlockHref extends FormatBlock
 
 class FormatBlockQuote extends FormatBlock
 {
+    public $children= array();
     public $from="";
     public $url="";
 
@@ -1654,6 +1656,7 @@ class FormatBlockItemId extends FormatBlock
 
 class FormatBlockListLine extends FormatBlock
 {
+    public $type;
     public $level;
     public $children= array();
 

@@ -66,10 +66,10 @@ class LoginBlock extends PageBlock
             && $go_after != 'loginForm'
             && $go_after != 'loginFormSubmit'
         ) {
-            $form->add(new Form_Hiddenfield('go_after','', $go_after));
+            $form->add(new Form_HiddenField('go_after','', $go_after));
             foreach($g_valid_login_params as $var) {
                 if($value= get($var)) {
-                    $form->add(new Form_Hiddenfield($var,'', $value));
+                    $form->add(new Form_HiddenField($var,'', $value));
                 }
             }
         }

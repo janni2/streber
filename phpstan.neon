@@ -5,5 +5,3 @@ parameters:
     excludePaths:
         analyse: [src/lib]
     scanDirectories: [src/lib, lang]
-includes:
-    - phpstan-baseline.neon

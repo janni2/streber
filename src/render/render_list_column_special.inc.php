@@ -73,6 +73,8 @@ class ListBlockColEval extends ListBlockCol{
 */
 class ListBlockColFormat extends ListBlockCol
 {
+    public $format;
+
 	function render_tr(&$obj, $style="") {
 		if(!isset($obj) || !is_object($obj)) {
 			trigger_error("ListBlock->render_tr() called without valid object",E_USER_WARNING);
@@ -117,6 +119,8 @@ class ListBlockColFormat extends ListBlockCol
 */
 class ListBlockColMethod extends ListBlockCol
 {
+    public $func;
+
 	function render_tr(&$obj, $style="") {
 		if(!isset($obj) || !is_object($obj)) {
 			trigger_error("ListBlock->render_tr() called without valid object",E_USER_WARNING);

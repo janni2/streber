@@ -154,7 +154,7 @@ function taskEdit($task=NULL)
 
             ### warning if folder with subtasks ###
             if($task->id && $task->category == TCATEGORY_FOLDER && ($num_subtasks= count($task->getSubtasks()))) {
-                $form->add(new Form_CustomHtml('<p><label></label>'. sprintf(__("This folder has %s subtasks. Changing category will ungroup them."), $num_subtasks) . '</p>'));
+                $form->add(new Form_CustomHTML('<p><label></label>'. sprintf(__("This folder has %s subtasks. Changing category will ungroup them."), $num_subtasks) . '</p>'));
             }
         }
 

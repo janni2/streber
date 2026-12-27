@@ -84,6 +84,17 @@ def main():
         seen = [key for key in ('Offen', 'Geheim') if visible('index.php?go=personViewEfforts&person=' + both, 'Aufwand%s %s' % (key, tag))]
         check('%s sees efforts of own projects %s' % (name, seen), seen == allowed)
 
+    # mails, which fail if the server has no program to send them
+    login('admin', admin_password)
+    submit('index.php?go=personNew', person_name='nomail ' + tag, person_nickname='nomail' + tag, person_can_login='1', person_profile=DEVELOPER,
+           person_notification_period='0', person_password1=password, person_password2=password, assigned_prj=projects['Offen'])
+    complete = lambda **values: '</html>' in post(csrf_token=token(), **values)[1]
+    check('notifying somebody without address is no error', complete(go='peopleFlushNotifications', person=find('nomail', tag)))
+    body = post(csrf_token=token(), go='personSendActivation', person=both)[1]
+    check('the result of sending a mail is shown', ('Activation mail has been sent' in body) != ('Failure sending mail' in body))
+    check('own changes can be hidden', complete(go='personToggleFilterOwnChanges', person=both))
+    check('editing a description can be cancelled', complete(go='taskEditDescriptionSubmit', task_id=tasks['Normal'], form_do_cancel='1'))
+
     # a member deletes tasks, the project manager reverts it
     login('dev' + tag, password); me = re.search(r"class='name' href=\"(\d+)\"", request('index.php?go=home')[1]).group(1)
     submit('index.php?go=taskNew&prj=' + projects['Offen'], task_name='Eigene ' + tag)

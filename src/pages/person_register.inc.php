@@ -76,11 +76,11 @@ function personRegister($person=NULL)
         * since the password as stored as md5-hash, we can initiate current password,
         * but have have to make sure the it is not changed on submit
         */
-        $fpw1=new Form_password('person_password1',__('Password','form label'),"", $person->fields['password']->tooltip);
+        $fpw1=new Form_Password('person_password1',__('Password','form label'),"", $person->fields['password']->tooltip);
         $fpw1->required= true;
         $form->add($fpw1);
 
-        $fpw2=new Form_password('person_password2',__('confirm Password','form label'),"",  $person->fields['password']->tooltip);
+        $fpw2=new Form_Password('person_password2',__('confirm Password','form label'),"",  $person->fields['password']->tooltip);
         $fpw2->required= true;
         $form->add($fpw2);
 

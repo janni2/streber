@@ -319,9 +319,8 @@ function homeAllChanges()
 
     $page= new Page();
 
-    #$list = new ListBlock_AllChanges();
     require_once(confGet('DIR_STREBER') . 'lists/list_changes.inc.php');
-    $list = new ListBlock_Changes();
+    $list = new ListBlock_changes();
     #$list->query_options['']
     #require_once(confGet('DIR_STREBER') . './lists/list_changes.inc.php');
 

@@ -951,7 +951,7 @@ function effortEditMultiple()
         $page->cur_tab = 'projects';
 
 
-        $page->options[] = new naviOption(array(
+        $page->options[] = new NaviOption(array(
             'target_id'  =>'effortEdit',
         ));
 
