@@ -886,12 +886,14 @@ function TaskViewEfforts()
         $page->title_minor= __("Task Efforts");
 
         ### page functions ###
-        $page->add_function(new PageFunction(array(
-            'target'=>'effortNew',
-            'params'=>array('task'=>$task->id),
-            'icon'=>'new',
-            'name'=>__('new Effort'),
-        )));
+        if($project->canBookEfforts()) {
+            $page->add_function(new PageFunction(array(
+                'target'=>'effortNew',
+                'params'=>array('task'=>$task->id),
+                'icon'=>'new',
+                'name'=>__('new Effort'),
+            )));
+        }
 
 
         ### render title ###

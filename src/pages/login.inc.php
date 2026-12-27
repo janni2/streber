@@ -134,8 +134,7 @@ function loginFormSubmit()
                 setLang($auth->cur_user->language);
             }
     
-            ### display taskView ####
-            $projects=$auth->cur_user->getProjects();
+            ### home shows what waits for the person ###
                     
             ### if go-parameter was present before logging in
             if(($go_after= get('go_after')) && !$PH->requiresToken($go_after)) {
@@ -147,11 +146,6 @@ function loginFormSubmit()
                 }
                 log_message("show(go_after=".get('go_after').")", LOG_MESSAGE_DEBUG);
                 $PH->show(get('go_after'),$params);
-            }
-            ### if user has only one project directly go there ###
-            else if(count($projects) == 1) {
-                setWelcomeToProjectMessage($projects[0]);
-                $PH->show('projView',array('prj'=>$projects[0]->id));
             }
             else {
                 $PH->messages[] = sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME'));
@@ -182,8 +176,7 @@ function loginFormSubmit()
                 setLang($auth->cur_user->language);
             }
     
-            ### display taskView ####
-            $projects=$auth->cur_user->getProjects();
+            ### home shows what waits for the person ###
                     
             ### if go-parameter was present before logging in
             if(($go_after= get('go_after')) && !$PH->requiresToken($go_after)) {
@@ -195,11 +188,6 @@ function loginFormSubmit()
                 }
                 log_message("show(go_after=".get('go_after').")", LOG_MESSAGE_DEBUG);
                 $PH->show(get('go_after'),$params);
-            }
-            ### if user has only one project go there ###
-            else if(count($projects) == 1) {
-                setWelcomeToProjectMessage($projects[0]);
-                $PH->show('projView',array('prj'=>$projects[0]->id));
             }
             else {
                 $PH->messages[] = sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME'));

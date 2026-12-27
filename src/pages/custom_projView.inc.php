@@ -170,7 +170,7 @@ function ProjView()
             )));
         
         
-            if($project->settings & PROJECT_SETTING_ENABLE_EFFORTS && $auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS) {
+            if($project->canBookEfforts()) {
                 $page->add_function(new PageFunction(array(
                     'target'    =>'effortNew',
                     'params'    =>array('prj'=>$project->id),

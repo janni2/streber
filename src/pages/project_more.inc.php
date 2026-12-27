@@ -1138,7 +1138,7 @@ function ProjViewEfforts()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
+        if($project->isPersonVisibleTeamMember($auth->cur_user) && $project->canBookEfforts()) {
             $page->add_function(new PageFunction(array(
                 'target'    => 'effortNew',
                 'params'    => array('prj'=>$project->id),

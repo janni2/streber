@@ -795,6 +795,7 @@ foreach($filters_str as $fs=>$value) {
         $label          = NULL;
         $person         = 0;
         $is_news        = NULL;
+        $feedback_requested_from = NULL;    # id of the person
 		
         ### filter params ###
         if($args) {
@@ -883,6 +884,11 @@ foreach($filters_str as $fs=>$value) {
         }
         else {
             $str_is_news='';
+        }
+
+        ### joined with the filter for news, because it has to be part of all queries ###
+        if($feedback_requested_from) {
+            $str_is_news.= " AND i.id IN (SELECT ip.item FROM {$prefix}itemperson ip WHERE ip.feedback_requested_by != 0 AND ip.person = " . intval($feedback_requested_from) . ')';
         }
 
         $str_is_released_min= $is_released_min

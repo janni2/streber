@@ -95,7 +95,9 @@ def main():
     login('anna', password)
     effort(shop, cart, 'Call about shipping', -1, 14, 14.5)
     comment(shop, cart, 'Only one zone', 'Let us start with domestic orders and add the other zones for the launch.', CLIENT)
-    comment(shop, photos, 'Until Friday?', 'Can you send the photos until Friday?', CLIENT)
+    submit('index.php?go=taskView&tsk=' + photos, comment_name='Until Friday?', comment_description='Can you send the photos until Friday?', comment_pub_level=CLIENT, request_feedback='carla')
+    login('carla', password)
+    task(shop, 'Gift cards', 'Many guests ask for them before the holidays.')
 
     for problem, where in smoke.problems.items(): print('- %s\n      at %s' % (problem[:260], where))
     print('project %s, task %s, client %s' % (shop, cart, people['carla']))

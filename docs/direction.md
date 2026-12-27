@@ -24,9 +24,9 @@ to one question: **what do I do next?**
 A clear instruction consists of a task, somebody who does it, a date, a description of when it is done, and the last question
 about it. Streber can store all of that already.
 
-### How far it is today
+### How far it was before the plan
 
-Seen through the eyes of the three people of the example project (`tests/demo_data.py`):
+This was the reason for step 2, only the visible borders are still open. Seen through the eyes of the three people of the example project (`tests/demo_data.py`):
 
 - **The content is encapsulated well.** The client sees 4 of the 6 tasks, and even the number of comments leaves out the
   internal one.
@@ -159,6 +159,7 @@ Publishing to the client, deleting, and approving a milestone stay with humans.
 1. **Make the onion reliable.** Apply the levels on every way to save an item, not only when showing it, with tests for each
    profile and layer. Everything else depends on this. *Done, see `tests/levels_test.py`.*
 2. **Your plan.** The first page shows what waits for the person, and tabs and buttons without use for them disappear.
+   *Done, see `src/std/plan.inc.php` and `tests/plan_test.py`.*
 3. **Make the onion visible.** Show the layer of an item in lists and pages, offer "move out" and "move back" where people
    work, and add "view as client" for the project manager.
 4. **Decisions in the plan of the project manager.** Suggestions and approvals with accept and reject. It is useful for

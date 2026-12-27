@@ -49,7 +49,7 @@ function personList()
         echo (new PageContentOpen);
 
         echo "<div class=license>";
-        echo wiki2purehtml(__("Sorry, but this information is available."));
+        echo wiki2purehtml(__("Sorry, but this information is not available."));
         echo "</div>";
 
         echo (new PageContentClose);

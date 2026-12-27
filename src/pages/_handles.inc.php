@@ -16,8 +16,9 @@
 
 new PageHandle(array('id'=>'home',
     'req'=>'pages/home.inc.php',
-    'title'=>__('Recent changes','Page option tab'),
+    'title'=>__('Your plan'),
     'test'=>'yes',
+    'valid_params'=>array('plan'=>'all'),
 
     'cleanurl'=>'home',
 ));

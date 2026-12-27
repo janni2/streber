@@ -121,6 +121,13 @@ function home() {
 
     echo(new PageContentNextCol);
 
+    #--- what waits for the person ----
+    {
+        require_once(confGet('DIR_STREBER') . 'blocks/plan_block.inc.php');
+        $block= new PlanBlock();
+        $block->render();
+    }
+
 
     #--- project dashboard ----
     {
@@ -589,11 +596,10 @@ function homeTasks()
                     'id'        => 'task_status',
                     'visible'   => true,
                     'active'    => true,
-                    'values'    => array( STATUS_COMPLETED),
                     'min'       => STATUS_NEW,
-                    'max'       => STATUS_COMPLETED,
+                    'max'       => STATUS_CLOSED,
                 ),
-                'not_modified_by'=> array('value'=> $auth->cur_user->id),
+                'feedback_requested_from'=> array('value'=> $auth->cur_user->id),
             ),
             'list_settings' => array(
                 'tasks' =>array(
@@ -690,7 +696,7 @@ function homeTasks()
 
     ### get preset-id ###
     {
-        $preset_id= 'open_tasks';                           # default value
+        $preset_id= 'my_open_tasks';                        # default value
         if($tmp_preset_id= get('preset')) {
             if(isset($presets[$tmp_preset_id])) {
                 $preset_id= $tmp_preset_id;
@@ -752,8 +758,8 @@ function homeTasks()
                     ));
                     break;
 
-                case 'not_modified_by':
-                    $list->filters[]= new ListFilter_not_modified_by(array(
+                case 'feedback_requested_from':
+                    $list->filters[]= new ListFilter_feedback_requested_from(array(
                         'value'=>$f_settings['value'],
                     ));
                     break;
@@ -802,7 +808,10 @@ function homeTasks()
 #    unset($list->columns['planned_end']);
     unset($list->block_functions['tree']);
 
-    $list->query_options['assigned_to_person'] = $auth->cur_user->id;
+    ### others may also ask for feedback on tasks that are not assigned to the person ###
+    if($preset_id != 'needs_feedback') {
+        $list->query_options['assigned_to_person'] = $auth->cur_user->id;
+    }
     $list->print_automatic();
 
     echo (new PageContentClose);

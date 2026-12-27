@@ -455,6 +455,7 @@ function taskAddComment()
     ));
 
     if($new_comment->insert()) {
+        $task->removeFeedbackRequest();
         echo json_encode(array('success'=>true));
     }
     else {

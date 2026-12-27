@@ -25,6 +25,7 @@ $g_cache_people=array();
 * People
 */
 class Person extends DbProjectItem {
+    private $_team_settings;
     public $name;
     public $project;
 
@@ -843,6 +844,48 @@ class Person extends DbProjectItem {
     *
     * @@@ this should be refactured into Project::getProject()
     */
+    /**
+    * can this person book efforts in at least one project? See also Project::canBookEfforts()
+    */
+    public function canBookEfforts()
+    {
+        return $this->settings & USER_SETTING_ENABLE_EFFORTS && $this->isInTeam(PROJECT_SETTING_ENABLE_EFFORTS);
+    }
+
+
+    /**
+    * does this person work on at least one project (with one of these settings), and not only look at it?
+    * See also Project::isCurrentUserInTeam()
+    */
+    public function isInTeam($project_settings= NULL)
+    {
+        if($this->user_rights & RIGHT_EDITALL) {
+            return true;
+        }
+        if(is_null($this->_team_settings)) {
+            $prefix= confGet('DB_TABLE_PREFIX');
+            $dbh= new DB_Mysql;
+            $sth= $dbh->prepare(
+                "SELECT p.settings from {$prefix}projectperson pp, {$prefix}project p
+                WHERE pp.person = " . intval($this->id) . "
+                    AND pp.state = 1
+                    AND pp.level_create >= " . PUB_LEVEL_OPEN . "
+                    AND pp.level_create <= " . PUB_LEVEL_CLIENTEDIT . "
+                    AND p.id = pp.project
+                    AND p.state = 1"
+            );
+            $sth->execute("",1);
+            $this->_team_settings= array_column($sth->fetchall_assoc(), 'settings');
+        }
+        foreach($this->_team_settings as $settings) {
+            if(is_null($project_settings) || $settings & $project_settings) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
     public function getProjects($f_order_by=NULL, $f_status_min=STATUS_UPCOMING, $f_status_max= STATUS_COMPLETED)
     {
         global $auth;

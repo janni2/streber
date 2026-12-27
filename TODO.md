@@ -44,4 +44,5 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Standard directory structure (`public/`, `src/`, `config/`, `lang/`)
 - [x] Quick start with screenshots, see `docs/quick-start.md`
 - [x] Apply the publication levels on every way to save an item
+- [x] "Your plan" at home, hide pages and buttons without use for the person
 - [ ] Decide how to develop streber further, see the proposal in `docs/direction.md`

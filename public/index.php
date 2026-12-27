@@ -207,9 +207,9 @@ if($user) {
     if(!$requested_page_id) {
 
 
-        ### if user has only one project go there ###
+        ### home shows what waits for the person, guests see the project if there is only one ###
         $projects = $auth->cur_user->getProjects();
-        if(count($projects) == 1) {
+        if($auth->isAnonymousUser() && count($projects) == 1) {
             setWelcomeToProjectMessage($projects[0]);
             $PH->show('projView',array('prj'=>$projects[0]->id));
         }

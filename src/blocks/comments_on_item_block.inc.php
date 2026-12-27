@@ -179,6 +179,7 @@ class CommentsOnItemBlock extends PageBlock
             $comment= new Comment(array(
                 'id'=>0,
                 'name'=>$comment_name,
+                'project'=>$this->item_with_comments->project,
             ));
 
             $e= $comment->fields['description']->getFormElement($comment,__('Comment'));
@@ -188,6 +189,11 @@ class CommentsOnItemBlock extends PageBlock
 
 
             
+            ### public-level, e.g. to ask a client ###
+            if(($pub_levels= $comment->getValidUserSetPublicLevels()) && count($pub_levels) > 1) {
+                $form->add(new Form_Dropdown('comment_pub_level', __('Publish to','form label'), $pub_levels, $comment->pub_level));
+            }
+
             ### request feedback
             $form->add(buildRequestFeedbackInput($project));
         }

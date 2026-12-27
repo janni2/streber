@@ -2376,6 +2376,25 @@ $g_lang_table= array(
 'Edit rights|Page function for edit user rights'=>'Rechte bearbeiten',
 'Remove|Tooltip for page function'=>'Löschen',
 
+### src/blocks/plan_block.inc.php
+'Your plan'                                 =>'Ihr Plan',
+'To do|Column header of the plan'           =>'Zu tun',
+'Until|Column header of the plan'           =>'Bis',
+'Item'                                      =>'Element',
+'Answer|What to do in the plan'             =>'Antworten',
+'Decide|What to do in the plan'             =>'Entscheiden',
+'Approve|What to do in the plan'            =>'Abnehmen',
+'Task|What to do in the plan'               =>'Erledigen',
+'Blocked|What to do in the plan'            =>'Blockiert',
+'Show all %s'                               =>'Alle %s zeigen',
+'suggested'                                 =>'vorgeschlagen',
+'overdue'                                   =>'überfällig',
+'%s can not see this item and will not be asked.'=>'%s kann dieses Element nicht sehen und wird nicht gefragt.',
+'%s will be asked, but can not see your comment. Please check its publication level.'=>'%s wird gefragt, kann Ihren Kommentar aber nicht sehen. Bitte prüfen Sie, für wen er veröffentlicht ist.',
+'Nothing waits for you.'                    =>'Auf Sie wartet nichts.',
+'Next milestone'                            =>'Nächster Meilenstein',
+'Sorry, but this information is not available.'=>'Diese Informationen sind leider nicht verfügbar.',
+
 );
 
 ?>

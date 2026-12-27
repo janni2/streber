@@ -21,3 +21,7 @@ div.recentchanges ul          { margin-left: 0; padding-left: 0; }
 .projViewTasks div.page-content { padding-top: 0; }
 .projViewTasks div.shade-pagecontent { height: 0; }
 div.details-container         { border-left: 0; border-top: 1px solid var(--line-strong); }
+
+
+/* ==== your plan ========================================= */
+table.plan td                 { padding-right: 6px; white-space: normal; }

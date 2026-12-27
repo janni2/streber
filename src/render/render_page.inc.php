@@ -243,6 +243,16 @@ class Page
             $this->format = get('format');
         }
 
+        ### tabs without use for the person are only shown if they are open ###
+        $has_people= false;
+        $has_companies= false;
+        if(isset($auth->cur_user) && $auth->cur_user) {
+            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
+            $has_people= !$auth->hideOtherPeoplesDetails()
+                && ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT || confGet('ANONYMOUS_USER'));
+            $has_companies= $auth->cur_user->user_rights & RIGHT_COMPANY_CREATE || Company::getAll();
+        }
+
         $this->tabs=array(
             "home"      =>array(
                 'target'=>$PH->getUrl('home'),
@@ -266,12 +276,14 @@ class Page
                 'target'    =>$PH->getUrl('personList',array()),
                 'title'     =>__("People"),
                 'tooltip'   =>__('Your related People'),
+                'hidden'    =>!$has_people,
                 'bg'        =>"people"
             ),
             "companies"  =>array(
                 'target'    =>$PH->getUrl('companyList',array()),
                 'title'     =>__("Companies"),
                 'tooltip'   =>__('Your related Companies'),
+                'hidden'    =>!$has_companies,
                 'bg'        =>"people"
             ),
             "search"    =>array(
@@ -796,7 +808,7 @@ class PageHeaderSections extends PageElement {
             $target= isset($values['target'])
                    ? $values['target']
                    : '';
-            if(!$target) {
+            if(!$target || (!empty($values['hidden']) && $tab !== $page->cur_tab)) {
                 continue;
             }
 

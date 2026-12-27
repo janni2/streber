@@ -129,8 +129,14 @@ the team.
 
 ## 7. Everyday tips
 
-- **Home** lists what others have changed. New and changed items are marked until you have read them.
+- **Home** starts with **Your plan**: questions to you, your tasks by date and priority, and what is blocked. Project
+  managers also find suggestions and completed tasks which wait for a decision. The changes of others follow below.
+
+  ![Your plan](images/plan.png)
+- To ask somebody, write a comment below a task and enter their nickname at **Request feedback**. The task stays in their
+  plan until they have answered. If you ask a client, publish the comment to *client*.
 - **Home** > **Your Tasks** collects your tasks of all projects.
+- Pages and buttons which somebody can't use are not shown to them, e.g. clients don't book efforts.
 - The search field in the header finds tasks, people, projects and comments.
 - Each person can choose language, theme and time zone with **Edit your Profile**.
 - Streber also works on your phone:

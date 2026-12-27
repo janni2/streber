@@ -673,3 +673,11 @@ span.selectorlist_content a  { color: var(--text); }
 
 table .searchword,
 div.wiki .searchword         { color: #1d2524; }
+
+
+/* ==== your plan ========================================= */
+table.plan td                 { cursor: default; padding-right: 14px; white-space: nowrap; }
+table.plan td.plan_item       { width: 100%; white-space: normal; }
+table.plan td .sub            { margin-top: 2px; }
+table.plan .overdue           { color: var(--error); font-weight: 600; }
+table.plan .plan_reason_5 td  { color: var(--text-soft); }

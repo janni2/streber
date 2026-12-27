@@ -465,6 +465,12 @@ function commentEditSubmit(){
         $comment->update();
     }
 
+    ### ask others, the form is below each task ###
+    if(get('request_feedback') && $task && ($project= Project::getVisibleById($task->project))) {
+        require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
+        requestFeedback($task, $project, get('request_feedback'), $comment);
+    }
+
     ### display taskView ####
     if(!$PH->showFromPage()) {
         $PH->show('home');

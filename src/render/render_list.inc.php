@@ -540,6 +540,11 @@ class ListFilter_not_modified_by extends ListFilter
     }
 }
 
+class ListFilter_feedback_requested_from extends ListFilter
+{
+    public $id          = 'feedback_requested_from';
+}
+
 class ListFilter_person_category_min extends ListFilter
 {
     public $id          = 'pcategory_min';
@@ -1594,6 +1599,13 @@ class ListBlock extends PageBlock
             return;
         }
 
+        ### functions of the team, clients can't use them ###
+        global $auth;
+        if($fn->target == 'effortNew' && !$auth->cur_user->canBookEfforts()
+            || in_array($fn->target, array('tasksApproved', 'tasksClosed', 'tasksMoveToFolder')) && !$auth->cur_user->isInTeam()
+        ) {
+            return;
+        }
 
         $key=count($this->functions);
         if(isset($fn->target)) {

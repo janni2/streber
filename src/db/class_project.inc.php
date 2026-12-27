@@ -1043,6 +1043,47 @@ class Project extends DbProjectItem
     }
 
     /**
+    * People who can only suggest things, like clients, don't book efforts. See also Person::canBookEfforts()
+    */
+    public function canBookEfforts()
+    {
+        global $auth;
+        if(!($this->settings & PROJECT_SETTING_ENABLE_EFFORTS) || !($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS)) {
+            return false;
+        }
+        return $this->isCurrentUserInTeam();
+    }
+
+
+    /**
+    * is there anything of this category the current user can see?
+    */
+    public function hasVisibleTasks($category)
+    {
+        return count(Task::getAll(array(
+            'project'       => $this->id,
+            'category'      => $category,
+            'status_min'    => STATUS_UNDEFINED,
+            'status_max'    => STATUS_CLOSED,
+        ))) > 0;
+    }
+
+
+    /**
+    * is the current user working on the project, and not only looking at it?
+    */
+    public function isCurrentUserInTeam()
+    {
+        global $auth;
+        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+            return true;
+        }
+        $pp= $this->getCurrentProjectPerson();
+        return $pp && $pp->level_create >= PUB_LEVEL_OPEN && $pp->level_create <= PUB_LEVEL_CLIENTEDIT;
+    }
+
+
+    /**
     * validate if user has sufficient rights to view a project item
     *
     * - by default returns to previous page with error

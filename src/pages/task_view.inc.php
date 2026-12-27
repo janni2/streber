@@ -79,17 +79,14 @@ function TaskView()
                     'name'=> __('Edit'),
                 )));
 
-            }
 
-            $page->add_function(new PageFunction(array(
-                'target'=>'tasksMoveToFolder',
-                'params'=>array('tsk'=>$task->id),
-                'icon'=>'edit',
-                'name'=>__('Move', 'page function to move current task'),
-            )));
+                $page->add_function(new PageFunction(array(
+                    'target'=>'tasksMoveToFolder',
+                    'params'=>array('tsk'=>$task->id),
+                    'icon'=>'edit',
+                    'name'=>__('Move', 'page function to move current task'),
+                )));
 
-
-            if($editable) {
                 if($task->state == 1) {
                     $page->add_function(new PageFunction(array(
                         'target'=>'tasksDelete',
@@ -190,11 +187,7 @@ function TaskView()
                 }
             }
 
-            if(
-               ($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS)
-                && 
-                ($project->settings & PROJECT_SETTING_ENABLE_EFFORTS)
-            ) {
+            if($project->canBookEfforts()) {
                 $page->add_function(new PageFunction(array(
                     'target'=>'effortNew',
                     'params'=>array(
@@ -699,11 +692,7 @@ function taskViewAsDocu()
                 )));
             }
 
-            if(
-               ($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS)
-                && 
-                ($project->settings & PROJECT_SETTING_ENABLE_EFFORTS)
-            ) {
+            if($project->canBookEfforts()) {
                 $page->add_function(new PageFunction(array(
                     'target'=>'effortNew',
                     'params'=>array(

@@ -1,0 +1,267 @@
+<?php if(!function_exists('startedIndexPhp')) { header("location:../index.php"); exit();}
+# streber - a php based project management system
+# Distributed under the terms and conditions of the GPL as stated in docs/license.txt
+
+/**\file
+* What waits for the current user, in the order in which to do it
+*
+* Only uses items the user can see, so everybody gets the part of the plan that is meant for them.
+*/
+
+require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
+require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
+require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
+require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
+
+### reasons why something waits for a person, sorted by urgency ###
+define('PLAN_FEEDBACK', 1);         # somebody asked for an answer
+define('PLAN_SUGGESTION', 2);       # somebody suggested something, only for project managers
+define('PLAN_APPROVAL', 3);         # a task is completed, only for project managers
+define('PLAN_TASK', 4);             # an assigned task
+define('PLAN_BLOCKED', 5);          # an assigned task that has to wait
+
+
+/**
+* returns a sorted list of arrays with
+* - reason    one of the constants above
+* - item      task, comment, file or effort
+* - task      the task the item belongs to or NULL
+* - project
+* - due       date like "2026-12-31" or ''
+* - prio
+*/
+function getPlan()
+{
+    global $auth;
+
+    $entries= array();
+    $me= $auth->cur_user->id;
+
+    ### questions ###
+    foreach(ItemPerson::getAll(array('person' => $me, 'feedback_requested_by' => true)) as $ip) {
+        if($task= Task::getVisibleById($ip->item)) {
+            addToPlan($entries, PLAN_FEEDBACK, $task, $task);
+        }
+    }
+
+    ### decisions of project managers ###
+    foreach(Project::getAll() as $project) {
+        $pp= $project->getCurrentProjectPerson();
+        if(!$pp || $pp->level_edit > PUB_LEVEL_SUGGESTED || $pp->level_view > PUB_LEVEL_SUGGESTED) {
+            continue;
+        }
+        foreach(getSuggestionsForProject($project->id) as $item) {
+            if($item->type == ITEM_TASK) {
+                if($item->status < STATUS_APPROVED) {
+                    addToPlan($entries, PLAN_SUGGESTION, $item, $item);
+                }
+            }
+            else {
+                $task_id= $item->type == ITEM_FILE ? $item->parent_item : $item->task;
+                addToPlan($entries, PLAN_SUGGESTION, $item, $task_id ? Task::getVisibleById($task_id) : NULL);
+            }
+        }
+        foreach(Task::getAll(array(
+            'project'       => $project->id,
+            'status_min'    => STATUS_COMPLETED,
+            'status_max'    => STATUS_COMPLETED,
+            'category_in'   => array(TCATEGORY_TASK, TCATEGORY_BUG),
+            'visible_only'  => true,
+        )) as $task) {
+            addToPlan($entries, PLAN_APPROVAL, $task, $task);
+        }
+    }
+
+    ### tasks ###
+    foreach(Task::getAll(array(
+        'assigned_to_person' => $me,
+        'status_min'    => STATUS_NEW,
+        'status_max'    => STATUS_BLOCKED,
+        'category_in'   => array(TCATEGORY_TASK, TCATEGORY_BUG),
+        'visible_only'  => true,
+    )) as $task) {
+        addToPlan($entries, $task->status == STATUS_BLOCKED ? PLAN_BLOCKED : PLAN_TASK, $task, $task);
+    }
+
+    $entries= array_values($entries);
+    usort($entries, 'comparePlanEntries');
+    return $entries;
+}
+
+
+/**
+* every item is listed once, with the first reason
+*/
+function addToPlan(&$entries, $reason, $item, $task)
+{
+    if(isset($entries[$item->id])) {
+        return;
+    }
+    $project= Project::getVisibleById($item->project);
+    if(!$project || $project->state != ITEM_STATE_OK || $project->status < STATUS_UPCOMING || $project->status >= STATUS_COMPLETED) {
+        return;
+    }
+    $entries[$item->id]= array(
+        'reason'    => $reason,
+        'item'      => $item,
+        'task'      => $task,
+        'project'   => $project,
+        'due'       => $task ? getDueDateOfTask($task) : '',
+        'prio'      => $task ? intval($task->prio) : PRIO_NORMAL,
+    );
+}
+
+
+/**
+* the date of the task or of its milestone
+*/
+function getDueDateOfTask($task)
+{
+    if($date= getPlannedDate($task)) {
+        return $date;
+    }
+    if($task->for_milestone && ($milestone= Task::getVisibleById($task->for_milestone)) && $milestone->status < STATUS_COMPLETED) {
+        return getPlannedDate($milestone);
+    }
+    return '';
+}
+
+
+function getPlannedDate($task)
+{
+    $date= substr((string)$task->planned_end, 0, 10);
+    return $date == '0000-00-00' ? '' : $date;
+}
+
+
+/**
+* first what others wait for, then by date and priority. Tasks without date come after those with date.
+*/
+function comparePlanEntries($a, $b)
+{
+    $key= function($e) {
+        return array(
+            $e['reason'],
+            $e['due'] === '' ? '9999' : $e['due'],
+            $e['prio'] ? $e['prio'] : PRIO_NORMAL,
+            intval($e['item']->id),
+        );
+    };
+    return $key($a) <=> $key($b);
+}
+
+
+/**
+* what others suggested in a project
+*/
+function getSuggestionsForProject($project_id)
+{
+    global $auth;
+    $prefix= confGet('DB_TABLE_PREFIX');
+    $dbh= new DB_Mysql;
+    $sth= $dbh->prepare(
+        "SELECT i.id from {$prefix}item i
+        WHERE i.project = " . intval($project_id) . "
+            AND i.state = " . ITEM_STATE_OK . "
+            AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
+            AND i.created_by != " . intval($auth->cur_user->id) . "
+            AND i.type IN (" . join(',', array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT)) . ")
+        ORDER BY i.created"
+    );
+    $sth->execute("",1);
+
+    $items= array();
+    foreach($sth->fetchall_assoc() as $row) {
+        if($item= DbProjectItem::getObjectById($row['id'])) {
+            $items[]= $item;
+        }
+    }
+    return $items;
+}
+
+
+/**
+* asks team members for an answer, so the task becomes part of their plan
+*
+* $nicknames is a list like "anna, tom", $comment the question
+*/
+function requestFeedback($task, $project, $nicknames, $comment=NULL)
+{
+    global $auth;
+
+    $team= array();
+    foreach($project->getProjectPeople() as $pp) {
+        $team[$pp->getPerson()->nickname]= $pp;
+    }
+
+    $requested= array();
+    foreach(array_filter(array_map('trim', explode(',', (string)$nicknames)), 'strlen') as $nickname) {
+        $name= '<b>' . asHtml($nickname) . '</b>';
+        if(!isset($team[$nickname])) {
+            new FeedbackWarning(sprintf(__("Nickname not known in this project: %s"), $name));
+            continue;
+        }
+        $person= $team[$nickname]->getPerson();
+        if($task->pub_level < $team[$nickname]->level_view && $task->created_by != $person->id && !($person->user_rights & RIGHT_VIEWALL)) {
+            new FeedbackWarning(sprintf(__("%s can not see this item and will not be asked."), $name));
+            continue;
+        }
+
+        if($comment && $comment->pub_level < $team[$nickname]->level_view && !($person->user_rights & RIGHT_VIEWALL)) {
+            new FeedbackWarning(sprintf(__("%s will be asked, but can not see your comment. Please check its publication level."), $name));
+        }
+
+        if($views= ItemPerson::getAll(array('person' => $person->id, 'item' => $task->id))) {
+            $views[0]->feedback_requested_by= $auth->cur_user->id;
+            $views[0]->update();
+        }
+        else {
+            $view= new ItemPerson(array(
+                'item'                  => $task->id,
+                'person'                => $person->id,
+                'feedback_requested_by' => $auth->cur_user->id,
+            ));
+            $view->insert();
+        }
+        $requested[]= $name;
+    }
+    if($requested) {
+        new FeedbackMessage(sprintf(__('Requested feedback from: %s.'), join(", ", $requested)));
+    }
+}
+
+
+/**
+* the last comment, if somebody else wrote it and probably waits for an answer
+*/
+function getOpenQuestion($task)
+{
+    global $auth;
+    $comments= Comment::getAll(array('task' => $task->id, 'order_by' => 'i.created DESC'));
+    return $comments && $comments[0]->created_by != $auth->cur_user->id
+        ? $comments[0]
+        : NULL;
+}
+
+
+/**
+* the next date in all projects of the user, NULL if nothing is planned
+*/
+function getNextPlannedMilestone()
+{
+    $next= NULL;
+    $today= gmdate('Y-m-d', strToClientTime(getGMTString()));
+    foreach(Task::getAll(array(
+        'category'      => TCATEGORY_MILESTONE,
+        'status_min'    => STATUS_UPCOMING,
+        'status_max'    => STATUS_BLOCKED,
+        'visible_only'  => true,
+    )) as $milestone) {
+        $date= getPlannedDate($milestone);
+        if($date >= $today && (!$next || $date < getPlannedDate($next))
+            && ($project= Project::getVisibleById($milestone->project)) && $project->status < STATUS_COMPLETED) {
+            $next= $milestone;
+        }
+    }
+    return $next;
+}

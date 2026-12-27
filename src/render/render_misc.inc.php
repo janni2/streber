@@ -564,7 +564,7 @@ function buildHomeSelector()
 
     $buffer.= $PH->getLink('homeTasks',NULL, array());
 
-    if($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS) {
+    if($auth->cur_user->canBookEfforts()) {
         $buffer.= $PH->getLink('homeListEfforts',NULL, array());
         $buffer.= $PH->getLink('homeTimetracking',NULL, array());
     }
@@ -609,7 +609,7 @@ function build_home_options()
         ));
     }
 
-    if($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS) {
+    if($auth->cur_user->canBookEfforts()) {
         $options[]= new NaviOption(array(
             'target_id'     =>'homeListEfforts',
         ));
@@ -635,6 +635,10 @@ function build_projView_options($project)
     global $auth;
 	
     $options=array();
+
+    ### those who only look at the project don't need empty pages ###
+    $in_team= $project->isCurrentUserInTeam();
+
     if($project->settings & PROJECT_SETTING_ENABLE_TASKS) {
         $options[]=  new NaviOption(array(
                 'target_id'=>'projViewTasks',
@@ -649,7 +653,7 @@ function build_projView_options($project)
             'target_params'=>array('prj'=>$project->id )
     ));
 
-    if($project->settings & PROJECT_SETTING_ENABLE_MILESTONES) {
+    if($project->settings & PROJECT_SETTING_ENABLE_MILESTONES && ($in_team || $project->hasVisibleTasks(TCATEGORY_MILESTONE))) {
         $options[]=  new NaviOption(array(
             'target_id'=>'projViewMilestones',
             'name'=>__('Milestones','Project option'),
@@ -657,7 +661,7 @@ function build_projView_options($project)
         ));
     }
 
-    if($project->settings & PROJECT_SETTING_ENABLE_VERSIONS) {
+    if($project->settings & PROJECT_SETTING_ENABLE_VERSIONS && ($in_team || $project->hasVisibleTasks(TCATEGORY_VERSION))) {
         $options[]=  new NaviOption(array(
                 'target_id'=>'projViewVersions',
                 'name'=>__('Versions','Project option'),
@@ -673,7 +677,7 @@ function build_projView_options($project)
         ));
     }
 
-    if($project->settings & PROJECT_SETTING_ENABLE_EFFORTS) {
+    if($project->settings & PROJECT_SETTING_ENABLE_EFFORTS && ($in_team || $project->getEfforts())) {
         $options[]=  new NaviOption(array(
                 'target_id'=>'projViewEfforts',
                 'name'=>__('Efforts','Project option'),

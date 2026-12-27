@@ -382,6 +382,24 @@ abstract class DbItem {
     }
 
     /**
+    * the current user has answered, so the item no longer waits for them
+    */
+    public function removeFeedbackRequest()
+    {
+        global $auth;
+        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
+
+        foreach(ItemPerson::getAll(array(
+            'person'=>$auth->cur_user->id,
+            'item' => $this->id,
+            'feedback_requested_by' => true,
+        )) as $ip) {
+            $ip->feedback_requested_by = 0;
+            $ip->update();
+        }
+    }
+
+    /**
     * updates person/item-table
     * - creates new row (if not existed)
     * - 
