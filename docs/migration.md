@@ -1,0 +1,96 @@
+# How streber was modernized
+
+The last version of the original project is from February 2017. It was written for PHP 5 and MySQL. This page sums up what has
+been changed since then, why, and what has been left as it was. The messages of the commits contain the details.
+
+## At a glance
+
+| | 2017 | Today |
+| --- | --- | --- |
+| Language | PHP 5 | PHP 8.3 |
+| Database | MySQL | PostgreSQL, `mysqli` is included but untested |
+| Installation | Your own web server | `docker compose up`, or your own web server |
+| Passwords | MD5 | `password_hash()` |
+| Document root | The whole source code | Only `public/` |
+| Scripts | jQuery 1.8, inline scripts | jQuery 3.7, only from files, Content-Security-Policy |
+| Tests | SimpleTest | PHPUnit, tests of a running installation, PHPStan, all in CI |
+| Programs | - | Access tokens and an MCP server for AI agents |
+
+## Steps
+
+### 1. Run again (`81228e8`)
+
+- PHP 8.3, Docker, Composer and static analysis
+- A driver for PostgreSQL translates the MySQL dialect of the queries, so they did not have to be rewritten
+
+### 2. Security (`51bf027`, `95dc33f`, `2dad190`)
+
+- New passwords, cookies and links in mails, tokens for all requests that change data, limit for failed logins
+- Checked values in SQL and names of uploaded files, locked installer
+- Settings and uploads moved out of the document root, scripts only from files
+
+The README describes the [current state](../README.md#security).
+
+### 3. User interface (`6849d79`, `43a8b24`, `0abbd9c`)
+
+- New jQuery, small screens, dragging on touch screens, dark colors
+- A modern theme with the same structure: tabs, breadcrumbs and dense tables. The old look is still available as "Clean"
+
+### 4. Clean up (`07d290d`, `d628e1d`, `fcc34f5`)
+
+- The old tests were ported before they were removed. This revealed several mistakes in the rights of people
+- Code in `src/`, settings in `config/`, translations in `lang/`
+- [Quick start](quick-start.md) with screenshots
+
+### 5. Layers and plan (`bb0bae3` to `297f85a`, `580844a`)
+
+The first ideas of the [direction](direction.md): everybody sees only what is meant for them, and what to do next.
+
+- The publication levels are applied on every way to save an item. Before, a wrong comparison never refused anything
+- "Your plan" at home, visible layers, "Who sees what", decisions about suggestions and completed tasks
+- People from outside see only what is assigned to them
+
+### 6. Agents (`c7896d3`, `3580b53`, `6ccdef0`, `93a48d2`)
+
+- Profiles for agents, access tokens and pages which answer with json
+- The MCP server, first as a separate program in Python, now a part of streber
+
+### 7. Fewer queries (`5378503`, `7ca230f`)
+
+- Lists load what they need at once instead of for each row. With 155 projects, home needs 116 queries instead of 5948
+- `tests/queries_test.py` checks that it stays this way
+
+## Upgrading an old installation
+
+There is **no migration of MySQL data to PostgreSQL** yet, and nobody has tried this version with an old MySQL database. Work
+with a copy of your data. These changes affect existing installations:
+
+- Move `customize.inc.php` to `config/` and your own pages to `src/pages/`
+- The document root should be `public/`
+- Old passwords are replaced at the next login
+- Own pages that change data need a token, see [Security](../README.md#security). Own inline scripts are blocked by the
+  Content-Security-Policy
+- People keep their rights in existing projects, even if these were wrong. Check them in the team of the project
+- What clients write is a suggestion until the project manager accepts it
+
+## What was planned differently
+
+The first plan of October 2025 proposed to rebuild the code in eight phases. Only the first one (tools) and the last one
+(tests) were done, the rest was replaced by the steps above. They change what people notice, while a rebuild would have
+changed almost every file without a visible benefit. The original plan is in the history: `git show 7ca230f:MODERNIZATION_PLAN.md`
+
+These proposals were **not** implemented:
+
+- Namespaces, autoloading, and a container instead of `global` variables. There are still about 900 `global` lines
+- A query builder or PDO. SQL is still built from strings, with casts and escaping
+- Type hints and a common code style for existing code
+- Another router instead of the `PageHandler`
+
+They can still make sense where a file is changed anyway, but none of them is planned.
+
+## Still open
+
+- 148 known messages of PHPStan at level 0, listed in `phpstan-baseline.neon`
+- Migration of MySQL data, and testing or removing the `mysqli` driver
+
+See [TODO.md](../TODO.md).

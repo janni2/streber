@@ -192,8 +192,8 @@ Each step is useful without the following ones.
 
 - Features for big organisations, like hierarchies of departments or resource planning
 - An AI inside of streber. Agents come from outside and use the role they are given
-- A rewrite. The structure of the user interface stays, and [MODERNIZATION_PLAN.md](../MODERNIZATION_PLAN.md) describes how
-  the code can be improved gradually
+- A rewrite. The structure of the user interface stays, and the code is improved gradually, see
+  [How streber was modernized](migration.md)
 
 ## Open questions
 

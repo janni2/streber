@@ -1,6 +1,6 @@
 # TODO
 
-Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZATION_PLAN.md).
+What has been done so far is summed up in [docs/migration.md](docs/migration.md).
 
 ## Done
 
