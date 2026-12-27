@@ -507,20 +507,16 @@ function effortNew()
     if($pp= $project->getCurrentProjectPerson()) {
         if($pp->adjust_effort_style == 2) {
 
-            if($last=Effort::getDateCreatedLast()) {
-                $last_day=$last;
+            ### propose the time since the last effort of today, otherwise nothing ###
+            $today= gmdate("Y-m-d", strToClientTime(getGMTString()));
+            $duration= 0;
+            $last= Effort::getDateCreatedLast();
+            if($last && gmdate("Y-m-d", strToClientTime($last)) == $today) {
+                $duration= max(0, time() - strToGMTime($last));
             }
-            else {
-                $last_day="1980-01-01";
-            }
-            $str_time=sprintf("%02d:%02d:%02d",
-                floor( (time()-strToGMTime($last_day))/60/60%24),
-                floor( (time()-strToGMTime($last_day))/60%60),
-                floor( (time()-strToGMTime($last_day))%60)
-            );
 
-            $now= gmdate("Y-m-d", time()) ." ". $str_time;
-            $last= gmdate("Y-m-d") ." ". "00:00:00";
+            $now= $today ." ". gmdate("H:i:s", $duration);
+            $last= $today ." ". "00:00:00";
 
             $as_duration=1;
         }

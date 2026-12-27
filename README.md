@@ -65,7 +65,7 @@ MySQL data to PostgreSQL yet.
 | `src/` | PHP code: `pages/`, `lists/`, `blocks/`, `render/`, `db/`, `std/`, `lib/` and `install/` |
 | `config/` | Defaults in `conf.inc.php`, your changes in `customize.inc.php` |
 | `lang/` | Translations |
-| `docs/` | Quick start |
+| `docs/` | Quick start, proposed direction |
 | `tests/` | Unit tests and tests of a running installation |
 
 To update an installation from the time before these directories, move your `customize.inc.php` to `config/` and your own

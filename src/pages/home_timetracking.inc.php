@@ -162,7 +162,7 @@ function ajaxUserEfforts()
                                 'duration'=> (strToClientTime($e->time_end) - strToClientTime($e->time_start)) , 
                                 'id'=> $e->id,
                                 'productivity'=> $e->productivity,
-                                'color'=> ($p->color ? ("#".$p->color) : "#ff8080"),
+                                'color'=> ($p->color ? ("#".$p->color) : ""),
                                 'title'=> $p->name,
                                 'tooltip'=> $task_name . $e->name,
                                 'created'=> strToClientTime($e->created),

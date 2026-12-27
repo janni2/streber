@@ -43,4 +43,5 @@ Background and long-term ideas are described in [MODERNIZATION_PLAN.md](MODERNIZ
 - [x] Clean up unused files and code
 - [x] Standard directory structure (`public/`, `src/`, `config/`, `lang/`)
 - [x] Quick start with screenshots, see `docs/quick-start.md`
-- [ ] Decide how to develop streber further, based on its original intention
+- [ ] Apply the publication levels on every way to save an item
+- [ ] Decide how to develop streber further, see the proposal in `docs/direction.md`

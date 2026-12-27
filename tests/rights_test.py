@@ -65,6 +65,12 @@ def main():
         if name == 'stranger':
             check('stranger does not see people of other projects', not visible('index.php?go=personList', 'customer ' + tag))
 
+    # there is no time to propose for the first effort
+    login('dev' + tag, password)
+    form = smoke.Forms(); form.feed(request('index.php?go=effortNew&prj=' + projects['Offen'])[1])
+    proposed = [f['fields']['effort_time_end_time'] for f in form.forms if 'effort_time_end_time' in f['fields']]
+    check('first effort starts with an empty duration %s' % proposed, proposed == ['00:00'])
+
     # a member deletes tasks, the project manager reverts it
     login('dev' + tag, password); me = re.search(r"class='name' href=\"(\d+)\"", request('index.php?go=home')[1]).group(1)
     submit('index.php?go=taskNew&prj=' + projects['Offen'], task_name='Eigene ' + tag)
