@@ -79,8 +79,6 @@ class ListBlockCol_CommentPoster extends ListBlockCol
     }
     function render_tr(&$obj, $style="") {
 
-        global $COMMENTTYPE_NAMES;
-
         if(!isset($obj) || !$obj instanceof Comment) {
             trigger_error("ListBlock->render_tr() called without valid object",E_USER_WARNING);
             return;

@@ -14,62 +14,6 @@
  */
 
 
-/**
-*  setup the database fields for comment-object as global assoc-array
-*/
-    global $comment_fields;
-    global $COMMENTTYPE_VALUES;
-    $comment_fields= array();
-    addProjectItemFields($comment_fields);
-
-    foreach(array(
-        new FieldInternal(array(    'name'=>'id',
-            'default'=>0,
-            'in_db_object'=>1,
-            'in_db_item'=>1,
-        )),
-            new FieldString(array(      'name'=>'name',
-                'title'=>__('Summary'),
-                'log_changes'=>true,
-            )),
-            new FieldDatetime(array(    'name'=>'time',
-                'default'=>FINIT_NOW,
-                'view_in_forms'=>false,
-            )),
-            new FieldHidden(array(      'name'=>'person',
-                'view_in_forms'=>true
-            )),
-            new FieldHidden(array(      'name'=>'comment',
-                'view_in_forms'=>true
-            )),
-            new FieldHidden(array(      'name'=>'task',
-                'view_in_forms'=>true
-            )),
-            new FieldHidden(array(      'name'=>'effort'
-            )),
-            new FieldInternal(array(      'name'=>'view_collapsed'
-            )),
-
-            new FieldHidden(array(      'name'=>'file'
-            )),
-            new FieldBool(array(        'name'=>'starts_discussion',
-                'title'=>'Starts Project Discussion',
-                'view_in_forms'=>false,         # save discussions as a later feature
-
-            )),
-            new FieldText(array(        'name'=>'description',
-                'title'=>__('Details'),
-                'log_changes'=>true,
-
-            )),
-            new FieldHidden(array(         'name'=>'occasion',
-                'default'=>$COMMENTTYPE_VALUES['Comment'],
-                'view_in_forms'=>true,         # save discussions as a later feature
-
-            )),
-    ) as $f) {
-        $comment_fields[$f->name]=$f;
-    }
 
 
 /**
@@ -95,11 +39,68 @@ class Comment extends DbProjectItem
     public $path;               # used for hierarchical sorting of comments
     public $num_children;       # displayed when viewed collapsed (folded)
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
+    public static function initFields(): void
+    {
+        self::$field_list= array();
+        addProjectItemFields(self::$field_list);
+
+        foreach(array(
+            new FieldInternal(array(    'name'=>'id',
+                'default'=>0,
+                'in_db_object'=>1,
+                'in_db_item'=>1,
+            )),
+                new FieldString(array(      'name'=>'name',
+                    'title'=>__('Summary'),
+                    'log_changes'=>true,
+                )),
+                new FieldDatetime(array(    'name'=>'time',
+                    'default'=>FINIT_NOW,
+                    'view_in_forms'=>false,
+                )),
+                new FieldHidden(array(      'name'=>'person',
+                    'view_in_forms'=>true
+                )),
+                new FieldHidden(array(      'name'=>'comment',
+                    'view_in_forms'=>true
+                )),
+                new FieldHidden(array(      'name'=>'task',
+                    'view_in_forms'=>true
+                )),
+                new FieldHidden(array(      'name'=>'effort'
+                )),
+                new FieldInternal(array(      'name'=>'view_collapsed'
+                )),
+
+                new FieldHidden(array(      'name'=>'file'
+                )),
+                new FieldBool(array(        'name'=>'starts_discussion',
+                    'title'=>'Starts Project Discussion',
+                    'view_in_forms'=>false,         # save discussions as a later feature
+
+                )),
+                new FieldText(array(        'name'=>'description',
+                    'title'=>__('Details'),
+                    'log_changes'=>true,
+
+                )),
+                new FieldHidden(array(         'name'=>'occasion',
+                    'default'=>COMMENTTYPE_COMMENT,
+                    'view_in_forms'=>true,         # save discussions as a later feature
+
+                )),
+        ) as $f) {
+            self::$field_list[$f->name]=$f;
+        }
+    }
+
 	//=== constructor ================================================
 	function __construct ($id_or_array=false)
     {
-        global $comment_fields;
-        $this->fields= &$comment_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -317,7 +318,4 @@ class Comment extends DbProjectItem
     }
 }
 
-
-
-
-?>
+Comment::initFields();

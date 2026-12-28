@@ -27,13 +27,15 @@ class TaskPerson extends DbProjectItem {
     public $name;
     public $project;
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
     /**
     * constructor
     */
     function __construct ($id_or_array=NULL)
     {
-        global $g_task_person_fields;
-        $this->fields= &$g_task_person_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -43,9 +45,8 @@ class TaskPerson extends DbProjectItem {
 
     static function initFields(): void
     {
-        global $g_task_person_fields;
-        $g_task_person_fields=array();
-        addProjectItemFields($g_task_person_fields);
+        self::$field_list=array();
+        addProjectItemFields(self::$field_list);
         
         foreach(array(
             new FieldInternal(array(    'name'=>'id',               # add id to both tables for caching
@@ -69,7 +70,7 @@ class TaskPerson extends DbProjectItem {
             )),
         
         ) as $f) {
-            $g_task_person_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
 

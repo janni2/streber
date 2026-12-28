@@ -36,9 +36,9 @@ $dir_root= dirname(__DIR__);
 ### create a function to make sure we started at index.php ###
 function startedIndexPhp() {  }
 
+require_once($dir_root . '/src/std/autoload.inc.php');
 require_once($dir_root . '/src/std/initial_setup.inc.php');
 initialBasicFixes();
-initProfiler();
 
 
 ### include std functions ###
@@ -80,7 +80,7 @@ else {
     ###  define empty functions ###
     function measure_start($id){};
     function measure_stop($id){};
-    function render_measures(){return '';};
+    function render_measures($time_total){return '';};
 }
 
 measure_start('time_complete'); # measure complete time (stops before profiling)
@@ -101,7 +101,6 @@ else{
 
 
 ### include the core-classes (php5) ###
-require_once( confGet('DIR_STREBER') . 'std/autoload.inc.php');
 require_once( confGet('DIR_STREBER') . 'db/db.inc.php');
 require_once( confGet('DIR_STREBER') . 'db/db_item.inc.php');
 require_once( confGet('DIR_STREBER') . 'std/class_pagehandler.inc.php');
@@ -169,10 +168,6 @@ measure_stop('authorize');
     measure_stop('language');
 }
 
-/**
-* @var int $g_tags_removed      see filterGlobalArrays()
-*/
-
 /** include framework */
 measure_start('plugins');
 require_once( confGet('DIR_STREBER') . "render/render_page.inc.php");
@@ -187,7 +182,7 @@ if(function_exists('postInitCustomize')) {
 
 measure_start('init2');
 
-if($g_tags_removed) {
+if(Request::$tags_removed) {
     new FeedbackWarning( __('For security reasons html tags were removed from passed variables')
     . " " . sprintf(__("Read more about %s."), PageHandler::getWikiLink('security settings')));
 }

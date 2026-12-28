@@ -15,9 +15,6 @@
  */
 
 
-global $g_replace_list;
-$g_replace_list=array();
-
 class FormatBlock
 {
     public $str="";
@@ -1098,7 +1095,6 @@ class FormatBlockLink extends FormatBlock
     {
 
         measure_start("blockLink::__construct");
-        global $g_wiki_project;
 
         $this->str='';      # prevent from further processing
 
@@ -1383,8 +1379,6 @@ class FormatBlockLink extends FormatBlock
     static function renderLinkFromTargetName($target, $name)
     {
         measure_start("BlockLink::renderLinkFromTargetName");
-        global $g_replace_list;
-        global $g_wiki_project;
         $html= "";
 
         /**
@@ -1394,10 +1388,10 @@ class FormatBlockLink extends FormatBlock
 
         measure_start("BlockLink::renderLinkFromTargetName::getTasks");
 
-        if($g_wiki_project) {
+        if(WikiContext::$project) {
             $tasks= Task::getAll(array(
                 'name'=>$decoded_name,
-                'project'=>$g_wiki_project->id,
+                'project'=>WikiContext::$project->id,
                 'status_max'=>STATUS_CLOSED,
 
             ));
@@ -1422,13 +1416,11 @@ class FormatBlockLink extends FormatBlock
 
                 if($name) {
                     $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>". asHtml($name)."</a>";
-                    global $g_replace_list;
-                    $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$name;
+                    WikiContext::$replacements[$target]='#'. $tasks[0]->id.'|'.$name;
                 }
                 else {
                     $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>".asHtml($tasks[0]->name)."</a>";
-                    global $g_replace_list;
-                    $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$tasks[0]->name;
+                    WikiContext::$replacements[$target]='#'. $tasks[0]->id.'|'.$tasks[0]->name;
                 }
             }
             ### matches short name ###
@@ -1439,13 +1431,11 @@ class FormatBlockLink extends FormatBlock
 
                 if($name) {
                     $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>". asHtml($name)."</a>";
-                    global $g_replace_list;
-                    $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$name;
+                    WikiContext::$replacements[$target]='#'. $tasks[0]->id.'|'.$name;
                 }
                 else {
                     $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>".asHtml($tasks[0]->name)."</a>";
-                    global $g_replace_list;
-                    $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$tasks[0]->short;
+                    WikiContext::$replacements[$target]='#'. $tasks[0]->id.'|'.$tasks[0]->short;
                 }
             }
             else {
@@ -1464,7 +1454,7 @@ class FormatBlockLink extends FormatBlock
 
             foreach($tasks as $t) {
 
-                if(!strcasecmp(asHtml($t->name), $target) && $g_wiki_project && $t->project == $g_wiki_project->id) {
+                if(!strcasecmp(asHtml($t->name), $target) && WikiContext::$project && $t->project == WikiContext::$project->id) {
                     $matches[]= $t;
                 }
                 else if(!strcasecmp($t->short, $target)) {
@@ -1491,9 +1481,9 @@ class FormatBlockLink extends FormatBlock
                            . count($matches). ' ' . __('identical') .")</a>";
             }
             else {
-                if($g_wiki_project) {
+                if(WikiContext::$project) {
                     $title= __('No item matches this name. Create new task with this name?');
-                    $url= PageHandler::getUrl('taskNew', array('prj'=>$g_wiki_project->id, 'new_name'=>urlencode($target)));
+                    $url= PageHandler::getUrl('taskNew', array('prj'=>WikiContext::$project->id, 'new_name'=>urlencode($target)));
                     $html= "<a href='$url' title='$title' class=not_found>$target</a>";
                 }
                 else {
@@ -1510,9 +1500,9 @@ class FormatBlockLink extends FormatBlock
             /**
             * now check for team-members...
             */
-            if($g_wiki_project) {
+            if(WikiContext::$project) {
                 $people = Person::getPeople(array(
-                                'project'=> $g_wiki_project->id,
+                                'project'=> WikiContext::$project->id,
                                 'search'=> $target,
                             ));
                 if(count($people) == 1) {
@@ -1523,15 +1513,14 @@ class FormatBlockLink extends FormatBlock
             /**
             * Link to create new task or topic
             */
-            if($g_wiki_project) {
+            if(WikiContext::$project) {
                 $title= __('No item matches this name. Create new task with this name?');
-                global $g_wiki_task;
-                if(isset($g_wiki_task) && $g_wiki_task->type == ITEM_TASK) {
-                    if($g_wiki_task->category == TCATEGORY_FOLDER) {
-                        $parent_task= $g_wiki_task->id;
+                if(WikiContext::$task && WikiContext::$task->type == ITEM_TASK) {
+                    if(WikiContext::$task->category == TCATEGORY_FOLDER) {
+                        $parent_task= WikiContext::$task->id;
                     }
                     else {
-                        $parent_task= $g_wiki_task->parent_task;
+                        $parent_task= WikiContext::$task->parent_task;
                     }
                 }
                 else {
@@ -1539,7 +1528,7 @@ class FormatBlockLink extends FormatBlock
                 }
 
                 $url= PageHandler::getUrl('taskNew',  array(
-                                            'prj'=>$g_wiki_project->id,
+                                            'prj'=>WikiContext::$project->id,
                                             'new_name'=>urlencode($target),
                                             'parent_task'=>$parent_task,
                                             ));
@@ -2061,8 +2050,7 @@ function wikifieldAsHtml($item, $field_name=NULL, $args= NULL)
         $project= Project::getVisibleById($item->project);
     }
 
-    global $g_wiki_project;
-    $g_wiki_project= $project;
+    WikiContext::$project= $project;
 
     $blocks= wiki2blocks($text);
 
@@ -2112,14 +2100,13 @@ function wikifieldAsHtml($item, $field_name=NULL, $args= NULL)
 */
 function applyAutoWikiAdjustments($text_org)
 {
-    global $g_replace_list;
 
-    if(count($g_replace_list)) {
+    if(count(WikiContext::$replacements)) {
         $adjusted_text= $text_org;
-        foreach($g_replace_list as $org => $new) {
+        foreach(WikiContext::$replacements as $org => $new) {
             $adjusted_text= str_replace('[['.$org.']]', '[['.$new.']]', $adjusted_text);
         }
-        $g_replace_list= array();
+        WikiContext::$replacements= array();
         return $adjusted_text;
     }
     else {
@@ -2128,15 +2115,14 @@ function applyAutoWikiAdjustments($text_org)
 }
 
 function checkAutoWikiAdjustments() {
-    global $g_replace_list;
-    return count($g_replace_list);
+    return count(WikiContext::$replacements);
 }
 
 /**
 * do actual parsing of wiki text and conversion into blocks
 *
 * NOTE:
-* - g_wiki_project has to be initialized for this function
+* - WikiContext::$project has to be initialized for this function
 */
 function wiki2blocks(&$text)
 {
@@ -2206,8 +2192,6 @@ function wiki2blocks(&$text)
 */
 function wiki2purehtml($text, $project=NULL)
 {
-    global $g_wiki_project;
-    $t= $g_wiki_project;
 
     $text.="\n";
     
@@ -2216,7 +2200,7 @@ function wiki2purehtml($text, $project=NULL)
         if(!is_object($project)) {
             $project= Project::getVisibleById($project);
         }
-        $g_wiki_project= $project;
+        WikiContext::$project= $project;
     }
 
     $text= asHtml($text);

@@ -13,7 +13,6 @@ require_once("defines.inc.php");
 /**
 * assoc. array holding initial configuration variables
 */
-global $g_config;
 
 /**
 * directories which are written by streber
@@ -23,7 +22,7 @@ global $g_config;
 */
 $data_dir= getenv('STREBER_DATA_DIR') ? rtrim(getenv('STREBER_DATA_DIR'), '/') . '/' : dirname(__DIR__) . '/_';
 
-$g_config= array(
+Config::$values= array(
 
     'STREBER_VERSION'       => '0.0971',
     'STREBER_VERSION_DATE'  => '2014-05-05',
@@ -483,7 +482,7 @@ if(!confGet('EMAIL_ADMINISTRATOR') && isset($_SERVER["HTTP_HOST"])) {
 /**
 * directories in public/themes, the position is stored for each person
 */
-$g_config['THEMES']= array('modern', 'custom', 'clean');
+Config::$values['THEMES']= array('modern', 'custom', 'clean');
 
 
 /**
@@ -502,7 +501,7 @@ $g_config['THEMES']= array('modern', 'custom', 'clean');
 * when initializing projectPeople, all defined (and useful) settings of
 * the profile are copied. To avoid reinitiating, comment the lines.
 */
-$g_config['USER_PROFILES']= array(
+Config::$values['USER_PROFILES']= array(
     PROFILE_USER=>array(
         'default_user_rights'   => RIGHT_PERSON_EDIT_SELF,
         'level_create'          => PUB_LEVEL_OPEN,
@@ -617,7 +616,7 @@ $g_config['USER_PROFILES']= array(
     ),
 );
 
-$g_config['LANGUAGES']= array(
+Config::$values['LANGUAGES']= array(
     'en'=>'English',
     'de'=>'German',
     'fr'=>'French',
@@ -641,14 +640,11 @@ $g_config['LANGUAGES']= array(
 * @@@put this function somewhere else
 */
 function confGet($var) {
-    global $g_config;
-    if(isset($g_config[$var]) || @$g_config[$var] === NULL) {
-        return $g_config[$var];
-    }
-    else {
+    if(!array_key_exists($var, Config::$values)) {
         trigger_error("requesting undefined config variable '$var'",E_USER_NOTICE);
+        return NULL;
     }
-    return NULL;
+    return Config::$values[$var];
 }
 
 
@@ -658,37 +654,10 @@ function confGet($var) {
 * @@@put this function somewhere else
 */
 function confChange($var,$value) {
-    global $g_config;
-    if(!isset($g_config[$var]) && !is_null($g_config[$var])) {
+    if(!array_key_exists($var, Config::$values)) {
         trigger_error("confChange set undefined variable '$var' to '$value'",E_USER_NOTICE);
-
     }
-    $g_config[$var]= $value;
-    return true;
-}
-
-
-/**
-* appends to a configuration-variable
-* complains if...
-* - variable is not defined
-* - variable is not an array (it will be converted into array with two elements)
-*/
-function confAppendToValue($var,$value) {
-    global $g_config;
-    if(!isset($g_config[$var]) && !is_null($g_config[$var])) {
-        trigger_error("confChange set undefined variable '$var' to array('$value')",E_USER_NOTICE);
-        $g_config[$var]= array($value);
-        return true;
-    }
-    else if(!is_array($g_config[$var])) {
-        trigger_error("confChange converting '$var' to array('$value')",E_USER_NOTICE);
-        $g_config[$var]=array($g_config[$var], $value);
-        return true;
-    }
-    else {
-        $g_config[$var][]= $value;
-    }
+    Config::$values[$var]= $value;
     return true;
 }
 

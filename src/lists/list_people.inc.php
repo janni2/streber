@@ -358,33 +358,15 @@ class ListBlockCol_PersonChanges extends ListBlockCol
         $this->tooltip=__('changes since YOUR last logout');
     }
 
-    function render_tr(&$person, $style="", $format="html")
+    function render_tr(&$person, $style="")
     {
-        global $csv_args;
-        global $csv_count;
-
         $changes= DbProjectItem::getAll(array(
             'modified_by'   => $person->id,
             'date_min'      => Auth::user()->last_logout,
             'not_modified_by'=> Auth::user()->id,
         ));
 
-        if($format == 'csv'){
-            if(count($changes)) {
-                $csv_args[$csv_count++] = count($changes);
-            }
-            else{
-                $csv_args[$csv_count++] = '';
-            }
-        }
-        else{
-            if(count($changes)) {
-                print "<td>".count($changes)."</td>";
-            }
-            else {
-                print "<td></td>";
-            }
-        }
+        print "<td>" . (count($changes) ?: '') . "</td>";
     }
 }
 

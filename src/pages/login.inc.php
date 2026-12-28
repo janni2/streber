@@ -9,31 +9,25 @@
  */
 
 
-global $g_tabs_login;
-$g_tabs_login= array(
-            "login" =>array(
-                'target'=>"index.php?go=loginForm",
-                'title'=>__('Login','tab in top navigation'),
-                'bg'=>"misc"       ,
-                'tooltip'=>__('Go to your home. Alt-h / Option-h'),
-            ),
-            "license"   =>array(
-                'target'=>"index.php?go=helpLicense",
-                'title'=>__('License','tab in top navigation'),
-                'tooltip'=>__('Your projects. Alt-P / Option-P'),
-                'bg'=>"projects",
-                'accesskey'=>'p'
-            )
-        );
+function getLoginTabs(): array
+{
+    return array(
+        "login" =>array(
+            'target'=>"index.php?go=loginForm",
+            'title'=>__('Login','tab in top navigation'),
+            'bg'=>"misc"       ,
+            'tooltip'=>__('Go to your home. Alt-h / Option-h'),
+        ),
+        "license"   =>array(
+            'target'=>"index.php?go=helpLicense",
+            'title'=>__('License','tab in top navigation'),
+            'tooltip'=>__('Your projects. Alt-P / Option-P'),
+            'bg'=>"projects",
+            'accesskey'=>'p'
+        )
+    );
+}
 
-
-/**
-* Specials pages (like a certain task) might be url-requested if the user is not login in yet.
-* In this case we have to keep the paramters in this url and keep in during the login page as
-* hidden paramter. The following list defines the valid paramters for this.
-*/
-global $g_valid_login_params;
-$g_valid_login_params= array('prj','task','tsk','comment','effort','person','client','item');
 
 /**
 * Render login form 
@@ -41,7 +35,6 @@ $g_valid_login_params= array('prj','task','tsk','comment','effort','person','cli
 * @ingroup pages
 */
 function loginForm() {
-    global $g_valid_login_params;
 
     Auth::setUser(NULL);
 
@@ -53,8 +46,7 @@ function loginForm() {
     ### set up page and write header ###
     {
         $page= new Page(array('autofocus_field'=>'login_name'));
-        global $g_tabs_login;
-        $page->tabs= $g_tabs_login;
+        $page->tabs= getLoginTabs();
 
         $page->cur_tab='login';
         $page->type="";
@@ -84,14 +76,6 @@ function loginForm() {
 }
 
 /**
-* global time offset from gmt to client time in second
-* - init by loginFormSubmit() if person->time_zone == 25
-* - stored in person->time_offset
-*/
-global $g_time_offset;  # in seconds
-$g_time_offset = 0;
-
-/**
 * Submit login data
 * @ingroup pages
 * - check login / password
@@ -99,7 +83,6 @@ $g_time_offset = 0;
 */
 function loginFormSubmit()
 {
-    global $g_valid_login_params;
 
     ### get formdata ####
     $name = get('login_name');
@@ -123,7 +106,7 @@ function loginFormSubmit()
             ### if go-parameter was present before logging in
             if(($go_after= get('go_after')) && !PageHandler::requiresToken($go_after)) {
                 $params=array();
-                foreach($g_valid_login_params as $var) {
+                foreach(LOGIN_PARAMS as $var) {
                     if(get($var)) {
                         $params[$var]= get($var);
                     }
@@ -165,7 +148,7 @@ function loginFormSubmit()
             ### if go-parameter was present before logging in
             if(($go_after= get('go_after')) && !PageHandler::requiresToken($go_after)) {
                 $params=array();
-                foreach($g_valid_login_params as $var) {
+                foreach(LOGIN_PARAMS as $var) {
                     if(get($var)) {
                         $params[$var]= get($var);
                     }
@@ -236,7 +219,6 @@ function logout(){
 */
 function loginForgotPassword()
 {
-    global $g_valid_login_params;
 
     Auth::setUser(NULL);
 
@@ -244,8 +226,7 @@ function loginForgotPassword()
     ### set up page and write header ###
     {
         $page= new Page(array('autofocus_field'=>'login_name'));
-        global $g_tabs_login;
-        $page->tabs= $g_tabs_login;
+        $page->tabs= getLoginTabs();
 
         $page->cur_tab='login';
         $page->type="";
@@ -341,7 +322,6 @@ function activateAccount()
         if($user= Auth::setCurUserByIdentifier($tuid)) {
             Auth::storeUserCookie();
             PageHandler::$messages[]=sprintf(__("Welcome %s. Please adjust your profile and insert a good password to activate your account."), asHtml($user->name));
-            global $g_person_fields;
             PageHandler::show('personEdit',array('person'=>$user->id));
             exit();
         }
@@ -365,8 +345,7 @@ function helpLicense()
     {
         $page= new Page(array());
 
-        global $g_tabs_login;
-        $page->tabs=$g_tabs_login;
+        $page->tabs=getLoginTabs();
 
         $page->cur_tab='license';
         $page->type="";

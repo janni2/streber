@@ -28,19 +28,21 @@ if (function_exists('date_default_timezone_set')) {
 * Add here new supported databases (the first being the default)
 *
 */
-$g_supported_db_types= array();
-
-if(function_exists('pg_connect')){
-    $g_supported_db_types[]='pgsql';
+function getSupportedDbTypes(): array
+{
+    $types= array();
+    if(function_exists('pg_connect')) {
+        $types[]= 'pgsql';
+    }
+    if(function_exists('mysqli_connect')) {
+        $types[]= 'mysqli';
+    }
+    return $types;
 }
 
 
-if(function_exists('mysqli_connect')){
-    $g_supported_db_types[]='mysqli';
-}
 
-
-
+require_once(dirname(__DIR__, 2)."/src/std/autoload.inc.php");
 require_once(dirname(__DIR__, 2)."/src/std/common.inc.php");
 require_once(dirname(__DIR__, 2)."/src/std/security.inc.php");
 #require_once(dirname(__DIR__, 2)."/src/std/errorhandler.inc.php");
@@ -86,7 +88,6 @@ exit();
 * STEP WELCOME TO INSTALLATION
 */
 function step_01_checkEvironment() {
-    global $g_supported_db_types;
 
     $flag_errors=false;
     echo "<h1>Welcome to installing streber ".confGet('STREBER_VERSION')."</h1>";
@@ -110,7 +111,7 @@ function step_01_checkEvironment() {
     ### check mysql-installed ###
     {
         print_testStart("Database installed?");
-        if(count($g_supported_db_types)) {
+        if(count(getSupportedDbTypes())) {
             #$sql_obj = new sql_class('mysqli');                #@@@pixtur 2005-01-04: would creating the obj be better???
             #if($sql_obj -> error == false){
             print_testResult(RESULT_GOOD, "Database support available.");
@@ -173,13 +174,12 @@ function step_01_checkEvironment() {
         
         else print_testResult(RESULT_GOOD,"does not exists. Fresh installation");
         
-        global $g_form_fields;
-        $g_form_fields['db_username']['value']=     confGet('DB_USERNAME') ? confGet('DB_USERNAME') : NULL;
-        $g_form_fields['db_password']['value']=     confGet('DB_PASSWORD') ? confGet('DB_PASSWORD') : NULL;
-        $g_form_fields['db_name']['value']=         confGet('DB_NAME')     ? confGet('DB_NAME') : NULL;
-        $g_form_fields['db_table_prefix']['value']= confGet('DB_TABLE_PREFIX') ? confGet('DB_TABLE_PREFIX') : NULL;
-        $g_form_fields['site_name']['value']=confGet('APP_NAME');
-        $g_form_fields['site_email']['value']=confGet('EMAIL_ADMINISTRATOR');
+        InstallForm::$fields['db_username']['value']=     confGet('DB_USERNAME') ? confGet('DB_USERNAME') : NULL;
+        InstallForm::$fields['db_password']['value']=     confGet('DB_PASSWORD') ? confGet('DB_PASSWORD') : NULL;
+        InstallForm::$fields['db_name']['value']=         confGet('DB_NAME')     ? confGet('DB_NAME') : NULL;
+        InstallForm::$fields['db_table_prefix']['value']= confGet('DB_TABLE_PREFIX') ? confGet('DB_TABLE_PREFIX') : NULL;
+        InstallForm::$fields['site_name']['value']=confGet('APP_NAME');
+        InstallForm::$fields['site_email']['value']=confGet('EMAIL_ADMINISTRATOR');
     }
 
     ### abort on errors... ##
@@ -204,12 +204,11 @@ function step_02_form_submit()
 {
 
     ### check params passed ###
-    global $g_form_fields;
 
     $errors=false;
 
-    foreach($g_form_fields as $key=>$value) {
-        $f= &$g_form_fields[$key];
+    foreach(InstallForm::$fields as $key=>$value) {
+        $f= &InstallForm::$fields[$key];
         $value=get($f['id']);
 
         if(isset($value)) {
@@ -255,25 +254,24 @@ function step_02_form_submit()
 */
 function step_02_proceed()
 {
-    global $g_form_fields, $sql_obj;
 
 
 
     echo "<h2>Proceeding...</h2>";
 
-    $f_db_type =                $g_form_fields['db_type']['value'];
-    $f_hostname =               $g_form_fields['hostname']['value'];
-    $f_db_name =                $g_form_fields['db_name']['value'];
-    $f_db_username =            $g_form_fields['db_username']['value'];
-    $f_db_password =            $g_form_fields['db_password']['value'];
-    $f_db_table_prefix =        $g_form_fields['db_table_prefix']['value'];
-    $f_user_admin_name =        $g_form_fields['user_admin_name']['value'];
-    $f_user_admin_password =    $g_form_fields['user_admin_password']['value'];
-    if(!in_array($f_db_type, $GLOBALS['g_supported_db_types'], true) || !preg_match('/^[a-z0-9_]*$/', $f_db_table_prefix)) {
+    $f_db_type =                InstallForm::$fields['db_type']['value'];
+    $f_hostname =               InstallForm::$fields['hostname']['value'];
+    $f_db_name =                InstallForm::$fields['db_name']['value'];
+    $f_db_username =            InstallForm::$fields['db_username']['value'];
+    $f_db_password =            InstallForm::$fields['db_password']['value'];
+    $f_db_table_prefix =        InstallForm::$fields['db_table_prefix']['value'];
+    $f_user_admin_name =        InstallForm::$fields['user_admin_name']['value'];
+    $f_user_admin_password =    InstallForm::$fields['user_admin_password']['value'];
+    if(!in_array($f_db_type, getSupportedDbTypes(), true) || !preg_match('/^[a-z0-9_]*$/', $f_db_table_prefix)) {
         print_testResult(RESULT_FAILED, 'Invalid database type or table prefix (use a-z, 0-9 and _)');
         return false;
     }
-    $f_continue_on_sql_errors = $g_form_fields['continue_on_sql_errors']['value'];
+    $f_continue_on_sql_errors = InstallForm::$fields['continue_on_sql_errors']['value'];
     
     require_once(dirname(__DIR__, 2)."/src/db/db_".$f_db_type."_class.php");
 
@@ -543,7 +541,7 @@ function step_02_proceed()
             'name'      => $f_user_admin_name,
             'password'  => $password_hash,
             'language'  => confGet('DEFAULT_LANGUAGE'),
-            'email'     => $g_form_fields["site_email"]["value"],
+            'email'     => InstallForm::$fields["site_email"]["value"],
         ))) {
             print_testResult(RESULT_FAILED,"SQL-Error[" . __LINE__ . "]:<br><pre>".$sql_obj->error."</pre>");
             return false;
@@ -599,9 +597,9 @@ function step_02_proceed()
         	$filename = confGet("DIR_SETTINGS") . confGet("SITE_SETTINGS");
         	print_testStart("writing configuration file '" . $filename . "'...");
         	$settings = array(
-        		"APP_NAME"	          => $g_form_fields["site_name"]["value"],
-        		"EMAIL_ADMINISTRATOR" => $g_form_fields["site_email"]["value"],
-        		'APP_TITLE_HEADER'    => $g_form_fields["site_name"]["value"] . "<span class=extend>PM</span>",
+        		"APP_NAME"	          => InstallForm::$fields["site_name"]["value"],
+        		"EMAIL_ADMINISTRATOR" => InstallForm::$fields["site_email"]["value"],
+        		'APP_TITLE_HEADER'    => InstallForm::$fields["site_name"]["value"] . "<span class=extend>PM</span>",
         	);
         	
         	$write_ok= writeSettingsFile($filename, $settings);
@@ -662,7 +660,6 @@ function step_02_proceed()
 */
 function upgrade($args=NULL) 
 {
-	global $g_form_fields;
 
     $db_type=          $args['db_type'];
     $hostname=          $args['hostname'];
@@ -776,9 +773,9 @@ function upgrade($args=NULL)
     	$filename = confGet("DIR_SETTINGS") . confGet("SITE_SETTINGS");
     	print_testStart("writing configuration file '" . $filename . "'...");
     	$write_ok= writeSettingsFile($filename, $settings = array(
-    		"APP_NAME"	          => $g_form_fields["site_name"]["value"],
-    		"EMAIL_ADMINISTRATOR" => $g_form_fields["site_email"]["value"],
-    		'APP_TITLE_HEADER'    => $g_form_fields["site_name"]["value"] . "<span class=extend>PM</span>",
+    		"APP_NAME"	          => InstallForm::$fields["site_name"]["value"],
+    		"EMAIL_ADMINISTRATOR" => InstallForm::$fields["site_email"]["value"],
+    		'APP_TITLE_HEADER'    => InstallForm::$fields["site_name"]["value"] . "<span class=extend>PM</span>",
     	));
     	
 		if(!$write_ok) 

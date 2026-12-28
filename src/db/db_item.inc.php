@@ -23,10 +23,9 @@ require_once(confGet('DIR_STREBER') . 'std/assigned.inc.php');
 abstract class DbItem {
     public $id=-1;                 # all items need to have an id
     public $_type;              # name of table like "user", etc. Needed to be set by derived class
-    public $fields;             # reference to global assoc. array of Field-Objects
+    public $fields;             # reference to the list of the class, see initFields()
     private ?array $_views= NULL;              # what the current user has seen of this item, see getViewsOfUser()
     protected $field_states;      # assoc. array of field-names and field states. Required for lazy loading.
-    public static $fields_static;   # do not overwrite in derived classes!
 
 
     public function __construct($id = false)
@@ -479,8 +478,7 @@ DbProjectItem::initItemFields();
 
 
 function addProjectItemFields(?array &$ref_fields): void {
-    global $g_item_fields;
-    foreach($g_item_fields as $f) {
+    foreach(DbProjectItem::$item_fields as $f) {
         $ref_fields[$f->name]=$f;
     }
 }
@@ -514,6 +512,9 @@ function addProjectItemFields(?array &$ref_fields): void {
  * @property string $name
  */
 class DbProjectItem extends DbItem {
+    /** @var array<string, Field> */
+    public static array $item_fields= array();     # of the item table, see addProjectItemFields()
+
 
     public $fields_project;
     private $_values_org=array();
@@ -537,8 +538,7 @@ class DbProjectItem extends DbItem {
         * add default fields if not overwritten by derived class
         */
         if(!$this->fields) {
-            global $g_item_fields;
-            $this->fields=&$g_item_fields;
+            $this->fields=&self::$item_fields;
         }
 
         /**
@@ -565,12 +565,11 @@ class DbProjectItem extends DbItem {
                 return;
             }
 
-            global $g_item_fields;
 
             #--- the common fields are in the item-table, the others in the table of the type ---
             $prefix= confGet('DB_TABLE_PREFIX');
             $columns= array();
-            foreach($g_item_fields as $f) {
+            foreach(self::$item_fields as $f) {
                 $columns[]= 'i.' . $f->name;
             }
             $has_own_table= $this->_type && $this->_type != 'dbprojectitem';
@@ -578,7 +577,7 @@ class DbProjectItem extends DbItem {
             if($has_own_table) {
                 $columns[]= 't.id AS id_in_table';
                 foreach($this->fields as $f) {
-                    if(!isset($g_item_fields[$f->name])) {
+                    if(!isset(self::$item_fields[$f->name])) {
                         $columns[]= 't.' . $f->name;
                     }
                 }
@@ -591,7 +590,7 @@ class DbProjectItem extends DbItem {
             }
             if($has_own_table && !$data['id_in_table']) {
                 trigger_error("item #$id not found in db-table '$this->_type'",E_USER_WARNING);
-                $data= array_intersect_key($data, $g_item_fields);
+                $data= array_intersect_key($data, self::$item_fields);
             }
             unset($data['id_in_table']);
             foreach($data as $attr => $value) {
@@ -611,8 +610,7 @@ class DbProjectItem extends DbItem {
     }
     
     static function initItemFields(): void {
-        global $g_item_fields;
-        $g_item_fields=array();
+        self::$item_fields=array();
         
         foreach(array(
                     ### internal fields ###
@@ -670,7 +668,7 @@ class DbProjectItem extends DbItem {
                     )),
         
                ) as $f) {
-                    $g_item_fields[$f->name]=$f;
+                    self::$item_fields[$f->name]=$f;
                }
             }
         
@@ -784,7 +782,6 @@ class DbProjectItem extends DbItem {
     */
     public function insert(): bool
     {
-        global $g_item_fields;
 
         if($this->id) {
           trigger_error("User object which already has an id, can't be inserted", E_USER_WARNING);
@@ -805,7 +802,7 @@ class DbProjectItem extends DbItem {
 
             $t_fields=array();
             $values=array();
-            foreach($g_item_fields as $f) {
+            foreach(self::$item_fields as $f) {
                 $name= $f->name;
                 if(!isset($this->$name) && $this->$name!=NULL) {
                     trigger_error("$name is not a member of $this->_type and can't be passed to db",E_USER_WARNING);
@@ -839,7 +836,7 @@ class DbProjectItem extends DbItem {
                 $name= $f->name;
 
                 ### skip project-item fields ###
-                if(isset($this->fields[$name]) && isset($this->fields[$name]->in_db_object) || !isset($g_item_fields[$name])) {
+                if(isset($this->fields[$name]) && isset($this->fields[$name]->in_db_object) || !isset(self::$item_fields[$name])) {
                     if(!isset($this->$name) && $this->$name!=NULL) {
                         trigger_error("$name is not a member of $this->_type and can't be passed to db", E_USER_WARNING);
                     }
@@ -864,7 +861,6 @@ class DbProjectItem extends DbItem {
     */
     public function update(?array $args=NULL, bool $update_modifier=true, bool $log_changes= true): bool
     {
-        global $g_item_fields;
         $dbh = new DB_Mysql;
 
         $update_fields=NULL;
@@ -905,7 +901,7 @@ class DbProjectItem extends DbItem {
         {
             $t_pairs=array();
             $values=array();
-            foreach($g_item_fields as $f) {
+            foreach(self::$item_fields as $f) {
                 $name= $f->name;
                 if($update_fields && !isset($update_fields[$name])) {
                     continue;
@@ -962,7 +958,7 @@ class DbProjectItem extends DbItem {
                    (   isset($this->fields[$name])
                     && isset($this->fields[$name]->in_db_object)
                    )
-                   || !isset($g_item_fields[$name])
+                   || !isset(self::$item_fields[$name])
                 ){
                     if(!isset($this->$name) && $this->$name!=NULL) {
                         trigger_error("$name is not a member of $this->_type and can't be passed to db", E_USER_WARNING);

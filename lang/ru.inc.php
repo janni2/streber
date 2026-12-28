@@ -11,7 +11,7 @@
 *
 */
 
-global $g_lang_table;$g_lang_table= array(
+return array(
 
 #------------------------------
 # ../conf/defines.inc.php

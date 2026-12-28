@@ -819,40 +819,21 @@ function renderBacktrace($arr)
 
 
 /**
-* wrapper functions for formatted time output
-* cache strings to avoid too many access to the language tables
+* formats of the current language
 */
-function getUserFormatDate()
+function getUserFormatDate(): string
 {
-    global $g_userFormatDate;
-    if(!$g_userFormatDate)
-    {
-        $g_userFormatDate = __('%b %e, %Y', 'strftime format string');
-    }
-    return $g_userFormatDate;
+    return __('%b %e, %Y', 'strftime format string');
 }
 
-/**
-* Note: we cache the format in a global variable to speed things up
-* use clearCachedTimeFormats() when dealing with changing languages.
-*/
-function getUserFormatTime()
+function getUserFormatTime(): string
 {
-    global $g_userFormatTime;
-    if(!$g_userFormatTime) {
-        $g_userFormatTime = __('%H:%M', 'strftime format string');
-    }
-    return $g_userFormatTime;
+    return __('%H:%M', 'strftime format string');
 }
 
-function getUserFormatTimestamp()
+function getUserFormatTimestamp(): string
 {
-    global $g_userFormatTimestamp;
-    if(!$g_userFormatTimestamp)
-    {
-        $g_userFormatTimestamp = __('%a %b %e, %Y %H:%M', 'strftime format string');
-    }
-    return $g_userFormatTimestamp;
+    return __('%a %b %e, %Y %H:%M', 'strftime format string');
 }
 
 
@@ -1189,8 +1170,7 @@ function renderTitleDate($t)
             As far as I (ganesh) know, the strftime %e format is good enough for all languages except English.
             For English we use the S format of function date() to get ordinals, which has no strftime equivalent.
         */
-    global $g_lang;
-    if($g_lang == 'en')
+    if(Language::$current == 'en')
         $str = date('l, F jS', $t);
     else
         $str = formatGmtTime(__('%A, %B %e', 'strftime format string'), $t + intval(date('Z', $t)), getDateLocale());

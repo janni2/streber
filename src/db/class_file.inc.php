@@ -33,11 +33,13 @@ class File extends DbProjectItem
 {
     public $tmp_filename="";                               #  filename relative to index.php to which file is moved unti insert()
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
 	//=== constructor ================================================
 	function __construct ($id_or_array=false)
     {
-        global $g_file_fields;
-        $this->fields= &$g_file_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -50,9 +52,8 @@ class File extends DbProjectItem
     */
     static function initFields(): void 
     {
-        global $g_file_fields;
-        $g_file_fields= array();
-        addProjectItemFields($g_file_fields);
+        self::$field_list= array();
+        addProjectItemFields(self::$field_list);
     
         foreach(array(
             new FieldInternal(array(    'name'=>'id',
@@ -143,7 +144,7 @@ class File extends DbProjectItem
     
                 )),
         ) as $f) {
-            $g_file_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
 

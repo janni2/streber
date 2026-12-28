@@ -16,10 +16,6 @@
 *  like       $id => object
 *
 */
-global $g_cache_people;
-$g_cache_people=array();
-global $g_cache_visible_people;         # only those the current user may see, see Person::getVisibleById()
-$g_cache_visible_people=array();
 
 
 
@@ -78,13 +74,19 @@ class Person extends DbProjectItem {
     public $name;
     public $project;
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+    /** @var array<int, Person> */
+    private static array $cache= array();
+    /** @var array<int, Person> */
+    private static array $cache_visible= array();        # only those the current user may see, see getVisibleById()
+
     /**
     * constructor
     */
     function __construct ($id_or_array)
     {
-        global $g_person_fields;
-        $this->fields= &$g_person_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -100,9 +102,8 @@ class Person extends DbProjectItem {
     */
     static function initFields(): void
     {
-        global $g_person_fields;
-        $g_person_fields=array();
-        addProjectItemFields($g_person_fields);
+        self::$field_list=array();
+        addProjectItemFields(self::$field_list);
     
         foreach(array(
             new FieldInternal(array(    'name'=>'id',
@@ -421,7 +422,7 @@ class Person extends DbProjectItem {
             )),
     
         ) as $f) {
-            $g_person_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
 
@@ -434,13 +435,12 @@ class Person extends DbProjectItem {
     static function getById(int|string|null $id, bool $use_cache= true): ?Person
     {
         $id= intval($id);
-        global $g_cache_people;
-        if($use_cache && isset($g_cache_people[$id])) {
-            $p= $g_cache_people[$id];
+        if($use_cache && isset(self::$cache[$id])) {
+            $p= self::$cache[$id];
         }
         else {
             $p= new Person($id);
-            $g_cache_people[$p->id]= $p;
+            self::$cache[$p->id]= $p;
         }
         if(!$p->id) {
             return NULL;
@@ -453,15 +453,14 @@ class Person extends DbProjectItem {
     */
     static function loadByIds(array $ids): void
     {
-        global $g_cache_people;
-        $ids= array_diff(array_map('intval', $ids), array_keys($g_cache_people));
+        $ids= array_diff(array_map('intval', $ids), array_keys(self::$cache));
         if(!$ids) {
             return;
         }
         $prefix= confGet('DB_TABLE_PREFIX');
         foreach(Person::queryFromDb("SELECT i.*, pers.* from {$prefix}person pers, {$prefix}item i
             WHERE i.id = pers.id AND pers.id IN (" . join(',', $ids) . ")") as $p) {
-            $g_cache_people[$p->id]= $p;
+            self::$cache[$p->id]= $p;
         }
     }
 
@@ -470,9 +469,8 @@ class Person extends DbProjectItem {
     */
     static function loadVisible()
     {
-        global $g_cache_visible_people;
         foreach(Person::getPeople() as $p) {
-            $g_cache_visible_people[$p->id]= $p;
+            self::$cache_visible[$p->id]= $p;
         }
     }
 
@@ -489,9 +487,8 @@ class Person extends DbProjectItem {
         }
 
         $id = intval($id);
-        global $g_cache_visible_people;
-        if($use_cache && isset($g_cache_visible_people[$id])) {
-            return $g_cache_visible_people[$id];
+        if($use_cache && isset(self::$cache_visible[$id])) {
+            return self::$cache_visible[$id];
         }
         else {
             $p=NULL;
@@ -503,7 +500,7 @@ class Person extends DbProjectItem {
 
                 if($people[0]->id) {
                     $p=$people[0];
-                    $g_cache_visible_people[$p->id]= $p;
+                    self::$cache_visible[$p->id]= $p;
                     return $p;
                 }
             }

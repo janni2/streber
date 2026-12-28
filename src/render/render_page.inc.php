@@ -211,17 +211,16 @@ class Page
     public  $format         = FORMAT_HTML;
     public  $extra_header_html = '';    # useful for injecting addition javascript load statements
     public  $extra_js = '';
+    public static ?Page $current= NULL;
 
     #--- constructor ---------------------------
     public function __construct($args=NULL)
     {
         
-        ### set global page-var
-        global $_PAGE;
-        if(isset($_PAGE) && is_object($_PAGE)) {
-            trigger_error("'page' global var already defined!", E_USER_NOTICE);
+        if(self::$current) {
+            trigger_error("there already is a page", E_USER_NOTICE);
         }
-        $_PAGE= $this;
+        self::$current= $this;
 
         ### set default-values ###
         $this->content_open=false;    # open content-table
@@ -427,7 +426,7 @@ class Page
 * @ingroup render
 *
 * - all other elements of a page extend this class
-* - maps the global var $page
+* - $page is the current page
 */
 class PageElement extends BaseObject
 {
@@ -446,13 +445,11 @@ class PageElement extends BaseObject
             }
         }
 
-        global $_PAGE;
-
-        if(!isset($_PAGE) || !is_object($_PAGE)) {
+        if(!Page::$current) {
             trigger_error("Cannot create PageElement s without Page-object", E_USER_WARNING);
         }
         else {
-            $this->page= $_PAGE;
+            $this->page= Page::$current;
         }
     }
 
@@ -1186,11 +1183,6 @@ class PageFooter extends PageElement
 {
     public function __toString()
     {
-        global $TIME_START;
-        global $DB_ITEMS_LOADED;
-        global $g_count_db_statements;
-        global $time_total;
-
         $view= 'NORMAL';
         if(Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)) {
             $view = 'ALL';
@@ -1209,17 +1201,15 @@ class PageFooter extends PageElement
 
             $buffer.=  confGet('STREBER_VERSION') . ' (' . confGet('STREBER_VERSION_DATE') . ') ';
 
-            $TIME_END=microtime(1);
-            $time_total= $TIME_END- $TIME_START;
-            $time=($TIME_END-$TIME_START)*1000;
-            $time_str=sprintf("%.0f",$time);
+            $time_total= microtime(true) - $_SERVER['REQUEST_TIME_FLOAT'];
+            $time_str=sprintf("%.0f", $time_total * 1000);
             $buffer.= " / ".__('rendered in')." $time_str ms / ";
 
             if(function_exists('memory_get_usage')) {
                 $buffer.= __('memory used').": ". intval(memory_get_usage() / 1024)." kb / ";
             }
 
-            $buffer .= ' ('. sprintf(__('%s queries / %s fields '), $g_count_db_statements, $DB_ITEMS_LOADED ) . ') ';
+            $buffer .= ' ('. sprintf(__('%s queries / %s fields '), DB_Mysql::getConnection()->count_statements, DB_MysqlStatement::$count_fields ) . ') ';
 
             if($view == 'ALL') {
                 $buffer .= PageHandler::getLink('systemInfo','system info');
@@ -1231,15 +1221,12 @@ class PageFooter extends PageElement
             if(confGet('DISPLAY_ERROR_LIST') != 'NONE') {
                 $buffer .= render_errors();
             }
-            $buffer .= render_measures();
+            $buffer .= render_measures($time_total);
 
             if(confGet('LIST_UNDEFINED_LANG_KEYS')) {
-                global $g_lang_new;
-                if(isset($g_lang_new)) {
-                    print "<b>undefined language keys:</b><br/>";
-                    foreach($g_lang_new as $n=>$v) {
-                        print "'$n'       =>'',<br/>";
-                    }
+                print "<b>undefined language keys:</b><br/>";
+                foreach(array_keys(Language::$missing) as $n) {
+                    print "'" . asHtml($n) . "'       =>'',<br/>";
                 }
             }
         }
@@ -1253,11 +1240,9 @@ class PageFooter extends PageElement
 * render and return a table with the measured ids
 */
 function render_errors() {
-    global $g_error_list;
-
     $buffer="";
 
-    if($g_error_list) {
+    if(Errors::$list) {
         $buffer.='<div class="error_list">';
 
         if(Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)) {
@@ -1266,8 +1251,8 @@ function render_errors() {
         else {
             $str_link= "";
         }
-        $buffer.="<em>".count($g_error_list)." errors ... $str_link</em><br/>";
-        foreach($g_error_list as $e) {
+        $buffer.="<em>".count(Errors::$list)." errors ... $str_link</em><br/>";
+        foreach(Errors::$list as $e) {
             $buffer.="\n<p>".asHtml($e)."</p>";                         # 'ERROR:' will be recognized by unit-tests
         }
         $buffer.="\n</div>";

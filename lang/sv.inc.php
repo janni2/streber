@@ -11,8 +11,7 @@
 *
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 ### ../lists/list_projectchanges.inc.php   ###
 'new'                         =>'ny',  # line 211

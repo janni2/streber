@@ -85,7 +85,7 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 `<data>/` is `STREBER_DATA_DIR` (`/var/lib/streber/` with Docker). Without it, the directories are `_settings`, `_tmp` etc.
 
 **Configuration functions:**
-- `confGet('KEY')` - Get configuration value
+- `confGet('KEY')` - Get configuration value, also `USER_PROFILES`, `LANGUAGES` and `THEMES`
 - `confChange('KEY', 'value')` - Change configuration value (use in customize.inc.php)
 
 ### Rendering System
@@ -157,6 +157,8 @@ Paths of page handles (`req`) are relative to `/src/`.
 **Translation system:**
 - Translation files in `/lang/` directory (de.inc.php, en.inc.php, etc.)
 - Use `__('string')` function for translations
+- The files in `/lang/` return their table, `setLang()` loads it into `Language`
+- `Names::status()` etc. are the translated names of the constants in `config/defines.inc.php`
 - Language set per user or from `DEFAULT_LANGUAGE` config
 - Supports: English, German, French, Polish, Spanish, Italian, Swedish, Norwegian, Russian, Chinese, etc.
 
@@ -167,6 +169,9 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Functions named after page IDs (e.g., function `taskView()` for page 'taskView')
 - Classes use CamelCase (e.g., `DbProjectItem`)
 - Member variables use snake_case (e.g., `$this->pub_level`)
+
+**No global variables:**
+- Never use `global`. What belongs to the whole page is a static property: `Auth`, `PageHandler`, `Page::$current`, `Request`, `Language`, `WikiContext`, `Errors`
 
 **Types:**
 - New and changed functions declare the types of parameters and return values. Leave other code as it is until you work on it anyway

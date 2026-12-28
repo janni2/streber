@@ -14,63 +14,6 @@
 *
 **/
 
-global $g_itemperson_fields;
-$g_itemperson_fields=array();
-foreach(array(
-            ### internal fields ###
-            new FieldInternal(array('name'=>'id',
-                'default'=>0,
-            )),
-            new FieldInternal(array('name'=>'person',
-                'default'=>0,
-            )),
-            new FieldInternal(array('name'=>'item',
-                'default'=>0,
-            )),
-            new FieldInternal(array('name'=>'viewed',
-                'view_in_forms'=>false,
-            )),
-            new FieldDatetime(array('name'=>'viewed_last',
-                'default'=>FINIT_NEVER,
-                'view_in_forms'=>false,
-            )),
-            new FieldInternal(array('name'=>'view_count',
-                'view_in_forms'=>false,
-                'default'       => 1,
-            )),
-            new FieldInternal(array('name'=>'is_bookmark',
-                'default'=>0,
-                'view_in_forms'=>false,
-            )),
-            new FieldInternal(array('name'=>'notify_on_change',
-                'default'=>0,
-                'view_in_forms'=>false,
-            )),
-            new FieldInternal(array('name'=>'notify_if_unchanged',  # time
-                'default'=>0,
-                'view_in_forms'=>false,
-            )),
-            new FieldText(array(
-                'name'=>'comment',
-                'title'=>__('Comment','form label for items'),
-                'tooltip'=>__('Optional'),
-                'log_changes'=>true,
-            )),
-            new FieldDatetime(array('name'=>'notify_date',
-                'default'=>FINIT_NEVER,
-                'view_in_forms'=>false,
-            )),
-            new FieldDatetime(array('name'=>'created',
-                'default'=>FINIT_NEVER,
-                'view_in_forms'=>false,
-            )),
-            new FieldInternal(array('name'=>'feedback_requested_by',
-                'default'=>0,
-                'view_in_forms'=>false,
-            )),
-       ) as $f) {
-            $g_itemperson_fields[$f->name]=$f;
-       }
 
 /**
  * The members are created from the definitions of the fields. Numbers from the database are strings.
@@ -93,24 +36,78 @@ class ItemPerson extends DbItem
     public $fields_itemperson;
     public $children = array();
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
+    public static function initFields(): void
+    {
+        self::$field_list=array();
+        foreach(array(
+                    ### internal fields ###
+                    new FieldInternal(array('name'=>'id',
+                        'default'=>0,
+                    )),
+                    new FieldInternal(array('name'=>'person',
+                        'default'=>0,
+                    )),
+                    new FieldInternal(array('name'=>'item',
+                        'default'=>0,
+                    )),
+                    new FieldInternal(array('name'=>'viewed',
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldDatetime(array('name'=>'viewed_last',
+                        'default'=>FINIT_NEVER,
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldInternal(array('name'=>'view_count',
+                        'view_in_forms'=>false,
+                        'default'       => 1,
+                    )),
+                    new FieldInternal(array('name'=>'is_bookmark',
+                        'default'=>0,
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldInternal(array('name'=>'notify_on_change',
+                        'default'=>0,
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldInternal(array('name'=>'notify_if_unchanged',  # time
+                        'default'=>0,
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldText(array(
+                        'name'=>'comment',
+                        'title'=>__('Comment','form label for items'),
+                        'tooltip'=>__('Optional'),
+                        'log_changes'=>true,
+                    )),
+                    new FieldDatetime(array('name'=>'notify_date',
+                        'default'=>FINIT_NEVER,
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldDatetime(array('name'=>'created',
+                        'default'=>FINIT_NEVER,
+                        'view_in_forms'=>false,
+                    )),
+                    new FieldInternal(array('name'=>'feedback_requested_by',
+                        'default'=>0,
+                        'view_in_forms'=>false,
+                    )),
+        ) as $f) {
+            self::$field_list[$f->name]=$f;
+        }
+    }
+
     public function __construct($id_or_array=NULL)
     {
-        global $g_itemperson_fields;
-        $this->fields = &$g_itemperson_fields;
+        $this->fields = &self::$field_list;
         /**
         *  this->_type holds a string for the current type
         *  which is used for accessing db-tables and
         *  form-parameter-passing (therefore it has to be lowercase)
         */
         $this->_type = strtolower(get_class($this));
-
-        /**
-        * add default fields if not overwritten by derived class
-        */
-        if(!$this->fields) {
-            global $g_itemperson_fields;
-            $this->fields = &$g_itemperson_fields;
-        }
 
         /**
         * if array is passed, create a new empty object with default-values
@@ -350,5 +347,4 @@ class ItemPerson extends DbItem
     }
 }
 
-
-?>
+ItemPerson::initFields();

@@ -17,8 +17,6 @@
 *  like       $id => object
 *
 */
-global $g_cache_projects;
-$g_cache_projects=array();
 
 
 
@@ -51,11 +49,15 @@ class Project extends DbProjectItem
     public $_visible_team=NULL;    # assoc array for optimized visibility-check
     public $project_status;
     
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+    /** @var array<int, Project> */
+    private static array $cache= array();
+
     //=== constructor ================================================
     function __construct ($id_or_array=NULL)
     {
-        global $g_project_fields;
-        $this->fields= &$g_project_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         $this->type= ITEM_PROJECT;
@@ -65,9 +67,8 @@ class Project extends DbProjectItem
     static function initFields(): void 
     {
             
-        global $g_project_fields;
-        $g_project_fields=array();
-        addProjectItemFields($g_project_fields);
+        self::$field_list=array();
+        addProjectItemFields(self::$field_list);
         
         foreach(array(
             new FieldInternal(array(    'name'=>'id',
@@ -147,7 +148,7 @@ class Project extends DbProjectItem
                 'default'=>PUB_LEVEL_OPEN,
             )),
         ) as $f) {
-            $g_project_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
 
@@ -159,13 +160,12 @@ class Project extends DbProjectItem
     static function getById(int|string|null $id, bool $use_cache=false): ?Project
     {
         $id = intval($id);
-        global $g_cache_projects;
-        if($use_cache && isset($g_cache_projects[$id])) {
-            $p= $g_cache_projects[$id];
+        if($use_cache && isset(self::$cache[$id])) {
+            $p= self::$cache[$id];
         }
         else {
             $p= new Project($id);
-            $g_cache_projects[$p->id]= $p;
+            self::$cache[$p->id]= $p;
         }
 
         if(!$p->id) {

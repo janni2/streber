@@ -39,11 +39,13 @@ class Effort extends DbProjectItem
     public $type;
     public $effort_status;
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
     //=== constructor ================================================
     function __construct ($id_or_array=NULL)
     {
-        global $effort_fields;
-        $this->fields= &$effort_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -56,9 +58,8 @@ class Effort extends DbProjectItem
     */
     static function initFields(): void
     {
-        global $effort_fields;
-        $effort_fields=array();
-        addProjectItemFields($effort_fields);
+        self::$field_list=array();
+        addProjectItemFields(self::$field_list);
     
                 foreach(array(
                     new FieldInternal(array(    'name'=>'id',
@@ -116,7 +117,7 @@ class Effort extends DbProjectItem
                     #)),
     
                 ) as $f) {
-                    $effort_fields[$f->name]=$f;
+                    self::$field_list[$f->name]=$f;
                 }
     }
 

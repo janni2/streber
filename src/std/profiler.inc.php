@@ -16,32 +16,23 @@
 
 
 
-/**
-* some global vars
-*/
-$measure_times=array();
-$measure_counts=array();
-$measure_times_started=array();
-$time_total=1;
+class Profiler
+{
+    /** @var array<string, float> */
+    public static array $times= array();        # sum of each id
+    /** @var array<string, float> */
+    public static array $started= array();
+}
 
 /**
 * start measure time with an id
 */
 function measure_start($id) {
-    global $measure_times_started;
-    global $measure_counts;
-    global $measure_times;
-    if(!isset($measure_times_started[$id])) {
-        $measure_times_started[$id]=microtime(1);
+    if(!isset(Profiler::$started[$id])) {
+        Profiler::$started[$id]=microtime(1);
     }
-    if(isset($measure_counts[$id])) {
-        $measure_counts[$id]++;
-    }
-    else {
-        $measure_counts[$id]=1;
-    }
-    if(!isset($measure_times[$id])) {
-        $measure_times[$id]=0;
+    if(!isset(Profiler::$times[$id])) {
+        Profiler::$times[$id]=0;
     }
 }
 
@@ -49,32 +40,27 @@ function measure_start($id) {
 * stop measuring a time with an id
 */
 function measure_stop($id){
-    global $measure_times_started;
-    global $measure_times;
-    if($tmp= @$measure_times_started[$id]) {
+    if($tmp= @Profiler::$started[$id]) {
         $time=microtime(1) - $tmp;
-        if(@$measure_times[$id]) {
+        if(@Profiler::$times[$id]) {
             if($time>0) {
-                $measure_times[$id]+=$time;
+                Profiler::$times[$id]+=$time;
             }
         }
         else {
-            $measure_times[$id]=$time;
+            Profiler::$times[$id]=$time;
         }
     }
-    unset($measure_times_started[$id]);
+    unset(Profiler::$started[$id]);
 }
 
 /**
 * render and return a table with the measured ids
 */
-function render_measures() {
-    global $measure_times;
-    global $measure_counts;
-    global $time_total;
+function render_measures(float $time_total): string {
     measure_stop('time_complete');
     $buffer='<table>';
-    foreach($measure_times as $key=>$time) {
+    foreach(Profiler::$times as $key=>$time) {
         $width= round($time/$time_total*100,0)."px";
         $time_ms=round($time*1000,0);
         $buffer.="<tr>";

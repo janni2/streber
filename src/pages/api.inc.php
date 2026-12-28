@@ -18,6 +18,7 @@ require_once(confGet('DIR_STREBER') . 'pages/decision.inc.php');
 */
 class ApiAnswer extends Exception
 {
+    public static bool $is_expected= false;      # by callApi()
     public $data;
 
     public function __construct($data, $status)
@@ -33,8 +34,7 @@ class ApiAnswer extends Exception
 */
 function answerApi($data, $status= 200)
 {
-    global $g_catches_api_answer;
-    if($g_catches_api_answer) {
+    if(ApiAnswer::$is_expected) {
         throw new ApiAnswer($data, $status);
     }
     sendJson($data, $status);
@@ -47,10 +47,9 @@ function answerApi($data, $status= 200)
 */
 function callApi($function, $params)
 {
-    global $g_catches_api_answer;
     clearRequestVars();
     addRequestVars($params);
-    $g_catches_api_answer= true;
+    ApiAnswer::$is_expected= true;
     try {
         $function();
         trigger_error("$function() did not answer", E_USER_ERROR);
@@ -59,7 +58,7 @@ function callApi($function, $params)
         return array($answer->data, $answer->getCode());
     }
     finally {
-        $g_catches_api_answer= false;
+        ApiAnswer::$is_expected= false;
     }
 }
 

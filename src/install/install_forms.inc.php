@@ -10,13 +10,17 @@
 
 
 
-global $g_form_fields;
-global $g_supported_db_types;        # from install.php
-$g_form_fields=array(
+class InstallForm
+{
+    /** @var array<string, array<string, mixed>> */
+    public static array $fields= array();       # with "value" and "error" after submitting
+}
+
+InstallForm::$fields= array(
     'db_type'=>array(
         'id'        =>'db_type',
         'label'     =>'Type database',
-        'options'   =>$g_supported_db_types,
+        'options'   =>getSupportedDbTypes(),
         'type'      =>'option',
 
     ),'hostname'=>array(
@@ -150,7 +154,6 @@ function print_InstallationHTMLClose() {
 */
 function print_setup_form(){
 
-    global $g_form_fields;
 
 
     ### create form ###
@@ -158,8 +161,8 @@ function print_setup_form(){
         echo "<h2>Settings</h2>";
         echo '<form method=GET action="./install.php"><div  class=form>';
 
-        foreach($g_form_fields as $key=>$value) {
-			$f=& $g_form_fields[$key];
+        foreach(InstallForm::$fields as $key=>$value) {
+			$f=& InstallForm::$fields[$key];
 
             if(!$value=get($f['id'])) {
                 $value="";

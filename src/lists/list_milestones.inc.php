@@ -269,9 +269,6 @@ class ListBlockCol_MilestoneName extends ListBlockCol
    			return;
 		}
 
-        global $g_wiki_project;
-        $g_wiki_project= $task->project;
-
 
         $html_link= '<b>'. $task->getLink(false) .'</b>';
         $buffer=    '';

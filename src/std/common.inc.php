@@ -23,19 +23,11 @@
 */
 require_once(dirname(__FILE__) . '/date_format.inc.php');
 
-global $g_request_vars;
-$g_request_vars=array();
-
-global $g_tags_removed;
-$g_tags_removed= 0;
-
-
 /**
 * clear possibily defined request-vars
 */
 function clearRequestVars() {
-    global $g_request_vars;
-    $g_request_vars=array();
+    Request::$vars= array();
 }
 
 
@@ -47,13 +39,6 @@ function clearRequestVars() {
 */
 function addRequestVars(&$referred_vars)
 {
-    global $g_request_vars;
-    global $g_tags_removed;
-
-    if(!isset($g_request_vars)) {
-        $g_request_vars= array();
-    }
-
     if(!isset($referred_vars) ) {
         trigger_error('filter_vars() called without proper parameters', E_USER_NOTICE);
         return;
@@ -81,7 +66,7 @@ function addRequestVars(&$referred_vars)
 
                 case 'STRIP_TAGS':
                     while ($value != strip_tags($value)) {
-                       $g_tags_removed++;
+                       Request::$tags_removed++;
                        $value = strip_tags($value);
                     }
 
@@ -104,7 +89,7 @@ function addRequestVars(&$referred_vars)
             trigger_error("Skipping referred value for '$key' of unknown type: '". gettype($value)."' $content", E_USER_NOTICE);
             continue;
         }
-        $g_request_vars[$key] = $value;
+        Request::$vars[$key] = $value;
     }
 }
 
@@ -116,10 +101,8 @@ function addRequestVars(&$referred_vars)
 * returns optional 2nd parameter, if variable isn't set
 */
 function get($key, $default_value= NULL) {
-    global $g_request_vars;
-
-    if(isset($g_request_vars[$key])) {
-        $value=$g_request_vars[$key];
+    if(isset(Request::$vars[$key])) {
+        $value=Request::$vars[$key];
         if (is_bool($value)) {
             return '';
         }
@@ -127,12 +110,12 @@ function get($key, $default_value= NULL) {
     }
 
     ### use wildcards ###
-    else if(isset($g_request_vars) && preg_match("/\*/",$key)) {
+    else if(preg_match("/\*/",$key)) {
         $key= str_replace("*",".*",$key);
 
 
         $hash= array();
-        foreach($g_request_vars as $ikey=>$ivalue) {
+        foreach(Request::$vars as $ikey=>$ivalue) {
             if(preg_match("/" . $key . "/", $ikey)) {
                 $hash[$ikey]=$ivalue;
             }
@@ -467,33 +450,23 @@ function mysqlDatetime2utc($datetime) {
 *   - ("work for","some company") should be translated different than ("work for","new effort for a person")
 * -
 */
-global $g_lang;
-$g_lang="en";
 function __ ( $str, $context=NULL ) {
-    global $g_lang;
-
-    if (!isset($g_lang) or $g_lang == "en") {
+    if(Language::$current == "en") {
         return $str;
     }
 
-    global $g_lang_table;
-
     ### first try clarified phrase ###
-    if($context && isset($g_lang_table[$str."|".$context]) && $g_lang_table[$str."|".$context]!="" ) {
-        return preg_replace('/\|.*/','',$g_lang_table[$str."|".$context]);
+    if($context && isset(Language::$table[$str."|".$context]) && Language::$table[$str."|".$context]!="" ) {
+        return preg_replace('/\|.*/','',Language::$table[$str."|".$context]);
     }
 
     ### then try general phrase ###
-    if(isset($g_lang_table[$str]) && $g_lang_table[$str] != "") {
-        return preg_replace('/\|.*/','',$g_lang_table[$str]);
+    if(isset(Language::$table[$str]) && Language::$table[$str] != "") {
+        return preg_replace('/\|.*/','',Language::$table[$str]);
     }
 
     ### not found -> keep in not-found-list for later output ###
-    global $g_lang_new;
-    if(!isset($g_lang_new)) {
-        $g_lang_new=array();
-    }
-    $g_lang_new[$str."|".$context]="?";
+    Language::$missing[$str."|".$context]="?";
 
     return $str;
 }
@@ -508,31 +481,23 @@ function __ ( $str, $context=NULL ) {
 * is NOT "require(d)_once"
 */
 function setLang($lang) {
-    global $g_lang;
-    if($lang == $g_lang) {
+    if($lang == Language::$current) {
         return;
     }
     if($lang == 'en') {
-        $g_lang= 'en';
+        Language::$current= 'en';
     }
     else {
         $filepath= confGet('DIR_LANG') . "{$lang}.inc.php";
         if(file_exists($filepath)) {
-            require($filepath);
-            $g_lang= $lang;
+            Language::$table= require($filepath);
+            Language::$current= $lang;
         }
         else {
             trigger_error("Undefined language '$lang'", E_USER_NOTICE);
             return;
         }
     }
-
-    /*
-    * reset time format
-    */
-    clearCachedTimeFormats();
-
-
 }
 
 
@@ -773,21 +738,6 @@ function validateNotSpam($str)
         log_message(sprintf("rejected spam comment from %s with %s", getServerVar('REMOTE_ADDR'), getSpamProbability($str)),  LOG_MESSAGE_HACKING_ALERT);
         PageHandler::abortWarning(__("Comment has been rejected, because it looks like spam.") );
     }
-}
-
-/**
-* helper function to clear global variables used in render_misc time rendering.
-*/
-function clearCachedTimeFormats()
-{
-    global $g_userFormatTimestamp;
-    $g_userFormatTimestamp = NULL;
-
-    global $g_userFormatTime;
-    $g_userFormatDate = NULL;
-
-    global $g_userFormatDate;
-    $g_userFormatDate = NULL;
 }
 
 ?>

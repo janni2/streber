@@ -38,13 +38,12 @@ function formatGmtTime($format, $t, $locale= 'en')
 */
 function getDateLocale()
 {
-    global $g_lang;
     $locale= confGet('DEFAULT_LOCALE');
     if($locale == 'C') {
         return 'en';
     }
     if($locale == 'USE_TRANSLATION') {
-        return $g_lang ? $g_lang : 'en';
+        return Language::$current;
     }
     return preg_replace('/[.@,].*$/', '', $locale);
 }

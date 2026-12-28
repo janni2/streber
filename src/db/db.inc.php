@@ -10,7 +10,7 @@ class MysqlException extends Exception {
   public $backtrace;
 
   public function __construct($message=false, $code=false) {
-	global $sql_obj;
+    $connection= DB_Mysql::getConnection();
     $this->message="";
     if($message) {
         $this->message="<pre>".$message;
@@ -18,14 +18,14 @@ class MysqlException extends Exception {
 
     ### define local variables for error.log ###
 
-    $this->message .= $sql_obj->error;
+    $this->message .= $connection->error;
 
     if(!$code) {
-      $this->code = $sql_obj->errno;
+      $this->code = $connection->errno;
     }
 
     ### keep the details for the administrator, users only see a general message ###
-    error_log('streber database error: ' . $sql_obj->error);
+    error_log('streber database error: ' . $connection->error);
 
     /**
     * triggering error will cause the $message-variable to be added to errors-log.
@@ -49,53 +49,25 @@ interface DB_Statement {
 
 class DB_Mysql implements DB_Connection
 {
-  protected $user;
-  protected $pass;
-  protected $dbhost;
-  protected $dbname;
-  protected $dbh;
+    private static ?sql_class $connection= NULL;            # all queries of a page use the same
 
-    public function __construct($user=NULL, $pass=NULL, $dbhost=NULL, $dbname=NULL)
+    /**
+    * connects when the first query needs it
+    */
+    public static function getConnection(): sql_class
     {
-
-        if($user) {
-            $this->user= $user;
+        if(!self::$connection) {
+            self::$connection= new sql_class(confGet('HOSTNAME'), confGet('DB_USERNAME'), confGet('DB_PASSWORD'), confGet('DB_NAME'));
         }
-        else {
-            $this->user = confGet('DB_USERNAME');
-        }
-
-        if($pass) {
-            $this->pass= $pass;
-        }
-        else {
-            $this->pass = confGet('DB_PASSWORD');
-        }
-        if($dbhost) {
-            $this->dbhost= $dbhost;
-        }
-        else {
-            $this->dbhost = confGet('HOSTNAME');
-        }
-
-        if($dbname) {
-            $this->dbname= $dbname;
-        }
-        else {
-            $this->dbname = confGet('DB_NAME');
-        }
+        return self::$connection;
     }
 
     /**
     * tries to connect to database
-    * returns internal sql_obj-handler object
     */
     public function connect(): sql_class 
     {
-        global $sql_obj;
-        if(!is_object($sql_obj)){
-            $sql_obj = new sql_class($this->dbhost, $this->user, $this->pass, $this->dbname);
-        }
+        $sql_obj= self::getConnection();
 
         if(!$sql_obj->connect()) {
           throw new MysqlException;
@@ -114,21 +86,16 @@ class DB_Mysql implements DB_Connection
 
 	public function prepare(string $query): DB_Statement
 	{
-		global $sql_obj;
-        if(!is_object($sql_obj)) {
-		  $this->connect();
+		if(!self::$connection) {
+			$this->connect();
 		}
-
-		return new DB_MysqlStatement($sql_obj, $query);
+		return new DB_MysqlStatement(self::getConnection(), $query);
 	}
 
 
     public function execute(string $query, array $values= array()): DB_Statement|bool
     {
-        global $sql_obj;
-        if(!is_object($sql_obj)){
-            $sql_obj = new sql_class($this->dbhost, $this->user, $this->pass, $this->dbname);
-        }
+        $sql_obj= self::getConnection();
         if(!$sql_obj->connect()) {
           throw new MysqlException;
         }
@@ -149,13 +116,7 @@ class DB_Mysql implements DB_Connection
 
 	public function lastId(): int|string
 	{
-		#echo 'lastID '.$this->id.'<br />';
-        global $sql_obj;
-        if(!is_object($sql_obj)) {
-		  $this->connect();
-		}
-		#echo 'lastID '.$sql_obj->lastId().'<br />';
-		return $sql_obj->lastId();
+		return self::getConnection()->lastId();
 	}
 
 
@@ -167,10 +128,7 @@ class DB_Mysql implements DB_Connection
     */
 	public   function getVersion(): array|false|null
 	{
-        global $sql_obj;
-        if(!is_object($sql_obj)){
-            $sql_obj = new sql_class($this->dbhost, $this->user, $this->pass, $this->dbname);
-        }
+        $sql_obj= self::getConnection();
 
         if(!$sql_obj->connect()) {
             ### can't connect db... ###
@@ -203,15 +161,12 @@ class DB_MysqlStatement implements DB_Statement
 {
 	public $result;
 	public $query;
-	public $dbh;
-	public function __construct(object $dbh, string $query) {
-		global $sql_obj;
-        $this->query = $query;
-		$this->dbh = $dbh;
+	public sql_class $dbh;
+	public static int $count_fields= 0;         # shown in the footer
 
-		if(!is_object($dbh)) {
-			throw new MysqlException("Not a valid database connection");
-		}
+	public function __construct(sql_class $dbh, string $query) {
+		$this->query = $query;
+		$this->dbh = $dbh;
 	}
 	
   /**
@@ -221,34 +176,27 @@ class DB_MysqlStatement implements DB_Statement
   * Values without a placeholder are ignored, because many conditions are optional.
   */
   public function execute(array $values= array()): DB_MysqlStatement {
-        global $sql_obj;
         $query = $this->query;
 
-        if(!$sql_obj->execute($query, $values)) {
+        if(!$this->dbh->execute($query, $values)) {
             throw new MysqlException("Querry=".$query."\n");
         }
-
-        #--- cound traffic for debug-output ----
-        #global $DB_ITEMS_LOADED;
-        #$DB_ITEMS_LOADED+= count($this->result);
 
         return $this;
     }
 
     public function fetch_row(): array|false
     {
-        global $sql_obj;
-        return $sql_obj->fetchRow() ?: false;
+        return $this->dbh->fetchRow() ?: false;
     }
 
     public function fetch_assoc(): array
     {
-        global $sql_obj;
         $row=array();
 
-        if($res=$sql_obj->fetchArray()) {
+        if($res=$this->dbh->fetchArray()) {
             foreach($res as $key=>$value) {
-                $row[$key]= $sql_obj->strip_slashes ? stripslashes((string)$value) : (string)$value;
+                $row[$key]= $this->dbh->strip_slashes ? stripslashes((string)$value) : (string)$value;
             }
         }
         return $row;
@@ -256,7 +204,6 @@ class DB_MysqlStatement implements DB_Statement
 
     public function fetchall_assoc(): array
     {
-        global $sql_obj;
         $retval = array();
 
         /**
@@ -266,8 +213,7 @@ class DB_MysqlStatement implements DB_Statement
             $retval[] = $row;
 
             #--- cound traffic for debug-output ----
-            global $DB_ITEMS_LOADED;
-            $DB_ITEMS_LOADED+= count($row);
+            self::$count_fields+= count($row);
         }
         return $retval;
     }

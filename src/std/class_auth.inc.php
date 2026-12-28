@@ -59,8 +59,7 @@ class Auth
 
 
         if(!$cookie_string) {
-            global $g_login_cookie;                 # only set by the cookie header, see filterGlobalArrays()
-            if(!$cookie_string= $g_login_cookie) {
+            if(!$cookie_string= Request::$login_cookie) {
                 #log_message(" Failed: no cookie", LOG_MESSAGE_DEBUG);
                 return false;
             }
@@ -440,8 +439,7 @@ class Auth
     */
     public static function removeUserCookie(): void
     {
-        global $g_login_cookie;
-        if($g_login_cookie) {
+        if(Request::$login_cookie) {
             log_message("removeUserCookie()", LOG_MESSAGE_DEBUG);
             setcookie('NORD_UID', '', getCookieOptions(-60*60*24));
         }

@@ -117,7 +117,8 @@ class ItemVersion extends BaseObject
  */
 class ItemChange extends DbItem
 {
-    public static $itemchange_fields_static=array();
+    /** @var array<string, Field> */
+    private static array $field_list= array();
 
     /**
     * create empty object-item or querry database
@@ -136,7 +137,7 @@ class ItemChange extends DbItem
         * add default fields if not overwritten by derived class
         */
         if(!$this->fields) {
-            $this->fields= &self::$itemchange_fields_static;
+            $this->fields= &self::$field_list;
         }
 
         /**
@@ -216,7 +217,7 @@ class ItemChange extends DbItem
                     )),
 
                ) as $f) {
-                   self::$itemchange_fields_static[$f->name] = $f;
+                   self::$field_list[$f->name] = $f;
                }
     }
 

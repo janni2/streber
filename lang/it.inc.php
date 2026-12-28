@@ -13,7 +13,7 @@
 * - Characters behind the pipe ('|') are just for clarifying the context. 
 *   Do not translate them!
 * - Rename this file into "??.inc" where as "??" being the apache-shortcut of the language (like "en").
-* - Add the language definition to "conf/conf.inc" (search for $g_languages)
+* - Add the language definition to "config/conf.inc.php" (search for LANGUAGES)
 *
 * - With each new version of streber, there will be a "??.inc.changes" file with new phrases that needs
 *   to be translated. Copy and paste the contense of those files into the language-files.
@@ -32,8 +32,7 @@
 *         comments: `
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 
 

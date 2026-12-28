@@ -10,21 +10,6 @@
 
 
 /**
-* start timing for profiler
-*/
-function initProfiler()
-{
-    global $TIME_START;
-    $TIME_START=microtime(1);
-    global $DB_ITEMS_LOADED;
-    $DB_ITEMS_LOADED=0;
-
-    global $g_count_db_statements;
-    $g_count_db_statements = 0;
-}
-
-
-/**
 * Fix basic php issues and check version
 */
 function initialBasicFixes()
@@ -72,16 +57,8 @@ function initialBasicFixes()
 */
 function filterGlobalArrays()
 {
-    ### clean global namespace from register globals ###
-    if (@ini_get('register_globals')) {
-       foreach ($_REQUEST as $key => $value) {
-           unset($GLOBALS[$key]);
-        }
-    }
-
     ### the login cookie must not be passed as get or post parameter ###
-    global $g_login_cookie;
-    $g_login_cookie= isset($_COOKIE['NORD_UID']) && is_string($_COOKIE['NORD_UID'])
+    Request::$login_cookie= isset($_COOKIE['NORD_UID']) && is_string($_COOKIE['NORD_UID'])
                    ? $_COOKIE['NORD_UID']
                    : NULL;
     unset($_COOKIE['NORD_UID']);

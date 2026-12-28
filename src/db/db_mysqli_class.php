@@ -45,6 +45,7 @@ class sql_class implements sql_interface{
     # Attributes to execute queries
     public $strip_slashes = true; # values might have been stored with additional slashes
     public $error; # string: Error message
+    public int $count_statements = 0;
     public $errno; # integer: error no
 
     ## Following attributes probably not used by Streber... ##
@@ -131,6 +132,7 @@ class sql_class implements sql_interface{
     * method execute: execute query. $values are the values of its placeholders by name, e.g. array('name' => "it's") for :name
     */
     public function execute(string $tmp_query, array $values = array()): bool{
+        $this->count_statements++;
 
         ### mysqli only knows ? instead of names. Strings and comments stay as they are ###
         $params = array();

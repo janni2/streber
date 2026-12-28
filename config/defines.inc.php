@@ -177,16 +177,14 @@ define('STATUS_CLOSED',   8);
 
 
 
-$COMMENTTYPE_VALUES=array(
-'undefined'=>0,
-'Comment'=>1,
-'Reply'=>2,
-'Conversation'=>3,
-'Phone'=>4,
-'Meeting'=>5,
-'Idea'=>6,
-);
-$COMMENTTYPE_NAMES=array_flip($COMMENTTYPE_VALUES);
+/** occasion of comments */
+define('COMMENTTYPE_COMMENT', 1);
+define('COMMENTTYPE_REPLY', 2);
+
+/**
+* pages like a certain task may be requested before the login, these parameters are kept as hidden fields
+*/
+define('LOGIN_PARAMS', array('prj','task','tsk','comment','effort','person','client','item'));
 
 
 
@@ -331,13 +329,5 @@ define('ASSIGNTYPE_ADDED', 3);
 
 define('NO_OPTION_GROUP', '__NO_GROUP__');                 # options outside of the groups, see Form_DropdownGrouped
 define('LINE_BREAK', "\n");                                # in mails
-
-/**
-* convert text to html-format (add line-breaks)
-*
-* if project has wiki-link, solve links
-*/
-global $g_wiki_project;
-$g_wiki_project= NULL;                                      # dirty hack to pass project for linking of wiki-pages
 
 ?>

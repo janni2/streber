@@ -88,7 +88,6 @@ function taskEdit($task=NULL)
 
     ### write form #####
     {
-        global $REPRODUCIBILITY_VALUES;
 
 
         $block=new PageBlock(array(

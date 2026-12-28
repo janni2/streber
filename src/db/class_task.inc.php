@@ -6,8 +6,6 @@
 * assoc. arrays hold references to objects from database
 *
 */
-global $g_cache_tasks;
-$g_cache_tasks=array();
 
 
 
@@ -58,7 +56,7 @@ class Task extends DbProjectItem
     public static function init()
     {
         #self::$type= ITEM_TASK;
-        addProjectItemFields(self::$fields_static);
+        addProjectItemFields(self::$field_list);
 
         foreach(array(
             new FieldInternal(array('name'=>'id',
@@ -230,15 +228,18 @@ class Task extends DbProjectItem
 
 
         ) as $f) {
-            self::$fields_static[$f->name] = $f;
+            self::$field_list[$f->name] = $f;
         }
     }
 
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
     //=== constructor ================================================
     function __construct ($id_or_array=false)
     {
-        $this->fields= &self::$fields_static;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type){
@@ -266,8 +267,8 @@ foreach($filters_str as $fs=>$value) {
 
     public static function Filter($field_name, $type, $value)
     {
-        if(isset(self::$fields_static[$field_name])) {
-            $field= self::$fields_static[$field_name];
+        if(isset(self::$field_list[$field_name])) {
+            $field= self::$field_list[$field_name];
             switch($type) {
                 case '=': return new FilterIs($field, $value);
                 case '!=': return new FilterIsNot($field, $value);

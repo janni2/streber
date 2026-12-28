@@ -15,8 +15,7 @@
 *         comments:
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 ### language settings ###
 '%b %e, %Y|strftime format string'=>'%e %b %Y',

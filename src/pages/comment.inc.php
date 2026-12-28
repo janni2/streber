@@ -134,8 +134,6 @@ function commentView(){
 *  - requires comment, task or comments_* - param
 */
 function commentNew() {
-    global $COMMENTTYPE_VALUES;
-
     $project=NULL;
 
     $name=get('new_name')
@@ -210,7 +208,7 @@ function commentNew() {
                     $newComment->name=__('Re: ').$comment->name;
                     break;
             }
-            $newComment->occasion=$COMMENTTYPE_VALUES['Reply'];
+            $newComment->occasion=COMMENTTYPE_REPLY;
 
         }
     }
@@ -290,9 +288,6 @@ function commentEdit($comment=NULL)
 
     ### write form #####
     {
-        global $COMMENTTYPE_VALUES;
-        global $PUB_LEVEL_VALUES;
-
         $block=new PageBlock(array(
             'id'    =>'edit',
         ));

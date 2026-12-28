@@ -26,13 +26,15 @@ class ProjectPerson extends DbProjectItem {
     public $name;
     public $project;
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
 	/**
 	* constructor
 	*/
 	function __construct ($id_or_array=NULL)
     {
-        global $projectperson_fields;
-        $this->fields= &$projectperson_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         $this->type=ITEM_PROJECTPERSON;
@@ -43,9 +45,8 @@ class ProjectPerson extends DbProjectItem {
     */
     static function initFields(): void
     {
-        global $projectperson_fields;
-        $projectperson_fields=array();
-        addProjectItemFields($projectperson_fields);
+        self::$field_list=array();
+        addProjectItemFields(self::$field_list);
     
         foreach(array(
             new FieldInternal(array(    'name'=>'id',
@@ -105,7 +106,7 @@ class ProjectPerson extends DbProjectItem {
                 'export'    =>false,
             )),
         ) as $f) {
-            $projectperson_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
 

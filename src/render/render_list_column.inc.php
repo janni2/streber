@@ -65,8 +65,6 @@ class ListBlockCol
 
 	function render_th()
 	{
-		global $str;
-
 		#--- width ---
 		$width="";
 		if($this->width) {

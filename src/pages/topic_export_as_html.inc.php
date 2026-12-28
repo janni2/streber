@@ -25,8 +25,7 @@ function TopicExportAsHtml()
         PageHandler::abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
     }
 
-    global $g_wiki_task;
-    $g_wiki_task= $task;
+    WikiContext::$task= $task;
 
     $complete_buffer = "<html><head>";
     $complete_buffer .= '<meta http-equiv="Content-type" content="text/html; charset=utf-8">';

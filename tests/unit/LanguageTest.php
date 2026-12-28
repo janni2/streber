@@ -20,14 +20,12 @@ final class LanguageTest extends TestCase
     #[DataProvider('languages')]
     public function testPlaceholders(string $file): void
     {
-        global $g_lang_table;
-        $g_lang_table = [];
         ob_start();
-        require $file;
+        $table = require $file;
         ob_end_clean();
 
         $wrong = [];
-        foreach ($g_lang_table as $text => $translation) {
+        foreach ($table as $text => $translation) {
             $text = (string)$text;
             $translation = preg_replace('/\|.*/', '', (string)$translation);
             if ($translation === '' || !str_contains($text, '%') || str_contains($text, '|strftime')) {

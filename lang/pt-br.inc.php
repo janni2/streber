@@ -7,8 +7,7 @@
 * language-table for Brazilian Portuguese translation (C) Flávio Veras
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 #--- top navigation tabs -------------------------------------------------------
 '<span class=accesskey>H</span>ome'

@@ -6,8 +6,7 @@
 * language-table for Norwegian translation (C) Arne Christian Riis / ac.riis@systemizer.no
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 #--- top navigation tabs -------------------------------------------------------
 '<span class=accesskey>H</span>ome'

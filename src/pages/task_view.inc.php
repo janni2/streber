@@ -39,8 +39,7 @@ function TaskView()
     $from_handle= PageHandler::defineFromHandle(array('tsk'=>$task->id));
 
 
-    global $g_wiki_task;
-    $g_wiki_task= $task;
+    WikiContext::$task= $task;
 
     ### set up page and write header ####
     {
@@ -617,8 +616,7 @@ function taskViewAsDocu()
     ### create from handle ###
     $from_handle= PageHandler::defineFromHandle(array('tsk'=>$task->id));
 
-    global $g_wiki_task;
-    $g_wiki_task= $task;
+    WikiContext::$task= $task;
 
     ### set up page and write header ####
     measure_start("page_render");

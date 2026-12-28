@@ -28,13 +28,8 @@ define('ERROR_RIGHTS',      5);
 define('ERROR_DATASTRUCTURE', 6);
 
 
-global $g_error_list;
-$g_error_list=array();
-
 function customHandler($number, $error_string, $file, $line, $context = array())
 {
-    global $g_error_list;
-
     ### php calls this handler for suppressed errors, too ###
     if(!(error_reporting() & $number)) {
         return false;
@@ -48,9 +43,8 @@ function customHandler($number, $error_string, $file, $line, $context = array())
 
     ### special-handler of mail()-errors ###
     if(preg_match("/^mail\(\)/",$error_string, $matches)) {
-        global $g_error_mail;
-        $g_error_mail= str_replace("[<a href='function.mail'>function.mail</a>]",'',$error_string);
-        log_message($g_error_mail);
+        Errors::$mail= str_replace("[<a href='function.mail'>function.mail</a>]",'',$error_string);
+        log_message(Errors::$mail);
         return;
     }
 
@@ -167,7 +161,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
 
     ### html output ###
     if(function_exists('confGet') && confGet('DISPLAY_ERROR_LIST')=='LIST') {
-        $g_error_list[]= sprintf("%s: %s", $error_type, $error_string);
+        Errors::$list[]= sprintf("%s: %s", $error_type, $error_string);
     }
 
     else if(function_exists('confGet') && confGet('DISPLAY_ERROR_LIST')=='DETAILS') {
@@ -181,7 +175,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
 
         $file_good= str_replace($path, '', $file_good);
 
-        $g_error_list[]= sprintf("%s %s : %s: %s", $file_good, $line_good, $error_type, $error_string);
+        Errors::$list[]= sprintf("%s %s : %s: %s", $file_good, $line_good, $error_type, $error_string);
     }
 
     ### exit php?

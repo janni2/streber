@@ -27,11 +27,13 @@
  */
 class Issue extends DbProjectItem {
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
 	//=== constructor ================================================
 	function __construct ($id_or_array=NULL)
     {
-        global $g_issue_fields;
-        $this->fields= &$g_issue_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -41,14 +43,11 @@ class Issue extends DbProjectItem {
 
     static function initFields(): void 
     {
-        global $g_issue_fields;
-        $g_issue_fields=array();
-        
-        global $REPRODUCIBILITY_VALUES;
-        global $SEVERITY_VALUES;
+        self::$field_list=array();
         
         
-        addProjectItemFields($g_issue_fields);
+        
+        addProjectItemFields(self::$field_list);
         
         foreach(array(
             new FieldInternal(array(    'name'=>'id',
@@ -89,7 +88,7 @@ class Issue extends DbProjectItem {
                 'title'=>__('Suggested Solution'),
             )),
         ) as $f) {
-            $g_issue_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
 

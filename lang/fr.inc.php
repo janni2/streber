@@ -7,8 +7,7 @@
 * language-table for french translation (C) Yves Perrenoud
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 #--- top navigation tabs -------------------------------------------------------
 '<span class=accesskey>H</span>ome'

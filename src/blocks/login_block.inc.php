@@ -26,7 +26,6 @@ class LoginBlock extends PageBlock
 
     function render_blockFooter() 
     {
-        global $g_valid_login_params;
         
         $form=new PageForm();
         $form->add(new Form_Input('login_name',         __('Nickname',    'label in login form'),'') );
@@ -59,7 +58,7 @@ class LoginBlock extends PageBlock
             && $go_after != 'loginFormSubmit'
         ) {
             $form->add(new Form_HiddenField('go_after','', $go_after));
-            foreach($g_valid_login_params as $var) {
+            foreach(LOGIN_PARAMS as $var) {
                 if($value= get($var)) {
                     $form->add(new Form_HiddenField($var,'', $value));
                 }

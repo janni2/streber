@@ -27,13 +27,15 @@ class Employment extends DbProjectItem {
     public $name;
     public $project;
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
     /**
     * constructor
     */
     function __construct ($id_or_array=NULL)
     {
-        global $g_employment_fields;
-        $this->fields= &$g_employment_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -45,11 +47,10 @@ class Employment extends DbProjectItem {
     static function initFields(): void
     {
         
-        global $g_employment_fields;
-        $g_employment_fields=array();
+        self::$field_list=array();
         
         
-        addProjectItemFields($g_employment_fields);
+        addProjectItemFields(self::$field_list);
         
         foreach(array(
             new FieldInternal(array(    'name'=>'id',
@@ -64,7 +65,7 @@ class Employment extends DbProjectItem {
             new FieldString(array(      'name'=>'comment',
             )),
         ) as $f) {
-            $g_employment_fields[$f->name]=$f;
+            self::$field_list[$f->name]=$f;
         }
     }
     

@@ -31,6 +31,7 @@ class sql_class
         | (?<op><=|>=|<>|!=|\|\||&&|.)
         ~xs';
 
+    public int $count_statements = 0;
     public $error = false;                  # last status or error message
     public $errno = false;
     public $strip_slashes = false;          # values are not stored with additional slashes
@@ -129,8 +130,7 @@ class sql_class
     */
     public function execute(string $query, array $values = array()): bool
     {
-        global $g_count_db_statements;
-        $g_count_db_statements++;
+        $this->count_statements++;
 
         ### session settings of mysql ###
         if(preg_match('/^\s*SET\s+(NAMES|CHARACTER\s+SET|(SESSION\s+)?sql_mode)\b/i', $query)) {

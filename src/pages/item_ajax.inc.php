@@ -96,7 +96,6 @@ function itemSaveField()
         print "Failure";
         return;
     }
-    global $g_wiki_project;
 
     if(!$item= DbProjectItem::getEditableById($item_id)) {
         print "Failure";
@@ -117,7 +116,7 @@ function itemSaveField()
         print "Failure getting project";
         return;
     }
-    $g_wiki_project= $project;
+    WikiContext::$project= $project;
 
     $field_name= 'description';
     if(get('field')) {
@@ -146,8 +145,7 @@ function itemSaveField()
         */
         $org= $object->$field_name;
         if ($object->type == ITEM_TASK) {
-            global $g_wiki_task;
-            $g_wiki_task = $object;
+            WikiContext::$task = $object;
         }
         $parts= getWikiChapters($org);
                 

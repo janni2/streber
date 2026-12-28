@@ -12,8 +12,7 @@
 *         comments:
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 ### ../pages/task_view.inc.php   ###
 'Version'                     =>'Versio',  # line 465

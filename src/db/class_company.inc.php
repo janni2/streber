@@ -13,97 +13,6 @@
  *
  */
 
-global $g_company_fields;
-$g_company_fields=array();
-addProjectItemFields($g_company_fields);
-
-foreach(array(
-    new FieldInternal(array(    'name'=>'id',
-        'default'=>0,
-        'in_db_object'=>1,
-        'in_db_item'=>1,
-    )),
-    new FieldInternal(array(    'name'=>'state',    ### cached in project-table to speed up queries ###
-        'default'=>1,
-        'in_db_object'=>1,
-        'in_db_item'=>1,
-    )),
-    new FieldString(array(
-        'name'=>'name',
-        'title'=>__('Name'),
-        'tooltip'=>__('Required. (e.g. pixtur ag)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'short',
-        'title'=>__('Short','form field for company'),
-        'tooltip'=>__('Optional: Short name shown in lists (eg. pixtur)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'tagline',
-        'title'=>__('Tag line','form field for company'),
-        'tooltip'=>__('Optional: Additional tagline (eg. multimedia concepts)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'phone',
-        'title'=>__('Phone','form field for company'),
-        'tooltip'=>__('Optional: Phone (eg. +49-30-12345678)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'fax',
-        'title'=>__('Fax','form field for company'),
-        'tooltip'=>__('Optional: Fax (eg. +49-30-12345678)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'street',
-        'title'=>__('Street'),
-        'tooltip'=>__('Optional: (eg. Poststreet 28)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'zipcode',
-        'title'=>__('Zipcode'),
-        'tooltip'=>__('Optional: (eg. 12345 Berlin)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'homepage',
-        'title'=>__('Website'),
-        'tooltip'=>__('Optional: (eg. http://www.pixtur.de)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'intranet',
-        'title'=>__('Intranet'),
-        'tooltip'=>__('Optional: (eg. http://www.pixtur.de/login.php?name=someone)'),
-        'log_changes'=>true,
-    )),
-    new FieldString(array(
-        'name'=>'email',
-        'title'=>__('E-Mail'),
-        'tooltip'=>__('Optional: (eg. http://www.pixtur.de/login.php?name=someone)'),
-        'log_changes'=>true,
-    )),
-    new FieldText(array(
-        'name'=>'comments',
-        'title'=>__('Comments','form label for company'),
-        'tooltip'=>__('Optional'),
-        'log_changes'=>true,
-    )),
-    ### company category ###
-    new FieldInternal(array(
-        'name'=>'category',
-        'view_in_forms' =>false,
-        'default'=>0,
-        'log_changes'=>true,
-    )),
-) as $f) {
-    $g_company_fields[$f->name]=$f;
-}
 
 
 
@@ -127,11 +36,107 @@ foreach(array(
 class Company extends DbProjectItem
 {
 
+    /** @var array<string, Field> */
+    private static array $field_list= array();
+
+    public static function initFields(): void
+    {
+        self::$field_list=array();
+        addProjectItemFields(self::$field_list);
+        
+        foreach(array(
+            new FieldInternal(array(    'name'=>'id',
+                'default'=>0,
+                'in_db_object'=>1,
+                'in_db_item'=>1,
+            )),
+            new FieldInternal(array(    'name'=>'state',    ### cached in project-table to speed up queries ###
+                'default'=>1,
+                'in_db_object'=>1,
+                'in_db_item'=>1,
+            )),
+            new FieldString(array(
+                'name'=>'name',
+                'title'=>__('Name'),
+                'tooltip'=>__('Required. (e.g. pixtur ag)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'short',
+                'title'=>__('Short','form field for company'),
+                'tooltip'=>__('Optional: Short name shown in lists (eg. pixtur)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'tagline',
+                'title'=>__('Tag line','form field for company'),
+                'tooltip'=>__('Optional: Additional tagline (eg. multimedia concepts)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'phone',
+                'title'=>__('Phone','form field for company'),
+                'tooltip'=>__('Optional: Phone (eg. +49-30-12345678)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'fax',
+                'title'=>__('Fax','form field for company'),
+                'tooltip'=>__('Optional: Fax (eg. +49-30-12345678)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'street',
+                'title'=>__('Street'),
+                'tooltip'=>__('Optional: (eg. Poststreet 28)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'zipcode',
+                'title'=>__('Zipcode'),
+                'tooltip'=>__('Optional: (eg. 12345 Berlin)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'homepage',
+                'title'=>__('Website'),
+                'tooltip'=>__('Optional: (eg. http://www.pixtur.de)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'intranet',
+                'title'=>__('Intranet'),
+                'tooltip'=>__('Optional: (eg. http://www.pixtur.de/login.php?name=someone)'),
+                'log_changes'=>true,
+            )),
+            new FieldString(array(
+                'name'=>'email',
+                'title'=>__('E-Mail'),
+                'tooltip'=>__('Optional: (eg. http://www.pixtur.de/login.php?name=someone)'),
+                'log_changes'=>true,
+            )),
+            new FieldText(array(
+                'name'=>'comments',
+                'title'=>__('Comments','form label for company'),
+                'tooltip'=>__('Optional'),
+                'log_changes'=>true,
+            )),
+            ### company category ###
+            new FieldInternal(array(
+                'name'=>'category',
+                'view_in_forms' =>false,
+                'default'=>0,
+                'log_changes'=>true,
+            )),
+        ) as $f) {
+            self::$field_list[$f->name]=$f;
+        }
+    }
+
     //=== constructor ================================================
     function __construct ($id_or_array=NULL)
     {
-        global $g_company_fields;
-        $this->fields= &$g_company_fields;
+        $this->fields= &self::$field_list;
 
         parent::__construct($id_or_array);
         if(!$this->type) {
@@ -546,7 +551,4 @@ class Company extends DbProjectItem
 
 }
 
-
-
-
-?>
+Company::initFields();

@@ -117,14 +117,13 @@ class Email
 
         /**
         * NOTE: capturing error-output of mail is done in errorhandler.inc,
-        * it sets the global variable $g_error_mail
+        * it sets Errors::$mail
         */
         $is_sent= mail($this->to, $this->subject, $msg, $headers);
         
-        global $g_error_mail;
-        if(isset($g_error_mail)) {
-            $error= asHtml( $g_error_mail. ' ("'. $this->to. '" <'. $this->recipient->name .'>)' );
-            $g_error_mail= NULL;
+        if(isset(Errors::$mail)) {
+            $error= asHtml( Errors::$mail. ' ("'. $this->to. '" <'. $this->recipient->name .'>)' );
+            Errors::$mail= NULL;
             return $error;
         }
         if(!$is_sent) {

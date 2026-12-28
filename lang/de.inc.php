@@ -4,8 +4,7 @@
 * language-table for German translation (C) Thomas Mann
 */
 
-global $g_lang_table;
-$g_lang_table= array(
+return array(
 
 ### TIME FORMATS ###
 'en_US.utf8,en_US,enu|list of locales'=>'de_DE.UTF8,de_DE@euro,de_DE,de,gede.utf8,deu,german',
