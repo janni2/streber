@@ -110,7 +110,6 @@ function decisionRejectSubmit()
     }
     if(!validateFormCrc()) {
         PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
-        exit();
     }
 
     list($item, $decision)= getItemToDecide();
@@ -173,7 +172,6 @@ function decisionKeepInternal()
     list($item, $decision)= getItemToDecide();
     if($decision != PLAN_SUGGESTION || $item->type == ITEM_TASK) {
         PageHandler::abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
-        exit();
     }
     $item->pub_level= PUB_LEVEL_INTERNAL;
     $item->update();
@@ -194,7 +192,6 @@ function taskReportDone()
     $task= Task::getVisibleById(intval(getOnePassedId('tsk')));
     if(!$task || !canReportDone($task)) {
         PageHandler::abortWarning(__('Only those who work on an open task can do this.'), ERROR_RIGHTS);
-        exit();
     }
     reportDone($task);
     new FeedbackMessage(sprintf(__('Reported as done: %s. The project management will have a look.'), '<b>' . asHtml($task->name) . '</b>'));
@@ -212,11 +209,9 @@ function getItemToDecide()
     $item= DbProjectItem::getObjectById(intval(getOnePassedId('item')));
     if(!$item || !($decision= getDecision($item))) {
         PageHandler::abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
-        exit();
     }
     if(in_array(PageHandler::$cur_page->id, array('decisionReject', 'decisionRejectSubmit')) && $item->type != ITEM_TASK) {
         PageHandler::abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
-        exit();
     }
     return array($item, $decision);
 }

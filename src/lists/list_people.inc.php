@@ -158,32 +158,6 @@ class ListBlock_people extends ListBlock
             $this->query_options['order_by']= $sort;
         }
 
-        ### grouped view ###
-        if($this->active_block_function == 'grouped') {
-
-            /**
-            * @@@ later use only once...
-            *
-            *   $this->columns= filterOptions($this->columns,"CURPAGE.BLOCKS[{$this->id}].STYLE[{$this->active_block_function}].COLUMNS");
-            */
-            if(isset($this->columns[ $this->group_by ])) {
-                unset($this->columns[$this->group_by]);
-            }
-
-            ### prepend key to sorting ###
-            if(isset($this->query_options['order_by'])) {
-                $this->query_options['order_by'] = $this->groupings->getActiveFromCookie() . ",".$this->query_options['order_by'];
-
-            }
-            else {
-                $this->query_options['order_by'] = $this->groupings->getActiveFromCookie();
-            }
-        }
-        ### list view ###
-        else {
-            $pass= true;
-        }
-        
         ### add filter options ###
         foreach($this->filters as $f) {
             foreach($f->getQuerryAttributes() as $k=>$v) {

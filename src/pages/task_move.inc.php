@@ -38,7 +38,6 @@ function TasksMoveToFolder()
 
     if(!$task_ids) {
         PageHandler::abortWarning(__("Select some tasks to move"));
-        exit();
     }
 
     /**

@@ -19,7 +19,6 @@ function effortShowAsCSV()
 
     if(!$effort_ids) {
         PageHandler::abortWarning(__("Select some efforts(s) to show"));
-        exit();
     }
     
     $efforts = array();

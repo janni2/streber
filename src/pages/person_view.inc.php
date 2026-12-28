@@ -22,7 +22,6 @@ function personView()
     $id=getOnePassedId('person','people_*');
     if(!$person= Person::getVisibleById($id)) {
         PageHandler::abortWarning("invalid person-id");
-        return;
     }
 
     ### create from handle ###

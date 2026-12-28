@@ -44,12 +44,7 @@ function itemLoadField()
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
     
     $chapter= intVal(get('chapter'));
-    if(is_null($chapter)) {
-        print $object->$field_name;        
-    }
-    else {        
-        print getOneWikiChapter($object->$field_name, $chapter);
-    }
+    print getOneWikiChapter($object->$field_name, $chapter);
 }
 
 /**
@@ -130,38 +125,31 @@ function itemSaveField()
 
     $chapter= intVal(get('chapter'));
     
-    ### replace complete field ###
-    if(is_null($chapter)) {
-        $object->$field_name = $value;
-    }
-    ### only replace chapter ###
-    else {
 
-        require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
-        
-        /**
-        * split originial wiki block into chapters
-        * start with headline and belonging text
-        */
-        $org= $object->$field_name;
-        if ($object instanceof Task) {
-            WikiContext::$task = $object;
-        }
-        $parts= getWikiChapters($org);
-                
-        ### replace last line return (added by textarea) ###
-        if(!preg_match("/\n$/",$value)) {
-            $value.="\n";
-        }
-        #$value= str_replace("\\'", "'", $value);
-        #$value= str_replace('\\"', "\"", $value);
-        
-        $parts[$chapter]= $value;
-
-        $new_wiki_text= implode('', $parts);
-        
-        $object->$field_name = $new_wiki_text;
+    require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
+    
+    /**
+    * split originial wiki block into chapters
+    * start with headline and belonging text
+    */
+    $org= $object->$field_name;
+    if ($object instanceof Task) {
+        WikiContext::$task = $object;
     }
+    $parts= getWikiChapters($org);
+            
+    ### replace last line return (added by textarea) ###
+    if(!preg_match("/\n$/",$value)) {
+        $value.="\n";
+    }
+    #$value= str_replace("\\'", "'", $value);
+    #$value= str_replace('\\"', "\"", $value);
+    
+    $parts[$chapter]= $value;
+
+    $new_wiki_text= implode('', $parts);
+    
+    $object->$field_name = $new_wiki_text;
 
     ### update 
     $object->update(array($field_name));

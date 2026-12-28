@@ -78,7 +78,7 @@ function personRegisterSubmit()
 
             $person->notification_period= $period;
 
-            if($person->can_login && !$person->personal_email && !$person->office_email) {
+            if(!$person->personal_email && !$person->office_email) {
                 $flag_ok = false;
                 $person->fields['office_email']->required=true;
                 $person->fields['personal_email']->required=true;
@@ -168,22 +168,20 @@ function personRegisterSubmit()
 
 
     ### check if changed nickname is unique
-    if($person->can_login || $person->nickname != "") {
 
-        /**
-        * \todo actually this should be mb_strtolower, but this is not installed by default
-        */
-        if($person->nickname != strtolower($person->nickname)) {
-            new FeedbackMessage(__("Nickname has been converted to lowercase"));
-            $person->nickname = strtolower($person->nickname);
-        }
+    /**
+    * \todo actually this should be mb_strtolower, but this is not installed by default
+    */
+    if($person->nickname != strtolower($person->nickname)) {
+        new FeedbackMessage(__("Nickname has been converted to lowercase"));
+        $person->nickname = strtolower($person->nickname);
+    }
 
-        if($p2= Person::getByNickname($t_nickname)) { # another person with this nick?
-            if($p2->id != $person->id) {
-                new FeedbackWarning(__("Nickname has to be unique"));
-                $person->fields['nickname']->required=true;
-                $flag_ok = false;
-            }
+    if($p2= Person::getByNickname($t_nickname)) { # another person with this nick?
+        if($p2->id != $person->id) {
+            new FeedbackWarning(__("Nickname has to be unique"));
+            $person->fields['nickname']->required=true;
+            $flag_ok = false;
         }
     }
 
@@ -243,7 +241,7 @@ function personRegisterSubmit()
 
     ### insert new object ###
 
-    if(($person->settings & USER_SETTING_NOTIFICATIONS) && $person->can_login) {
+    if($person->settings & USER_SETTING_NOTIFICATIONS) {
         $person->settings |= USER_SETTING_SEND_ACTIVATION;
         new FeedbackHint(sprintf(__("A notification / activation  will be mailed to <b>%s</b> when you log out."), $person->name). " " . sprintf(__("Read more about %s."), PageHandler::getWikiLink('notifications')));
     }

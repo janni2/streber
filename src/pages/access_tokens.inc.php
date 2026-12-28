@@ -23,7 +23,6 @@ function getPersonForAccessTokens()
     $person= Person::getVisibleById(intval(getOnePassedId('person', 'people_*')));
     if(!$person || !canEditAccessTokens($person)) {
         PageHandler::abortWarning(__('insufficient rights'), ERROR_RIGHTS);
-        exit();
     }
     return $person;
 }
@@ -107,7 +106,6 @@ function accessTokenCreateSubmit()
     }
     if(!validateFormCrc()) {
         PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
-        exit();
     }
 
     $person= getPersonForAccessTokens();

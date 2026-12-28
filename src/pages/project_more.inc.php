@@ -230,7 +230,6 @@ function ProjViewChanges()
     $id=getOnePassedId('prj','projects_*');
     if(!$project= Project::getVisibleById($id)) {
         PageHandler::abortWarning(__("invalid project-id"));
-        return;
     }
 
     ### sets the presets ###
@@ -447,9 +446,6 @@ function ProjViewChanges()
             }
         }
 
-        $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                              ? true
-                              : NULL;
     }
 
     ### set up page ####
@@ -513,7 +509,6 @@ function ProjViewDocu()
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
 
     ### create from handle ###
@@ -621,7 +616,6 @@ function ProjViewFiles()
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
 
     ### create from handle ###
@@ -704,7 +698,6 @@ function ProjViewMilestones()
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
 
     ### create from handle ###
@@ -787,7 +780,6 @@ function ProjViewEfforts()
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
     
     $presets= array(
@@ -1154,9 +1146,6 @@ function ProjViewEfforts()
                 }
             }
     
-            $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                  ? true
-                                  : NULL;
         }
         
         ### Link to start cvs export ###
@@ -1199,7 +1188,6 @@ function projViewEffortCalculations()
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
 
     ### create from handle ###
@@ -1292,7 +1280,6 @@ function ProjViewVersions()
     $id =getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
 
     ### create from handle ###
@@ -1421,7 +1408,6 @@ function projEdit($project=NULL)
         ### get project ####
         if(!$project= Project::getEditableById($prj)) {
             PageHandler::abortWarning("could not get Project");
-            return;
         }
     }
 
@@ -1560,7 +1546,6 @@ function projEditSubmit()
     else {
         if(!$project= Project::getEditableById($project_id)) {
             PageHandler::abortWarning("Could not get project");
-            return;
         }
     }
 
@@ -1695,7 +1680,6 @@ function projDelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some projects to delete"));
-        return;
     }
 
     $counter=0;
@@ -1736,12 +1720,10 @@ function projChangeStatus()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some projects..."));
-        return;
     }
 
     $count_opened=0;
     $count_closed=0;
-    $errors=0;
     foreach($ids as $id) {
         $e= Project::getEditableById($id);
         if(!$e || $e->state ==-1) {
@@ -1759,16 +1741,11 @@ function projChangeStatus()
         }
         $e->update();
     }
-    if($errors) {
-        new FeedbackWarning(sprintf(__("Failed to change %s projects"),$errors));
+    if($count_closed) {
+        new FeedbackMessage(sprintf(__("Closed %s projects"),$count_closed));
     }
-    else {
-        if($count_closed) {
-            new FeedbackMessage(sprintf(__("Closed %s projects"),$count_closed));
-        }
-        else if($count_opened) {
-            new FeedbackMessage(sprintf(__("Reactivated %s projects"),$count_opened));
-        }
+    if($count_opened) {
+        new FeedbackMessage(sprintf(__("Reactivated %s projects"),$count_opened));
     }
 
     ### display taskView ####
@@ -1897,7 +1874,6 @@ function projAddPersonSubmit()
     foreach($person_ids as $pid) {
         if(!$person= Person::getVisibleById($pid)) {
             PageHandler::abortWarning(__("Could not access person by id"));
-            return;
         }
 
         #### person already employed? ###
@@ -1976,12 +1952,10 @@ function projCreateTemplate() {
     */
     if(!$org_project= Project::getVisibleById($project_id)) {
         PageHandler::abortWarning("could not get Project");
-        return;
     }
 
     if(!$new_project = projDuplicate($project_id)) {
         PageHandler::abortWarning("duplicating project failed.", ERROR_DATASTRUCTURE);
-        return;
     }
     $new_project->status= STATUS_TEMPLATE;
     $new_project->name= "- ".$new_project->name." - ". __("Template","as addon to project-templates");
@@ -2013,12 +1987,10 @@ function projNewFromTemplate() {
     if(!$org_project= Project::getVisibleById($project_id)) {
 
         PageHandler::abortWarning("could not get Project");
-        return;
     }
 
     if(!$new_project = projDuplicate($project_id)) {
         PageHandler::abortWarning("duplicating project failed.", ERROR_DATASTRUCTURE);
-        return;
     }
     $new_project->status= STATUS_NEW;
 

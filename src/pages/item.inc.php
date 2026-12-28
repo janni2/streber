@@ -44,7 +44,6 @@ function itemView()
                 return;
             default:
                 PageHandler::abortWarning("Unknown item");
-                return;
         }
     }
     else {
@@ -60,14 +59,12 @@ function itemsSetPubLevel()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
-        return;
     }
     if(!($new_pub_level= get('item_pub_level'))
         ||
         !isset(Names::pubLevels()[$new_pub_level])
     ) {
         PageHandler::abortWarning("itemsSetPubLevel requires item_pub_level", ERROR_NOTE);
-        return;
     }
 
     $count      = 0;
@@ -128,7 +125,6 @@ function moveItemsToNextLayer($direction)
     $ids= getPassedIds('item', 'items_*') ?: getPassedIds('', 'tasks_*') ?: getPassedIds('', 'files_*');
     if(!$ids) {
         PageHandler::abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
-        return;
     }
 
     $moved= array();
@@ -192,20 +188,18 @@ function itemsSendNotification()
         PageHandler::abortWarning(__("No item(s) selected."), ERROR_NOTE);
     }
     
-    if($valid){
-        foreach($ids as $id){
-            if($item = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$id))){
-                $item[0]->notify_on_change = true;
-                $item[0]->update();
-            }
-            else{
-                $new_view = new ItemPerson(array(
-                'item'=>$id,
-                'person'=>Auth::user()->id,
-                'notify_on_change'=>1));
-                
-                $new_view->insert();
-            }
+    foreach($ids as $id){
+        if($item = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$id))){
+            $item[0]->notify_on_change = true;
+            $item[0]->update();
+        }
+        else{
+            $new_view = new ItemPerson(array(
+            'item'=>$id,
+            'person'=>Auth::user()->id,
+            'notify_on_change'=>1));
+            
+            $new_view->insert();
         }
     }
     
@@ -249,12 +243,10 @@ function itemsRemoveNotification()
         PageHandler::abortWarning(__("No item(s) selected."), ERROR_NOTE);
     }
     
-    if($valid){
-        foreach($ids as $id){
-            if($item = ItemPerson::getAll(array('item'=>$id, 'notify_on_change'=>true))){
-                $item[0]->notify_on_change = false;
-                $item[0]->update();
-            }
+    foreach($ids as $id){
+        if($item = ItemPerson::getAll(array('item'=>$id, 'notify_on_change'=>true))){
+            $item[0]->notify_on_change = false;
+            $item[0]->update();
         }
     }
     

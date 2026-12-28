@@ -16,7 +16,6 @@ function projViewFiles()
     $project= Project::getVisibleById($id);
 	if(!$project || !$project->id) {
         PageHandler::abortWarning(__("invalid project-id"));
-		return;
 	}
 
     ### define from-handle ###

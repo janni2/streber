@@ -93,7 +93,7 @@ class DB_Mysql implements DB_Connection
 	}
 
 
-    public function execute(string $query, array $values= array()): DB_Statement|bool
+    public function execute(string $query, array $values= array()): bool
     {
         $sql_obj= self::getConnection();
         if(!$sql_obj->connect()) {
@@ -103,14 +103,7 @@ class DB_Mysql implements DB_Connection
         if(!$ret) {
             throw new MysqlException;
         }
-        else if(!is_resource($ret)) {
-            return TRUE;
-        }
-        else {
-            $stmt = new DB_MysqlStatement($sql_obj, $query);
-            $stmt->result = $ret;
-            return $stmt;
-        }
+        return true;
     }
 
 

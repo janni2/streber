@@ -358,9 +358,6 @@ function homeListEfforts()
                 }
             }
     
-            $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                  ? true
-                                  : NULL;
         }
         
         $page->print_presets(array(

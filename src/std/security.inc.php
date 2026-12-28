@@ -29,6 +29,8 @@ function isLegacyPasswordHash(?string $hash): bool
 
 /**
 * people without password can't login
+*
+* @phpstan-impure       it also takes time on purpose
 */
 function verifyPassword(?string $password, ?string $hash): bool
 {
@@ -37,7 +39,7 @@ function verifyPassword(?string $password, ?string $hash): bool
 
     if($password === '' || $hash === '') {
         ### take as long as for existing accounts, to not reveal which ones exist ###
-        password_verify('-', '$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZabcde');
+        $ignored= password_verify('-', '$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZabcde');
         return false;
     }
     if(isLegacyPasswordHash($hash)) {

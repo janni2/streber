@@ -43,9 +43,7 @@ function itemsAsBookmark()
     }
         
     ## not a nice solution with 'bookmark'=>$ids[0], but the more important value is the '$ids' value ##
-    if($valid){
-        PageHandler::show('itemBookmarkEdit', array('bookmark'=>$ids[0]), $ids);
-    }
+    PageHandler::show('itemBookmarkEdit', array('bookmark'=>$ids[0]), $ids);
 }
 
 /**
@@ -88,7 +86,6 @@ function itemsRemoveBookmark()
     
     if(!$ids){
         PageHandler::abortWarning(__("Select one or more bookmark(s)"), ERROR_NOTE);
-        return;
     }
     else{
         foreach($ids as $id){
@@ -131,7 +128,6 @@ function itemBookmarkEdit($bookmark=NULL)
         $ids = getPassedIds('bookmark', 'bookmarks_*');
         if(!$ids){
             PageHandler::abortWarning(__("Select one or more bookmark(s)"), ERROR_NOTE);
-            return;
         }
         elseif(count($ids) > 1) {
             PageHandler::show('itemBookmarkEditMultiple');
@@ -153,11 +149,7 @@ function itemBookmarkEdit($bookmark=NULL)
     }
     ### if you add new bookmarks ###
     else{
-        if(!$bookmark){
-            PageHandler::abortWarning(__("An error occured"), ERROR_NOTE);
-            return;
-        }
-        elseif(count($bookmark) > 1)
+        if(count($bookmark) > 1)
         {
             ## not a nice solution with 'bookmark'=>$ids[0], but the more important value is the '$ids' value ##
             PageHandler::show('itemBookmarkEditMultiple', array('bookmark'=>$bookmark[0]), $bookmark);
@@ -331,13 +323,11 @@ function itemBookmarkEditSubmit()
     if(($bm_id != 0) && ($is_already_bookmark)){
         if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>Auth::user()->id, 'is_bookmark'=>1))) {
             PageHandler::abortWarning(__('Could not get bookmark'));
-            return;
         }
     }
     elseif(($bm_id != 0) && (!$is_already_bookmark)){
         if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>Auth::user()->id))) {
             PageHandler::abortWarning(__('Could not get bookmark'));
-            return;
         }
     }
     else{
@@ -656,7 +646,7 @@ function itemBookmarkEditMultipleSubmit()
                 $bookmark_array[] = $bookmark[0];
             }
         }
-        elseif(($bm_id != 0) && (!$is_already_bookmark)){
+        elseif($bm_id != 0){
             if(!$bookmark = ItemPerson::getAll(array('id'=>$bm_id, 'person'=>Auth::user()->id, 'is_bookmark'=>0))) {
                 $error++;
             }
@@ -681,14 +671,14 @@ function itemBookmarkEditMultipleSubmit()
         
         ### notify on change ###
         $noc = intval( get('notify_on_change') );
-        if(!is_null($noc) && $noc != -1 && $noc != $bma->notify_on_change) {
+        if($noc != -1 && $noc != $bma->notify_on_change) {
             $bma->notify_on_change = $noc;
             #$change= true;
         }
         
         ### notify if unchanged ###
         $niu = intval( get('notify_if_unchanged') );
-        if(!is_null($niu) && $niu != -1 && $niu != $bma->notify_if_unchanged) {
+        if($niu != -1 && $niu != $bma->notify_if_unchanged) {
             $bma->notify_if_unchanged = $niu;
             #$change= true;
         }

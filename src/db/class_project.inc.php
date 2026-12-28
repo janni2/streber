@@ -194,7 +194,7 @@ class Project extends DbProjectItem
             if(!$p) {
                 return NULL;
             }
-            if($p && $p->validateView(
+            if($p->validateView(
                 STATUS_UPCOMING,
                 STATUS_CLOSED,
                 false,          #$abort_page=true
@@ -387,7 +387,7 @@ class Project extends DbProjectItem
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {
@@ -628,7 +628,7 @@ class Project extends DbProjectItem
         ### filter parameters ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {
@@ -859,10 +859,6 @@ class Project extends DbProjectItem
         $prefix= confGet('DB_TABLE_PREFIX');
 
 
-        if($args && !is_array($args)) {
-            trigger_error("requires array as parameter", E_USER_WARNING);
-            return array();
-        }
 
         ### default params ###
         $order_by=      "prio, name";
@@ -880,7 +876,7 @@ class Project extends DbProjectItem
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {
@@ -1136,7 +1132,6 @@ class Project extends DbProjectItem
         if(!$item) {
             if($abort_on_error) {
                 PageHandler::abortWarning(__("validating invalid item"),ERROR_BUG);
-                exit();
             }
             return false;
         }
@@ -1151,7 +1146,6 @@ class Project extends DbProjectItem
         if(!$pp= $this->getCurrentProjectPerson()) {
             if($abort_on_error) {
                 PageHandler::abortWarning(__("insufficient rights (not in project)"),ERROR_RIGHTS);
-                exit();
             }
             return false;
         }
@@ -1164,7 +1158,6 @@ class Project extends DbProjectItem
         if($l < $pp->level_view && !isVisibleAsAssigned($pp, $item)) {
             if($abort_on_error) {
                 PageHandler::abortWarning(__("insufficient rights"),ERROR_RIGHTS);
-                exit();
             }
             return false;
         }
@@ -1189,7 +1182,6 @@ class Project extends DbProjectItem
         if(!$item) {
             if($abort_on_error) {
                 PageHandler::abortWarning(__("validating invalid item"),ERROR_BUG);
-                exit();
             }
             return false;
         }
@@ -1201,7 +1193,6 @@ class Project extends DbProjectItem
         if(!$pp= $this->getCurrentProjectPerson()) {
             if($abort_on_error) {
                 PageHandler::abortWarning(__("insufficient rights (not in project)"),ERROR_RIGHTS);
-                exit();
             }
             return false;
         }
@@ -1215,7 +1206,6 @@ class Project extends DbProjectItem
         if($item->id != 0 && $l < $pp->level_edit) {
             if($abort_on_error) {
                 PageHandler::abortWarning(__("insufficient rights"),ERROR_RIGHTS);
-                exit();
             }
             return false;
         }

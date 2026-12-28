@@ -314,9 +314,6 @@ class Auth
             log_message("login failed,  person '$name' without account / from ". getServerVar('REMOTE_ADDR', true) , LOG_MESSAGE_LOGIN_FAILURE);
             return false;
         }
-        if( !$user instanceof Person) {
-            return false;
-        }
 
         if (!verifyPassword($password, $user->password)) {
             log_message("login failed, wrong password for person '$name' / from ". getServerVar('REMOTE_ADDR', true) , LOG_MESSAGE_LOGIN_FAILURE);
@@ -418,7 +415,6 @@ class Auth
             */
             if(!self::$user= Person::getVisibleById(self::$user->id, false)) {
                 trigger_error("storeUserCookie() could not get current person from db?", E_USER_ERROR);
-                exit();
             }
             if(!setcookie(
                 'NORD_UID',

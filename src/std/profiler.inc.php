@@ -18,6 +18,7 @@
 
 class Profiler
 {
+    public static bool $is_enabled= false;
     /** @var array<string, float> */
     public static array $times= array();        # sum of each id
     /** @var array<string, float> */
@@ -26,8 +27,13 @@ class Profiler
 
 /**
 * start measure time with an id
+*
+* @phpstan-impure
 */
-function measure_start($id) {
+function measure_start(string $id): void {
+    if(!Profiler::$is_enabled) {
+        return;
+    }
     if(!isset(Profiler::$started[$id])) {
         Profiler::$started[$id]=microtime(1);
     }
@@ -38,8 +44,13 @@ function measure_start($id) {
 
 /**
 * stop measuring a time with an id
+*
+* @phpstan-impure
 */
-function measure_stop($id){
+function measure_stop(string $id): void {
+    if(!Profiler::$is_enabled) {
+        return;
+    }
     if($tmp= @Profiler::$started[$id]) {
         $time=microtime(1) - $tmp;
         if(@Profiler::$times[$id]) {
@@ -58,6 +69,9 @@ function measure_stop($id){
 * render and return a table with the measured ids
 */
 function render_measures(float $time_total): string {
+    if(!Profiler::$is_enabled) {
+        return '';
+    }
     measure_stop('time_complete');
     $buffer='<table>';
     foreach(Profiler::$times as $key=>$time) {

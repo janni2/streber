@@ -426,7 +426,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 		}
 		else{
 			PageHandler::abortWarning("Could not get type of the element.",ERROR_BUG);
-			print "<td>&nbsp;</td>";
 		}
 	}
 }
@@ -575,7 +574,6 @@ class ListBlockCol_ItemModified extends ListBlockCol
 		}
 		else{
 			PageHandler::abortWarning("Could not get modification date of the element.",ERROR_BUG);
-			print "<td class='nowrap'>&nbsp;</td>";
 		}
 
 	}
@@ -815,7 +813,6 @@ class ListBlockCol_ItemModified extends ListBlockCol
 		}
 		else{
 			PageHandler::abortWarning("Could not get modifier of the element.",ERROR_BUG);
-			print "<td>&nbsp;</td>";
 		}
 
 	}

@@ -33,7 +33,6 @@ function personRevertChanges()
     ### check rights ###
     if(!(Auth::user()->user_rights & RIGHT_PROJECT_EDIT)) {
         PageHandler::abortWarning("You require the right to edit projects.");
-        return;
     }
     
     ### get person ###
@@ -41,7 +40,6 @@ function personRevertChanges()
     
     if(!$person = Person::getVisibleById($person_id)) {
         PageHandler::abortWarning( sprintf(__("invalid Person #%s"), $person_id) );
-        return;
     }
 
     ### set up page ####

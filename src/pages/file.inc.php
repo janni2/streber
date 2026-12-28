@@ -266,7 +266,6 @@ function fileUpdate()
     if($ids=getPassedIds('prj','projects_*')) {
         if(!$project= Project::getVisibleById($ids[0])) {
             PageHandler::abortWarning("ERROR: could not get Project", E_USER_WARNING);
-            return;
         }
     }
 
@@ -321,7 +320,6 @@ function filesUpload()
     if($ids=getPassedIds('prj','projects_*')) {
         if(!$project= Project::getVisibleById($ids[0])) {
             PageHandler::abortWarning("ERROR: could not get Project");
-            return;
         }
     }
 
@@ -382,7 +380,6 @@ function fileEdit($file=NULL)
         $id= getOnePassedId('file','files_*');   # WARNS if multiple; ABORTS if no id found
         if(!$file= File::getEditableById($id)) {
             PageHandler::abortWarning("ERROR: could not get File");
-            return;
         }
     }
 
@@ -523,7 +520,6 @@ function fileEditSubmit()
         $file= File::getEditableById($id);
         if(!$file) {
             PageHandler::abortWarning(__("Could not get file"));
-            return;
         }
     }
 
@@ -593,7 +589,6 @@ function fileEditSubmit()
             $parent= Task::getVisibleById($file->parent_item);
             if(!$parent || $parent->project != $file->project || !canAttachFiles($parent)) {
                 PageHandler::abortWarning(__('Could not edit task'), ERROR_RIGHTS);
-                exit();
             }
         }
 
@@ -638,7 +633,6 @@ function filesDelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some files to delete"));
-        return;
     }
 
     $counter=0;
@@ -682,7 +676,6 @@ function fileDownload()
 
     if(!$file= File::getVisibleById($id)) {
         PageHandler::abortWarning(__("Select some file to display"));
-        return;
     }
     $file->download();
 }
@@ -698,7 +691,6 @@ function fileDownloadAsImage()
 
     if(!$file= File::getVisibleById($id)) {
         PageHandler::abortWarning(__("Select some file to display"));
-        return;
     }
 
     if($max_size = get('max_size')) {
@@ -741,7 +733,6 @@ function FilesMoveToFolder()
 
     if(!$file_ids) {
         PageHandler::abortWarning(__("Select some files to move"));
-        exit();
     }
 
 

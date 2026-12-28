@@ -353,9 +353,7 @@ class ListBlockCol_FileName extends ListBlockCol
         ### description ###
         $diz_buffer.= wikifieldAsHtml($file, 'description');
 
-        if($diz_buffer) {
-            $buffer.='<span class=sub>'. $diz_buffer. "</span>";
-        }
+        $buffer.='<span class=sub>'. $diz_buffer. "</span>";
 
 
 

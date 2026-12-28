@@ -136,10 +136,10 @@ abstract class DbItem {
         if(!$this->id) {
           trigger_error("needs id to call update()", E_USER_ERROR);
         }
-        if(!isset($this->_type) || !$this->_type || $this->_type=="") {
+        if(!$this->_type) {
             trigger_error("need _type to call update()", E_USER_ERROR);
         }
-        if(!$args || !sizeof($args)) {
+        if(!$args) {
             $args=$this->field_states;
         }
         if(!sizeof($args)) {
@@ -545,7 +545,7 @@ class DbProjectItem extends DbItem {
         if(is_array($id_or_array)) {
             parent::__construct();
             foreach($id_or_array as $key => $value) {
-                is_null($this->$key); ### cause E_NOTICE on undefined properties
+                checkMember($this, $key);
                 $this->_values_org[$key]= $this->$key=$value;
             }
         }
@@ -592,7 +592,7 @@ class DbProjectItem extends DbItem {
             }
             unset($data['id_in_table']);
             foreach($data as $attr => $value) {
-                is_null($this->$attr);   # cause E_NOTICE if member not defined
+                checkMember($this, $attr);
                 $this->_values_org[$attr]= $this->$attr = $value;
             }
         }
@@ -1027,19 +1027,12 @@ class DbProjectItem extends DbItem {
             ### is item editable ?
             if($pub_level >= $pp->level_delete
             ) {
-                ### AND below delete-level ###
-                if($pub_level >= $pp->level_delete
-                ) {
-                    $this->state = -1;
-                    $this->deleted_by= Auth::user()->id;
-                    $this->deleted= getGMTString();
+                $this->state = -1;
+                $this->deleted_by= Auth::user()->id;
+                $this->deleted= getGMTString();
 
-                    $this->update();
-
-                    #--- deleting yourself? ----
-                    return true;
-
-                }
+                $this->update();
+                return true;
             }
         }
         ### not a project-item? ###
@@ -1230,7 +1223,6 @@ class DbProjectItem extends DbItem {
         if(!(Auth::user()->user_rights & RIGHT_EDITALL)) {
             if(!$pp= $this->getProjectPerson()) {
                 PageHandler::abortWarning(__('only team members can create items'), ERROR_RIGHTS);
-                exit();
             }
             $highest= $pp->level_create;
         }
@@ -1261,7 +1253,6 @@ class DbProjectItem extends DbItem {
 
         if((!$update_fields || isset($update_fields['pub_level'])) && !$this->canSetPubLevel($this->pub_level)) {
             PageHandler::abortWarning(__('Publish to'), ERROR_RIGHTS);
-            exit();
         }
     }
 
@@ -1272,7 +1263,6 @@ class DbProjectItem extends DbItem {
         if(!$edit_request_time= get('edit_request_time')) {
             if($abort_on_failure) {
                 PageHandler::abortWarning("undefined edit request time", ERROR_BUG);
-                exit();
             }
             else {
                 return false;
@@ -1346,7 +1336,7 @@ class DbProjectItem extends DbItem {
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {

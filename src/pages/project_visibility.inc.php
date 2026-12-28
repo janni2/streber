@@ -13,11 +13,9 @@ function projViewVisibility()
 {
     if(!$project= Project::getVisibleById(getOnePassedId('prj', 'projects_*'))) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
     if(!$project->isCurrentUserManager()) {
         PageHandler::abortWarning(__("insufficient rights"), ERROR_RIGHTS);
-        return;
     }
 
     $team= array();

@@ -104,14 +104,14 @@ variables any more, which had about 900 lines. PHPStan can check what replaced t
 
 ## PHPStan levels
 
-PHPStan finds errors without running the code. It has the levels 0 to 10, each one includes those below. streber is checked at level 3.
-The number of messages has been counted on 2026-12-28, before the errors of level 3 were fixed:
+PHPStan finds errors without running the code. It has the levels 0 to 10, each one includes those below. streber is checked at level 4.
+The number of messages has been counted on 2026-12-28, before the errors of level 3 and 4 were fixed:
 
 | level | what it also checks (selection) | messages |
 |---|---|---|
 | 0 to 2 | unknown classes, functions, methods and variables, wrong number of arguments | 0 |
 | 3 | types of return values and properties | 16, fixed |
-| 4 | dead code: conditions that are never true, lines that are never reached | 363 |
+| 4 | dead code: conditions that are never true, lines that are never reached | 363, fixed |
 | 5 | types of arguments | 389 |
 | 6 | missing type hints | 2871 |
 | 7 | union types: a method has to exist in all of them | 3190 |
@@ -119,7 +119,7 @@ The number of messages has been counted on 2026-12-28, before the errors of leve
 | 9 | `mixed` can only be passed on as `mixed` | 3477 |
 | 10 | also `mixed` that nobody has declared | 12089 |
 
-Each number includes the levels below. So 4 and 5 are small steps. Level 6 needs type hints everywhere, and most of what follows depends on them.
+Each number includes the levels below. So level 5 is a small step. Level 6 needs type hints everywhere, and most of what follows depends on them.
 
 ## Still open
 

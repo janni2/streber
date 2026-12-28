@@ -81,9 +81,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
 
     {
         for($x=1; $x < count($trace); $x++) {                                        # Start at 2 -- ignore this function (0) and the customHandler() (1)
-            $str_function= isset($trace[$x]['function'])
-                         ?       $trace[$x]['function']
-                         : '';
+            $str_function= $trace[$x]['function'];
 
             if($str_function == 'trigger_error') {
                 $errous_function= $x;
@@ -142,9 +140,7 @@ function customHandler($number, $error_string, $file, $line, $context = array())
             $infos[]=' uri:'. $_SERVER["REQUEST_URI"];
         }
 
-        if(count($infos)) {
-            $error_buffer.= "   ".implode(", ",$infos)."\n";
-        }
+        $error_buffer.= "   ".implode(", ",$infos)."\n";
     }
 
     ### prepend date and add line add beginning

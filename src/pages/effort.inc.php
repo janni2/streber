@@ -21,7 +21,6 @@ function effortView()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select one or more efforts"));
-        return;
     }
     else if(count($ids) > 1) {
         PageHandler::show('effortViewMultiple');
@@ -96,9 +95,7 @@ function effortView()
 
         echo '<div class="text">';
 
-        if($project) {
-            echo "<div class=labeled><label>" . __('Project','label') . "</label>". $project->getLink(false) ."</div>";
-        }
+        echo "<div class=labeled><label>" . __('Project','label') . "</label>". $project->getLink(false) ."</div>";
 
         if($task){
             if($task->parent_task != 0) {
@@ -120,23 +117,21 @@ function effortView()
             echo "<div class=labeled><label>" . __('Created by','label') . "</label>" . $person->getLink() . "</div>";
         }
 
-        if($effort){
-            $duration = round((strToGMTime($effort->time_end) - strToGMTime($effort->time_start))/60/60,1)." h";
-            if($effort->as_duration){
-                echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->time_start) . "</div>";
-                echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
-            }
-            else {
-                echo "<div class=labeled><label>" . __('Time start','label') . "</label>" . renderTimestampHtml($effort->time_start) . "</div>";
-                echo "<div class=labeled><label>" . __('Time end','label') . "</label>" . renderTimestampHtml($effort->time_end) . "</div>";
-                echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
-            }
-            
-            echo "<div class=labeled><label>" . __('Productivity','label') . "</label>" . asHtml($effort->productivity) . "</div>";
-            echo "<div class=labeled><label>" . __('Billing','label') . "</label>" .  Names::effortBilling()[intval($effort->billing)] . "</div>";
-            require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
-            echo buildLayerSummary($effort, $project);
+        $duration = round((strToGMTime($effort->time_end) - strToGMTime($effort->time_start))/60/60,1)." h";
+        if($effort->as_duration){
+            echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->time_start) . "</div>";
+            echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
         }
+        else {
+            echo "<div class=labeled><label>" . __('Time start','label') . "</label>" . renderTimestampHtml($effort->time_start) . "</div>";
+            echo "<div class=labeled><label>" . __('Time end','label') . "</label>" . renderTimestampHtml($effort->time_end) . "</div>";
+            echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
+        }
+        
+        echo "<div class=labeled><label>" . __('Productivity','label') . "</label>" . asHtml($effort->productivity) . "</div>";
+        echo "<div class=labeled><label>" . __('Billing','label') . "</label>" .  Names::effortBilling()[intval($effort->billing)] . "</div>";
+        require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
+        echo buildLayerSummary($effort, $project);
 
         echo "</div>";
 
@@ -189,7 +184,6 @@ function effortViewMultiple()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select one or more efforts"));
-        return;
     }
 
     $number = 0;
@@ -357,17 +351,15 @@ function effortViewMultiple()
                 echo "<div class=labeled><label>" . __('Created by','label') . "</label>" . $person->getLink() . "</div>";
             }
 
-            if($effort){
-                $duration = round((strToGMTime($effort->time_end) - strToGMTime($effort->time_start))/60/60,1)." h";
-                if($effort->as_duration){
-                    echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->time_start) . "</div>";
-                    echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
-                }
-                else {
-                    echo "<div class=labeled><label>" . __('Time start','label') . "</label>" . renderTimestampHtml($effort->time_start) . "</div>";
-                    echo "<div class=labeled><label>" . __('Time end','label') . "</label>" . renderTimestampHtml($effort->time_end) . "</div>";
-                    echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
-                }
+            $duration = round((strToGMTime($effort->time_end) - strToGMTime($effort->time_start))/60/60,1)." h";
+            if($effort->as_duration){
+                echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->time_start) . "</div>";
+                echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
+            }
+            else {
+                echo "<div class=labeled><label>" . __('Time start','label') . "</label>" . renderTimestampHtml($effort->time_start) . "</div>";
+                echo "<div class=labeled><label>" . __('Time end','label') . "</label>" . renderTimestampHtml($effort->time_end) . "</div>";
+                echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
             }
 
             echo "</div>";
@@ -427,7 +419,6 @@ function effortNew()
     if($ids=getPassedIds('prj','projects_*')) {
         if(!$project= Project::getVisibleById($ids[0])) {
             PageHandler::abortWarning("ERROR: could not get Project");
-            return;
         }
     }
 
@@ -539,7 +530,6 @@ function effortEdit($effort=NULL)
         
         if(!$ids) {
             PageHandler::abortWarning(__("Select some efforts(s) to edit"), ERROR_NOTE);
-            return;
         }
         else if(count($ids) > 1) {
             PageHandler::show('effortEditMultiple');
@@ -547,7 +537,6 @@ function effortEdit($effort=NULL)
         }
         else if(!$effort = Effort::getEditableById($ids[0])) {
             PageHandler::abortWarning("ERROR: could not get Effort");
-            return;
         }
     }
 
@@ -711,7 +700,6 @@ function effortEditSubmit()
         $effort= Effort::getEditableById($id);
         if(!$effort) {
             PageHandler::abortWarning(__("Could not get effort"));
-            return;
         }
         $effort->validateEditRequestTime();
     }
@@ -883,7 +871,6 @@ function effortEditMultiple()
 
     if(!$effort_ids) {
         PageHandler::abortWarning(__("Select some efforts(s) to edit"));
-        exit();
     }
     
     $efforts = array();
@@ -1081,7 +1068,6 @@ function effortEditMultipleSubmit()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some efforts(s) to edit"), ERROR_NOTE);
-        return;
     }
     
     foreach($ids as $id){
@@ -1145,7 +1131,6 @@ function effortsDelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some efforts to delete"));
-        return;
     }
 
     $counter=0;

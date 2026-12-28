@@ -31,7 +31,7 @@ class BlockFunction
     public function __construct($args=NULL)
     {
         foreach($args as $key=>$value) {
-            is_null($this->$key);   # cause E_NOTICE if member not defined
+            checkMember($this, $key);
             $this->$key=$value;
         }
         if(!$this->target) {

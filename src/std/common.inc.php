@@ -186,7 +186,6 @@ function getOnePassedId($name=false,$wild=false, $abort_on_failure=true,$message
     if(!$ids) {
         if($abort_on_failure) {
             PageHandler::abortWarning($message,ERROR_NOTE);
-            exit("aborting");
         }
         return;
     }
@@ -364,7 +363,7 @@ class BaseObject
     {
         if($args) {
             foreach($args as $key=>$value) {
-                is_null($this->$key);   # cause E_NOTICE if member not defined
+                checkMember($this, $key);
                 $this->$key=$value;
             }
         }
@@ -400,6 +399,17 @@ class BaseObject
 
 
 /**
+* tells about misspelled names in the parameters of a constructor
+*/
+function checkMember(object $object, string $name): void
+{
+    if(!property_exists($object, $name)) {
+        trigger_error("undefined member '$name' in class '" . get_class($object) . "'", E_USER_WARNING);
+    }
+}
+
+
+/**
 * inserts a number if key=>values into the first list, but does not overwrite existing values
 *
 * $a= array('x'=>1, 'z'=>2);
@@ -422,15 +432,13 @@ function fillMissingValues(&$list, $settings)
 function mysqlDatetime2utc($datetime) {
     $out=array();
     if(preg_match("/\b(\d\d\d\d)[^\d](\d?\d)[^\d](\d?\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)\b/",$datetime,$matches)) {
-        if(count($matches)==7) {
-            $out['year']=$matches[1];
-            $out['mon']=$matches[2];
-            $out['day']=$matches[3];
-            $out['hour']=$matches[4];
-            $out['min']=$matches[5];
-            $out['sec']=$matches[6];
-            return $out;
-        }
+        $out['year']=$matches[1];
+        $out['mon']=$matches[2];
+        $out['day']=$matches[3];
+        $out['hour']=$matches[4];
+        $out['min']=$matches[5];
+        $out['sec']=$matches[6];
+        return $out;
     }
      return false;
 }

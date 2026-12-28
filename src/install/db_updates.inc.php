@@ -3,11 +3,12 @@
 # Distributed under the terms and conditions of the GPL as stated in lang/license.html
 
 /**
-* included by upgrade() in install.php
+* included by upgrade() in install.php, returns the queries
 *
 * @var string $db_table_prefix
 * @var string|float $db_version
 */
+$update_queries= array();
 
 ### update from 0.044 to 0.045
 if($db_version < 0.045) {
@@ -365,4 +366,4 @@ if($db_version < 0.0971) {
     $update_queries[]=  "ALTER TABLE `{$db_table_prefix}effort` ADD INDEX ( `time_end` );";
 }
 
-?>
+return $update_queries;

@@ -38,7 +38,6 @@ class ListBlock_taskfolders extends ListBlock {
 
         $this->title= __('Folders');
 
-        if(!$project) trigger_error("ListBlock_taskfolders() needs project-object as argument",E_USER_WARNING);
         $this->task_folders= $project->getFolders();
 
         #--- render nothing if no folders ---
@@ -54,14 +53,13 @@ class ListBlock_taskfolders extends ListBlock {
             $cur_task= Task::getById($task_id);
             if(!$cur_task) {
                 PageHandler::abortWarning("invalid task-id");   #@@@ not good inside lists / render Exception might be more appropriate
-                return;
             }
 
             #--- use parent, if not a folder for itself ------
-            if(!$cur_task->category == TCATEGORY_FOLDER) {
+            if($cur_task->category != TCATEGORY_FOLDER) {
                 $cur_task= Task::getById($cur_task->parent_task);
             }
-            if($cur_task && is_object($cur_task)) {
+            if($cur_task) {
                 $this->cur_task_id= $cur_task->id;
             }
         }

@@ -813,7 +813,7 @@ foreach($filters_str as $fs=>$value) {
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {

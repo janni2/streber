@@ -353,9 +353,6 @@ function homeAllChanges()
             }
         }
 
-        $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                              ? true
-                              : NULL;
     }
 
 
@@ -455,7 +452,6 @@ function homeTasks()
         ### my open tasks ###
         'my_open_tasks' => array(
             'name'=> __('my open'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -489,7 +485,6 @@ function homeTasks()
         ### my blocked tasks ###
         'my_blocked_tasks' => array(
             'name'=> __('my blocked'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -523,7 +518,6 @@ function homeTasks()
         ### blocked tasks ###
         'blocked_tasks' => array(
             'name'=> __('blocked'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -548,7 +542,6 @@ function homeTasks()
         ### need Feedback ###
         'needs_feedback' => array(
             'name'=> __('needs feedback'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -573,7 +566,6 @@ function homeTasks()
         ### to be approved ###
         'approve_tasks' => array(
             'name'=> __('needs approval'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -597,7 +589,6 @@ function homeTasks()
         ### without milestone ###
         'without_milestone' => array(
             'name'=> __('without milestone'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -627,7 +618,6 @@ function homeTasks()
         ### closed tasks ###
         'closed_tasks' => array(
             'name'=> __('closed'),
-            'filter_empty_folders'=>false,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -729,9 +719,6 @@ function homeTasks()
             }
         }
 
-        $filter_empty_folders=  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                             ? true
-                             : NULL;
     }
 
 

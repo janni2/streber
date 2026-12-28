@@ -16,7 +16,6 @@
 
 class ListBlock_changes extends ListBlock
 {
-    private  $list_changes_newer_than= '';                      # timestamp
     public   $filters = array();
 
     public function __construct($args=NULL)

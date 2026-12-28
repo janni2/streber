@@ -463,7 +463,6 @@ class Form_DropdownGrouped extends PageFormElement {
 */
 class Form_Checkbox extends PageFormElement {
 
-    private $options;
     public  $checked;
 
     PUBLIC function __construct($name=false, $title="", $checked=0, $func="", $value=NULL)

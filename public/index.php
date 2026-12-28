@@ -73,15 +73,8 @@ filterGlobalArrays();
 /**
 * run profiler and output measures in footer?
 */
-if(confGet('USE_PROFILER')) {
-    require_once(confGet('DIR_STREBER') . "std/profiler.inc.php");
-}
-else {
-    ###  define empty functions ###
-    function measure_start($id){};
-    function measure_stop($id){};
-    function render_measures($time_total){return '';};
-}
+require_once(confGet('DIR_STREBER') . "std/profiler.inc.php");
+Profiler::$is_enabled= (bool)confGet('USE_PROFILER');
 
 measure_start('time_complete'); # measure complete time (stops before profiling)
 measure_start('core_includes'); # measure time for including core-components
@@ -110,9 +103,7 @@ $dbh = new DB_Mysql;
 if(!is_null(confGet('SQL_MODE'))) {
     $dbh->prepare('SET sql_mode = "'. confGet('SQL_MODE') .'"')->execute();
 }
-if ($result = $dbh->prepare('SELECT NOW()')) {
-  $result->execute();
-}
+$dbh->prepare('SELECT NOW()')->execute();
 
 measure_stop('core_includes');
 
@@ -250,13 +241,13 @@ if($user) {
 }
 
 ### anonymous pages like Login or License ###
-else if($requested_page_id && $requested_page && $requested_page->valid_for_anonymous) {
+else if($requested_page->valid_for_anonymous) {
     PageHandler::show($requested_page_id);
     exit();
 }
 
 ### identified by tuid (email notification, etc.)
-else if(get('tuid') && $requested_page && $requested_page->valid_for_tuid) {
+else if(get('tuid') && $requested_page->valid_for_tuid) {
     if(Auth::setCurUserByIdentifier(get('tuid'))) {
         log_message('...valid identifier-string', LOG_MESSAGE_DEBUG);
 

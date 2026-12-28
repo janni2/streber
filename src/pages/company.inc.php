@@ -198,9 +198,6 @@ function companyList() {
                 }
             }
     
-            $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                  ? true
-                                  : NULL;
         }
         
         ### may user create companies? ###
@@ -256,7 +253,6 @@ function companyView()
     $company= Company::getVisibleById($id);
     if(!$company) {
         PageHandler::abortWarning("invalid company-id");
-        return;
     }
 
     ## is viewed by user ##
@@ -576,7 +572,6 @@ function companyEdit($company=NULL)
         $company= Company::getEditableById($id);
         if(!$company) {
             PageHandler::abortWarning("ERROR: could not get Company");
-            return;
         }
     }
 
@@ -683,7 +678,6 @@ function companyEditSubmit()
         $company= Company::getEditableById($id);
         if(!$company) {
             PageHandler::abortWarning("Could not get company");
-            return;
         }
 
         ### Validate item has not been editted since
@@ -753,7 +747,6 @@ function companyLinkPeople() {
     $company= Company::getEditableById($id);
     if(!$company) {
         PageHandler::abortWarning("ERROR: could not get Company");
-        return;
     }
 
     ### set up page and write header ####
@@ -882,24 +875,22 @@ function companyPeopleDelete()
                 $assigned_to= true;
                 $e_id = $e->id;
 
-                if($assigned_to){
-                    $e_remove = Employment::getEditableById($e_id);
-                    if(!$e_remove) {
-                         PageHandler::abortWarning("Could not access employment by id");
-                    }
-                    else {
-                        if($e_remove->delete()) {
-                            $counter++;
-                        }
-                        else {
-                            $errors++;
-                        }
-                    }
+                $e_remove = Employment::getEditableById($e_id);
+                if(!$e_remove) {
+                     PageHandler::abortWarning("Could not access employment by id");
                 }
                 else {
-                    PageHandler::abortWarning("Contact person isn't related to this company");
+                    if($e_remove->delete()) {
+                        $counter++;
+                    }
+                    else {
+                        $errors++;
+                    }
                 }
             }
+        }
+        if(!$assigned_to) {
+            PageHandler::abortWarning("Contact person isn't related to this company");
         }
     }
 
@@ -927,7 +918,6 @@ function companyDelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some companies to delete"));
-        return;
     }
 
     $counter=0;
@@ -936,7 +926,6 @@ function companyDelete()
         $c= Company::getEditableById($id);
         if(!$c) {
             PageHandler::abortWarning("Invalid company-id!");
-            continue;
         }
         if($c->delete()) {
             $counter++;

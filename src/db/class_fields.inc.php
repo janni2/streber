@@ -71,7 +71,7 @@ class Field
             trigger_error("Can't construct a field without name parameters", E_USER_ERROR);
         }
         foreach($args as $key=>$value) {
-            empty($this->$key);     # cause php-notification if undefined property
+            checkMember($this, $key);
             $this->$key= $value;
         }
 
@@ -109,7 +109,6 @@ class Field
         #--- some checks ---
         if(!$this->name) {
             trigger_error("Can't construct a field without name parameters",E_USER_ERROR);
-            return;
         }
         if($this->download != FDOWNLOAD_ALWAYS && $this->download != FDOWNLOAD_ONDEMAND && $this->download != FDOWNLOAD_NEVER) {
             trigger_error("invalid value for download: $this->download",E_USER_ERROR);

@@ -264,10 +264,6 @@ function personList()
             }
         }
 
-        $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                              ? true
-                              : NULL;
-        
         
         if(Auth::user()->user_rights & RIGHT_PERSON_CREATE) {
             $list->no_items_html=PageHandler::getLink('personNew','');
@@ -312,7 +308,6 @@ function personViewProjects()
     
     if(!$person = Person::getVisibleById($id)) {
         PageHandler::abortWarning("invalid person-id");
-        return;
     }
     
     $presets= array(
@@ -451,9 +446,6 @@ function personViewProjects()
                 }
             }
     
-            $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                  ? true
-                                  : NULL;
         }
         
         $page->print_presets(array(
@@ -483,7 +475,6 @@ function personViewTasks()
     
     if(!$person = Person::getVisibleById($id)) {
         PageHandler::abortWarning("invalid person-id");
-        return;
     }
     
     $presets= array(
@@ -556,7 +547,6 @@ function personViewTasks()
         ### blocked tasks ###
         'blocked_tasks' => array(
             'name'=> __('blocked'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -580,7 +570,6 @@ function personViewTasks()
         ### to be approved ###
         'approve_tasks' => array(
             'name'=> __('needs approval'),
-            'filter_empty_folders'=>true,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -603,7 +592,6 @@ function personViewTasks()
         ### closed tasks ###
         'closed_tasks' => array(
             'name'=> __('closed'),
-            'filter_empty_folders'=>false,
             'filters'=> array(
                 'task_status'=> array(
                     'id'        => 'task_status',
@@ -706,9 +694,6 @@ function personViewTasks()
                 }
             }
     
-            $filter_empty_folders=  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                 ? true
-                                 : NULL;
         }
 
     
@@ -743,7 +728,6 @@ function personViewEfforts()
     
     if(!$person= Person::getVisibleById($id)) {
         PageHandler::abortWarning("invalid person-id");
-        return;
     }
     
     $presets= array(
@@ -1077,9 +1061,6 @@ function personViewEfforts()
                 }
             }
     
-            $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                  ? true
-                                  : NULL;
         }
         
         $page->print_presets(array(
@@ -1107,7 +1088,6 @@ function personViewChanges()
     
     if(!$person = Person::getVisibleById($id)) {
         PageHandler::abortWarning("invalid person-id");
-        return;
     }
     
     ### sets the presets ###
@@ -1279,9 +1259,6 @@ function personViewChanges()
                 }
             }
     
-            $filter_empty_folders =  (isset($preset['filter_empty_folders']) && $preset['filter_empty_folders'])
-                                  ? true
-                                  : NULL;
         }
         
         $page->print_presets(array(
@@ -1346,7 +1323,6 @@ function personEdit($person=NULL)
         $id= getOnePassedId('person','people_*');   # WARNS if multiple; ABORTS if no id found
         if(!$person= Person::getEditableById($id)) {
             PageHandler::abortWarning("ERROR: could not get Person");
-            return;
         }
     }
 
@@ -1688,7 +1664,6 @@ function personEditSubmit()
     else {
         if(!$person= Person::getEditableById($id)) {
             PageHandler::abortWarning(__("Could not get person"));
-            return;
         }
     }
 
@@ -2115,24 +2090,20 @@ function personSendActivation()
 
     if(!$person = Person::getEditableById($person_id)) {
         PageHandler::abortWarning(__("Insufficient rights"));
-        exit();
     }
 
 
     if(!$person->office_email && !$person->personal_email) {
         PageHandler::abortWarning(__("Sending notifactions requires an email-address."));
-        exit();
     }
 
 
     if(! ($person->user_rights & RIGHT_PERSON_EDIT_SELF)) {
         PageHandler::abortWarning(__("Since the user does not have the right to edit his own profile and therefore to adjust his password, sending an activation does not make sense."), ERROR_NOTE);
-        exit();
     }
 
     if(! $person->can_login) {
         PageHandler::abortWarning(__("Sending an activation mail does not make sense, until the user is allowed to login. Please adjust his profile."), ERROR_NOTE);
-        exit();
     }
 
     $person->settings |= USER_SETTING_NOTIFICATIONS;
@@ -2166,7 +2137,6 @@ function peopleFlushNotifications()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some people to notify"));
-        return;
     }
 
     $counter=0;
@@ -2221,7 +2191,6 @@ function personEditRights($person=NULL)
 
         if(!$ids) {
             PageHandler::abortWarning(__("Select some people to edit"));
-            return;
         }
         if(!$person= Person::getEditableById($ids[0])) {
             PageHandler::abortWarning(__("Could not get Person"));
@@ -2295,10 +2264,8 @@ function personEditRightsSubmit()
     $id= getOnePassedId('person');  # aborts if not found
     if(!$person = Person::getEditableById($id)) {
         PageHandler::abortWarning(__("Could not get person"));
-        return;
     }
 
-    $flag_ok= TRUE;     # was required for advanced form-validation (currently not required)
 
 
     ### get rights ###
@@ -2324,18 +2291,12 @@ function personEditRightsSubmit()
     }
 
     ### if anything fine, update and go back ###
-    if($flag_ok) {
-        $person->update();
-        new FeedbackMessage(__("User rights changed"));
+    $person->update();
+    new FeedbackMessage(__("User rights changed"));
 
-        ### display taskView ####
-        if(!PageHandler::showFromPage()) {
-            PageHandler::show('home',array());
-        }
-    }
-    ### otherwise return to form ###
-    else {
-        PageHandler::show('personEditRights',NULL,$person);
+    ### display taskView ####
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home',array());
     }
 }
 
@@ -2352,7 +2313,6 @@ function personLinkCompanies() {
     $person = Person::getEditableById($id);
     if(!$person) {
         PageHandler::abortWarning("ERROR: could not get Person");
-        return;
     }
 
     ### set up page and write header ####
@@ -2474,24 +2434,22 @@ function personCompaniesDelete()
                 $assigned_to = true;
                 $e_id = $e->id;
 
-                if($assigned_to){
-                    $e_remove = Employment::getEditableById($e_id);
-                    if(!$e_remove) {
-                         PageHandler::abortWarning("Could not access employment by id");
-                    }
-                    else {
-                        if($e_remove->delete()) {
-                            $counter++;
-                        }
-                        else {
-                            $errors++;
-                        }
-                    }
+                $e_remove = Employment::getEditableById($e_id);
+                if(!$e_remove) {
+                     PageHandler::abortWarning("Could not access employment by id");
                 }
                 else {
-                    PageHandler::abortWarning("Company isn't related to this person");
+                    if($e_remove->delete()) {
+                        $counter++;
+                    }
+                    else {
+                        $errors++;
+                    }
                 }
             }
+        }
+        if(!$assigned_to) {
+            PageHandler::abortWarning("Company isn't related to this person");
         }
     }
 

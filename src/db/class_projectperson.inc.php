@@ -183,7 +183,6 @@ class ProjectPerson extends DbProjectItem {
 
         if(!isset(confGet('USER_PROFILES')[$profile_num])) {
             trigger_error("undefined profile '$profile_num'",E_USER_ERROR);
-            return NULL;
         }
         $profile= confGet('USER_PROFILES')[$profile_num];
 

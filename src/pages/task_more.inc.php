@@ -273,8 +273,6 @@ function TasksDelete()
         $tsk=$ids[0];
         if(!$task= Task::getEditableById($tsk)) {
             PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
-            PageHandler::show('home');
-            return;
         }
         $tasks[]= $task;
     }
@@ -426,7 +424,6 @@ function TasksComplete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some task(s) to mark as completed"), ERROR_NOTE);
-        return;
     }
 
     $count=0;
@@ -491,7 +488,6 @@ function TasksApproved()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some task(s) to mark as approved"), ERROR_NOTE);
-        return;
     }
 
     $count=0;
@@ -534,7 +530,6 @@ function TasksClosed()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some task(s) to mark as closed"), ERROR_NOTE);
-        return;
     }
 
     $count=0;
@@ -576,7 +571,6 @@ function TasksReopen()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some task(s) to reopen"), ERROR_NOTE);
-        return;
     }
 
     $count  =0;
@@ -619,7 +613,6 @@ function TaskToggleViewCollapsed()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some task(s)"), ERROR_NOTE);
-        return;
     }
 
     $count  = 0;
@@ -669,7 +662,6 @@ function TaskAddIssueReport()
     if($task= Task::getEditableById($id)) {
         if($task->issue_report) {
             PageHandler::abortWarning(__("Task already has an issue-report"));
-            exit();
         }
 
         ### check user-rights ###
@@ -708,7 +700,6 @@ function taskEditDescription($task=NULL)
 
         if(!$task = Task::getEditableById($id)) {
             PageHandler::abortWarning(__("Select a task to edit description"), ERROR_NOTE);
-            return;
         }
     }
 
@@ -820,7 +811,6 @@ function TaskViewEfforts()
     $id=getOnePassedId('task','tasks_*');
     if(!$task=Task::getVisibleById($id)) {
         PageHandler::abortWarning("invalid task-id");
-        return;
     }
 
     ### create from handle ###
@@ -886,7 +876,6 @@ function TaskEditMultiple()
 
     if(!$task_ids) {
         PageHandler::abortWarning(__("Select some tasks to move"));
-        exit();
     }
 
     $count  = 0;
@@ -1217,7 +1206,6 @@ function taskEditMultipleSubmit()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some task(s) to mark as approved"), ERROR_NOTE);
-        return;
     }
 
     $count=0;

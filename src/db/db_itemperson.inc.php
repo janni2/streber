@@ -117,7 +117,7 @@ class ItemPerson extends DbItem
         if(is_array($id_or_array)) {
             parent::__construct();
             foreach($id_or_array as $key => $value) {
-                is_null($this->$key); ### cause E_NOTICE on undefined properties
+                checkMember($this, $key);
                 $this->$key=$value;
             }
         }
@@ -173,7 +173,7 @@ class ItemPerson extends DbItem
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {

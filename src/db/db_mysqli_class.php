@@ -116,6 +116,7 @@ class sql_class implements sql_interface{
         return false;
     }
 
+    /** @phpstan-impure */
     public function selectdb(): bool{
         if(@mysqli_select_db($this->connect, $this->database)){
             $this->error('Database '.$this->database.' exists');
@@ -153,7 +154,6 @@ class sql_class implements sql_interface{
             : @mysqli_query($this->connect, $tmp_query);
         if($this->result){
             $this->error('Query successful: '.$tmp_query);
-            if(DEBUG_SQL_DISPLAY == 1){echo $tmp_query.'<br /><br />';}
             return true;
         }
         $this->error('Query error: '.$tmp_query);
@@ -170,7 +170,6 @@ class sql_class implements sql_interface{
         }else{
             return false;
         }
-        if(DEBUG_SQL_DISPLAY == 1){echo '<pre>'.print_r($tmp, 1).'</pre><br /><hr />';}
         return $tmp;
     }
 
@@ -184,7 +183,6 @@ class sql_class implements sql_interface{
         }else{
             return false;
         }
-        if(DEBUG_SQL_DISPLAY == 1){echo '<pre>'.print_r($tmp, 1).'</pre><br /><hr />';}
         return $tmp;
     }
 
@@ -195,7 +193,6 @@ class sql_class implements sql_interface{
     function lastId(): int|string{
         $this->lastId = mysqli_insert_id($this->connect);
 
-        if(DEBUG_SQL_DISPLAY == 1){echo 'LAST ID: '.$this->lastId.'<br />';}
         return $this->lastId;
     }
 }

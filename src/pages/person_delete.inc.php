@@ -21,7 +21,6 @@ function personDelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some people to delete"));
-        return;
     }
 
     $counter=0;

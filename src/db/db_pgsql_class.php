@@ -82,6 +82,7 @@ class sql_class
         return true;
     }
 
+    /** @phpstan-impure */
     public function selectdb(): bool
     {
         if(!$this->database_selected && $this->open($this->database)) {

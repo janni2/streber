@@ -1051,7 +1051,7 @@ class ListFunction {
     public function __construct($args=NULL)
     {
         foreach($args as $key=>$value) {
-            is_null($this->$key);   # cause E_NOTICE if member not defined
+            checkMember($this, $key);
             $this->$key=$value;
         }
         if(!$this->target || !$this->id || !$this->name) {
@@ -1521,9 +1521,6 @@ class ListBlock extends PageBlock
 
     function add_col(ListBlockCol $col)
     {
-        if(!$col || !($col instanceof ListBlockCol)) {
-            trigger_error("add_col requires column-object", E_USER_WARNING);
-        }
         $key = count($this->columns);
         if(isset($col->id)) {
             $key= $col->id;

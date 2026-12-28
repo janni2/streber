@@ -31,7 +31,6 @@ function ProjView()
     }
     else {
         PageHandler::abortWarning(__("invalid project-id"));
-        return;
     }
 
     ### define from-handle ###

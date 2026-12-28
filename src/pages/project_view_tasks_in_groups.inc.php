@@ -20,7 +20,6 @@ function projViewTasks()
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
         PageHandler::abortWarning("invalid project-id");
-        return;
     }
 
     $fromHandle = PageHandler::defineFromHandle(array('prj'=>$project->id));

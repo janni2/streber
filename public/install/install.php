@@ -427,8 +427,6 @@ function step_02_proceed()
                     }                
                     return true;
                 }
-                print_testResult(RESULT_PROBLEM,"Installation aborted due to unknown reason.");
-                return false;
             }
 
             ### no version / fresh installation ###
@@ -722,8 +720,7 @@ function upgrade($args=NULL)
     }
 
 
-    $update_queries=array();
-    require(dirname(__DIR__, 2)."/src/install/db_updates.inc.php");
+    $update_queries= require(dirname(__DIR__, 2)."/src/install/db_updates.inc.php");
 
 
     print_testStart("doing " .count($update_queries). " changes to database...");

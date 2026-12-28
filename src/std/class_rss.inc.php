@@ -24,12 +24,8 @@ class RSS
     *
     * @param Project $project     current project, used in proj.inc.php
     */
-    static function updateRSS($project)
+    static function updateRSS(Project $project): void
     {
-        if(!$project) {
-            return NULL;
-        }
-
         /**
         * only show changes by others
         */

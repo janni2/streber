@@ -223,7 +223,7 @@ class File extends DbProjectItem
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($$key) && !is_null($$key) && !$$key==="") {
+                if(!array_key_exists($key, get_defined_vars())) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {
@@ -785,10 +785,8 @@ class File extends DbProjectItem
         }
 
         ### write cached file
-        if($image_new) {
-            imagejpeg( $image_new, $cached_filepath );
-            imagedestroy($image_new);
-        }
+        imagejpeg( $image_new, $cached_filepath );
+        imagedestroy($image_new);
     }
     
     

@@ -15,7 +15,6 @@
 */
 class ListBlock_searchresults extends ListBlock
 {
-    private  $list_changes_newer_than= '';                      # timestamp
 
     public function __construct() {
 

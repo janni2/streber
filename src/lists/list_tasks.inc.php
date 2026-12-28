@@ -60,7 +60,7 @@ class ListBlock_tasks extends ListBlock
         ### filter params ###
         if($args) {
             foreach($args as $key=>$value) {
-                if(!isset($this->$key) && !is_null($this->$key) && !$this->$key==="") {
+                if(!property_exists($this, $key)) {
                     trigger_error("unknown parameter",E_USER_NOTICE);
                 }
                 else {
@@ -822,14 +822,6 @@ class ListBlock_tasks extends ListBlock
                             if($t->status <= $t_max && $t->status >= $t_min) {
                                 $new_list[]=$t;
                                 $last_level= $t->level;
-                            }
-                        }
-                        else {
-                            if($t->num_subtasks) {
-                                if($t->status <= $t_max && $t->status >= $t_min) {
-                                    $new_list[]=$t;
-                                    $last_level= $t->level;
-                                }
                             }
                         }
                     }

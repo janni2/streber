@@ -66,7 +66,7 @@ abstract class NaviLink
     {
         #--- set parameters ---
         foreach($args as $key=>$value) {
-            is_null($this->$key);   # cause E_NOTICE if member not defined
+            checkMember($this, $key);
             $this->$key= $value;
         }
 
@@ -125,12 +125,7 @@ class NaviCrumb extends NaviLink
                     $classes[]="parent_of_current";      # sick... this should be either "current" or "active"...
                 }
 
-                if($classes) {
-                    return "<a class='" . implode(" ", $classes). "' href=\"{$this->target_url}\" $str_tooltip>" . asHtml($this->name). "</a>";
-                }
-                else {
-                    return "<a href=\"{$this->target_url}\" $str_tooltip>". asHtml($this->name) . "</a>";
-                }
+                return "<a class='" . implode(" ", $classes). "' href=\"{$this->target_url}\" $str_tooltip>" . asHtml($this->name). "</a>";
             }
         }
         #--- external link ------------
@@ -292,7 +287,7 @@ class Page
         ### set params ###
         if($args) {
             foreach($args as $key=>$value) {
-                empty($this->$key);        #cause notification for unknown keys
+                checkMember($this, $key);
                 $this->$key= $value;
             }
         }
@@ -440,7 +435,7 @@ class PageElement extends BaseObject
     {
         if($args) {
             foreach($args as $key=>$value) {
-                is_null($this->$key);   # cause E_NOTICE if member not defined
+                checkMember($this, $key);
                 $this->$key=$value;
             }
         }

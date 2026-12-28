@@ -43,7 +43,7 @@ class PageHandle extends BaseObject
             trigger_error("can't create page-handle without params", E_USER_ERROR);
         }
         foreach($args as $key=>$value) {
-            is_null($this->$key);           # cause a notice-message if undefined member used
+            checkMember($this, $key);
             $this->$key= $value;
         }
 
@@ -226,7 +226,7 @@ class PageHandler
         * Accessing this links directly will be prevented in index.php
         */        
         if( Auth::isAnonymousUser() 
-            && (Auth::isAnonymousUser() && $phandle->type == 'form' || $phandle->type == 'subm' || $phandle->type == 'func')
+            && ($phandle->type == 'form' || $phandle->type == 'subm' || $phandle->type == 'func')
         ) {
             return NULL;
         }
@@ -750,7 +750,6 @@ class PageHandler
         if(count(self::$recursions) > MAX_PAGE_RECURSIONS) {
 
             trigger_error("maximum page recursions reached! (". implode(",", self::$recursions) .")", E_USER_ERROR);
-            return;
         }
         self::$recursions[]= $id;
 

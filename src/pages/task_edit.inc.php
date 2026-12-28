@@ -28,7 +28,6 @@ function taskEdit($task=NULL)
 
         if(!$ids) {
             PageHandler::abortWarning(__("Select some task(s) to edit"), ERROR_NOTE);
-            return;
         }
         else if(count($ids) > 1) {
             PageHandler::show('taskEditMultiple');
@@ -592,7 +591,6 @@ function taskEditSubmit()
         if(get('comment_name') || get('comment_description')) {
 
             require_once(confGet('DIR_STREBER') . 'pages/comment.inc.php');
-            $valid_comment= true;
 
             ### new object? ###
             $comment= new Comment(array(
@@ -604,20 +602,18 @@ function taskEditSubmit()
             validateNotSpam($comment->name . $comment->description);
 
             ### write to db ###
-            if($valid_comment) {
-                if(!$comment->insert()) {
-                    new FeedbackWarning(__("Failed to add comment"));
+            if(!$comment->insert()) {
+                new FeedbackWarning(__("Failed to add comment"));
+            }
+            else {
+                ### change task update modification date ###
+                if($task->status == STATUS_NEW && $task->created < Auth::user()->last_login) {
+                    $task->status = STATUS_OPEN;        # no longer new
                 }
-                else {
-                    ### change task update modification date ###
-                    if($task->status == STATUS_NEW && $task->created < Auth::user()->last_login) {
-                        $task->status = STATUS_OPEN;        # no longer new
-                    }
-                    $task->update(array('modified','status'));
+                $task->update(array('modified','status'));
 
-                    $task->removeFeedbackRequest();
-                    $added_comment= true;
-                }
+                $task->removeFeedbackRequest();
+                $added_comment= true;
             }
         }
     }
@@ -831,9 +827,7 @@ function taskEditSubmit()
     
     if($task->isOfCategory(array(TCATEGORY_VERSION, TCATEGORY_MILESTONE))) {
         if($is_released=get('task_is_released')) {
-            if(!is_null($is_released)) {
-                $task->is_released = $is_released;
-            }
+            $task->is_released = $is_released;
         }
     }
 

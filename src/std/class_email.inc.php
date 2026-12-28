@@ -90,7 +90,7 @@ class Email
             return false;
         }
 
-        $eol= "\n"; #getEndOfLine();
+        $eol= "\n";
 
         $boundary= "-streber--------------------------------------";
 
@@ -130,19 +130,6 @@ class Email
             return __('The server could not send the mail');
         }
         return true;
-    }
-
-    private function getEndOfLine()
-    {
-        if (strtoupper(substr(PHP_OS,0,3)=='WIN')) {
-            $eol="\n\r";
-        }
-        elseif (strtoupper(substr(PHP_OS,0,3)=='MAC')) {
-            $eol="\n\r";
-        }
-        else {
-            $eol="\n\r";
-        }
     }
 
     /**

@@ -221,7 +221,6 @@ function itemsRestore()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some items to restore"));
-        return;
     }
 
     $counter=0;

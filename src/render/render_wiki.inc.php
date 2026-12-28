@@ -1493,7 +1493,7 @@ class FormatBlockLink extends FormatBlock
             }
             measure_stop("BlockLink::renderLinkFromTargetName::iterateSeveralTasks");
         }
-        else if(0 == count($tasks)) {
+        else {
 
             measure_start("BlockLink::renderLinkFromTargetName::notATaskItem");
 
@@ -2022,7 +2022,7 @@ function wikifieldAsHtml($item, $field_name=NULL, $args= NULL)
     ### filter params ###
     if($args) {
         foreach($args as $key=>$value) {
-            if(!isset($$key) && !is_null($$key) && !$$key==="") {
+            if(!array_key_exists($key, get_defined_vars())) {
                 trigger_error("unknown parameter",E_USER_NOTICE);
             }
             else {
