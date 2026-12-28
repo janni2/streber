@@ -56,6 +56,9 @@ class Field
     public      $export      = true;        # may be exported as csv or xml (should be false for passwords, etc)
 
     public      $export_csv = false;
+    public      $required;
+    public      $in_db_object;              # part of the item table and of the own table
+    public      $in_db_item;
     /**
     * constructor
     *

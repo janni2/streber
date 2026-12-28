@@ -283,6 +283,7 @@ function ajaxListProjectFolders()
 
     ### write list of folders ###
     {
+        new Page();                         # the list needs it
         $list= new ListBlock_tasks();
         $list->query_options['show_folders']= true;
         $list->query_options['folders_only']= true;

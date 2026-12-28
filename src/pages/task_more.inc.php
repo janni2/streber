@@ -190,7 +190,7 @@ function TaskNew()
     }
 
 
-    $name= html_entity_decode(get('new_name'));  # @@@ hack to get rid of slashed strings
+    $name= html_entity_decode((string)get('new_name'));  # @@@ hack to get rid of slashed strings
     $estimated='00:00:00';
 
     ### for milestone ###
@@ -973,6 +973,9 @@ function TaskEditMultiple()
                 }
             }
         }
+    }
+    if(!$tasks) {
+        PageHandler::abortWarning(__("Not enough rights to edit task"), ERROR_RIGHTS);
     }
 
 

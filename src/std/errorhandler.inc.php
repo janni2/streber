@@ -180,12 +180,13 @@ function customHandler($number, $error_string, $file, $line, $context = array())
 
     ### exit php?
     if ($stop == true) {
+        http_response_code(500);
         print "<h1>A fatal error occured</h1>";
-        if(confGet('DISPLAY_ERROR_LIST')) {
-            print "<pre>$error_string</pre>";
+        if(confGet('DISPLAY_ERROR_LIST') != 'NONE') {
+            print '<pre>' . asHtml($error_string) . '</pre>';
         }
         print "<p>Sorry, but ".confGet('APP_NAME')." aborted.</p>";
-        print "<p>If you are the administrator of this installation, <br>please help use by sending the errors.log.php file to<br> <a href='http://www.streber-pm.org/phpBB2/viewforum.php?f=3'>www.streber-pm.org</a></p>";
+        print "<p>If you are the administrator of this installation, the file errors.log.php and the log of the web server tell more.</p>";
         die();
 
     }

@@ -20,6 +20,7 @@ require_once(confGet('DIR_STREBER') . 'std/assigned.inc.php');
  * @property string $modified
  * @property int|string $modified_by
  */
+#[AllowDynamicProperties]       # the members are created from the definitions of the fields
 abstract class DbItem {
     public $id=-1;                 # all items need to have an id
     public $_type;              # name of table like "user", etc. Needed to be set by derived class
@@ -589,7 +590,7 @@ class DbProjectItem extends DbItem {
                 return;     # this happens often, e.g. when searching for an id
             }
             if($has_own_table && !$data['id_in_table']) {
-                trigger_error("item #$id not found in db-table '$this->_type'",E_USER_WARNING);
+                log_message("item #$id not found in db-table '$this->_type'", LOG_MESSAGE_DEBUG);     # e.g. the id of a comment instead of a task
                 $data= array_intersect_key($data, self::$item_fields);
             }
             unset($data['id_in_table']);

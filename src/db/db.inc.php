@@ -31,7 +31,7 @@ class MysqlException extends Exception {
     * triggering error will cause the $message-variable to be added to errors-log.
     * So we just put out an SQL-Warning without revealing details here.
     */
-    trigger_error(sprintf(__("Database exception. Please read %s next steps on database errors.%s") , "<a href=http://streber.pixtur.de/index.php?go=taskView&tsk=1272'>", "</a>"),E_USER_ERROR);
+    trigger_error(__('Database exception'), E_USER_ERROR);
   }
 }
 

@@ -47,11 +47,11 @@ class ListBlock_milestones extends ListBlock
         ### columns ###
         $this->add_col( new ListBlockColSelect());
 
-   	    $this->add_col( new ListBlockCol_MilestoneName(      array('use_short_names'=>false,'indention'=>true)));
+   	    $this->add_col( new ListBlockCol_MilestoneName(      ));
         $this->add_col( new ListBlockCol_MilestoneDate());
 
    	    $this->add_col( new ListBlockCol_MilestoneTasksGraph());
-	    $this->add_col( new ListBlockCol_TaskAssignedTo(array('use_short_names'=>false )));
+	    $this->add_col( new ListBlockCol_TaskAssignedTo());
 
         $this->add_col( new ListBlockColPubLevel());
 

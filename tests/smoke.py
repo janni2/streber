@@ -199,6 +199,12 @@ def check_files():
     print('  checked %d scripts, styles and images' % len(done))
 
 
+def check_messages():
+    """problems streber reports itself have to be on the page, otherwise this test would not see them"""
+    request('index.php?x<y=1')
+    if not [problems.pop(p) for p in list(problems) if 'maleformed key' in p]: problems['messages of trigger_error() are not shown'] = 'home'
+
+
 def main():
     check_without_login()
     tag, password, seconds = uuid.uuid4().hex[:6], uuid.uuid4().hex, float(os.environ.get('SMOKE_SECONDS', 40)) / 2
@@ -208,6 +214,7 @@ def main():
             problems['login as %s failed, page shows user "%s"' % (name, user and user.group(1))] = 'loginForm'
             break
         print('logged in as %s' % user.group(1))
+        check_messages()
         queue = create_items(tag, password) if name == 'admin' else queue
         if name == 'admin': check_files()
         crawl(queue, seconds)

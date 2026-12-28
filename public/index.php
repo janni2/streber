@@ -24,7 +24,7 @@
     require_module 'mysql';
 .*/
 
-error_reporting (E_ERROR | E_WARNING | E_PARSE | E_NOTICE |E_PARSE|E_CORE_ERROR|E_CORE_WARNING|E_COMPILE_ERROR);
+error_reporting(E_ALL);         # customHandler() writes them to the log
 
 
 /*****************************************************************************

@@ -551,12 +551,12 @@ function createRandomString() {
 *
 */
 function asAlphaNumeric($str) {
-    return preg_replace("/[^0-9A-Z_]/i",'',$str);
+    return preg_replace("/[^0-9A-Z_]/i",'',(string)$str);
 }
 
 
 function asSearchQuery($str) {
-    return preg_replace("/[\[\]<>;$\t \/(),\*+:\"'.=]/"," ",$str);
+    return preg_replace("/[\[\]<>;$\t \/(),\*+:\"'.=]/"," ",(string)$str);
 }
 
 function asMatchString($str) {
@@ -565,7 +565,7 @@ function asMatchString($str) {
 }
 
 function asIdentifier($str) {
-    return strtolower( preg_replace("/[^0-9A-Z_]/i",'_', $str) );
+    return strtolower( preg_replace("/[^0-9A-Z_]/i",'_', (string)$str) );
 }
 
 /**
@@ -575,7 +575,7 @@ function asIdentifier($str) {
 */
 function asCleanString($str)
 {
-    return preg_replace("/[^\w ,.\/:-]/","",$str);
+    return preg_replace("/[^\w ,.\/:-]/","",(string)$str);
 }
 
 
@@ -605,7 +605,7 @@ function asHtml($str) {
 * removes all non alphanumerics
 */
 function asKey($str) {
-    return preg_replace("/[^0-9a-z_]/",'',strtolower($str));
+    return preg_replace("/[^0-9a-z_]/",'',strtolower((string)$str));
 }
 
 

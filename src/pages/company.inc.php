@@ -213,7 +213,7 @@ function companyList() {
 
 
         $order_str= get("sort_".PageHandler::$cur_page->id."_".$list->id);
-        $order_str= str_replace(",",", ", $order_str);
+        $order_str= str_replace(",",", ", (string)$order_str);
         
         $list->query_options['order_str'] = $order_str;
                 

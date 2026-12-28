@@ -108,7 +108,7 @@ class ListBlock_tasks extends ListBlock
             'use_short_names'=>$this->use_short_names,
             'indention'=>true
         )));
-        $this->add_col( new ListBlockCol_TaskAssignedTo(array('use_short_names'=>false )));
+        $this->add_col( new ListBlockCol_TaskAssignedTo());
 
         $this->add_col( new ListBlockColDate(array(
             'key'=>'modified',
