@@ -268,6 +268,44 @@ class ItemPerson extends DbItem
     }
 
     
+    /**
+    * seconds until somebody is reminded of an unchanged item
+    */
+    private function getNotifyPeriod(): int
+    {
+        $days= array(
+            NOTIFY_1DAY   => 1,
+            NOTIFY_2DAYS  => 2,
+            NOTIFY_3DAYS  => 3,
+            NOTIFY_4DAYS  => 4,
+            NOTIFY_5DAYS  => 5,
+            NOTIFY_1WEEK  => 7,
+            NOTIFY_2WEEKS => 14,
+            NOTIFY_3WEEKS => 21,
+            NOTIFY_1MONTH => 28,
+            NOTIFY_2MONTH => 56,
+        );
+        return ($days[$this->notify_if_unchanged] ?? 0) * 24*60*60;
+    }
+
+    /**
+    * since when the item is unchanged, at the earliest since the bookmark has been created or its period has been chosen
+    */
+    public function getUnchangedSince(DbProjectItem $item): int
+    {
+        return max(strToGMTime($item->modified), strToGMTime($this->created), strToGMTime($this->notify_date));
+    }
+
+    /**
+    * time of the reminder of an unchanged item, NULL without reminder
+    */
+    public function getReminderTime(DbProjectItem $item): ?int
+    {
+        $period= $this->getNotifyPeriod();
+        return $period ? $this->getUnchangedSince($item) + $period : NULL;
+    }
+
+
     static function getPeople(int|string|null $item=NULL, int|string|null $notify_on_change=NULL): ?array
     {
 

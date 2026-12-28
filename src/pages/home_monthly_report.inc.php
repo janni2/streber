@@ -19,21 +19,23 @@
 */
 function homeMonthlyReport()
 {
-    $time_start_of_months = time();
-    
+    list($year, $month)= explode('-', getToday());
+    $month= sprintf('%04d-%02d', intval(get('year', $year)), min(12, max(1, intval(get('month', $month)))));
 
-    $month= get('month', date('m'));
-    $year= get('year', date('Y'));
-
+    ### a day more on both sides, the time zone of the user decides below ###
+    $first_day= strToGMTime("$month-01");
     $efforts = Effort::getAll(array(
-        'effort_time_min' => date("$year-$month-01 00:00:01"),
-        'effort_time_max' => date("$year-$month-t 23:59:59")
+        'effort_time_min' => getGMTString($first_day - 24*60*60),
+        'effort_time_max' => getGMTString($first_day + 33*24*60*60)
     ));
 
     $projects_with_efforts = array();
     $people = array();
     
     foreach($efforts as $e) {
+        if(substr($e->getDay(), 0, 7) != $month) {
+            continue;
+        }
         $project_id = $e->project;
 
         if(!isset($people[$e->person])) {
@@ -48,7 +50,7 @@ function homeMonthlyReport()
             $projects_with_efforts[$project_id][$e->person] = 0;
         }
 
-        $projects_with_efforts[$project_id][$e->person] += $e->getRoundedDurationInMinutes();
+        $projects_with_efforts[$project_id][$e->person] += $e->getRoundedHours();
     }
 
     #echo json_encode($projects_with_efforts);

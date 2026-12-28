@@ -212,7 +212,7 @@ class ListBlock_efforts extends ListBlock
             $this->render_thead();
             
             $sum=0.0;
-            $day_last=0;
+            $day_last= '';
             
             ### grouping ###
             if($this->groupings && $this->active_block_function == 'grouped' && $this->groupings->active_grouping_obj) {
@@ -228,7 +228,7 @@ class ListBlock_efforts extends ListBlock
                     /**
                     * separate new days with style
                     */
-                    $day= intval(gmdate('z',strToClientTime( $e->time_end ) ));
+                    $day= $e->getDay();
                     if($day != $day_last) {
                         $day_last= $day;
                         $this->render_trow($e,'isNewDay');
@@ -245,7 +245,7 @@ class ListBlock_efforts extends ListBlock
                     /**
                     * separate new days with style
                     */
-                    $day= intval(gmdate('z',strToClientTime( $e->time_end ) ));
+                    $day= $e->getDay();
                     if($day != $day_last) {
                         $day_last= $day;
                         $this->render_trow($e,'isNewDay');
@@ -368,11 +368,9 @@ class ListBlockCol_EffortDate extends ListBlockCol
         }
 
         #$value= date(__("D, d.m.Y"), strToGMTime($obj->time_start) );
-        $value= renderTimestampHtml($obj->time_start);
-
-        if($obj->as_duration) {
-            $value.="&nbsp;&nbsp;".renderTime($obj->time_start) ;
-        }
+        $value= $obj->as_duration
+            ? renderDate($obj->getDay(), false)
+            : renderTimestampHtml($obj->time_start);
         print "<td><nobr>$value</nobr></td>";   #@@@ note: nobr is a hack for firefox 1.0
     }
 }

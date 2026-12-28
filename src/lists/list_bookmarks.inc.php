@@ -453,7 +453,7 @@ class ListBlockCol_ItemComment extends ListBlockCol
 		));
 
         if($bookmark_items[0]->comment){
-			print "<td><span>" . $bookmark_items[0]->comment . "</span></td>";
+			print "<td><span>" . asHtml($bookmark_items[0]->comment) . "</span></td>";
 		}
 		else{
 			print "<td>-</td>";
@@ -477,62 +477,15 @@ class ListBlockCol_ItemRemind extends ListBlockCol
 
 	function render_tr(&$item, $style="")
 	{
-		if($ip = ItemPerson::getAll(array('item'=>$item->id,'notify_if_unchanged_min'=>NOTIFY_1DAY))){
-			$period = '';
-			switch($ip[0]->notify_if_unchanged){
-				case NOTIFY_1DAY:
-					$period = 24*60*60;
-					break;
-				case NOTIFY_2DAYS:
-					$period = 2*24*60*60;
-					break;
-				case NOTIFY_3DAYS:
-					$period = 3*24*60*60;
-					break;
-				case NOTIFY_4DAYS:
-					$period = 4*24*60*60;
-					break;
-				case NOTIFY_5DAYS:
-					$period = 5*24*60*60;
-					break;
-				case NOTIFY_1WEEK:
-					$period = 7*24*60*60;
-					break;
-				case NOTIFY_2WEEKS:
-					$period = 2*7*24*60*60;
-					break;
-				case NOTIFY_3WEEKS:
-					$period = 3*7*24*60*60;
-					break;
-				case NOTIFY_1MONTH:
-					$period = 4*7*24*60*60;
-					break;
-				case NOTIFY_2MONTH:
-					$period = 2*4*7*24*60*60;
-					break;
-			}
-
-			$notify_date = $ip[0]->notify_date;
-
-			if($notify_date != '0000-00-00 00:00:00'){
-				$send_date = strToGMTime($notify_date) + $period;
-				$current_date = time();
-				if($send_date > $current_date){
-					$days = round(($send_date - $current_date) / 60 / 60 / 24);
-					print "<td>". sprintf(__('in %s day(s)'), $days) . "</td>";
-				}
-				else{
-					$days = round(($current_date - $send_date) / 60 / 60 / 24);
-					print "<td>". sprintf(__('since %s day(s)'), $days) . "</td>";
-				}
-			}
-			else{
-				print "<td>&nbsp;</td>";
-			}
+		$text= '&nbsp;';
+		if($ip = ItemPerson::getAll(array('item'=>$item->id,'notify_if_unchanged_min'=>NOTIFY_1DAY))) {
+			$reminder= $ip[0]->getReminderTime($item);
+			$days= getDaysLeft(getGMTString($reminder));
+			$text= $days >= 0
+				? sprintf(__('in %s day(s)'), $days)
+				: sprintf(__('since %s day(s)'), -$days);
 		}
-		else{
-			print "<td>&nbsp;</td>";
-		}
+		print "<td>$text</td>";
 	}
 }
 /**

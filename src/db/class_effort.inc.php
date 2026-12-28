@@ -739,12 +739,25 @@ class Effort extends DbProjectItem
         return $this->effort_status;
     }
 
-    function getRoundedDurationInMinutes( $rounding = 15 ) {
-        $durationInMinutes=round( ( (strToGMTime($this->time_end) - strToGMTime($this->time_start))/60),0);
-        $roundUpTo15 =  ceil($durationInMinutes / $rounding)*$rounding/60;
-        return $roundUpTo15;
+    /**
+    * the day in the time zone of the user. Durations are saved for a day, regardless of time zones.
+    */
+    function getDay(): string
+    {
+        return $this->as_duration
+            ? substr($this->time_start, 0, 10)
+            : getClientDate($this->time_start);
     }
-        
+
+    /**
+    * hours for reports, each effort is rounded up to 15 minutes
+    */
+    function getRoundedHours(int $rounding= 15): float
+    {
+        $minutes= round($this->getDuration() / 60);
+        return ceil($minutes / $rounding) * $rounding / 60;
+    }
+    
 }
 Effort::initFields();
 

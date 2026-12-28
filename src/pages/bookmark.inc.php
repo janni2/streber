@@ -364,7 +364,8 @@ function itemBookmarkEditSubmit()
     
     $notify_period = get('notify_period');
     
-    if(!is_null($notify_period)){
+    if(!is_null($notify_period) && $notify_period != $bookmark->notify_if_unchanged) {
+        $bookmark->notify_date = getGMTString();
         $bookmark->notify_if_unchanged = $notify_period;
     }
     
@@ -680,6 +681,7 @@ function itemBookmarkEditMultipleSubmit()
         $niu = intval( get('notify_if_unchanged') );
         if($niu != -1 && $niu != $bma->notify_if_unchanged) {
             $bma->notify_if_unchanged = $niu;
+            $bma->notify_date = getGMTString();
             #$change= true;
         }
     

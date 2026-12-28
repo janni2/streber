@@ -119,7 +119,7 @@ function effortView()
 
         $duration = round((strToGMTime($effort->time_end) - strToGMTime($effort->time_start))/60/60,1)." h";
         if($effort->as_duration){
-            echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->time_start) . "</div>";
+            echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->getDay()) . "</div>";
             echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
         }
         else {
@@ -352,7 +352,7 @@ function effortViewMultiple()
 
             $duration = round((strToGMTime($effort->time_end) - strToGMTime($effort->time_start))/60/60,1)." h";
             if($effort->as_duration){
-                echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->time_start) . "</div>";
+                echo "<div class=labeled><label>" . __('Created at','label') . "</label>" . renderDateHtml($effort->getDay()) . "</div>";
                 echo "<div class=labeled><label>" . __('Duration','label') . "</label>" . asHtml($duration) . "</div>";
             }
             else {

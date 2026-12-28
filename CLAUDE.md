@@ -138,6 +138,9 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `getToday()`, `getClientDate()` and `getDaysLeft()` count in the time zone of the user. Never compare days with `gmdate('Y-m-d', time())`
 - `Task::getMilestoneTasksSummary()` calculates the progress of milestones, add up seconds and round only what is shown
 
+- `$effort->getDay()` is the day of an effort: durations belong to a day regardless of time zones
+- `ItemPerson::getReminderTime()` decides when somebody is reminded of an unchanged item, for the list and the mails
+
 **Costs:**
 - Salaries and calculations (`INTERNAL_COST_FEATURE`, `STREBER_COSTS=1` with Docker) are `FieldCosts`, which only `Auth::canSeeCosts()` can read and change. `Effort::getCosts()` is the only place that calculates costs
 
@@ -244,7 +247,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/mcp_test.py`: the MCP server as an AI client uses it
 - `tests/assigned_test.py [people|agents]`: the view "only what is assigned to me" on all pages, reporting tasks as done, the limit for suggestions
 - `tests/planner_test.py`: what the profile Agent: Planner can plan and decide, and what stays with humans
-- `tests/numbers_test.py`: sums, progress, due dates and efforts compared with values calculated by hand, for a user in a distant time zone
+- `tests/numbers_test.py`: sums, progress, due dates, efforts, exports and reminders compared with values calculated by hand, for a user in a distant time zone
 - `tests/costs_test.py`: costs of projects, and that only `Auth::canSeeCosts()` reads and changes salaries
 - `tests/queries_test.py`: pages must not need more queries with more projects, people or tasks
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation

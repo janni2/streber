@@ -174,64 +174,15 @@ class EmailNotification extends Email
         }
         
         foreach($monitored_items_unchanged as $miu){
-            ## reminder period ##
-            $period = '';
-            switch($miu->notify_if_unchanged){
-                case NOTIFY_1DAY:
-                    $period = 24*60*60;
-                    break;
-                case NOTIFY_2DAYS:
-                    $period = 2*24*60*60;
-                    break;
-                case NOTIFY_3DAYS:
-                    $period = 3*24*60*60;
-                    break;
-                case NOTIFY_4DAYS:
-                    $period = 4*24*60*60;
-                    break;
-                case NOTIFY_5DAYS:
-                    $period = 5*24*60*60;
-                    break;
-                case NOTIFY_1WEEK:
-                    $period = 7*24*60*60;
-                    break;
-                case NOTIFY_2WEEKS:
-                    $period = 2*7*24*60*60;
-                    break;
-                case NOTIFY_3WEEKS:
-                    $period = 3*7*24*60*60;
-                    break;
-                case NOTIFY_1MONTH:
-                    $period = 4*7*24*60*60;
-                    break;
-                case NOTIFY_2MONTH:
-                    $period = 2*4*7*24*60*60;
-                    break;
-            }
-            
-            $date = $miu->notify_date;
-            
-            if($pi = DbProjectItem::getVisibleById($miu->item)){
-                $mod_date = $pi->modified;
-                if($date != '0000-00-00 00:00:00'){
-                    $date = strToGMTime($date) + $period;
-                    $date = date('Y-m-d H:i:s',$date);
-                    if(($date >= $mod_date) && (strToGMTime($date) <= time())){
-                        $diff = strToGMTime($date) - strToGMTime($mod_date);
-                        if($diff >= $period){
+            if(($pi = DbProjectItem::getVisibleById($miu->item)) && $miu->getReminderTime($pi) <= time()) {
+                $days = floor((time() - $miu->getUnchangedSince($pi)) / 60 / 60 / 24);
+                $object = DbProjectItem::getObjectById($pi->id);
 
-                            ### diff in days ###
-                            $days = round((time() - strToGMTime($miu->notify_date)) / 60 / 60 / 24);
-                            $object = DbProjectItem::getObjectById($pi->id);
-                            
-                            $unchanged_body_html .= '<li>' . sprintf(__("%s (not touched since %s day(s))"), asHtml($object->name), $days) . '</li>';
-                            $unchanged_body_plaintext .= '- ' . sprintf(__("%s (not touched since %s day(s))"), $object->name, $days) . "\n\r";
-                        }
-                    }
-                }
+                $unchanged_body_html .= '<li>' . sprintf(__("%s (not touched since %s day(s))"), asHtml($object->name), $days) . '</li>';
+                $unchanged_body_plaintext .= '- ' . sprintf(__("%s (not touched since %s day(s))"), $object->name, $days) . "\n\r";
             }
         }
-        
+
         if($unchanged_body_html) {
             $this->information_count++;
             $this->body_html.= "<h3>" . __('Unchanged monitored items:','notification'). "</h3>" 

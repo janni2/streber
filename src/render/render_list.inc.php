@@ -1433,8 +1433,16 @@ class ListBlock extends PageBlock
                         
                             break;
 
-                        case 'FieldInt':
                         case 'FieldDatetime':
+                            ### as on the pages. The times of durations don't depend on the time zone ###
+                            $time= strToClientTime($row->$field_name);
+                            $is_duration= $row instanceof Effort && $row->as_duration && in_array($field_name, array('time_start', 'time_end'));
+                            $values[]= $time && !$is_duration
+                                ? gmdate('Y-m-d H:i:s', $time)
+                                : $row->$field_name;
+                            break;
+
+                        case 'FieldInt':
                             #$values[] = addslashes($row->$field_name,"\0..\37");
                             $values[] = $row->$field_name;
                             break;

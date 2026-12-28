@@ -39,17 +39,21 @@ def main():
     me = re.search(r"class='name' href=\"(\d+)\"", request('index.php?go=home')[1]).group(1)
     form = smoke.Forms(); form.feed(request('index.php?go=personEdit&person=' + me)[1])
     old_zone = [f['fields']['person_time_zone'] for f in form.forms if 'person_time_zone' in f['fields']][0]
-    submit('index.php?go=personEdit&person=' + me, person_time_zone=str(zone))
-    login('admin', password)
+    set_zone(zone)
     try:
         check_numbers(tag, now)
     finally:
-        submit('index.php?go=personEdit&person=' + me, person_time_zone=old_zone)
-        login('admin', password)
+        set_zone(old_zone)
 
     for problem, where in smoke.problems.items(): check('%s at %s' % (problem[:260], where), False)
     print('%d failed' % security_test.failed)
     return 1 if security_test.failed else 0
+
+
+def set_zone(zone):
+    login('admin', os.environ['STREBER_PASSWORD'])
+    submit('index.php?go=personEdit&person=' + first_id(request('index.php?go=home')[1], r"class='name' href=\"(\d+)\""), person_time_zone=str(zone))
+    login('admin', os.environ['STREBER_PASSWORD'])
 
 
 def check_numbers(tag, now):
@@ -111,6 +115,55 @@ def check_numbers(tag, now):
     row = [r for r in body.split('<tr') if 'Ordner ' + tag in r and 'pixel.gif' in r]
     widths = [int(w) for w in re.findall(r'width:(-?\d+)px', row[0])] if row else []
     check('day graph %s' % widths, len(widths) == 2 and widths[0] == 0 and widths[1] > 0)
+
+    check_exports(tag)
+    check_reminder(half, tag)
+
+
+def check_exports(tag):
+    """for a spread-sheet each effort is rounded up to 15 minutes"""
+    set_zone('-12')      # durations must not move to the day before
+    submit('index.php?go=projNew', project_name='Export ' + tag)
+    project = first_id(request('index.php?go=projList')[1], r'href=["\'](\d+)["\'][^>]*>[^<]*Export ' + tag)
+    for name, day, start, end, duration in (('Kurz', '2026-02-28', '23:00', '23:20', '0'), ('Dauer', '2026-02-01', '', '01:00', '1'),
+                                            ('Folgemonat', '2026-03-01', '00:10', '02:10', '0'), ('</textarea><i>Frech', '2026-02-10', '12:00', '12:46', '0')):
+        submit('index.php?go=effortNew&prj=' + project, effort_name='%s %s' % (name, tag), effort_as_duration=duration, effort_time_start_date=day,
+               effort_time_start_time=start or '00:00', effort_time_end_date=day, effort_time_end_time=end)
+
+    body = request('index.php?go=projViewEfforts&prj=' + project)[1]
+    ids = sorted(set(re.findall(r'efforts_(\d+)', body)))
+    page = request('index.php?go=effortShowAsCSV&' + '&'.join('efforts_%s_chk=on' % i for i in ids))[1]
+    table = re.search(r'<textarea.*?>(.*?)</textarea>', page, re.S)
+    lines = [html.unescape(line).split('\t') for line in table.group(1).strip().split('\n')[1:]] if table else []
+    found = {line[3].replace(' ' + tag, ''): (line[0], line[1], line[4]) for line in lines if len(line) == 5}
+    check('spread-sheet %s' % found, found == {'Kurz': ('2026-02-28', 'Sat', '0,50'), 'Dauer': ('2026-02-01', 'Sun', '1,00'),
+                                               'Folgemonat': ('2026-03-01', 'Sun', '2,00'), '</textarea><i>Frech': ('2026-02-10', 'Tue', '1,00')})
+    check('sum of the spread-sheet', 'Overall Duration:4.5h' in page)
+
+    row = [re.sub(r'<[^>]+>|\s|&nbsp;', ' ', r) for r in body.split('<tr') if 'Dauer ' + tag in r]
+    check('a duration belongs to its day', bool(row) and 'Feb 1, 2026' in row[0])
+
+    for month, hours in (('2', '2,50'), ('3', '2,00'), ('4', None)):
+        report = html.unescape(request('index.php?go=homeMonthlyReport&year=2026&month=' + month)[1])
+        found = re.search(r'Export %s\t([\d,]*)' % tag, report)
+        check('report of month %s: %s' % (month, found and found.group(1)), (found and found.group(1)) == hours)
+
+    export = request('index.php?go=projViewEfforts&format=csv&prj=' + project)[1].strip().split('\n')
+    columns = [line.strip().split(';') for line in export]
+    check('all lines of the export have the same columns', len(columns) == 5 and '<input' not in export[-1] and len(set(map(len, columns))) == 1)
+    exported = [dict(zip(columns[0], c)) for c in columns[1:]]
+    times = {e.get('name', '').strip('"').replace(' ' + tag, ''): (e.get('time_start'), e.get('time_end')) for e in exported}
+    check('times of the export %s' % times, times.get('Kurz') == ('2026-02-28 23:00:00', '2026-02-28 23:20:00') and times.get('Dauer') == ('2026-02-01 00:00:00', '2026-02-01 01:00:00'))
+
+
+def check_reminder(task, tag):
+    """nothing is sent, the list of bookmarks shows when it would be"""
+    page = 'index.php?go=itemsAsBookmark&task=%s&csrf_token=%s' % (task, token())
+    submit(page, notify_period='3')
+    expect('reminder', 'homeBookmarks', r'Halb %s.{0,80}in 3 day\(s\)' % tag)
+    # choosing another period starts it again, removing it stops the reminder
+    submit(page, notify_period='0')
+    check('no reminder without period', not re.search(r'Halb %s.{0,80}day\(s\)' % tag, text('homeBookmarks')))
 
 
 if __name__ == '__main__':

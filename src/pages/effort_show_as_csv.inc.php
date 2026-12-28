@@ -93,25 +93,24 @@ function effortShowAsCSV()
                     echo $separator;
                     switch( $matchedFormat) {
                         case "Date":        
-                            echo formatGmtTime("%Y-%m-%d", strToGMTime($e->time_start)); 
+                            echo formatGmtTime("%Y-%m-%d", strToGMTime($e->getDay())); 
                             break;
                         case "Weekday":
-                            echo formatGmtTime("%a", strToGMTime($e->time_start), getDateLocale()); 
+                            echo formatGmtTime("%a", strToGMTime($e->getDay()), getDateLocale()); 
                             break;
                             
                         case "Task":        
                             if( $t= Task::getVisibleById($e->task)) {
-                                echo $t->name;
+                                echo asHtml(preg_replace('/\s+/', ' ', $t->name));
                             }
                             break;
                             
                         case "Comment":     
-                            echo $e->name;
+                            echo asHtml(preg_replace('/\s+/', ' ', $e->name));
                             break;
                             
                         case "Duration":    
-                            $durationInMinutes=round( ( (strToGMTime($e->time_end) - strToGMTime($e->time_start))/60),0);
-                            $roundUpTo15 =  ceil($durationInMinutes / 15)*15/60;
+                            $roundUpTo15 =  $e->getRoundedHours();
                             $overallDuration += $roundUpTo15;
                             echo number_format ( $roundUpTo15 , 2 , $dec_point = ',' ,'' );
                             break;

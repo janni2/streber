@@ -23,43 +23,17 @@ function exportToCSV($header, $content)
 	header('Content-Disposition: attachment; filename=' . $pagename . '.csv');
 	header('Pragma: no-cache');
 
-	$export = "";
-	$num_col = count($header);
-	$len = count($content);
 
-	## build export-string ##
-	foreach($header as $key => $value){
-		$str = $value;
-		if(function_exists('iconv')) {		
-		  $str = iconv("utf-8", "iso-8859-15//TRANSLIT", $str); /* necessary for German characters like ä and ß*/
+	foreach(array_merge(array($header), array_chunk($content, count($header))) as $row) {
+		foreach($row as $value) {
+			/* necessary for German characters like ä and ß*/
+			echo iconv("utf-8", "iso-8859-15//TRANSLIT", (string)$value) . ";";
 		}
-		$export .= "" . $str . ";";
+		echo "\r\n";
 	}
 
-	$export .= "\r\n";
-
-	for($i = 1; $i < $len; $i++)
-	{
-		if(fmod($i, $num_col) == 0){
-    		$str = $content[$i-1];			
-    		if(function_exists('iconv')) {		
-    		    $str = iconv("utf-8", "iso-8859-15//TRANSLIT", $str); /* necessary for German characters like ä and ß*/
-    		}
-    		$export .= "" . $str . ";\r\n";
-		}
-		else{
-			$str = $content[$i-1];
-			if(function_exists('iconv')) {			 
-			     $str = iconv("utf-8", "iso-8859-15//TRANSLIT", $str); /* necessary for German characters like ä and ß*/
-			}
-			$export .= "" . $str . ";";
-		}
-	}
-
-	$export .= "\r\n";
-
-
-	echo $export;
+	### the page would add its html to the file ###
+	exit();
 }
 
 ?>
