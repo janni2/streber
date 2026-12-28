@@ -429,25 +429,6 @@ function fillMissingValues(&$list, $settings)
 
 
 
-function mysqlDatetime2utc($datetime) {
-    $out=array();
-    if(preg_match("/\b(\d\d\d\d)[^\d](\d?\d)[^\d](\d?\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)\b/",$datetime,$matches)) {
-        $out['year']=$matches[1];
-        $out['mon']=$matches[2];
-        $out['day']=$matches[3];
-        $out['hour']=$matches[4];
-        $out['min']=$matches[5];
-        $out['sec']=$matches[6];
-        return $out;
-    }
-     return false;
-}
-
-
-
-
-
-
 /**
 * translate string into another language
 *
@@ -629,6 +610,9 @@ function asKey($str) {
 */
 function strToGMTime($str)
 {
+    if($str == '0000-00-00 00:00:00' || $str == '0000-00-00') {
+        return 0;
+    }
     return (strToTime($str. " GMT") );
 }
 
@@ -671,6 +655,32 @@ function strToClientTime($str)
         $time_offset= Auth::user()->time_offset;
     }
     return strToTime($str . " GMT")  + $time_offset +  confGet('SERVER_TIME_OFFSET');
+}
+
+/**
+* the day in the time zone of the user, for a time from the database. Dates without time stay as they are.
+*/
+function getClientDate(string $time): string
+{
+    return strlen($time) > 10 && !isEmptyDate(substr($time, 0, 10))
+        ? gmdate('Y-m-d', strToClientTime($time))
+        : $time;
+}
+
+/**
+* today, where the user lives
+*/
+function getToday(): string
+{
+    return getClientDate(getGMTString());
+}
+
+/**
+* 0 is today, negative if the date is over
+*/
+function getDaysLeft(string $time): int
+{
+    return getDaysBetween(getToday(), getClientDate($time));
 }
 
 /**

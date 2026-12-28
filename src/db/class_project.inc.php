@@ -361,7 +361,8 @@ class Project extends DbProjectItem
             AND i.state= ".  ITEM_STATE_OK . "
             AND t.is_folder = 0
             AND t.id= i.id
-            AND t.status < ". STATUS_CLOSED );
+            AND t.category NOT IN (" . TCATEGORY_MILESTONE . "," . TCATEGORY_VERSION . ")
+            AND t.status < ". STATUS_COMPLETED );
         $sth->execute();
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['cnt'];
@@ -994,7 +995,8 @@ class Project extends DbProjectItem
             AND i.state= ".  ITEM_STATE_OK . "
             AND t.is_folder = 0
             AND t.id= i.id
-            AND t.status < ". STATUS_CLOSED . "
+            AND t.category NOT IN (" . TCATEGORY_MILESTONE . "," . TCATEGORY_VERSION . ")
+            AND t.status < ". STATUS_COMPLETED . "
             GROUP BY i.project");
         $sth->execute();
         return array_column($sth->fetchall_assoc(), 'cnt', 'project');

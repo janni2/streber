@@ -161,8 +161,8 @@ function getDueDateOfTask(Task $task): string
 
 function getPlannedDate(Task $task): string
 {
-    $date= substr((string)$task->planned_end, 0, 10);
-    return $date == '0000-00-00' ? '' : $date;
+    $date= getClientDate((string)$task->planned_end);
+    return isEmptyDate(substr($date, 0, 10)) ? '' : $date;
 }
 
 
@@ -253,7 +253,7 @@ function reportDone(Task $task): void
 {
     $task->status= STATUS_COMPLETED;
     $task->completion= 100;
-    $task->date_closed= gmdate("Y-m-d", time());
+    $task->date_closed= getToday();
     $task->update(array('status', 'completion', 'date_closed', 'modified', 'modified_by'));
     $task->removeFeedbackRequest();
 }
@@ -383,7 +383,7 @@ function getOpenQuestion(Task $task): ?Comment
 function getNextPlannedMilestone(): ?Task
 {
     $next= NULL;
-    $today= gmdate('Y-m-d', strToClientTime(getGMTString()));
+    $today= getToday();
     foreach(Task::getAll(array(
         'category'      => TCATEGORY_MILESTONE,
         'status_min'    => STATUS_UPCOMING,

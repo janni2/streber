@@ -47,7 +47,7 @@ abstract class DbItem {
                 $def_value= getGMTString();
             }
             else if($def_value === FINIT_TODAY) {
-                $def_value=gmdate("Y-m-d");
+                $def_value= getToday();
             }
             else if($def_value === FINIT_RAND_MD5) {
                  $def_value= createSecretToken();

@@ -1720,7 +1720,7 @@ function projChangeStatus()
 
         if($e->status <= STATUS_OPEN) {
             $e->status= STATUS_CLOSED;
-            $e->date_closed=  date(__("Y-m-d"),time());
+            $e->date_closed=  getToday();
             $count_closed++;
         }
         else if($e->status > STATUS_OPEN) {
@@ -2044,7 +2044,7 @@ function projDuplicate($org_project_id=NULL)
 
     $new_project->created_by= Auth::user()->id;
     $new_project->modified_by= Auth::user()->id;
-    $new_project->date_start= getGMTString();
+    $new_project->date_start= getToday();
     $new_project->status= 3;    #@@@ avoid majic numbers
 
     $new_project->state=1;      # be sure project is no deleted

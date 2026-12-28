@@ -152,13 +152,8 @@ class ListBlockColTime extends ListBlockCol{
 		$key= $this->key;
         $value=$obj->$key;
         $format='';
-        if($value && $value!="00:00:00") {
-            $format=$value;
-            preg_match("/(..):(..):(..)/",$value,$matches);
-            list($all,$hh,$mm,$ss)=$matches;
-            #$format="$hh:$mm";
-            $hours=intval($hh) + intval($mm)/60;
-            $format=round($hours,1)."<span class='entity'>h</span>";
+        if($value) {
+            $format= round($value/60/60, 1) . "<span class='entity'>h</span>";
         }
 		print "<td class='$this->style $style_overwrite'>$format</td>";
 	}

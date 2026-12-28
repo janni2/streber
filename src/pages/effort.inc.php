@@ -206,7 +206,7 @@ function effortViewMultiple()
             ## number of efforts ##
             $number++;
             ## sum of all efforts ##
-            $sum += round((strToGMTime($e->time_end) - strToGMTime($e->time_start))/60/60,1);
+            $sum += $e->getDuration();
 
             ### check project of first effort
             if(count($e_array) == 1) {
@@ -215,7 +215,6 @@ function effortViewMultiple()
                 }
             }
             else {
-                $count = 0;
                 ### check if the efforts are related to the same task ###
                 if($e->task != $e_array[0]->task) {
                    $count++;
@@ -286,7 +285,7 @@ function effortViewMultiple()
         }
 
         if($sum) {
-            echo "<div class=labeled><label>" . __('Sum of efforts','label') . "</label>". asHtml($sum) ." h</div>";
+            echo "<div class=labeled><label>" . __('Sum of efforts','label') . "</label>". round($sum/60/60, 1) ." h</div>";
         }
 
         $content['e_ids'] = $e_ids;
@@ -469,16 +468,9 @@ function effortNew()
     }
     ### guess start-time from last effort / start at 10:00 if new day ###
     else {
-        if($last=Effort::getDateCreatedLast()) {
-            $last_day=getdate(strToGMTime($last));
-        }
-        else {
-            $last_day=getdate();
-        }
-
-        $today=getdate(time());
-        if($last_day['yday'] != $today['yday']) {
-            $last= getGMTString();
+        $last= Effort::getDateCreatedLast();
+        if(!$last || getClientDate($last) != getToday()) {
+            $last= $now;
         }
     }
 
@@ -488,10 +480,10 @@ function effortNew()
         if($pp->adjust_effort_style == 2) {
 
             ### propose the time since the last effort of today, otherwise nothing ###
-            $today= gmdate("Y-m-d", strToClientTime(getGMTString()));
+            $today= getToday();
             $duration= 0;
             $last= Effort::getDateCreatedLast();
-            if($last && gmdate("Y-m-d", strToClientTime($last)) == $today) {
+            if($last && getClientDate($last) == $today) {
                 $duration= max(0, time() - strToGMTime($last));
             }
 
@@ -837,7 +829,7 @@ function effortEditSubmit()
             $field_id= $effort->_type.'_'.$name;
             $value_time=get($field_id.'_time');
             new FeedbackWarning(sprintf(__("<b>%s</b> is not a valid value for hours."),$value_time));
-            $effort->time_end = gmdate("Y-m-d", time()) ." 00:00:00";
+            $effort->time_end = getToday() ." 00:00:00";
         }
     }
     

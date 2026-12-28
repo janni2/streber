@@ -24,15 +24,7 @@ class ListBlock_milestones extends ListBlock
     public $active_block_function = 'grouped';              #@@@ HACK
     public $tasks_assigned_to= NULL;
 
-    public $tasks_open;
-    public $tasks_closed;
-    public $num_open;
-    public $num_completed;
-    public $num_closed;
-    public $sum_completion_min;
-    public $sum_completion_max;
-    public $sum_estimated_min;
-    public $sum_estimated_max;
+    public $summary_of_tasks= array();      # of the current milestone, see Task::getMilestoneTasksSummary()
 
     public function __construct($args=NULL)
     {
@@ -106,61 +98,7 @@ class ListBlock_milestones extends ListBlock
     		foreach($tasks as $t) {
 
 
-                ### get subtasks if expanded
-                $this->tasks_open= Task::getAll(array(
-                    'for_milestone' => $t->id,
-                    'status_min'    => STATUS_NEW,
-                    'status_max'    => STATUS_COMPLETED,
-                    'project'       => $t->project,
-                    'show_folders'  => false,
-                ));
-                $this->tasks_closed= Task::getAll(array(
-                    'for_milestone' => $t->id,
-                    'status_min'    => STATUS_APPROVED,
-                    'status_max'    => STATUS_CLOSED,
-                    'project'       => $t->project,
-                    'show_folders'  => false,
-                ));
-
-
-                $this->num_closed= count($this->tasks_closed);
-                $this->num_open  = count($this->tasks_open);
-
-
-                $this->num_completed= 0;
-                $this->sum_estimated_min= 0;
-                $this->sum_estimated_max= 0;
-                $this->sum_completion_min= 0;
-                $this->sum_completion_max= 0;
-
-                foreach($this->tasks_open  as $tt) {
-                    $this->sum_estimated_min+= $tt->estimated;
-                    $this->sum_estimated_max+= $tt->estimated_max
-                                       ? $tt->estimated_max
-                                       : $tt->estimated;
-
-
-                    if($tt->status > STATUS_BLOCKED) {
-                        $this->num_completed++;
-                        $this->sum_completion_min+= $tt->estimated;
-                        $this->sum_completion_max+= $tt->estimated_max;
-                    }
-                    else {
-                        $this->sum_completion_min+= $tt->estimated * $tt->completion / 100;
-                    }
-                }
-
-                foreach($this->tasks_closed  as $tt) {
-
-                    $this->sum_estimated_min+= $tt->estimated;
-                    $this->sum_estimated_max+= $tt->estimated_max
-                                       ? $tt->estimated_max
-                                       : $tt->estimated;
-
-                    $this->sum_completion_min+= $tt->estimated;
-                    $this->sum_completion_max+= $tt->estimated_max;
-                }
-
+                $this->summary_of_tasks= $t->getMilestoneTasksSummary();
 
                 if($this->groupings && $this->active_block_function == 'grouped') {
                     $gr= $this->groupings->active_grouping_key;
@@ -329,7 +267,7 @@ class ListBlockCol_MilestoneDate extends ListBlockCol
 		    $html_due ='';
         }
         else {
-            $due_days= floor( (strToGMTime($task->planned_end) - time())/24/60/60)+1;
+            $due_days= getDaysLeft($task->planned_end);
             if($due_days == 0) {
                 $html_due=__("Due Today");
             }
@@ -352,13 +290,12 @@ class ListBlockCol_MilestoneDate extends ListBlockCol
             $buffer.= '<br><span class=sub>('. $html_due .')</span>';
         }
 
-        if($this->parent_block->sum_estimated_max) {
+        $sums= $this->parent_block->summary_of_tasks;
+        $left_min= $sums['sum_estimated_min'] - $sums['sum_completion_min'];
+        $left_max= $sums['sum_estimated_max'] - $sums['sum_completion_max'];
+        if($left_max > 0) {
             $buffer.= '<br><span class=sub>'
-                   .  sprintf(__('%s required'), renderEstimatedDuration(
-                     ($this->parent_block->sum_estimated_max + $this->parent_block->sum_estimated_min)/2
-                     -
-                     ($this->parent_block->sum_completion_max + $this->parent_block->sum_completion_min)/2
-                    ))
+                   .  sprintf(__('%s required'), renderEstimatedDuration(($left_min + $left_max) / 2))
                    .  '</span>';
         }
 
@@ -389,14 +326,14 @@ class ListBlockCol_MilestoneTasksGraph extends ListBlockCol
         * we need to get the open tasks here
         */
 
-        if($this->parent_block->num_open == 0 && $this->parent_block->num_closed == 0) {
+        if($this->parent_block->summary_of_tasks['num_open'] == 0 && $this->parent_block->summary_of_tasks['num_closed'] == 0) {
             echo "<td></td>";
         }
         else {
             $width= 150;
-            if($this->parent_block->num_open + $this->parent_block->num_closed) {
-                $width_closed= floor($width * ($this->parent_block->num_closed) / ($this->parent_block->num_open + $this->parent_block->num_closed));
-                $width_completed= floor($width * ($this->parent_block->num_completed) / ($this->parent_block->num_open + $this->parent_block->num_closed));
+            if($this->parent_block->summary_of_tasks['num_open'] + $this->parent_block->summary_of_tasks['num_closed']) {
+                $width_closed= floor($width * ($this->parent_block->summary_of_tasks['num_closed']) / ($this->parent_block->summary_of_tasks['num_open'] + $this->parent_block->summary_of_tasks['num_closed']));
+                $width_completed= floor($width * ($this->parent_block->summary_of_tasks['num_need_approval']) / ($this->parent_block->summary_of_tasks['num_open'] + $this->parent_block->summary_of_tasks['num_closed']));
                 if($width_completed + $width_closed > $width) {
                     $width_completed = $width - $width_closed;
                 }
@@ -421,22 +358,22 @@ class ListBlockCol_MilestoneTasksGraph extends ListBlockCol
             echo "</div>";
 
             if(!$obj->view_collapsed) {
-                 echo PageHandler::getLink('projViewTasks', $this->parent_block->num_closed." ". __("closed"),
+                 echo PageHandler::getLink('projViewTasks', $this->parent_block->summary_of_tasks['num_closed']." ". __("closed"),
                             array(
                                 'prj'          => $obj->project,
                                 'for_milestone'=>$obj->id,
                                 'preset'       =>'closed_tasks',
                             ))
                      . " / "
-                     . PageHandler::getLink('projViewTasks', ($this->parent_block->num_open - $this->parent_block->num_completed)." ". __("open"),
+                     . PageHandler::getLink('projViewTasks', ($this->parent_block->summary_of_tasks['num_open'] - $this->parent_block->summary_of_tasks['num_need_approval'])." ". __("open"),
                             array(
                                 'prj'          => $obj->project,
                                 'for_milestone'=>$obj->id,
                                 'preset'       =>'next_milestone',
                             ))
                      . '<br>';
-                if( $this->parent_block->sum_estimated_min) {
-                    echo renderEstimationGraph($this->parent_block->sum_estimated_min, $this->parent_block->sum_estimated_max, ($this->parent_block->sum_completion_min/ $this->parent_block->sum_estimated_min) * 100);
+                if( $this->parent_block->summary_of_tasks['sum_estimated_min']) {
+                    echo renderEstimationGraph($this->parent_block->summary_of_tasks['sum_estimated_min'], $this->parent_block->summary_of_tasks['sum_estimated_max'], ($this->parent_block->summary_of_tasks['sum_completion_min']/ $this->parent_block->summary_of_tasks['sum_estimated_min']) * 100);
                 }
             }
 

@@ -435,7 +435,7 @@ function TasksComplete()
 
             $count++;
             $task->status=5;
-            $task->date_closed= gmdate("Y-m-d", time());
+            $task->date_closed= getToday();
             $task->completion=100;
             $task->update();
             $task->nowChangedByUser();
@@ -446,7 +446,7 @@ function TasksComplete()
                     if($subtask_editable= Task::getEditableById($st->id)) {
                         $count_subtasks++;
                         $subtask_editable->status=  STATUS_COMPLETED;
-                        $subtask_editable->date_closed= gmdate("Y-m-d", time());
+                        $subtask_editable->date_closed= getToday();
                         $subtask_editable->completion=100;
                         $subtask_editable->update();
                         $subtask_editable->nowChangedByUser();
@@ -497,7 +497,7 @@ function TasksApproved()
 
             $count++;
             $task->status = STATUS_APPROVED;
-            $task->date_closed = gmdate("Y-m-d", time());
+            $task->date_closed = getToday();
             $task->completion = 100;
             $task->update();
             $task->nowChangedByUser();
@@ -539,7 +539,7 @@ function TasksClosed()
 
             $count++;
             $task->status = STATUS_CLOSED;
-            $task->date_closed = gmdate("Y-m-d", time());
+            $task->date_closed = getToday();
             $task->completion = 100;
             $task->update();
             $task->nowChangedByUser();

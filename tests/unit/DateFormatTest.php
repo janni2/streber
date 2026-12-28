@@ -9,6 +9,14 @@ require_once __DIR__ . '/../../src/std/date_format.inc.php';
 
 final class DateFormatTest extends TestCase
 {
+    public function testDaysBetween(): void
+    {
+        self::assertSame(0, getDaysBetween('2026-12-31', '2026-12-31'));
+        self::assertSame(1, getDaysBetween('2026-12-31', '2027-01-01'));
+        self::assertSame(-2, getDaysBetween('2028-03-01', '2028-02-28'));
+        self::assertSame(365, getDaysBetween('2026-03-01', '2027-03-01'));
+    }
+
     private const TIME = 1772662025;    // Wed 2026-03-04 22:07:05 GMT
 
     /** formats of the language files */

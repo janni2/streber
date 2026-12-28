@@ -435,23 +435,17 @@ class ListBlockCol_DayGraph extends ListBlockCol
             echo "<td>-</td>";
         }
         else {
-            $tmp=mysqlDatetime2utc($obj->time_start);
             $day_time_start= confGet('DAYGRAPH_START_HOUR')*60*60;
             $day_time_end= confGet('DAYGRAPH_END_HOUR')*60*60;
-
             $stretch= confGet('DAYGRAPH_WIDTH')/ ($day_time_end - $day_time_start);
 
-            $time_start= round((($tmp['hour']*60*60+$tmp['min']*60+ $tmp['sec']) - $day_time_start)* $stretch,0);
-            if($time_start<0) {
-                $time_start=0;
-            }
+            ### both in seconds since the midnight before the effort started ###
+            $start= strToClientTime($obj->time_start) % (24*60*60);
+            $end= min($start + $obj->getDuration(), $day_time_end);
 
+            $time_start= round(max(0, $start - $day_time_start) * $stretch);
+            $time_end= max($time_start, round(($end - $day_time_start) * $stretch));
 
-            $tmp=mysqlDatetime2utc($obj->time_end);
-            $time_end= round((($tmp['hour']*60*60+$tmp['min']*60+ $tmp['sec']) - $day_time_start)*$stretch,0);
-            if($time_end< $time_start) {
-                $time_end=0;
-            }
             $time_len= $time_end - $time_start;
 
             echo "<td>";

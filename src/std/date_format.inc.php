@@ -50,6 +50,15 @@ function getDateLocale()
 
 
 /**
+* number of days between two dates (yyyy-mm-dd)
+*/
+function getDaysBetween(string $from, string $to): int
+{
+    return intval(round((strtotime("$to GMT") - strtotime("$from GMT")) / (24*60*60)));
+}
+
+
+/**
 * forms send nothing for an empty date, older ones "-"
 */
 function isEmptyDate(?string $date): bool

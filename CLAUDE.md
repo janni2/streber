@@ -11,7 +11,7 @@ Streber is a PHP5-based wiki-driven project management tool for freelancers and 
 This is a **PHP-based web application** with no build system. Changes to PHP files take effect immediately.
 
 **Key commands:**
-- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`, `tests/planner_test.py`, `tests/queries_test.py`, `tests/costs_test.py` (needs `STREBER_COSTS=1`)
+- Start: `docker compose up -d --build`, tests: `composer test`, static analysis: `composer analyse`, page test: `tests/smoke.py`, attack test: `tests/security_test.py`, rights tests: `tests/rights_test.py`, `tests/levels_test.py`, `tests/plan_test.py`, `tests/visibility_test.py`, `tests/decision_test.py`, `tests/token_test.py`, `tests/mcp_test.py`, `tests/assigned_test.py`, `tests/planner_test.py`, `tests/queries_test.py`, `tests/numbers_test.py`, `tests/costs_test.py` (needs `STREBER_COSTS=1`)
 - The application is accessed through `index.php`
 - Testing: PHPUnit in `/tests/unit/`, the python tests in `/tests/` need a running installation
 - Installation: Run `/install/install.php` (should be deleted in production)
@@ -134,6 +134,10 @@ Paths of page handles (`req`) are relative to `/src/`.
 - User activation via email links (TUID - temporary user ID)
 - `Auth::user()` is the current user and throws an exception if nobody is logged in. Pages with `valid_for_anonymous`, and what they and mails use, need `Auth::userOrNull()`
 
+**Dates and sums:**
+- `getToday()`, `getClientDate()` and `getDaysLeft()` count in the time zone of the user. Never compare days with `gmdate('Y-m-d', time())`
+- `Task::getMilestoneTasksSummary()` calculates the progress of milestones, add up seconds and round only what is shown
+
 **Costs:**
 - Salaries and calculations (`INTERNAL_COST_FEATURE`, `STREBER_COSTS=1` with Docker) are `FieldCosts`, which only `Auth::canSeeCosts()` can read and change. `Effort::getCosts()` is the only place that calculates costs
 
@@ -240,6 +244,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - `tests/mcp_test.py`: the MCP server as an AI client uses it
 - `tests/assigned_test.py [people|agents]`: the view "only what is assigned to me" on all pages, reporting tasks as done, the limit for suggestions
 - `tests/planner_test.py`: what the profile Agent: Planner can plan and decide, and what stays with humans
+- `tests/numbers_test.py`: sums, progress, due dates and efforts compared with values calculated by hand, for a user in a distant time zone
 - `tests/costs_test.py`: costs of projects, and that only `Auth::canSeeCosts()` reads and changes salaries
 - `tests/queries_test.py`: pages must not need more queries with more projects, people or tasks
 - `tests/security_test.py`: attacks. All python tests create data, only use them with a development installation

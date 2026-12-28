@@ -92,7 +92,7 @@ class PlanBlock extends PageBlock
         ### date ###
         $due= '';
         if($entry['due'] !== '') {
-            $late= $entry['due'] < gmdate('Y-m-d', strToClientTime(getGMTString()));
+            $late= $entry['due'] < getToday();
             $due= '<span' . ($late ? ' class=overdue title="' . asHtml(__('overdue')) . '"' : '') . '>' . asHtml(renderDate($entry['due'])) . '</span>';
         }
 

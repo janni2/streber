@@ -343,6 +343,7 @@ class ListBlock_tasks extends ListBlock
             ### render table lines ###
             $this->render_thead();
             $count_estimated=0;
+            $count_open=0;
 
             $last_group= NULL;
             foreach($tasks as $t) {
@@ -406,6 +407,7 @@ class ListBlock_tasks extends ListBlock
                 }
                 else {
                     $count_estimated+=$t->estimated;
+                    $count_open++;
                 }
 
                 $this->render_trow($t,$style);
@@ -536,7 +538,7 @@ class ListBlock_tasks extends ListBlock
                     #$this->render_trow($t);
 
             if($this->show_summary) {
-                 $this->summary=sprintf(__("%s open tasks / %s h"), count($tasks), $count_estimated);
+                 $this->summary=sprintf(__("%s open tasks / %s h"), $count_open, round($count_estimated/60/60, 1));
             }
             else {
                 $this->summary= '';
@@ -1166,39 +1168,21 @@ class ListBlockCol_TaskRelationEfforts extends ListBlockCol
             return;
         }
         $diff_str = '';
-        $estimated_str = '';
-        $estimated = 0;
-        $estimated_max = 0;
-        $sum_completion = 0;
-        $completion = 0;
-        
+
+        ### folders and tasks with subtasks show the sum ###
+        $tasks= $obj->getTasksWithoutSubtasks();
+        $estimated= 0;
+        $completion= 0;
+        foreach($tasks as $t) {
+            $estimated+= $t->estimated_max ?: $t->estimated;
+            $completion+= max(0, $t->completion);
+        }
+        $completion= round($completion / count($tasks), 1);
+
         $sum = $obj->getSumTaskEfforts();
-        
-        if($obj->is_folder){
-            if($subtasks = $obj->getSubTasks()){
-                foreach($subtasks as $s){
-                    $estimated += $s->estimated;
-                    $estimated_max += $s->estimated_max;
-                    $sum_completion += $s->completion;
-                }
-                $completion = round(($sum_completion / count($subtasks)),1);
-            }
-        }
-        else{
-            $estimated = $obj->estimated;
-            $estimated_max = $obj->estimated_max;
-            $completion = $obj->completion;
-        }
-        
-        if($estimated_max){
-            $estimated_str = round($estimated_max/60/60,1) . "h";
-            $diff = $estimated_max - $sum;
-        }
-        else{
-            $estimated_str = round($estimated/60/60,1) . "h";
-            $diff = $estimated - $sum;
-        }
-        
+        $estimated_str = round($estimated/60/60,1) . "h";
+        $diff = $estimated - $sum;
+
         if($diff){
             $diff_str = "(" .round($diff/60/60,1). "h)";
         }
@@ -1243,7 +1227,7 @@ class ListBlockCol_DaysLeft extends ListBlockCol
                 }
             }
             else {
-                $daysLeft = floor((strToGMTime($obj->planned_end) - time())/24/60/60);
+                $daysLeft = getDaysLeft($obj->planned_end);
                 
                 switch($daysLeft)
                 {
@@ -1281,7 +1265,7 @@ class ListBlockCol_DaysLeft extends ListBlockCol
                             
                             if($obj->planned_start && $obj->planned_start != '0000-00-00' && $obj->planned_start != '0000-00-00 00:00:00')
                             {
-                                if((floor((strToGMTime($obj->planned_start) - time())/24/60/60)+1) >= 1)
+                                if(getDaysLeft($obj->planned_start) >= 1)
                                 {
                                     $value = __("Pending");
                                     $title = sprintf(__("planned for %s","a certain date"), renderTimestamp($obj->planned_start));

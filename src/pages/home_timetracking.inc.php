@@ -250,14 +250,12 @@ function newEffortFromTimeTracking()
     $new_effort->person= Auth::user()->id;
     
     ### go back to from if validation fails ###
-    $failure= false;
     if(strToGMTime($new_effort->time_end) - strToGMTime($new_effort->time_start) < 0) {
-        $failure= true;
         new FeedbackWarning(__("Cannot start before end."));
     }
-
-    ### write to db ###
-    $new_effort->insert();
+    else {
+        $new_effort->insert();
+    }
 
     ### display taskView ####
     if(!PageHandler::showFromPage()) {

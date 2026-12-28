@@ -649,6 +649,21 @@ foreach($filters_str as $fs=>$value) {
         return $sum;
     }
     
+    /**
+    * the tasks somebody works on: the task itself, or all tasks below it
+    *
+    * @return Task[]
+    */
+    function getTasksWithoutSubtasks(): array
+    {
+        $tasks= array();
+        foreach($this->getSubtasks() ?: array() as $subtask) {
+            $tasks= array_merge($tasks, $subtask->getTasksWithoutSubtasks());
+        }
+        return $tasks ?: array($this);
+    }
+
+
     function getSumTaskEfforts()
     {
         $sum=0;
@@ -675,7 +690,6 @@ foreach($filters_str as $fs=>$value) {
 
         ### recursively go through sub-tasks ###
         if($subtasks=$this->getSubtasks()) {
-			$sum = 0;
             foreach($subtasks as $st){
                 $sum+= $st->getSumTaskEfforts();
             }
@@ -719,31 +733,18 @@ foreach($filters_str as $fs=>$value) {
         $sum_completion_min= 0;
         $sum_completion_max= 0;
 
-        foreach($tasks_open  as $tt) {
+        foreach(array_merge($tasks_open, $tasks_closed) as $tt) {
+            $estimated_max= $tt->estimated_max ?: $tt->estimated;
             $sum_estimated_min+= $tt->estimated;
-            $sum_estimated_max+= $tt->estimated_max
-                               ? $tt->estimated_max
-                               : $tt->estimated;
+            $sum_estimated_max+= $estimated_max;
 
-            if($tt->status > STATUS_BLOCKED) {
+            $completion= $tt->status > STATUS_BLOCKED ? 1 : max(0, $tt->completion) / 100;
+            $sum_completion_min+= $tt->estimated * $completion;
+            $sum_completion_max+= $estimated_max * $completion;
+
+            if($tt->status == STATUS_COMPLETED) {
                 $num_need_approval++;
-                $sum_completion_min+= $tt->estimated;
-                $sum_completion_max+= $tt->estimated_max;
             }
-            else {
-                $sum_completion_min+= $tt->estimated * $tt->completion / 100;
-            }
-        }
-
-        foreach($tasks_closed  as $tt) {
-
-            $sum_estimated_min+= $tt->estimated;
-            $sum_estimated_max+= $tt->estimated_max
-                               ? $tt->estimated_max
-                               : $tt->estimated;
-
-            $sum_completion_min+= $tt->estimated;
-            $sum_completion_max+= $tt->estimated_max;
         }
 
         return array(

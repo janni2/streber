@@ -41,7 +41,7 @@ function acceptItem($item, $decision)
 {
     if($decision == PLAN_APPROVAL) {
         $item->status= STATUS_APPROVED;
-        $item->date_closed= gmdate("Y-m-d", time());
+        $item->date_closed= getToday();
         $item->completion= 100;
     }
     else {
@@ -157,7 +157,7 @@ function rejectItem($item, $decision, $reason)
     else {
         $item->status= STATUS_CLOSED;
         $item->resolve_reason= RESOLVED_REJECTED;
-        $item->date_closed= gmdate("Y-m-d", time());
+        $item->date_closed= getToday();
     }
     $item->update();
     $item->nowChangedByUser();

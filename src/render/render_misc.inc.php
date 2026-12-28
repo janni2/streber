@@ -909,13 +909,13 @@ function renderDuration($t)
     }
 
     if($t > confGet('WORKDAYS_PER_WEEK') * confGet('WORKHOURS_PER_DAY') * 60 * 60) {
-        return sprintf(__('%s weeks'), floor($t / (confGet('WORKDAYS_PER_WEEK') * confGet('WORKHOURS_PER_DAY') * 60 * 60)));
+        return sprintf(__('%s weeks'), round($t / (confGet('WORKDAYS_PER_WEEK') * confGet('WORKHOURS_PER_DAY') * 60 * 60), 1));
     }
     else if($t > confGet('WORKHOURS_PER_DAY') * 60 * 60) {
-        return sprintf(__('%s days'), floor($t / (confGet('WORKHOURS_PER_DAY') * 60 * 60)));
+        return sprintf(__('%s days'), round($t / (confGet('WORKHOURS_PER_DAY') * 60 * 60), 1));
     }
     else if($t > 60 * 60) {
-        return sprintf(__('%s hours'), floor($t / (60 * 60)));
+        return sprintf(__('%s hours'), round($t / (60 * 60), 1));
     }
     else {
         return sprintf(__('%s min'), floor($t / 60));
@@ -950,13 +950,13 @@ function renderDate($t, $smartnames= true) {
     }
 
 
-    if($smartnames && gmdate('Y-m-d', time()) == gmdate('Y-m-d', $t)) {
+    if($smartnames && getToday() == gmdate('Y-m-d', $t)) {
         $str= __('Today');
         //if(gmdate('H:i:s',$t) !== '00:00:00') {
         //    $str.= ' ' . gmstrftime(getUserFormatTime(), $t);
         //}
     }
-    else if($smartnames && gmdate('Y-m-d',time()) == gmdate('Y-m-d', $t + 60*60*24)) {
+    else if($smartnames && getToday() == gmdate('Y-m-d', $t + 60*60*24)) {
         $str= __('Yesterday');
         #if(gmdate('H:i:s',$t) !== '00:00:00') {
         #    $str.= ' ' . gmstrftime(getUserFormatTime(), $t);
@@ -980,7 +980,7 @@ function renderDateHtml($t)
 
     ### this is for the tooltip ###
     if(is_string($t)) {
-        $t= strToClientTime($t);
+        $t= strlen($t) > 10 ? strToClientTime($t) : strToGMTime($t);
     }
     else {
         $time_offset= 0;
@@ -1020,24 +1020,24 @@ function renderTimeAgo($t)
         return __('just now');
     }
     if($duration < 60 * 60) {
-        return sprintf(__('%smin ago'), ceil($duration / 60));
+        return sprintf(__('%smin ago'), floor($duration / 60));
     }
     if($duration < 60 * 60 * 2) {
         return __('1 hour ago');
     }
     if($duration < 60 * 60 * 24) {
-        return sprintf(__('%sh ago'), ceil($duration / 60 / 60));
+        return sprintf(__('%sh ago'), floor($duration / 60 / 60));
     }
 
     if($duration < 60 * 60 * 24 * 62) {
-        return sprintf(__('%s days ago'), ceil($duration / 60 / 60 / 24));
+        return sprintf(__('%s days ago'), floor($duration / 60 / 60 / 24));
     }
     if($duration < 60 * 60 * 24 * 365 * 2) { 
-        return sprintf(__('%s months ago'), ceil($duration / 60 / 60 / 24 / 30));
+        return sprintf(__('%s months ago'), floor($duration / 60 / 60 / 24 / 30));
     }
     
     if($duration < 60 * 60 * 24 * 365 * 20) { 
-        return sprintf(__('%s years ago'), ceil($duration / 60 / 60 / 24 / 365));
+        return sprintf(__('%s years ago'), floor($duration / 60 / 60 / 24 / 365));
     }
 }
 
@@ -1068,15 +1068,15 @@ function renderEstimatedDuration($duration)
 
     if($duration <= $hours_per_day) {
         $type= 'hours';
-        $str= sprintf(__('%s hours'), $duration);
+        $str= sprintf(__('%s hours'), round($duration, 1));
     }
     else if($duration < $hours_per_day * $days_per_week) {
         $type= 'days';
-        $str= sprintf(__('%s days'), $duration / $hours_per_day);
+        $str= sprintf(__('%s days'), round($duration / $hours_per_day, 1));
     }
     else {
         $type= 'weeks';
-        $str= sprintf(__('%s weeks'), $duration / $hours_per_day / $days_per_week);
+        $str= sprintf(__('%s weeks'), round($duration / $hours_per_day / $days_per_week, 1));
     }
     return $str;
 }
@@ -1093,7 +1093,7 @@ function renderEstimationGraph($estimated, $estimated_max, $completion)
     #    $estimated= ($matches[1]*60*60 + $matches[2]*60 + $matches[3]) / 60;
     if($estimated) {
         $estimated= $estimated/60/60;
-        $estimated_max= $estimated_max/60/60;
+        $estimated_max= max($estimated, $estimated_max/60/60);       # without worst case the graph is as long as the estimation
 
 
         $hours_per_day= confGet('WORKHOURS_PER_DAY');
@@ -1104,19 +1104,19 @@ function renderEstimationGraph($estimated, $estimated_max, $completion)
             $type= 'hours';
             $width_estimated= $estimated * 4;
             $width_estimated_max= $estimated_max * 4;
-            $str_estimated= sprintf(__('estimated %s hours'), $estimated);
-            $str_estimated_max= $estimated_max
-                              ? '('. sprintf(__('%s hours max'), $estimated_max) .')'
+            $str_estimated= sprintf(__('estimated %s hours'), round($estimated, 1));
+            $str_estimated_max= $estimated_max > $estimated
+                              ? '('. sprintf(__('%s hours max'), round($estimated_max, 1)) .')'
                               : '';
         }
         else if($estimated_max < $hours_per_day * $days_per_week*2) {
             $type= 'days';
             $width_estimated= $estimated / $hours_per_day * 6;
             $width_estimated_max= $estimated_max / $hours_per_day * 6;
-            $str_estimated= sprintf(__('estimated %s days'), $estimated / $hours_per_day);
+            $str_estimated= sprintf(__('estimated %s days'), round($estimated / $hours_per_day, 1));
 
-            $str_estimated_max= $estimated_max
-                              ? '('. sprintf(__('%s days max'), $estimated_max / $hours_per_day) .')'
+            $str_estimated_max= $estimated_max > $estimated
+                              ? '('. sprintf(__('%s days max'), round($estimated_max / $hours_per_day, 1)) .')'
                               : '';
 
         }
@@ -1125,9 +1125,9 @@ function renderEstimationGraph($estimated, $estimated_max, $completion)
             $width_estimated= $estimated / $hours_per_day / $days_per_week * 12;
             $width_estimated_max= $estimated_max / $hours_per_day / $days_per_week * 12;
 
-            $str_estimated= sprintf(__('estimated %s weeks'), $estimated / $hours_per_day / $days_per_week);
-            $str_estimated_max  = $estimated_max
-                                ? '('. sprintf(__('%s weeks max'), $estimated_max / $hours_per_day / $days_per_week) .')'
+            $str_estimated= sprintf(__('estimated %s weeks'), round($estimated / $hours_per_day / $days_per_week, 1));
+            $str_estimated_max  = $estimated_max > $estimated
+                                ? '('. sprintf(__('%s weeks max'), round($estimated_max / $hours_per_day / $days_per_week, 1)) .')'
                                 : '';
         }
 
@@ -1166,14 +1166,15 @@ function renderEstimationGraph($estimated, $estimated_max, $completion)
 */
 function renderTitleDate($t)
 {
+    $t= strToClientTime(getGMTString($t));
     /*
             As far as I (ganesh) know, the strftime %e format is good enough for all languages except English.
             For English we use the S format of function date() to get ordinals, which has no strftime equivalent.
         */
     if(Language::$current == 'en')
-        $str = date('l, F jS', $t);
+        $str = gmdate('l, F jS', $t);
     else
-        $str = formatGmtTime(__('%A, %B %e', 'strftime format string'), $t + intval(date('Z', $t)), getDateLocale());
+        $str = formatGmtTime(__('%A, %B %e', 'strftime format string'), $t, getDateLocale());
     return $str;
 }
 

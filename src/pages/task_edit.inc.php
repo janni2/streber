@@ -262,10 +262,9 @@ function taskEdit($task=NULL)
 
 
             ### completion ###
-            if(!$task->is_released > RELEASED_UPCOMMING) {
+            if(!$task->isMilestoneOrVersion()) {
                 #$form->add($task->fields['estimated'    ]->getFormElement($task));
                 $ar= array(
-                    __('undefined')=> -1,
                     '0%'    => 0,
                     '10%'    => 10,
                     '20%'    => 20,
