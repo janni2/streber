@@ -17,7 +17,6 @@
 function projList()
 {
     global $PH;
-    global $auth;
 
 
     ### create from handle ###
@@ -28,8 +27,8 @@ function projList()
         $page= new Page();
         $page->cur_tab='projects';
         $page->title=__("Your Active Projects");
-        if(!($auth->cur_user->user_rights & RIGHT_PROJECT_EDIT)) {
-            $page->title_minor=sprintf(__("relating to %s"), $page->title_minor=$auth->cur_user->name);
+        if(!(Auth::user()->user_rights & RIGHT_PROJECT_EDIT)) {
+            $page->title_minor=sprintf(__("relating to %s"), $page->title_minor=Auth::user()->name);
         }
         else {
             $page->title_minor=__("admin view");
@@ -38,7 +37,7 @@ function projList()
 
         $page->options=build_projList_options();
 
-        if($auth->cur_user->user_rights & RIGHT_PROJECT_CREATE) {
+        if(Auth::user()->user_rights & RIGHT_PROJECT_CREATE) {
 
             ### page functions ###
             $page->add_function(new PageFunctionGroup(array(
@@ -84,9 +83,9 @@ function projList()
         $list->query_options['status_max']= STATUS_OPEN;
 
 
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_VIEWALL) {
             $warning="";
-            if(! ($auth->cur_user->user_rights & RIGHT_VIEWALL)) {
+            if(! (Auth::user()->user_rights & RIGHT_VIEWALL)) {
                 $warning=__("<b>NOTE</b>: Some projects are hidden from your view. Please ask an administrator to adjust you rights to avoid double-creation of projects");
             }
 
@@ -111,7 +110,6 @@ function projList()
 function ProjListClosed()
 {
     global $PH;
-    global $auth;
 
 
     ### create from handle ###
@@ -122,8 +120,8 @@ function ProjListClosed()
         $page= new Page();
         $page->cur_tab='projects';
         $page->title=__("Your Closed Projects");
-        if(!($auth->cur_user->user_rights & RIGHT_VIEWALL)) {
-            $page->title_minor=sprintf(__("relating to %s"), $page->title_minor=$auth->cur_user->name);
+        if(!(Auth::user()->user_rights & RIGHT_VIEWALL)) {
+            $page->title_minor=sprintf(__("relating to %s"), $page->title_minor=Auth::user()->name);
         }
         else {
             $page->title_minor=__("admin view");
@@ -174,7 +172,6 @@ function ProjListClosed()
 function ProjListTemplates()
 {
     global $PH;
-    global $auth;
 
     ### create from handle ###
     $PH->defineFromHandle();
@@ -184,8 +181,8 @@ function ProjListTemplates()
         $page= new Page();
         $page->cur_tab='projects';
         $page->title=__("Project Templates");
-        if(!($auth->cur_user->user_rights & RIGHT_PROJECT_EDIT)) {
-            $page->title_minor= sprintf(__("relating to %s"), $page->title_minor=$auth->cur_user->name);
+        if(!(Auth::user()->user_rights & RIGHT_PROJECT_EDIT)) {
+            $page->title_minor= sprintf(__("relating to %s"), $page->title_minor=Auth::user()->name);
         }
         else {
             $page->title_minor= __("admin view");
@@ -238,7 +235,6 @@ function ProjListTemplates()
 function ProjViewChanges()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -283,7 +279,7 @@ function ProjViewChanges()
                     'id'        => 'modified_by',
                     'visible'   => true,
                     'active'    => true,
-                    'value'    =>  $auth->cur_user->id,
+                    'value'    =>  Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -308,7 +304,7 @@ function ProjViewChanges()
                     'id'        => 'not_modified_by',
                     'visible'   => true,
                     'active'    => true,
-                    'value'    =>  $auth->cur_user->id,
+                    'value'    =>  Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -326,7 +322,7 @@ function ProjViewChanges()
                     'id'        => 'last_logout',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -345,7 +341,7 @@ function ProjViewChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 7,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -364,7 +360,7 @@ function ProjViewChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 14,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -524,7 +520,6 @@ function ProjViewChanges()
 function ProjViewDocu()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -560,7 +555,7 @@ function ProjViewDocu()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user))  {
+        if($project->isPersonVisibleTeamMember(Auth::user()))  {
             $page->add_function(new PageFunction(array(
                 'target'    =>'taskNew',
                 'params'    =>array('prj'=>$project->id, 'task_category'=>TCATEGORY_DOCU, 'task_show_folder_as_documentation'=>1),
@@ -635,7 +630,6 @@ function ProjViewDocu()
 function ProjViewFiles()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -670,7 +664,7 @@ function ProjViewFiles()
     echo (new PageContentOpen);
 
     ### upload files ###
-    if($project->isPersonVisibleTeamMember($auth->cur_user))  {
+    if($project->isPersonVisibleTeamMember(Auth::user()))  {
         $block=new PageBlock(array('title'=>__('Upload file','block title'),'id'=>'summary'));
         $block->render_blockStart();
 
@@ -721,7 +715,6 @@ function ProjViewFiles()
 function ProjViewMilestones()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -750,8 +743,8 @@ function ProjViewMilestones()
 
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
-            if($auth->cur_user->id != confGet('ANONYMOUS_USER')) {
+        if($project->isPersonVisibleTeamMember(Auth::user())) {
+            if(Auth::user()->id != confGet('ANONYMOUS_USER')) {
                 $page->add_function(new PageFunction(array(
                     'target'=>'taskNewMilestone',
                     'params'=>array('prj'=>$project->id),
@@ -807,7 +800,6 @@ function ProjViewMilestones()
 function ProjViewEfforts()
 {
     global $PH;
-    global $auth;
     
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -945,7 +937,7 @@ function ProjViewEfforts()
                     'id'        => 'last_logout',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -965,7 +957,7 @@ function ProjViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 7,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -985,7 +977,7 @@ function ProjViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 14,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1005,7 +997,7 @@ function ProjViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 21,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1025,7 +1017,7 @@ function ProjViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 28,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1045,7 +1037,7 @@ function ProjViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 29,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1112,7 +1104,7 @@ function ProjViewEfforts()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user) && $project->canBookEfforts()) {
+        if($project->isPersonVisibleTeamMember(Auth::user()) && $project->canBookEfforts()) {
             $page->add_function(new PageFunction(array(
                 'target'    => 'effortNew',
                 'params'    => array('prj'=>$project->id),
@@ -1222,7 +1214,6 @@ function ProjViewEfforts()
 function projViewEffortCalculations()
 {
     global $PH;
-    global $auth;
     
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -1262,7 +1253,7 @@ function projViewEffortCalculations()
     }
     echo (new PageContentOpen);
 
-    if(($auth->cur_user->user_rights & RIGHT_VIEWALL) && ($auth->cur_user->user_rights & RIGHT_EDITALL)){
+    if((Auth::user()->user_rights & RIGHT_VIEWALL) && (Auth::user()->user_rights & RIGHT_EDITALL)){
         #--- list effort summary on team members --------------------------------------------------------------------
         {
             $list_effort_person = new ListBlock_effortsPerson();
@@ -1318,7 +1309,6 @@ function projViewEffortCalculations()
 function ProjViewVersions()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
     $id =getOnePassedId('prj','projects_*');
@@ -1352,8 +1342,8 @@ function ProjViewVersions()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
-            if($auth->cur_user->id != confGet('ANONYMOUS_USER')) {
+        if($project->isPersonVisibleTeamMember(Auth::user())) {
+            if(Auth::user()->id != confGet('ANONYMOUS_USER')) {
                 $page->add_function(new PageFunction(array(
                     'target'=>'taskNewVersion',
                     'params'=>array('prj'=>$project->id),
@@ -1450,7 +1440,6 @@ function projNew() {
 function projEdit($project=NULL)
 {
     global $PH;
-    global $auth;
 
     if(!$project) {
 
@@ -1549,7 +1538,7 @@ function projEdit($project=NULL)
         }
 
         ### create another one ###
-        if($auth->cur_user->user_rights & RIGHT_PROJECT_CREATE && $project->id == 0) {
+        if(Auth::user()->user_rights & RIGHT_PROJECT_CREATE && $project->id == 0) {
             $checked= get('create_another')
             ? 'checked'
             : '';
@@ -1586,7 +1575,6 @@ function projEdit($project=NULL)
 function projEditSubmit()
 {
     global $PH;
-    global $auth;
 
 
     log_message("projEditSubmit()", LOG_MESSAGE_DEBUG);
@@ -2021,7 +2009,6 @@ function projAddPersonSubmit()
 function projCreateTemplate() {
 
     global $PH;
-    global $auth;
 
     $count_items=0;
 
@@ -2059,7 +2046,6 @@ function projCreateTemplate() {
 function projNewFromTemplate() {
 
     global $PH;
-    global $auth;
 
     $count_items=0;
 
@@ -2112,7 +2098,6 @@ function projNewFromTemplate() {
 function projDuplicate($org_project_id=NULL)
 {
     global $PH;
-    global $auth;
 
     $count_items=0;
 
@@ -2143,8 +2128,8 @@ function projDuplicate($org_project_id=NULL)
     ### duplicate project ###
     $new_project->id=0;
 
-    $new_project->created_by= $auth->cur_user->id;
-    $new_project->modified_by= $auth->cur_user->id;
+    $new_project->created_by= Auth::user()->id;
+    $new_project->modified_by= Auth::user()->id;
     $new_project->date_start= getGMTString();
     $new_project->status= 3;    #@@@ avoid majic numbers
 
@@ -2167,7 +2152,7 @@ function projDuplicate($org_project_id=NULL)
             $pp->project= $new_project->id;
 
             ### make current user project admin ###
-            if($pp->person == $auth->cur_user->id) {
+            if($pp->person == Auth::user()->id) {
 
                 $pp->initWithUserProfile(PROFILE_ADMIN);
                 $flag_cur_user_in_project= true;
@@ -2186,7 +2171,7 @@ function projDuplicate($org_project_id=NULL)
     if(!$flag_cur_user_in_project) {
         $pp_new= new ProjectPerson(array(
             'id'        =>0,
-            'person'    =>$auth->cur_user->id,
+            'person'    =>Auth::user()->id,
             'project'   =>$new_project->id,
         ));
         $pp_new->initWithUserProfile(PROFILE_ADMIN);
@@ -2396,7 +2381,6 @@ function projDuplicate($org_project_id=NULL)
 function projViewAsRSS()
 {
     global $PH;
-    global $auth;
 
     $project_id= getOnePassedId('prj','projects_*'); # aborts on failure
 

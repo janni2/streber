@@ -24,13 +24,12 @@ class ListBlock_changes extends ListBlock
         parent::__construct($args);
 
         global $PH;
-        global $auth;
 
         $this->id='changes';
 
         $this->title=__("Changes");
         $this->id="changes";
-        $this->no_items_html= sprintf(__('Other team members changed nothing since last logout (%s)'), renderDate($auth->cur_user->last_logout));
+        $this->no_items_html= sprintf(__('Other team members changed nothing since last logout (%s)'), renderDate(Auth::user()->last_logout));
 
 
         $this->add_col( new ListBlockCol_ChangesDate());
@@ -44,7 +43,6 @@ class ListBlock_changes extends ListBlock
     public function print_automatic()
     {
         global $PH;
-        global $auth;
                 
         ### add filter options ###
         foreach($this->filters as $f) {
@@ -53,7 +51,7 @@ class ListBlock_changes extends ListBlock
             }
         }
                 
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL){
+        if(Auth::user()->user_rights & RIGHT_VIEWALL){
             $this->query_options['visible_only'] = false;
         }
         else{
@@ -206,7 +204,6 @@ class ListBlockCol_ChangesDetails extends ListBlockCol
         else if($change_line->item) {
             if($change_line->item->type == ITEM_TASK) {
             
-                global $auth;
                 $task= $change_line->item;
                 
                 $str_item= "<b>" . $task->getLink(false) . "</b>" . ' <span class=itemid>#' . $task->id . '</span>';

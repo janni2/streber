@@ -25,7 +25,6 @@
 function itemsRemoveMany()
 {
     global $PH;
-    global $auth;
     
     
     

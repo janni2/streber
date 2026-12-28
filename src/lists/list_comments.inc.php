@@ -82,7 +82,6 @@ class ListBlockCol_CommentPoster extends ListBlockCol
     function render_tr(&$obj, $style="") {
 
         global $PH;
-        global $auth;
         global $COMMENTTYPE_NAMES;
 
         if(!isset($obj) || !$obj instanceof Comment) {
@@ -92,7 +91,7 @@ class ListBlockCol_CommentPoster extends ListBlockCol
 
         $style_cur_user='';
         if($obj->created_by != 0 && $person=Person::getById($obj->created_by)) {
-            if($obj->created_by == $auth->cur_user->id) {
+            if($obj->created_by == Auth::user()->id) {
                 $style_cur_user= 'by_cur_user';
             }
         }
@@ -138,7 +137,7 @@ class ListBlockCol_CommentPoster extends ListBlockCol
                 $column_poster.= "<div class=edit_functions>";
 
                 # if current user is the creator of the comment
-                if($obj->created_by == $auth->cur_user->id) {
+                if($obj->created_by == Auth::user()->id) {
 
                     if( $obj->isEditable()) {
                         $column_poster.= $PH->getLink('commentEdit', __('Edit'), array('comment'=>$obj->id));
@@ -191,8 +190,7 @@ class ListBlockCol_CommentText extends ListBlockCol
         }
 
 
-        global $auth;
-        if($obj->created_by == $auth->cur_user->id) {
+        if($obj->created_by == Auth::user()->id) {
             $column_text= '<td class="comment_text by_cur_user">';
         }
         else {
@@ -227,7 +225,7 @@ class ListBlockCol_CommentText extends ListBlockCol
 
             ### editable? ###
             $editable= false;
-            if($obj->created_by == $auth->cur_user->id) {
+            if($obj->created_by == Auth::user()->id) {
                 #if($pp= $obj->getProjectPerson()) {
                 #    if($pp->level_edit < $obj->pub_level) {
                         $editable= true;

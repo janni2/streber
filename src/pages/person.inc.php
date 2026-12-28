@@ -21,13 +21,12 @@ require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 function personList()
 {
     global $PH;
-    global $auth;
 
 
-    $has_edit_rights = $auth->cur_user->user_rights & RIGHT_PERSON_EDIT;
+    $has_edit_rights = Auth::user()->user_rights & RIGHT_PERSON_EDIT;
     $anonymous_users_enabled = confGet('ANONYMOUS_USER') != false;
 
-    if((!$has_edit_rights && !$anonymous_users_enabled) || $auth->hideOtherPeoplesDetails() ) {
+    if((!$has_edit_rights && !$anonymous_users_enabled) || Auth::hideOtherPeoplesDetails() ) {
         ### set up page and write header ####
 
         $page= new Page();
@@ -197,8 +196,8 @@ function personList()
         $page= new Page();
         $page->cur_tab='people';
         $page->title=__('People','Pagetitle for person list');
-        if(!($auth->cur_user->user_rights & RIGHT_VIEWALL)) {
-            $page->title_minor= sprintf(__("relating to %s","Page title Person list title add on"), $auth->cur_user->name);
+        if(!(Auth::user()->user_rights & RIGHT_VIEWALL)) {
+            $page->title_minor= sprintf(__("relating to %s","Page title Person list title add on"), Auth::user()->name);
         }
         else {
             $page->title_minor=__("admin view", "Page title add on if admin");
@@ -273,7 +272,7 @@ function personList()
                               : NULL;
         
         
-        if($auth->cur_user->user_rights & RIGHT_PERSON_CREATE) {
+        if(Auth::user()->user_rights & RIGHT_PERSON_CREATE) {
             $list->no_items_html=$PH->getLink('personNew','');
         }
         else {
@@ -292,7 +291,7 @@ function personList()
         $list->print_automatic();
         
         ## Link to start cvs export for priviledged users ##
-        if(($auth->cur_user->user_rights & RIGHT_PERSON_EDIT) || confGet('ANONYMOUS_USER') == false) {
+        if((Auth::user()->user_rights & RIGHT_PERSON_EDIT) || confGet('ANONYMOUS_USER') == false) {
             $format = get('format');
             if($format == FORMAT_HTML || $format == ''){
                 echo $PH->getCSVLink();
@@ -485,7 +484,6 @@ function personViewProjects()
 function personViewTasks()
 {
     global $PH;
-    global $auth;
     
     ### get current project ###
     $id = getOnePassedId('person','people_*');
@@ -748,7 +746,6 @@ function personViewTasks()
 function personViewEfforts()
 {
     global $PH;
-    global $auth;
     
     ### get current project ###
     $id=getOnePassedId('person','people_*');
@@ -887,7 +884,7 @@ function personViewEfforts()
                     'id'        => 'last_logout',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -907,7 +904,7 @@ function personViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 7,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -927,7 +924,7 @@ function personViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 14,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -947,7 +944,7 @@ function personViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 21,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -967,7 +964,7 @@ function personViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 28,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -987,7 +984,7 @@ function personViewEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 29,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1115,7 +1112,6 @@ function personViewEfforts()
 function personViewChanges()
 {
     global $PH;
-    global $auth;
     
     ### get current project ###
     $id = getOnePassedId('person','people_*');
@@ -1154,7 +1150,7 @@ function personViewChanges()
                     'id'        => 'last_logout',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1173,7 +1169,7 @@ function personViewChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 7,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1192,7 +1188,7 @@ function personViewChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 14,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -1323,7 +1319,6 @@ function personViewChanges()
 */
 function personNew() {
     global $PH;
-    global $auth;
     global $g_user_profile_names;
     global $g_user_profiles;
 
@@ -1344,7 +1339,7 @@ function personNew() {
         'name'                  => $name,
         'profile'               => confGet('PERSON_PROFILE_DEFAULT'),
         'user_rights'           => $default_rights,
-        'language'              => $auth->cur_user->language,
+        'language'              => Auth::user()->language,
         'notification_period'   => 3,                                            # in days
         'can_login'             => 1,
         )
@@ -1361,7 +1356,6 @@ function personNew() {
 function personEdit($person=NULL)
 {
     global $PH;
-    global $auth;
 
 
     ### new object not in database ###
@@ -1377,14 +1371,14 @@ function personEdit($person=NULL)
 
     if(
         (
-         $auth->cur_user->id == $person->id
+         Auth::user()->id == $person->id
          &&
-         $auth->cur_user->user_rights & RIGHT_PERSON_EDIT_SELF
+         Auth::user()->user_rights & RIGHT_PERSON_EDIT_SELF
         )
         ||
-        ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT)
+        (Auth::user()->user_rights & RIGHT_PERSON_EDIT)
         ||
-        (($auth->cur_user->user_rights & RIGHT_PERSON_CREATE)
+        ((Auth::user()->user_rights & RIGHT_PERSON_CREATE)
          &&
          $person->id == 0
 
@@ -1431,12 +1425,12 @@ function personEdit($person=NULL)
         
                 
         ### profile and login ###
-        if( ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT_RIGHTS)
+        if( (Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS)
             ||
             (
-                ($auth->cur_user->user_rights & RIGHT_PERSON_CREATE)
+                (Auth::user()->user_rights & RIGHT_PERSON_CREATE)
                 &&
-                ($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN)
+                (Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN)
                 &&
                 $person->id == 0
             )
@@ -1487,7 +1481,7 @@ function personEdit($person=NULL)
 
 
             ### profile and login ###
-            if($auth->cur_user->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
+            if(Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
                 global $g_user_profile_names;
                 global $g_user_profiles;
 
@@ -1644,7 +1638,7 @@ function personEdit($person=NULL)
         
         ## internal area ##
         {
-            if((confGet('INTERNAL_COST_FEATURE')) && ($auth->cur_user->user_rights & RIGHT_VIEWALL) && ($auth->cur_user->user_rights & RIGHT_EDITALL)){
+            if((confGet('INTERNAL_COST_FEATURE')) && (Auth::user()->user_rights & RIGHT_VIEWALL) && (Auth::user()->user_rights & RIGHT_EDITALL)){
                 $tab_group->add($tab=new Page_Tab("internal",__("Internal")));
                 $tab->add($person->fields['salary_per_hour']->getFormElement($person));
             }
@@ -1656,7 +1650,7 @@ function personEdit($person=NULL)
         }
 
         ### create another person ###
-        if($auth->cur_user->user_rights & RIGHT_PERSON_CREATE && $person->id == 0) {
+        if(Auth::user()->user_rights & RIGHT_PERSON_CREATE && $person->id == 0) {
             #$form->add(new Form_checkbox("create_another","",));
             $checked= get('create_another')
             ? 'checked'
@@ -1694,7 +1688,6 @@ function personEdit($person=NULL)
 function personEditSubmit()
 {
     global $PH;
-    global $auth;
     
     global $g_user_profile_names;
     global $g_user_profiles;
@@ -1748,14 +1741,14 @@ function personEditSubmit()
     ### validate rights ###
     if(
         (
-         $auth->cur_user->id == $person->id
+         Auth::user()->id == $person->id
          &&
-         $auth->cur_user->user_rights & RIGHT_PERSON_EDIT_SELF
+         Auth::user()->user_rights & RIGHT_PERSON_EDIT_SELF
         )
         ||
-        ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT)
+        (Auth::user()->user_rights & RIGHT_PERSON_EDIT)
         ||
-        (($auth->cur_user->user_rights & RIGHT_PERSON_CREATE)
+        ((Auth::user()->user_rights & RIGHT_PERSON_CREATE)
          &&
          $person->id == 0
 
@@ -1782,7 +1775,7 @@ function personEditSubmit()
 
 
     ### rights & theme & profile ###
-    if($auth->cur_user->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
+    if(Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
 
         /**
         * if profile != -1, it will OVERWRITE (or reinit) user_rights
@@ -1815,12 +1808,12 @@ function personEditSubmit()
     }
     
     ### can login ###
-    if( ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT_RIGHTS)
+    if( (Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS)
         ||
         (
-            ($auth->cur_user->user_rights & RIGHT_PERSON_CREATE)
+            (Auth::user()->user_rights & RIGHT_PERSON_CREATE)
             &&
-            ($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN)
+            (Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN)
             &&
             $person->id == 0
         )
@@ -1919,8 +1912,8 @@ function personEditSubmit()
             }
             else{
                 $person->time_offset= $zone * 60.0 * 60.0;
-                if($person->id == $auth->cur_user->id) {
-                    $auth->cur_user->time_offset= $zone * 60.0 * 60.0;
+                if($person->id == Auth::user()->id) {
+                    Auth::user()->time_offset= $zone * 60.0 * 60.0;
                 }
             }
         }
@@ -1933,8 +1926,8 @@ function personEditSubmit()
             $person->theme= $theme;
 
             ### update immediately / without page-reload ####
-            if($person->id == $auth->cur_user->id) {
-                $auth->cur_user->theme = $theme;
+            if($person->id == Auth::user()->id) {
+                Auth::user()->theme = $theme;
             }
         }
 
@@ -1944,8 +1937,8 @@ function personEditSubmit()
             $person->language= $language;
 
             ### update immediately / without page-reload ####
-            if($person->id == $auth->cur_user->id) {
-                $auth->cur_user->language =$language;
+            if($person->id == Auth::user()->id) {
+                Auth::user()->language =$language;
                 setLang($language);
             }
         }
@@ -2108,16 +2101,16 @@ function personEditSubmit()
         $person->update();
     }
 
-    if($auth->cur_user->id == $person->id) {
-        $auth->cur_user= $person;
+    if(Auth::user()->id == $person->id) {
+        Auth::setUser($person);
     }
 
     ### notify on change ###
     $person->nowChangedByUser();
 
     ### store cookie, if accountActivation ###
-    if(get('tuid') || ($flag_password_changed && $auth->cur_user->id == $person->id)) {
-        $auth->storeUserCookie();
+    if(get('tuid') || ($flag_password_changed && Auth::user()->id == $person->id)) {
+        Auth::storeUserCookie();
         
     }
 
@@ -2200,7 +2193,6 @@ function personSendActivation()
 function peopleFlushNotifications()
 {
     global $PH;
-    global $auth;
 
     ### get person ####
     $ids= getPassedIds('person','people_*');
@@ -2231,7 +2223,7 @@ function peopleFlushNotifications()
     }
 
     ### reset language ###
-    setLang($auth->cur_user->language);
+    setLang(Auth::user()->language);
     
     if($errors) {
         new FeedbackWarning(sprintf(__("Failed to mail %s people"), $errors));
@@ -2257,7 +2249,6 @@ function peopleFlushNotifications()
 function personEditRights($person=NULL)
 {
     global $PH;
-    global $auth;
     global $g_user_right_names;
 
     ### get person ####
@@ -2578,12 +2569,11 @@ function personAllItemsViewed()
 {
     /** @var PageHandler $PH */
     global $PH;
-    global $auth;
 
     $id = intval(getOnePassedId('person','people_*'));
     if($id) {
-        if($id == $auth->cur_user->id) {
-            $person= $auth->cur_user;
+        if($id == Auth::user()->id) {
+            $person= Auth::user();
         }
         else {
             $person = Person::getEditableById($id);
@@ -2594,8 +2584,8 @@ function personAllItemsViewed()
     }
     else {
         ### profile and login ###
-        if($auth->cur_user->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
-            $person= $auth->cur_user;
+        if(Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
+            $person= Auth::user();
         }
         else {
             $PH->abortWarning("Could not get object...");
@@ -2608,8 +2598,8 @@ function personAllItemsViewed()
     /**
     * note, we have to update the current user to get an emmidate effect
     */
-    if($auth->cur_user->id == $person->id) {
-        $auth->cur_user->date_highlight_changes = getGMTString();
+    if(Auth::user()->id == $person->id) {
+        Auth::user()->date_highlight_changes = getGMTString();
     }
 
     new FeedbackMessage(sprintf(__("Marked all previous items as viewed.")));
@@ -2628,7 +2618,6 @@ function personAllItemsViewed()
 function personToggleFilterOwnChanges()
 {
     global $PH;
-    global $auth;
 
     ### get person ####
     $id= getOnePassedId('person','people_*');
@@ -2640,8 +2629,8 @@ function personToggleFilterOwnChanges()
     $p->settings ^= USER_SETTING_FILTER_OWN_CHANGES;
     $p->update(array('settings'), false);
 
-    if( $auth->cur_user && $p->id == $auth->cur_user->id) {
-      $auth->cur_user->settings ^= USER_SETTING_FILTER_OWN_CHANGES;    
+    if( Auth::userOrNull() && $p->id == Auth::user()->id) {
+      Auth::user()->settings ^= USER_SETTING_FILTER_OWN_CHANGES;    
     }
 
     if(!$PH->showFromPage()) {

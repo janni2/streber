@@ -172,10 +172,9 @@ function _moveTask($task_id, $target_project_id, $target_task_id)
 
     ### check this before changing anything, because comments, efforts and subtasks are moved, too ###
     if($target_project_id != $task->project) {
-        global $auth;
         $target_project= Project::getVisibleById($target_project_id);
         if(!$target_project
-            || (!($auth->cur_user->user_rights & RIGHT_EDITALL) && !$target_project->isPersonVisibleTeamMember($auth->cur_user))
+            || (!(Auth::user()->user_rights & RIGHT_EDITALL) && !$target_project->isPersonVisibleTeamMember(Auth::user()))
         ) {
             new FeedbackWarning(__("insufficient rights"));
             return false;
@@ -274,7 +273,6 @@ function _isTaskInList($task, $list_of_tasks)
 function ajaxListProjectFolders() 
 {
     global $PH;
-    global $auth;
 
     require_once(confGet('DIR_STREBER') . 'lists/list_recentchanges.inc.php');
 

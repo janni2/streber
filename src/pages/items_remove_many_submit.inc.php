@@ -17,7 +17,6 @@
 function itemsRemoveManySubmit()
 {
     global $PH;
-    global $auth;
 
     ### cancel ? ###
     if(get('form_do_cancel')) {

@@ -13,7 +13,6 @@
 */
 function companyList() {
     global $PH;
-    global $auth;
 
     $presets= array(
         ### all ###
@@ -148,8 +147,8 @@ function companyList() {
         $page= new Page();
         $page->cur_tab='companies';
         $page->title=__("Companies");
-        if(!($auth->cur_user->user_rights & RIGHT_VIEWALL)) {
-            $page->title_minor=sprintf(__("related projects of %s"), $page->title_minor=$auth->cur_user->name);
+        if(!(Auth::user()->user_rights & RIGHT_VIEWALL)) {
+            $page->title_minor=sprintf(__("related projects of %s"), $page->title_minor=Auth::user()->name);
         }
         else {
             $page->title_minor=__("admin view");
@@ -160,7 +159,7 @@ function companyList() {
 
 
         ### page functions ###
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_CREATE) {
+        if(Auth::user()->user_rights & RIGHT_COMPANY_CREATE) {
 
             ### page functions ###
             $page->add_function(new PageFunctionGroup(array(
@@ -207,8 +206,8 @@ function companyList() {
         }
         
         ### may user create companies? ###
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_CREATE) {
-            $list->no_items_html=$PH->getLink('companyNew','',array('person'=>$auth->cur_user->id));
+        if(Auth::user()->user_rights & RIGHT_COMPANY_CREATE) {
+            $list->no_items_html=$PH->getLink('companyNew','',array('person'=>Auth::user()->id));
         }
         else {
             $list->no_items_html=__("no companies");
@@ -253,7 +252,6 @@ function companyView()
 {
 
     global $PH;
-    global $auth;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get current company ###
@@ -300,7 +298,7 @@ function companyView()
             'name'      =>__('Company'),
         )));
         
-        $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$company->id));
+        $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$company->id));
         if((!$item) || ($item[0]->is_bookmark == 0)){
             $page->add_function(new PageFunction(array(
                 'target'    =>'itemsAsBookmark',
@@ -457,7 +455,7 @@ function companyView()
             'context_menu'=>'submit',
         )));
 
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_EDIT) {
+        if(Auth::user()->user_rights & RIGHT_COMPANY_EDIT) {
             $list->no_items_html=
                 $PH->getLink('companyLinkPeople',__('link existing Person'),array('company'=>$company->id))
                 ." ". __("or")." "
@@ -497,7 +495,7 @@ function companyView()
         $list->query_options['company']= $company->id;
 
 
-        if($auth->cur_user->user_rights & RIGHT_PROJECT_CREATE) {
+        if(Auth::user()->user_rights & RIGHT_PROJECT_CREATE) {
             $list->no_items_html=$PH->getLink('projNew',__('Create new project'),array('company'=>$company->id))." ".
             __(" Hint: for already existing projects please edit those and adjust company-setting.");
         }
@@ -578,7 +576,6 @@ function companyNew() {
 function companyEdit($company=NULL)
 {
     global $PH;
-    global $auth;
 
     ### use object or get from database ###
     if(!$company) {
@@ -636,7 +633,7 @@ function companyEdit($company=NULL)
         $form->add(new Form_Dropdown('ccategory',  __('Category','form label'),array_flip($g_ccategory_names), $comcat));
 
         ### create another  ###
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_CREATE && $company->id == 0) {
+        if(Auth::user()->user_rights & RIGHT_COMPANY_CREATE && $company->id == 0) {
             $checked= get('create_another')
             ? 'checked'
             : '';
@@ -671,7 +668,6 @@ function companyEdit($company=NULL)
 function companyEditSubmit()
 {
     global $PH;
-    global $auth;
 
     ### cancel ###
     if(get('form_do_cancel')) {

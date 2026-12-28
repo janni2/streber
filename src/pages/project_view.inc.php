@@ -19,7 +19,6 @@
 function ProjView()
 {
     global $PH;
-    global $auth;
     require_once(confGet('DIR_STREBER') . "render/render_wiki.inc.php");
 
 
@@ -67,7 +66,7 @@ function ProjView()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
+        if($project->isPersonVisibleTeamMember(Auth::user())) {
             if($editable) {
                 $page->add_function(new PageFunction(array(
                     'target'    =>'projEdit',
@@ -81,7 +80,7 @@ function ProjView()
 
             /*
             $item = ItemPerson::getAll(array(
-                'person'=>$auth->cur_user->id,
+                'person'=>Auth::user()->id,
                 'item'=>$project->id
             ));
             if((!$item) || ($item[0]->is_bookmark == 0)){

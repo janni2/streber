@@ -43,7 +43,6 @@ function getAccessTokenTable(): string
 */
 function createAccessTokenForPerson(int $person_id, string $name, int $days): string
 {
-    global $auth;
     $table= getAccessTokenTable();
     $id= substr(createSecretToken(), 0, 12);
     $secret= createSecretToken();
@@ -56,7 +55,7 @@ function createAccessTokenForPerson(int $person_id, string $name, int $days): st
         'person'        => $person_id,
         'name'          => mb_substr($name, 0, 100),
         'hash'          => hash('sha256', $secret),
-        'created_by'    => $auth->cur_user->id,
+        'created_by'    => Auth::user()->id,
         'created'       => time(),
         'expires'       => $days ? time() + $days * 86400 : 0,
     ));

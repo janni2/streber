@@ -53,9 +53,8 @@ abstract class DbItem {
                  $def_value= createSecretToken();
             }
             else if($def_value === FINIT_CUR_USER) {
-                global $auth;
-                if($auth->cur_user) {
-                    $def_value= $auth->cur_user->id;
+                if(Auth::userOrNull()) {
+                    $def_value= Auth::user()->id;
                 }
                 else {
                     #trigger_error("can't initialized modified by to current user!",E_USER_WARNING);
@@ -291,11 +290,10 @@ abstract class DbItem {
     */
     public function nowViewedByUser(?Person $user=NULL): void
     {
-        global $auth;
 
         if(is_null($user)){
-            if($auth->cur_user){
-                $user = $auth->cur_user;
+            if(Auth::userOrNull()){
+                $user = Auth::user();
             }
             else{
                 return;
@@ -332,15 +330,14 @@ abstract class DbItem {
     */
     public function isChangedForUser(): int
     {
-        global $auth;
 
         ### ignore, if too old
-        if($this->modified < $auth->cur_user->date_highlight_changes) {
+        if($this->modified < Auth::user()->date_highlight_changes) {
             return 0;
         }
 
         ### ignore self edited items ###
-        if($this->modified_by == $auth->cur_user->id) {
+        if($this->modified_by == Auth::user()->id) {
             return 0;
         }
 
@@ -364,7 +361,6 @@ abstract class DbItem {
     */
     public function isFeedbackRequestedForUser(): int|string
     {
-        global $auth;
 
         foreach($this->getViewsOfUser() as $ip) {
             if($ip->feedback_requested_by) {
@@ -376,12 +372,11 @@ abstract class DbItem {
 
     private function getViewsOfUser(): array
     {
-        global $auth;
         if(!is_null($this->_views)) {
             return $this->_views;
         }
         return ItemPerson::getAll(array(
-            'person'=> $auth->cur_user->id,
+            'person'=> Auth::user()->id,
             'item'  => $this->id,
         ));
     }
@@ -391,14 +386,13 @@ abstract class DbItem {
     */
     public static function loadViewsOfUser(?array $items): void
     {
-        global $auth;
         $items= array_filter((array)$items, function($item) { return $item instanceof DbItem && $item->id > 0; });
         if(!$items) {
             return;
         }
         $views= array();
         foreach(ItemPerson::getAll(array(
-            'person'    => $auth->cur_user->id,
+            'person'    => Auth::user()->id,
             'items'     => array_map(function($item) { return $item->id; }, $items),
         )) as $ip) {
             $views[$ip->item][]= $ip;
@@ -413,10 +407,9 @@ abstract class DbItem {
     */
     public function removeFeedbackRequest(): void
     {
-        global $auth;
 
         foreach(ItemPerson::getAll(array(
-            'person'=>$auth->cur_user->id,
+            'person'=>Auth::user()->id,
             'item' => $this->id,
             'feedback_requested_by' => true,
         )) as $ip) {
@@ -432,11 +425,10 @@ abstract class DbItem {
     */
     public function nowChangedByUser(): void
     {
-        global $auth;
 
         if ($ips = ItemPerson::getAll(array(
                                         'item'=>$this->id,
-                                        'person'=> $auth->cur_user->id))
+                                        'person'=> Auth::user()->id))
         ) {
 
             ### if notify_if_unchanged is set ###
@@ -754,8 +746,7 @@ class DbProjectItem extends DbItem {
     public function isEditable(): bool
     {
         if($this->type == ITEM_PROJECT) {
-            global $auth;
-            if($auth->cur_user->user_rights & RIGHT_PROJECT_EDIT) {
+            if(Auth::user()->user_rights & RIGHT_PROJECT_EDIT) {
                 return true;
             }
         }
@@ -873,7 +864,6 @@ class DbProjectItem extends DbItem {
     */
     public function update(?array $args=NULL, bool $update_modifier=true, bool $log_changes= true): bool
     {
-        global $auth;
         global $g_item_fields;
         $dbh = new DB_Mysql;
 
@@ -897,8 +887,8 @@ class DbProjectItem extends DbItem {
         ### NOTE: we should lock those into ONE transaction ###
         $this->validateChangedPubLevel($update_fields);
 
-        if($update_modifier && $auth->cur_user) {
-            $this->modified_by= $auth->cur_user->id;
+        if($update_modifier && Auth::userOrNull()) {
+            $this->modified_by= Auth::user()->id;
             $this->modified=  getGMTString();
             if($update_fields) {
                 $update_fields['modified_by']=true;
@@ -1025,7 +1015,6 @@ class DbProjectItem extends DbItem {
     */
     public function delete(): bool
     {
-        global $auth;
         if(!$this->id) {
           trigger_error("Deleting requires id", E_USER_WARNING);
         }
@@ -1049,7 +1038,7 @@ class DbProjectItem extends DbItem {
                 if($pub_level >= $pp->level_delete
                 ) {
                     $this->state = -1;
-                    $this->deleted_by= $auth->cur_user->id;
+                    $this->deleted_by= Auth::user()->id;
                     $this->deleted= getGMTString();
 
                     $this->update();
@@ -1066,9 +1055,9 @@ class DbProjectItem extends DbItem {
         #
         else if($this->project == 0) {
 
-            if($auth->cur_user) {
+            if(Auth::userOrNull()) {
                 $this->state = -1;
-                $this->deleted_by= $auth->cur_user->id;
+                $this->deleted_by= Auth::user()->id;
                 $this->deleted= getGMTString();
 
                 $this->update();
@@ -1115,7 +1104,6 @@ class DbProjectItem extends DbItem {
     * this can be used to find the max pub_level a user can set
     */
     public function getProjectPerson(): ?ProjectPerson {
-        global $auth;
 
         $prefix= confGet('DB_TABLE_PREFIX');
 
@@ -1125,7 +1113,7 @@ class DbProjectItem extends DbItem {
         $sth= $dbh->prepare(
                 "SELECT i.*, upp.* from {$prefix}item i,  {$prefix}projectperson upp
                 WHERE
-                        upp.person = {$auth->cur_user->id}
+                        upp.person = " . intval(Auth::user()->id) . "
                     AND upp.state = 1
                     AND upp.project = " . intval($this->project) . "
 
@@ -1203,7 +1191,6 @@ class DbProjectItem extends DbItem {
     */
     public function canSetPubLevel(int|string|null $pub_level): bool
     {
-        global $auth;
         $pub_level= intval($pub_level);
         $current= intval($this->_values_org['pub_level'] ?? $this->pub_level);
 
@@ -1213,7 +1200,7 @@ class DbProjectItem extends DbItem {
         if($pub_level < PUB_LEVEL_PRIVATE || $pub_level > PUB_LEVEL_CLIENTEDIT) {
             return false;
         }
-        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+        if(Auth::user()->user_rights & RIGHT_EDITALL) {
             return true;
         }
         if(!$pp= $this->getProjectPerson()) {
@@ -1235,8 +1222,7 @@ class DbProjectItem extends DbItem {
     */
     private function hasRestrictedPubLevel(): bool
     {
-        global $auth;
-        return isset($auth->cur_user) && $auth->cur_user
+        return Auth::userOrNull()
             && in_array($this->type, array(ITEM_TASK, ITEM_COMMENT, ITEM_EFFORT, ITEM_FILE));
     }
 
@@ -1246,14 +1232,13 @@ class DbProjectItem extends DbItem {
     */
     private function restrictPubLevelOfNew(): void
     {
-        global $auth;
         global $PH;
 
         if(!$this->hasRestrictedPubLevel()) {
             return;
         }
         $highest= PUB_LEVEL_CLIENTEDIT;
-        if(!($auth->cur_user->user_rights & RIGHT_EDITALL)) {
+        if(!(Auth::user()->user_rights & RIGHT_EDITALL)) {
             if(!$pp= $this->getProjectPerson()) {
                 $PH->abortWarning(__('only team members can create items'), ERROR_RIGHTS);
                 exit();
@@ -1298,7 +1283,6 @@ class DbProjectItem extends DbItem {
     function validateEditRequestTime(bool $abort_on_failure= true): bool
     {
         global $PH;
-        global $auth;
 
         if(!$edit_request_time= get('edit_request_time')) {
             if($abort_on_failure) {
@@ -1315,7 +1299,7 @@ class DbProjectItem extends DbItem {
 
         if($edit_request_time < $last_modified) {
 
-            if($this->modified_by != $auth->cur_user->id) {
+            if($this->modified_by != Auth::user()->id) {
 
                 if($abort_on_failure) {
                     if($person= Person::getVisibleById($this->modified_by)) {
@@ -1355,7 +1339,6 @@ class DbProjectItem extends DbItem {
     */
     static function getAll(?array $args=array()): array
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -1445,7 +1428,7 @@ class DbProjectItem extends DbItem {
 
         if(is_null($visible_only)) {
 
-            $visible_only   = $auth->cur_user && ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+            $visible_only   = Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)
                             ? false
                             : true                            ;
         }
@@ -1455,7 +1438,7 @@ class DbProjectItem extends DbItem {
             $s_query=
             "SELECT i.* from {$prefix}item i, {$prefix}projectperson upp
             WHERE
-                upp.person = {$auth->cur_user->id}
+                upp.person = " . intval(Auth::user()->id) . "
                 AND upp.state = 1
                 AND upp.project = i.project
                 $str_state
@@ -1468,9 +1451,9 @@ class DbProjectItem extends DbItem {
                 $str_date_min
                 $str_date_max
 
-                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned(Auth::user()->id) . "
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
             " . getOrderByString($order_by)
@@ -1509,7 +1492,7 @@ class DbProjectItem extends DbItem {
         {
             $viewed_items=array();
             foreach(ItemPerson::getAll(array(
-                'person'=> $auth->cur_user->id,
+                'person'=> Auth::user()->id,
             )) as $vi) {
                 $viewed_items[$vi->item]= $vi;                
             }
@@ -1517,7 +1500,7 @@ class DbProjectItem extends DbItem {
             foreach($tmp as $n) {
                 $item= new DbProjectItem($n);
                 if(
-                    $item->modified > $auth->cur_user->date_highlight_changes
+                    $item->modified > Auth::user()->date_highlight_changes
                     && (
                         !isset($viewed_items[$item->id]) 
                         ||
@@ -1548,7 +1531,6 @@ class DbProjectItem extends DbItem {
     */
     public static function getVisibleObjects(array $types): array
     {
-        global $auth;
         $classes= array(
             ITEM_TASK       => 'Task',
             ITEM_COMMENT    => 'Comment',
@@ -1575,7 +1557,7 @@ class DbProjectItem extends DbItem {
         }
 
         ### check rights, see Project::validateViewItem() ###
-        $sees_all= $auth->cur_user->user_rights & (RIGHT_VIEWALL | RIGHT_EDITALL);
+        $sees_all= Auth::user()->user_rights & (RIGHT_VIEWALL | RIGHT_EDITALL);
         $members= array();              # the current user in each project
         $visible= array();
         require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
@@ -1660,16 +1642,15 @@ class DbProjectItem extends DbItem {
 
     public function getFieldsChangedForCurrentUser(): array
     {
-        global $auth;
 
         ### has user last edited this item? ###
-        if($this->modified_by == $auth->cur_user->id) {
+        if($this->modified_by == Auth::user()->id) {
             return array();      
         }
 
         ### has user seen item? ###
         else if($item_people = ItemPerson::getAll(array(
-            'person'=>$auth->cur_user->id,
+            'person'=>Auth::user()->id,
             'item' => $this->id
         ))) {
             $ip= $item_people[0];
@@ -1705,16 +1686,15 @@ class DbProjectItem extends DbItem {
     */
     public function getTextfieldWithUpdateNotes(string $fieldname): ?string
     {
-        global $auth;
 
         ### has user last edited this item? ###
-        if($this->modified_by == $auth->cur_user->id) {
+        if($this->modified_by == Auth::user()->id) {
             return $this->$fieldname;            
         }
 
         ### has user seen item? ###        
         else if($item_people = ItemPerson::getAll(array(
-            'person'=>$auth->cur_user->id,
+            'person'=>Auth::user()->id,
             'item' => $this->id
         ))) {
             $ip= $item_people[0];

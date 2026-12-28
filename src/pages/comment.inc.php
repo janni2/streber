@@ -12,7 +12,6 @@
 */
 function commentView(){
     global $PH;
-    global $auth;
     
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
@@ -53,7 +52,7 @@ function commentView(){
             'name'      =>__('Edit')
         )));
         
-        $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$comment->id));
+        $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$comment->id));
         if((!$item) || ($item[0]->is_bookmark == 0)){
             $page->add_function(new PageFunction(array(
                 'target'    =>'itemsAsBookmark',
@@ -257,7 +256,6 @@ function commentNew() {
 function commentEdit($comment=NULL)
 {
     global $PH;
-    global $auth;
 
     ### edit existing object or get from database ? ###
     if(!$comment) {
@@ -326,7 +324,7 @@ function commentEdit($comment=NULL)
             $form->add(new Form_Dropdown('comment_pub_level',  __('Publish to','form label'),$pub_levels,$comment->pub_level));
         }
 
-        if($auth->cur_user->id == confGet('ANONYMOUS_USER')) {
+        if(Auth::user()->id == confGet('ANONYMOUS_USER')) {
             $form->addCaptcha();
         }
 
@@ -347,7 +345,6 @@ function commentEdit($comment=NULL)
 */
 function commentEditSubmit(){
     global $PH;
-    global $auth;
 
     ### cancel ###
     if(get('form_do_cancel')) {
@@ -420,8 +417,7 @@ function commentEditSubmit(){
     if($task) {
         ### Check if now longer new ###
         if($task->status == STATUS_NEW) {
-            global $auth;
-            if($task->created < $auth->cur_user->last_login) {
+            if($task->created < Auth::user()->last_login) {
                 $task->status = STATUS_OPEN;
                 $task->update(array('modified','status'));
             }

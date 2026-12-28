@@ -185,7 +185,6 @@ class Comment extends DbProjectItem
     */
     static function getAll(?array $args=Array()): array
     {
-        global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -257,7 +256,7 @@ class Comment extends DbProjectItem
             $str_query=
             "SELECT i.*, c.* from {$prefix}item i, {$prefix}comment c, {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 $AND_project1
                 AND upp.state = 1
 
@@ -268,9 +267,9 @@ class Comment extends DbProjectItem
                 $AND_person
                 $AND_date_min
                 $AND_date_max
-                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned(Auth::user()->id) . "
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND c.id = i.id

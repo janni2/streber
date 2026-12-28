@@ -273,8 +273,7 @@ function validateFormCrc()
     }
 
     if($flag_failure) {
-        global $auth;
-        log_message("HACK?? Failed hidden form CRC ($log_message) by ". $auth->cur_user->name, LOG_MESSAGE_HACKING_ALERT);
+        log_message("HACK?? Failed hidden form CRC ($log_message) by ". Auth::user()->name, LOG_MESSAGE_HACKING_ALERT);
         return NULL;
 
     }
@@ -289,7 +288,7 @@ function validateFormCrc()
 * The captcha image is been created in misc.inc.php -> imageRenderCaptcha($captcha_key)
 * It rendens an image with a key created by the following formula:
 *
-*  substr(md5( $key . $auth->cur_user->identifier ), 0, 5)
+*  substr(md5( $key . Auth::user()->identifier ), 0, 5)
 *
 * Both form parameters are protected by CRC and stored as from
 * handles in the _tmp/ directory. If captcha_key is not found, the
@@ -301,11 +300,10 @@ function validateFormCrc()
 */
 function validateFormCaptcha($abort_on_failure = false)
 {
-    global $auth;
     if($key= get('captcha_key')) {
         $captcha_input= get('captcha_input');
 
-        $should_be= substr(md5( $key . $auth->cur_user->identifier ), 0, 5);
+        $should_be= substr(md5( $key . Auth::user()->identifier ), 0, 5);
 
 
         if($captcha_input == $should_be) {
@@ -671,10 +669,9 @@ function strToGMTime($str)
 */
 function clientTimeStrToGMTString($str)
 {
-    global $auth;
     $time_offset= 0;
-    if(isset($auth->cur_user)) {
-        $time_offset= $auth->cur_user->time_offset;
+    if(Auth::userOrNull()) {
+        $time_offset= Auth::user()->time_offset;
     }
     return getGMTString( strToGMTime($str) - $time_offset  -  confGet('SERVER_TIME_OFFSET'));
 }
@@ -700,10 +697,9 @@ function strToClientTime($str)
     if($str == '0000-00-00 00:00:00' || $str == '0000-00-00') {
         return 0;
     }
-    global $auth;
     $time_offset= 0;
-    if(isset($auth->cur_user)) {
-        $time_offset= $auth->cur_user->time_offset;
+    if(Auth::userOrNull()) {
+        $time_offset= Auth::user()->time_offset;
     }
     return strToTime($str . " GMT")  + $time_offset +  confGet('SERVER_TIME_OFFSET');
 }
@@ -775,10 +771,9 @@ function isSpam($str)
 function validateNotSpam($str)
 {
     global $PH;
-    global $auth;
 
     if(     confGet('REJECT_SPAM_CONTENT')
-        && $auth->cur_user->id == confGet('ANONYMOUS_USER')
+        && Auth::user()->id == confGet('ANONYMOUS_USER')
         && isSpam($str)
     ) {
         log_message(sprintf("rejected spam comment from %s with %s", getServerVar('REMOTE_ADDR'), getSpamProbability($str)),  LOG_MESSAGE_HACKING_ALERT);

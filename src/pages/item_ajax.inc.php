@@ -202,7 +202,6 @@ function AjaxMoreChanges()
 {
     require_once(confGet('DIR_STREBER') . 'lists/list_recentchanges.inc.php');
 
-    global $auth;
     header("Content-type: text/html; charset=utf-8");
 
     if(!$project= Project::getVisibleById(get('prj'))) {
@@ -224,8 +223,8 @@ function AjaxMoreChanges()
         'type'              => array(ITEM_TASK, ITEM_FILE),
     );
 
-    if( $auth->cur_user->settings & USER_SETTING_FILTER_OWN_CHANGES) {
-        $options['not_modified_by'] = $auth->cur_user->id;
+    if( Auth::user()->settings & USER_SETTING_FILTER_OWN_CHANGES) {
+        $options['not_modified_by'] = Auth::user()->id;
     }
 
     /**

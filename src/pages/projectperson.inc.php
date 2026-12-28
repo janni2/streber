@@ -14,7 +14,6 @@
 function projectPersonEdit($pp= NULL)
 {
     global $PH;
-	global $auth;
 	
     if(!$pp) {
         $id= getOnePassedId('projectperson','projectpeople_*', true, 'No team member selected?');   # WARNS if multiple; ABORTS if no id found
@@ -141,7 +140,7 @@ function projectPersonEdit($pp= NULL)
 		
 		## internal area ##
 		{
-			if((confGet('INTERNAL_COST_FEATURE')) && ($auth->cur_user->user_rights & RIGHT_VIEWALL) && ($auth->cur_user->user_rights & RIGHT_EDITALL)){
+			if((confGet('INTERNAL_COST_FEATURE')) && (Auth::user()->user_rights & RIGHT_VIEWALL) && (Auth::user()->user_rights & RIGHT_EDITALL)){
 				$tab_group->add($tab=new Page_Tab("internal",__("Internal")));
 				$tab->add($pp->fields['salary_per_hour']->getFormElement($pp));
 			}

@@ -132,6 +132,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Programs send an access token (`Authorization: Bearer`, `src/std/access_token.inc.php`). It opens only page handles with `valid_for_token`, which answer with json (`src/pages/api.inc.php`). These pages can't be opened with a cookie
 - `src/pages/mcp.inc.php` is the MCP server (`/mcp`). Its tools call the functions of these pages with `callApi()`, which check the rights. Answer with `answerApi()` there. What is written with a token is `PUB_LEVEL_SUGGESTED`, except for the project role `PROFILE_AGENT_PLANNER` (`src/std/planner.inc.php`)
 - User activation via email links (TUID - temporary user ID)
+- `Auth::user()` is the current user and throws an exception if nobody is logged in. Pages with `valid_for_anonymous`, and what they and mails use, need `Auth::userOrNull()`
 
 **Few queries:**
 - Don't query in a loop over a list. Load what the rows need before, e.g. `Person::loadByIds()`, `DbProjectItem::loadViewsOfUser()`, `Task::getAssignmentsOfTasks()`, `DbProjectItem::getVisibleObjects()` (checks rights), `Project::getAllByCompany()`, or once in the column of the list

@@ -103,7 +103,6 @@ else{
 ### include the core-classes (php5) ###
 require_once( confGet('DIR_STREBER') . 'std/autoload.inc.php');
 require_once( confGet('DIR_STREBER') . 'db/db.inc.php');
-require_once( confGet('DIR_STREBER') . 'std/class_auth.inc.php');
 require_once( confGet('DIR_STREBER') . 'db/db_item.inc.php');
 require_once( confGet('DIR_STREBER') . 'std/class_pagehandler.inc.php');
 
@@ -129,21 +128,19 @@ if(!$requested_page_id = get('go')) {
 */
 measure_start('authorize');
 
-/** @var Auth $auth */
 require_once( confGet('DIR_STREBER') . 'std/access_token.inc.php');
 $access_token= getBearerToken();
 if(!is_null($access_token)) {
     ### programs neither use nor get a cookie ###
-    require_once( confGet('DIR_STREBER') . 'db/class_person.inc.php');
     if(!$user = getPersonByAccessToken($access_token)) {
         header('WWW-Authenticate: Bearer');
         sendJson(array('error' => 'invalid access token'), 401);
         exit();
     }
-    $auth->cur_user = $user;
+    Auth::setUser($user);
 }
-else if(!$user = $auth->setCurUserByCookie()) {
-    $user = $auth->setCurUserAsAnonymous();
+else if(!$user = Auth::setCurUserByCookie()) {
+    $user = Auth::setCurUserAsAnonymous();
 }
 measure_stop('authorize');
 
@@ -154,14 +151,14 @@ measure_stop('authorize');
     measure_start('language');
     if($user && !Auth::isAnonymousUser()) {
         if(is_null($access_token)) {
-            $auth->storeUserCookie();                           # refresh user-cookie
+            Auth::storeUserCookie();                           # refresh user-cookie
         }
 
-        if(isset($auth->cur_user->language)
-            && $auth->cur_user->language != ""
-            && $auth->cur_user->language != "en"
+        if(isset(Auth::userOrNull()->language)
+            && Auth::user()->language != ""
+            && Auth::user()->language != "en"
         ) {
-            setLang($auth->cur_user->language);
+            setLang(Auth::user()->language);
             Person::initFields();
         }
     }
@@ -243,8 +240,8 @@ if($user) {
 
 
         ### home shows what waits for the person, guests see the project if there is only one ###
-        $projects = $auth->cur_user->getProjects();
-        if($auth->isAnonymousUser() && count($projects) == 1) {
+        $projects = Auth::user()->getProjects();
+        if(Auth::isAnonymousUser() && count($projects) == 1) {
             setWelcomeToProjectMessage($projects[0]);
             $PH->show('projView',array('prj'=>$projects[0]->id));
         }
@@ -267,19 +264,19 @@ else if($requested_page_id && $requested_page && $requested_page->valid_for_anon
 
 ### identified by tuid (email notification, etc.)
 else if(get('tuid') && $requested_page && $requested_page->valid_for_tuid) {
-    if($auth->setCurUserByIdentifier(get('tuid'))) {
+    if(Auth::setCurUserByIdentifier(get('tuid'))) {
         log_message('...valid identifier-string', LOG_MESSAGE_DEBUG);
 
         ### set language ###
-        if(isset($auth->cur_user->language)
-            && $auth->cur_user->language != ""
-            && $auth->cur_user->language != "en"
+        if(isset(Auth::userOrNull()->language)
+            && Auth::user()->language != ""
+            && Auth::user()->language != "en"
         ) {
-            setLang($auth->cur_user->language);
+            setLang(Auth::user()->language);
         }
 
         ### store coookie ###
-        $auth->storeUserCookie();
+        Auth::storeUserCookie();
 
         ### render target page ###
         $PH->show($requested_page_id);

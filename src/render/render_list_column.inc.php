@@ -67,7 +67,6 @@ class ListBlockCol
 	{
 		global $str;
         global $PH;
-        global $auth;
 
 		#--- width ---
 		$width="";

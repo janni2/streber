@@ -152,19 +152,17 @@ class Email
     */
     private function setRecipient($person) 
     {
-        global $auth;
-        $this->keep_cur_user= $auth->cur_user;
-        $auth->cur_user= $person;
+        $this->keep_cur_user= Auth::userOrNull();       # mails are also sent after logout
+        Auth::setUser($person);
         $this->recipient= $person;
         setLang($person->language);        
     }
         
     private function resetCurrentUser()
     {
-        global $auth;
-        $auth->cur_user = $this->keep_cur_user;        
-        if(isset($auth->cur_user->language)) {
-            setLang($auth->cur_user->language);
+        Auth::setUser($this->keep_cur_user);        
+        if(isset(Auth::userOrNull()->language)) {
+            setLang(Auth::user()->language);
         }
     }
     

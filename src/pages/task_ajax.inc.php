@@ -84,7 +84,6 @@ function taskRenderDetailsViewResponse()
 function _renderStatusInfo($task)
 {
     global $PH;
-    global $auth;
 
     $changedFields = $task->getFieldsChangedForCurrentUser();
 
@@ -273,7 +272,6 @@ function taskAssignToPerson()
 function _renderComments($task)
 {
     global $PH;
-    global $auth;
     
     $comments = $task->getComments(array('order_by'=>'created'  ));
     echo "<div class='content-section discussion'>";
@@ -282,7 +280,7 @@ function _renderComments($task)
     echo "</h3>";
                 
     foreach($comments as $c) {                        
-        $is_comment_editable= ($auth->cur_user->user_rights & RIGHT_EDITALL) || ($c->created_by == $auth->cur_user->id);
+        $is_comment_editable= (Auth::user()->user_rights & RIGHT_EDITALL) || ($c->created_by == Auth::user()->id);
 
         if(! $creator= Person::getVisibleById($c->created_by) ) {
             continue;
@@ -291,7 +289,7 @@ function _renderComments($task)
         echo "<div class='post_list_entry'>";
         echo "<h4>";
         echo "<span class='author'>";
-        if($c->created_by == $auth->cur_user->id) {
+        if($c->created_by == Auth::user()->id) {
             echo $creator->nickname;
         } 
         else {
@@ -381,8 +379,7 @@ function taskAjaxCreateNewTask()
     require_once(confGet('DIR_STREBER') . "pages/project_view_tasks_in_groups.inc.php");
 
     $project_id= intval(get('project_id'));
-    global $auth;
-    if(!($project= Project::getVisibleById($project_id)) || !$project->isPersonVisibleTeamMember($auth->cur_user)) {
+    if(!($project= Project::getVisibleById($project_id)) || !$project->isPersonVisibleTeamMember(Auth::user())) {
         print json_encode(array("error" => "Failed to create new task"));
         return;
     }

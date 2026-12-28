@@ -114,7 +114,6 @@ This does not cover all possible situations:
 */
 function playground() {
     global $PH;
-    global $auth;
     if(
         !isset($_SERVER['REMOTE_USER']) 
         && 
@@ -188,14 +187,14 @@ function playground() {
             )),
             #new NaviOption(array(
             #    'target_id'     =>'personViewEfforts',
-            #    'target_params' =>array('person' =>  $auth->cur_user->id),
+            #    'target_params' =>array('person' =>  Auth::user()->id),
             #    'name'=>__('Personal Efforts'),
             #
             #)),
 
     	);
 
-        $page->title=__("Today"); # $auth->cur_user->name;
+        $page->title=__("Today"); # Auth::user()->name;
         $page->type=__("At Home");
         $page->title_minor=renderTitleDate(time());
         echo(new PageHeader);

@@ -19,7 +19,6 @@ require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 function personView()
 {
     global $PH;
-    global $auth;
 
     ### get current person ###
     $id=getOnePassedId('person','people_*');
@@ -85,7 +84,7 @@ function personView()
                 'name'=>__('Edit rights','Page function for edit user rights'),
             )));
             
-            if($person->id != $auth->cur_user->id) {
+            if($person->id != Auth::user()->id) {
                 $page->add_function(new PageFunction(array(
                     'target'=>'personDelete',
                     'params'=>array('person'=>$person->id),
@@ -95,7 +94,7 @@ function personView()
                 )));            
             }
 
-            $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$person->id));
+            $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$person->id));
             if((!$item) || ($item[0]->is_bookmark == 0)){
                 #$page->add_function(new PageFunction(array(
                 #    'target'    =>'itemsAsBookmark',
@@ -132,7 +131,7 @@ function personView()
     echo (new PageContentOpen_Columns);
 
     # some personal details (only if allowed)
-    if(!$auth->hideOtherPeoplesDetails()) 
+    if(!Auth::hideOtherPeoplesDetails()) 
     {
 
         ### write info block
@@ -228,7 +227,7 @@ function personView()
             'context_menu'=>'submit',
         )));
 
-        if($auth->cur_user->user_rights & RIGHT_PERSON_EDIT) {
+        if(Auth::user()->user_rights & RIGHT_PERSON_EDIT) {
             $list->no_items_html=
                 $PH->getLink('personLinkCompanies',__('link existing Company'),array('person'=>$person->id))
                 ." ". __("or")." "
@@ -290,7 +289,7 @@ function personView()
 
             unset($list->functions['projDelete']);
             unset($list->functions['projNew']);
-            if($auth->cur_user->user_rights & RIGHT_PROJECT_CREATE) {
+            if(Auth::user()->user_rights & RIGHT_PROJECT_CREATE) {
                 $list->no_items_html=$PH->getLink('projNew','',array());
             }
             else {

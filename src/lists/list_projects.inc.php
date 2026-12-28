@@ -53,7 +53,6 @@ class ListBlock_projects extends ListBlock
     {
         parent::__construct($args);
         
-        global $auth;
 
         $this->id       = 'projects';
         $this->title    = "related Projects";
@@ -94,7 +93,7 @@ class ListBlock_projects extends ListBlock
             'format'=>'{?status_summary}'
         )));
 
-        if(!$auth->hideOtherPeoplesDetails()) {
+        if(!Auth::hideOtherPeoplesDetails()) {
             $this->add_col( new ListBlockCol_ProjectPeople);       
         }
         

@@ -35,7 +35,6 @@ class FilesAttachedToItemBlock extends PageBlock
     public function __toString()
     {
         global $PH;
-        global $auth;
 
         $files= File::getall(array('parent_item'=> $this->item_with_attachments->id));
 

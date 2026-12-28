@@ -42,12 +42,9 @@ $g_valid_login_params= array('prj','task','tsk','comment','effort','person','cli
 */
 function loginForm() {
     global $PH;
-    global $auth;
     global $g_valid_login_params;
 
-    if(isset($auth->cur_user)) {
-        $auth->cur_user=NULL;
-    }
+    Auth::setUser(NULL);
 
     /**
     * \TODO this page should not create a from-handle, because
@@ -104,7 +101,6 @@ $g_time_offset = 0;
 function loginFormSubmit()
 {
     global $PH;
-    global $auth;
     global $g_languages;
     global $g_valid_login_params;
 
@@ -115,14 +111,14 @@ function loginFormSubmit()
     /**
     * try to login using ldap
     */
-    if($auth->checkLdapOption($name)){
-        if($auth->tryLoginUserByLdap($name,$password)){
+    if(Auth::checkLdapOption($name)){
+        if(Auth::tryLoginUserByLdap($name,$password)){
             $PH->messages= array();
     
-            $auth->storeUserCookie();
+            Auth::storeUserCookie();
     
-            if(isset($g_languages[$auth->cur_user->language])) {
-                setLang($auth->cur_user->language);
+            if(isset($g_languages[Auth::user()->language])) {
+                setLang(Auth::user()->language);
             }
     
             ### home shows what waits for the person ###
@@ -145,7 +141,7 @@ function loginFormSubmit()
         }
         else{
             log_message("invalid login. Show loginForm again", LOG_MESSAGE_DEBUG);
-            $PH->messages[]= $auth->is_login_blocked
+            $PH->messages[]= Auth::$is_login_blocked
                 ? sprintf(__('Too many failed logins. Please try again in %s minutes.'), confGet('LOGIN_LIMIT_MINUTES'))
                 : __('invalid login','message when login failed');
             $PH->show('loginForm');
@@ -156,15 +152,15 @@ function loginFormSubmit()
         * try to login with nickname / password
         */
         if(
-            $auth->tryLoginUser($name, $password)
+            Auth::tryLoginUser($name, $password)
     
         ) {
             $PH->messages= array();
     
-            $auth->storeUserCookie();
+            Auth::storeUserCookie();
     
-            if(isset($g_languages[$auth->cur_user->language])) {
-                setLang($auth->cur_user->language);
+            if(isset($g_languages[Auth::user()->language])) {
+                setLang(Auth::user()->language);
             }
     
             ### home shows what waits for the person ###
@@ -187,7 +183,7 @@ function loginFormSubmit()
         }
         else {
             log_message("invalid login. Show loginForm again", LOG_MESSAGE_DEBUG);
-            $PH->messages[]= $auth->is_login_blocked
+            $PH->messages[]= Auth::$is_login_blocked
                 ? sprintf(__('Too many failed logins. Please try again in %s minutes.'), confGet('LOGIN_LIMIT_MINUTES'))
                 : __('invalid login','message when login failed');
             $PH->show('loginForm');
@@ -201,10 +197,9 @@ function loginFormSubmit()
 */
 function logout(){
     global $PH;
-    global $auth;
 
     ### kill cookie ###
-    $auth->removeUserCookie();
+    Auth::removeUserCookie();
     $PH->cur_page_md5=NULL;
 
     /**
@@ -212,8 +207,9 @@ function logout(){
     * NOTE: the cur_user-object might be no longer up to date (think about person submit).
     * so we get the latest version from the database to update the last_login-field
     */
-    if($cur_user= Person::getById($auth->cur_user->id)) {
-        $cur_user->cookie_string= $auth->cur_user->calcCookieString();
+    $user= Auth::user();                    # the login form resets it
+    if($cur_user= Person::getById($user->id)) {
+        $cur_user->cookie_string= $user->calcCookieString();
         $cur_user->last_logout= getGMTString();
         $cur_user->update();
     }
@@ -226,13 +222,7 @@ function logout(){
     #header("location:index.php");
 
 
-    if($auth->cur_user) {
-        $nickname= $auth->cur_user->nickname;
-    }
-    else {
-        $nickname= '_nobody_';
-    }
-    log_message("'".$nickname."' logged out from:". getServerVar("REMOTE_ADDR", true), LOG_MESSAGE_LOGOUT);
+    log_message("'".$user->nickname."' logged out from:". getServerVar("REMOTE_ADDR", true), LOG_MESSAGE_LOGOUT);
 
     /**
     * send notifications
@@ -252,12 +242,9 @@ function logout(){
 function loginForgotPassword()
 {
     global $PH;
-    global $auth;
     global $g_valid_login_params;
 
-    if(isset($auth->cur_user)) {
-        $auth->cur_user=NULL;
-    }
+    Auth::setUser(NULL);
 
 
     ### set up page and write header ###
@@ -315,7 +302,6 @@ function loginForgotPassword()
 function loginForgotPasswordSubmit()
 {
     global $PH;
-    global $auth;
 
 
     ### cancel? ###
@@ -358,13 +344,12 @@ function loginForgotPasswordSubmit()
 */
 function activateAccount()
 {
-    global $auth;
     global $PH;
-    $auth->removeUserCookie();
+    Auth::removeUserCookie();
     if($tuid= get('tuid')) {
         $tuid = asKey($tuid);    # clean string
-        if($user= $auth->setCurUserByIdentifier($tuid)) {
-            $auth->storeUserCookie();
+        if($user= Auth::setCurUserByIdentifier($tuid)) {
+            Auth::storeUserCookie();
             $PH->messages[]=sprintf(__("Welcome %s. Please adjust your profile and insert a good password to activate your account."), asHtml($user->name));
             global $g_person_fields;
             $PH->show('personEdit',array('person'=>$user->id));

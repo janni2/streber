@@ -596,7 +596,6 @@ class PageForm extends PageElement
 
     PUBLIC function __construct()
     {
-        global $auth;
         global $PH;
         $this->children=array();
 
@@ -608,7 +607,7 @@ class PageForm extends PageElement
         *
         */
         ### user might not be defined for anonymus pages like login 
-        if(isset($auth->cur_user)) {
+        if(Auth::userOrNull()) {
             $this->add(new Form_HiddenField('edit_request_time', '', time()));
             $this->add(new Form_HiddenField('edit_request_token', '', createRandomString()));
         }        
@@ -629,8 +628,7 @@ class PageForm extends PageElement
         }
 
         ### if logged in, add crc-checksum for hidden fields ###
-        global $auth;
-        if(isset($auth->cur_user)) {
+        if(Auth::userOrNull()) {
             global $PH;
             $handle_for_hidden_values= $PH->defineFromHandle( $hidden_fields );
             echo "<input type=hidden name=hidden_crc value='$handle_for_hidden_values'>";

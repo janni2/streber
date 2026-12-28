@@ -635,7 +635,6 @@ function TasksReopen()
 function TaskToggleViewCollapsed()
 {
     global $PH;
-    global $auth;
 
     $ids= getPassedIds('tsk','tasks_*');
 
@@ -1472,8 +1471,7 @@ function taskEditMultipleSubmit()
 
                 ### Check if now longer new ###
                 if($status_old == $task->status && $task->status == STATUS_NEW) {
-                    global $auth;
-                    if($task->created < $auth->cur_user->last_login) {
+                    if($task->created < Auth::user()->last_login) {
                         $task->status = STATUS_OPEN;
                     }
                 }

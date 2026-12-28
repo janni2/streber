@@ -500,7 +500,6 @@ class SearchResult extends BaseObject
 function search()
 {
     global $PH;
-    global $auth;
 
     /**
     * note: Default search uses boolean mode. This leads to the problem that a lot of search requests

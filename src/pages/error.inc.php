@@ -42,8 +42,7 @@ function error()
 
 
     ### Show traceback only for admins
-    global $auth;
-    if ($auth->cur_user && $auth->cur_user->user_rights & RIGHT_VIEWALL)
+    if (Auth::userOrNull() && Auth::user()->user_rights & RIGHT_VIEWALL)
     {
         $block->render_blockEnd();
         $block=new PageBlock(array('title'=>'Details', 'id'=>'details'));

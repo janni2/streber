@@ -203,7 +203,6 @@ class ListBlockColDate extends ListBlockCol
     }
 
 	function render_tr(&$obj, $style="") {
-	    global $auth;
 
 		if(!isset($obj) || !is_object($obj)) {
 			trigger_error("ListBlockColDate->render_tr() called without valid object", E_USER_WARNING);
@@ -234,7 +233,6 @@ class ListBlockColTimeAgo extends ListBlockCol
     }
 
 	function render_tr(&$obj, $style="") {
-	    global $auth;
 
 		if(!isset($obj) || !is_object($obj)) {
 			trigger_error("ListBlockColDate->render_tr() called without valid object", E_USER_WARNING);
@@ -271,8 +269,7 @@ class ListBlockColPrio extends ListBlockCol{
 
     public $style='narrow';
 
-    function render_tr(&$obj,$style="") { global $auth;
-        global $g_prio_names;
+    function render_tr(&$obj,$style="") {        global $g_prio_names;
 
 		//--- try to get param ---
         if(!isset($obj->prio) || !intval($obj->prio)) {
@@ -302,7 +299,6 @@ class ListBlockColStatus extends ListBlockCol{
 
 	function render_tr(&$obj, $style="")
 	{
-        global $auth;
         global $g_status_names;
 
 		//--- try to get param ---

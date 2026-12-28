@@ -40,7 +40,6 @@ class CommentsOnItemBlock extends PageBlock
     public function __toString()
     {
         global $PH;
-        global $auth;
         
         #--- news -----------------------------------------------------------
             
@@ -60,7 +59,7 @@ class CommentsOnItemBlock extends PageBlock
 
             
             ### own comment
-            $is_comment_editable= ($auth->cur_user->user_rights & RIGHT_EDITALL) || ($c->created_by == $auth->cur_user->id);
+            $is_comment_editable= (Auth::user()->user_rights & RIGHT_EDITALL) || ($c->created_by == Auth::user()->id);
 
 
             ### people who are concerned get the answer, but not the name of somebody they can't see
@@ -75,7 +74,7 @@ class CommentsOnItemBlock extends PageBlock
             if(!$creator) {
                 echo __('Team', 'author of a comment who can not be seen');
             }
-            else if($c->created_by == $auth->cur_user->id) {
+            else if($c->created_by == Auth::user()->id) {
                 echo $creator->nickname;
             } 
             else {
@@ -143,8 +142,7 @@ class CommentsOnItemBlock extends PageBlock
     }
 
     function render_blockFooter() {
-        global $auth;
-        if(!$auth->isAnonymousUser()) {
+        if(!Auth::isAnonymousUser()) {
             $this->_render_commentField();
         }
     }
@@ -192,8 +190,7 @@ class CommentsOnItemBlock extends PageBlock
         /**
         * to reduce spam, enforce captcha test for guests
         */
-        global $auth;
-        if($auth->cur_user->id == confGet('ANONYMOUS_USER')) {
+        if(Auth::user()->id == confGet('ANONYMOUS_USER')) {
             $form->addCaptcha();
         }
 

@@ -372,15 +372,14 @@ class ListBlockCol_PersonChanges extends ListBlockCol
     function render_tr(&$person, $style="", $format="html")
     {
         global $PH;
-        global $auth;
         global $g_prio_names;
         global $csv_args;
         global $csv_count;
 
         $changes= DbProjectItem::getAll(array(
             'modified_by'   => $person->id,
-            'date_min'      => $auth->cur_user->last_logout,
-            'not_modified_by'=> $auth->cur_user->id,
+            'date_min'      => Auth::user()->last_logout,
+            'not_modified_by'=> Auth::user()->id,
         ));
 
         if($format == 'csv'){

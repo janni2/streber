@@ -18,7 +18,6 @@
 function itemsRemoveManyPreview()
 {
     global $PH;
-    global $auth;
     
 
     ### cancel ? ###

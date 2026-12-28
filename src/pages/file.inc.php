@@ -19,7 +19,6 @@ require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 function fileView()
 {
     global $PH;
-    global $auth;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get object ####
@@ -86,8 +85,8 @@ function fileView()
             'name'=>__('Move')
         )));
         
-        if($auth->cur_user->settings & USER_SETTING_ENABLE_BOOKMARKS) {
-            $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$file->id));
+        if(Auth::user()->settings & USER_SETTING_ENABLE_BOOKMARKS) {
+            $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$file->id));
             if((!$item) || ($item[0]->is_bookmark == 0)){
                 $page->add_function(new PageFunction(array(
                     'target'    =>'itemsAsBookmark',

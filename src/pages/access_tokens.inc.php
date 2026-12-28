@@ -11,11 +11,10 @@
 */
 function canEditAccessTokens($person)
 {
-    global $auth;
-    if($person->id == $auth->cur_user->id) {
-        return !Auth::isAnonymousUser() && $auth->cur_user->user_rights & RIGHT_PERSON_EDIT_SELF;
+    if($person->id == Auth::user()->id) {
+        return !Auth::isAnonymousUser() && Auth::user()->user_rights & RIGHT_PERSON_EDIT_SELF;
     }
-    return ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT_RIGHTS) && Person::getEditableById($person->id);
+    return (Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS) && Person::getEditableById($person->id);
 }
 
 

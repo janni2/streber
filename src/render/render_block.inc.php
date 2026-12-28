@@ -113,7 +113,6 @@ class PageBlock extends PageElement
 
 	public function render_blockStart($hidden=false)
 	{
-	    global $auth;
 		echo "<!-- start of list-block -->\n";
   		echo "<div id=b_{$this->id}_long class=\"" . implode(" ", $this->css_classes) . " opened\">";
 		echo "<div class=block_header>";

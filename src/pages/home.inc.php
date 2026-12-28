@@ -14,7 +14,6 @@
 */
 function home() {
     global $PH;
-    global $auth;
 
     ### create from handle ###
     $PH->defineFromHandle(array());
@@ -25,21 +24,21 @@ function home() {
         $page->cur_tab='home';
         $page->options=build_home_options();
 
-        $page->title=__("Today"); # $auth->cur_user->name;
+        $page->title=__("Today"); # Auth::user()->name;
         $page->type=__("At Home");
         $page->title_minor=renderTitleDate(time());
 
         ### page functions ###
         $page->add_function(new PageFunction(array(
             'target' =>'personEdit',
-            'params' =>array('person'=>$auth->cur_user->id),
+            'params' =>array('person'=>Auth::user()->id),
             'icon'  =>'edit',
             'name'  =>__('Edit your Profile')
         )));
 
         $page->add_function(new PageFunction(array(
             'target' =>'personAllItemsViewed',
-            'params' =>array('person'=>$auth->cur_user->id),
+            'params' =>array('person'=>Auth::user()->id),
             'icon'  =>'edit',
             'name'  =>__('Mark all items as viewed')
         )));        
@@ -131,7 +130,6 @@ function home() {
 function homeBookmarks() 
 {
     global $PH;
-    global $auth;
 
     ### create from handle ###
     $PH->defineFromHandle(array());
@@ -142,7 +140,7 @@ function homeBookmarks()
         $page->cur_tab='home';
         $page->options=build_home_options();
 
-        $page->title=__("Your Bookmarks"); # $auth->cur_user->name;
+        $page->title=__("Your Bookmarks"); # Auth::user()->name;
         $page->type=__("At Home");
         echo(new PageHeader);
     }
@@ -169,7 +167,6 @@ function homeBookmarks()
 function homeAllChanges()
 {
     global $PH;
-    global $auth;
 
 
     ### sets the presets ###
@@ -182,7 +179,7 @@ function homeAllChanges()
                     'id'        => 'last_logout',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -200,7 +197,7 @@ function homeAllChanges()
                     'id'        => 'today',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -219,7 +216,7 @@ function homeAllChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 1,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -238,7 +235,7 @@ function homeAllChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 7,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -257,7 +254,7 @@ function homeAllChanges()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 14,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -417,7 +414,6 @@ function homeAllChanges()
 function homeTasks()
 {
     global $PH;
-    global $auth;
 
     ### set up page ####
     $presets= array(
@@ -482,7 +478,7 @@ function homeTasks()
                     'id'        => 'assigned_to',
                     'visible'   => true,
                     'active'    => true,
-                    'value'    =>  $auth->cur_user->id,
+                    'value'    =>  Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -494,7 +490,7 @@ function homeTasks()
                 )
             ),
             'new_task_options'=> array(
-                'task_assign_to_0'=> $auth->cur_user->id,
+                'task_assign_to_0'=> Auth::user()->id,
             ),
 
         ),
@@ -516,7 +512,7 @@ function homeTasks()
                     'id'        => 'assigned_to',
                     'visible'   => true,
                     'active'    => true,
-                    'value'    =>  $auth->cur_user->id,
+                    'value'    =>  Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -528,7 +524,7 @@ function homeTasks()
                 )
             ),
             'new_task_options'=> array(
-                'task_assign_to_0'=> $auth->cur_user->id,
+                'task_assign_to_0'=> Auth::user()->id,
             ),
 
         ),
@@ -570,7 +566,7 @@ function homeTasks()
                     'min'       => STATUS_NEW,
                     'max'       => STATUS_CLOSED,
                 ),
-                'feedback_requested_from'=> array('value'=> $auth->cur_user->id),
+                'feedback_requested_from'=> array('value'=> Auth::user()->id),
             ),
             'list_settings' => array(
                 'tasks' =>array(
@@ -781,7 +777,7 @@ function homeTasks()
 
     ### others may also ask for feedback on tasks that are not assigned to the person ###
     if($preset_id != 'needs_feedback') {
-        $list->query_options['assigned_to_person'] = $auth->cur_user->id;
+        $list->query_options['assigned_to_person'] = Auth::user()->id;
     }
     $list->print_automatic();
 

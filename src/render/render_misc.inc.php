@@ -22,9 +22,8 @@
 function setWelcomeToProjectMessage($project) 
 {
     global $PH;
-    global $auth;
     $PH->messages[]= sprintf( __("Hello %s. Welcome to project %s"), 
-                            "<b>". asHtml($auth->cur_user->name) . "</b>",
+                            "<b>". asHtml(Auth::user()->name) . "</b>",
                             "<b>". asHtml($project->name) . "</b>"
                     );
 }
@@ -37,7 +36,6 @@ function setWelcomeToProjectMessage($project)
 */
 function getCurTheme()
 {
-    global $auth;
     global $PH;
     global $g_theme_names;
 
@@ -49,10 +47,9 @@ function getCurTheme()
         }
     }
     
-    if(isset($auth)
-     && isset($auth->cur_user)
-     && isset($g_theme_names[$auth->cur_user->theme])
-     && ($theme= $g_theme_names[$auth->cur_user->theme])) {
+    if(Auth::userOrNull()
+     && isset($g_theme_names[Auth::user()->theme])
+     && ($theme= $g_theme_names[Auth::user()->theme])) {
         return $theme;
     }
 
@@ -493,8 +490,7 @@ function build_project_crumbs($project) {
 function buildProjectSelector()
 {
 
-    global $auth;
-    if(!$auth->cur_user || !$auth->cur_user->id) {
+    if(!Auth::userOrNull() || !Auth::user()->id) {
         return "";
     }
     $buffer= "";
@@ -543,9 +539,8 @@ function buildProjectSelector()
 */
 function buildHomeSelector()
 {
-    global $auth;
     global $PH;
-    if(!$auth->cur_user || !$auth->cur_user->id) {
+    if(!Auth::userOrNull() || !Auth::user()->id) {
         return "";
     }
     $buffer= "";
@@ -557,16 +552,16 @@ function buildHomeSelector()
 
     $buffer.= $PH->getLink('homeTasks',NULL, array());
 
-    if($auth->cur_user->canBookEfforts()) {
+    if(Auth::user()->canBookEfforts()) {
         $buffer.= $PH->getLink('homeListEfforts',NULL, array());
         $buffer.= $PH->getLink('homeTimetracking',NULL, array());
     }
     
-    if($auth->cur_user->settings & USER_SETTING_ENABLE_BOOKMARKS) {
+    if(Auth::user()->settings & USER_SETTING_ENABLE_BOOKMARKS) {
         $buffer.= $PH->getLink('homeBookmarks',NULL, array());
     }
 
-    if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+    if(Auth::user()->user_rights & RIGHT_VIEWALL) {
         $buffer.= $PH->getLink('homeMonthlyReport',NULL, array());
     }
 
@@ -584,7 +579,6 @@ function buildHomeSelector()
 */
 function build_home_options()
 {
-    global $auth;
     $options= array();
 
     $options[]= new NaviOption(array(
@@ -595,14 +589,14 @@ function build_home_options()
             'target_id'     =>'homeTasks',
         ));
 
-    if($auth->cur_user->settings & USER_SETTING_ENABLE_BOOKMARKS) {
+    if(Auth::user()->settings & USER_SETTING_ENABLE_BOOKMARKS) {
         
         $options[]= new NaviOption(array(
             'target_id'     =>'homeBookmarks',
         ));
     }
 
-    if($auth->cur_user->canBookEfforts()) {
+    if(Auth::user()->canBookEfforts()) {
         $options[]= new NaviOption(array(
             'target_id'     =>'homeListEfforts',
         ));
@@ -625,7 +619,6 @@ function build_home_options()
 */
 function build_projView_options($project)
 {
-    global $auth;
 	
     $options=array();
 
@@ -680,7 +673,7 @@ function build_projView_options($project)
 	
 	
 	
-	#if(($auth->cur_user->user_rights & RIGHT_VIEWALL) && ($auth->cur_user->user_rights & RIGHT_EDITALL)){
+	#if((Auth::user()->user_rights & RIGHT_VIEWALL) && (Auth::user()->user_rights & RIGHT_EDITALL)){
 	#	$options[]=  new NaviOption(array(
     #        'target_id'=>'projViewEffortCalculations',
     #        'name'=>__('Calculation','Project option'),
@@ -917,7 +910,7 @@ function renderTimestampHtml($t)
 
 
 /*    ### hilight new dates ###
-    if(isset($auth) && isset($auth->cur_user) && gmdate("Y-m-d H:i:s",$t) > $auth->cur_user->last_logout) {
+    if(Auth::userOrNull() && gmdate("Y-m-d H:i:s",$t) > Auth::user()->last_logout) {
         $str_tooltip= __("new since last logout");
         return "<span class=new title='$str_tooltip'>$str</span>";
     }
@@ -981,10 +974,9 @@ function renderDate($t, $smartnames= true) {
         }
     }
     else {
-        global $auth;
         $time_offset= 0;
-        if(isset($auth->cur_user)) {
-            $time_offset = $auth->cur_user->time_offset;
+        if(Auth::userOrNull()) {
+            $time_offset = Auth::user()->time_offset;
         }
         $t+= $time_offset;
     }
@@ -1011,7 +1003,6 @@ function renderDate($t, $smartnames= true) {
 
 function renderDateHtml($t)
 {
-    global $auth;
 
 
     ### this is the visible string ###
@@ -1024,10 +1015,9 @@ function renderDateHtml($t)
         $t= strToClientTime($t);
     }
     else {
-        global $auth;
         $time_offset= 0;
-        if(isset($auth->cur_user)) {
-            $time_offset = $auth->cur_user->time_offset;
+        if(Auth::userOrNull()) {
+            $time_offset = Auth::user()->time_offset;
         }
         $t+= $time_offset;
     }

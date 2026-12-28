@@ -222,7 +222,6 @@ class PageHandler extends BaseObject
     */
     public function getUrl($id=NULL, $params=NULL, $amp= "&amp;")
     {
-        global $auth;
         
 
         if(!$id || !isset($this->hash[$id]) ) {
@@ -236,9 +235,8 @@ class PageHandler extends BaseObject
             /**
             * auth could not be defined, if unit-tests running...
             */
-            if( !isset($auth) 
-                || !isset($auth->cur_user) 
-                || !($phandle->rights_required & $auth->cur_user->user_rights)
+            if( !Auth::userOrNull() 
+                || !($phandle->rights_required & Auth::user()->user_rights)
                 
             
             ) {
@@ -250,8 +248,8 @@ class PageHandler extends BaseObject
         * Hide modifications links from guest user.
         * Accessing this links directly will be prevented in index.php
         */        
-        if( isset($auth) && $auth->isAnonymousUser() 
-            && ($auth->isAnonymousUser() && $phandle->type == 'form' || $phandle->type == 'subm' || $phandle->type == 'func')
+        if( Auth::isAnonymousUser() 
+            && (Auth::isAnonymousUser() && $phandle->type == 'form' || $phandle->type == 'subm' || $phandle->type == 'func')
         ) {
             return NULL;
         }
@@ -316,8 +314,8 @@ class PageHandler extends BaseObject
             }
         }
 
-        if($phandle->requires_token && isset($auth->cur_user)) {
-            $str_params.= $amp . 'csrf_token=' . getCsrfToken($auth->cur_user->cookie_string);
+        if($phandle->requires_token && Auth::userOrNull()) {
+            $str_params.= $amp . 'csrf_token=' . getCsrfToken(Auth::user()->cookie_string);
         }
 
         $buffer= "index.php?go={$id}{$str_params}";
@@ -384,7 +382,6 @@ class PageHandler extends BaseObject
     */
     public function validateRequestToken($id)
     {
-        global $auth;
 
         $is_post= getServerVar('REQUEST_METHOD') == 'POST';
 
@@ -393,7 +390,7 @@ class PageHandler extends BaseObject
         }
 
         ### without login there is nothing to protect ###
-        if(!isset($auth->cur_user) || Auth::isAnonymousUser() || !isset($this->hash[$id])) {
+        if(!Auth::userOrNull() || Auth::isAnonymousUser() || !isset($this->hash[$id])) {
             return;
         }
         if($this->hash[$id]->valid_for_anonymous && !$this->requiresToken($id)) {
@@ -403,7 +400,7 @@ class PageHandler extends BaseObject
             return;
         }
         $token= getServerVar('HTTP_X_CSRF_TOKEN') ?: get('csrf_token');
-        if(!isValidCsrfToken($token, $auth->cur_user->cookie_string)) {
+        if(!isValidCsrfToken($token, Auth::user()->cookie_string)) {
             $this->abortForgedRequest($id);
         }
     }
@@ -411,7 +408,6 @@ class PageHandler extends BaseObject
 
     private function abortForgedRequest($id)
     {
-        global $auth;
         log_message("request without valid token for '" . asAlphaNumeric($id) . "' from " . getServerVar('REMOTE_ADDR', true), LOG_MESSAGE_HACKING_ALERT);
         http_response_code(403);
 
@@ -421,7 +417,7 @@ class PageHandler extends BaseObject
             exit();
         }
         new FeedbackWarning($message);
-        $this->show(isset($auth->cur_user) ? 'home' : 'loginForm');
+        $this->show(Auth::userOrNull() ? 'home' : 'loginForm');
         exit();
     }
 
@@ -459,7 +455,6 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------------
     public function getPage($id)
     {
-        global $auth;
 
         if(!$id || !isset($this->hash[$id]) ) {
             trigger_error("PageHandle::getPage id '$id' is not valid. Please report this bug.",E_USER_WARNING);
@@ -473,7 +468,6 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------------
     public function getValidPage($id)
     {
-        global $auth;
 
         if(!$id || !isset($this->hash[$id]) ) {
             trigger_error("PageHandle::getPage id '$id' is not valid", E_USER_WARNING);
@@ -482,7 +476,7 @@ class PageHandler extends BaseObject
 
         ### check sufficient user-rights ###
         $handle=$this->hash[$id];
-        if($handle->rights_required && !($handle->rights_required & $auth->cur_user->user_rights)) {
+        if($handle->rights_required && !($handle->rights_required & Auth::user()->user_rights)) {
             return NULL;
         }
         return $this->hash[$id];
@@ -493,7 +487,6 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------------
     public function getValidPageId($id)
     {
-        global $auth;
 
         if(!$id || !isset($this->hash[$id]) ) {
             trigger_error("PageHandle::getPage id '$id' is not valid", E_USER_WARNING);
@@ -503,7 +496,7 @@ class PageHandler extends BaseObject
         ### check sufficient user-rights ###
         $handle=$this->hash[$id];
         if($handle->rights_required) {
-            if( !($handle->rights_required & $auth->cur_user->user_rights)) {
+            if( !($handle->rights_required & Auth::user()->user_rights)) {
                 return NULL;
             }
         }
@@ -525,8 +518,7 @@ class PageHandler extends BaseObject
     */
     public function defineFromHandle($params=NULL)
     {
-        global $auth;
-        if(!isset($auth->cur_user)) {
+        if(!Auth::userOrNull()) {
             return NULL;
         }
 
@@ -552,7 +544,7 @@ class PageHandler extends BaseObject
         }
 
         ### use modified version of user-cookie as filename ###
-        $filename= confGet('DIR_TEMP').hash('sha256', 'from' . $auth->cur_user->id . $auth->cur_user->cookie_string);
+        $filename= confGet('DIR_TEMP').hash('sha256', 'from' . Auth::user()->id . Auth::user()->cookie_string);
 
 
         ### read current from-handles ###
@@ -616,13 +608,12 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------
     public function getFromParams($from_handle=NULL)
     {
-        global $auth;
         if(!$from_handle) trigger_error("getFromParams requires a from-string", E_USER_ERROR);
 
 
 
         ### use modified version of user-cookie as filename ###
-        $filename= confGet('DIR_TEMP').hash('sha256', 'from' . $auth->cur_user->id . $auth->cur_user->cookie_string);
+        $filename= confGet('DIR_TEMP').hash('sha256', 'from' . Auth::user()->id . Auth::user()->cookie_string);
 
 
         ### read current from-handles ###
@@ -703,11 +694,10 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------------
     public function show($id=NULL, $params=NULL,$fn_argument=NULL)
     {
-        global $auth;
 
         ### echo debug output ###
-        if(isset($auth->cur_user)) {
-            $user_name= $auth->cur_user->name;
+        if(Auth::userOrNull()) {
+            $user_name= Auth::user()->name;
         }
         else {
             $user_name= '__not_logged_in__';
@@ -736,7 +726,7 @@ class PageHandler extends BaseObject
         $handle=$this->hash[$id];
 
         ### not authenticated ###
-        if(!isset($auth) || !$auth->cur_user) {
+        if(!Auth::userOrNull()) {
             if(!$handle->valid_for_anonymous)
             {
                 new FeedbackWarning("As an anonymous user you have not enough rights to view page '$id'");
@@ -746,13 +736,12 @@ class PageHandler extends BaseObject
         }
 
         ### check sufficient user-rights ###
-        if($handle->rights_required && !($handle->rights_required & $auth->cur_user->user_rights)) {
+        if($handle->rights_required && !($handle->rights_required & Auth::user()->user_rights)) {
             $this->abortWarning("insufficient rights");
         }
         
         ### hide modification pages from guests ###
-        if( isset($auth) 
-            && $auth->isAnonymousUser()
+        if( Auth::isAnonymousUser()
             && !$handle->valid_for_anonymous
             && ($handle->type == 'form' || $handle->type == 'subm' || $handle->type == 'func')
         ) {
@@ -861,8 +850,7 @@ class PageHandler extends BaseObject
         * links from notification mails and from extern.
         */
         if(!$this->showFromPage()) {
-            global $auth;
-            if(confGet('ANONYMOUS_USER') && $auth->cur_user->id == confGet('ANONYMOUS_USER')) {
+            if(confGet('ANONYMOUS_USER') && Auth::user()->id == confGet('ANONYMOUS_USER')) {
                 $this->show('loginForm');
             }
             else {

@@ -165,6 +165,17 @@ def crawl(queue, seconds):
     print('  visited %d pages of %d different kinds, %d left' % (visited, len({k[0] for k in kinds}), len(queue)))
 
 
+def check_without_login():
+    """pages somebody can open who is not logged in, and that others lead to the login"""
+    jar.clear()
+    for page, shown in (('loginForm', 'login_name'), ('loginForgotPassword', 'login_name'), ('helpLicense', 'GNU'), ('error', '</html>'),
+                        ('home', 'login_password'), ('taskView&tsk=1', 'login_password'), ('logout', 'login_password'),
+                        ('activateAccount&tuid=wrong', 'login_password'), ('personEdit&tuid=wrong', 'login_password'), ('unknownPage', '</html>')):
+        if shown not in request('index.php?go=' + page)[1]: problems['page without login does not show "%s"' % shown] = page
+    submit('index.php?go=loginForm', 'login_password', login_name='nobody', login_password='wrong')
+    submit('index.php?go=loginForgotPassword', 'login_password', login_name='nobody' + uuid.uuid4().hex)
+
+
 def check_files():
     """all scripts and styles exist, and what the styles use"""
     pages = ('home', 'projList', 'homeTimetracking', 'taskNew', 'projViewTasks&prj=' + re.search(r'prj=(\d+)', ' '.join(times)).group(1))
@@ -181,6 +192,7 @@ def check_files():
 
 
 def main():
+    check_without_login()
     tag, password, seconds = uuid.uuid4().hex[:6], uuid.uuid4().hex, float(os.environ.get('SMOKE_SECONDS', 40)) / 2
     for name, secret, shown in (('admin', os.environ['STREBER_PASSWORD'], 'admin'), ('pat' + tag, password, "Pat O'Neil " + tag)):
         user = login(name, secret)

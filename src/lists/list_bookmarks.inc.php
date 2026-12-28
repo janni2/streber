@@ -45,7 +45,6 @@ class ListBlock_bookmarks extends ListBlock
 		parent::__construct($args);
 
 		global $PH;
-		global $auth;
 
 		$this->id='bookmarks';
 		$this->title=__('Your bookmarks');
@@ -113,7 +112,6 @@ class ListBlock_bookmarks extends ListBlock
     public function print_automatic()
     {
         global $PH;
-		global $auth;
 		
 		if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
@@ -124,7 +122,7 @@ class ListBlock_bookmarks extends ListBlock
 		#$this->initOrderQueryOption("created DESC");
 		$this->initOrderQueryOption();
 		
-        $this->query_options['person'] = $auth->cur_user->id;
+        $this->query_options['person'] = Auth::user()->id;
 		$this->query_options['is_bookmark'] = 1;
 		
 		### grouped view ###

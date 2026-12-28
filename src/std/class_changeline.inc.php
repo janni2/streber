@@ -100,7 +100,6 @@ class ChangeLine extends BaseObject
     {
         global $PH;
 
-        global $auth;
         fillMissingValues($query_options, array(
             'alive_only' => false,
         ));

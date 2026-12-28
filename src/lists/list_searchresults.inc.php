@@ -20,13 +20,12 @@ class ListBlock_searchresults extends ListBlock
     public function __construct() {
 
         global $PH;
-        global $auth;
 
         $this->id='changes';
 
 		$this->title=__("Changes");
 		$this->id="changes";
-		$this->no_items_html= sprintf(__('Other team members changed nothing since last logout (%s)'), renderDate($auth->cur_user->last_logout));
+		$this->no_items_html= sprintf(__('Other team members changed nothing since last logout (%s)'), renderDate(Auth::user()->last_logout));
 
         $this->add_col( new ListBlockCol_SearchResultType());
         $this->add_col( new ListBlockCol_SearchResultName());
@@ -55,9 +54,8 @@ class ListBlock_searchresults extends ListBlock
     public function print_automatic(&$results)
     {
         global $PH;
-        global $auth;
 
-        #$changes= ChangeLine::getChangeLinesForPerson($auth->cur_user, $project);
+        #$changes= ChangeLine::getChangeLinesForPerson(Auth::user(), $project);
 
         $this->render_list($results);
 

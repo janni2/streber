@@ -223,7 +223,6 @@ class ItemChange extends DbItem
 
     static function getItemChanges(?array $args=NULL): array
     {
-        global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###

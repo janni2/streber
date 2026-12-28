@@ -13,25 +13,47 @@
  */
 
 
+/**
+* who uses streber at the moment
+*
+* Auth::user() is the current user, on pages which can also be opened without login use Auth::userOrNull().
+*/
 class Auth
 {
+    private static ?Person $user= NULL;             # NOTE: this object must not be used for data-manipulation
+    public static bool $is_login_blocked= false;    # set by tryLogin...() after too many failures
 
-    public ?Person $cur_user=NULL;  # NOTE: this object must not be used for data-manipulation
-    public $is_login_blocked= false;    # set by tryLogin...() after too many failures
 
     /**
-    * constructor
+    * the current user, which can be the anonymous user, see isAnonymousUser()
     */
-    public function __construct() {
-        return;
+    public static function user(): Person
+    {
+        return self::$user ?? throw new LogicException('Nobody is logged in');
     }
+
+
+    /**
+    * NULL if nobody is logged in and there is no anonymous user
+    */
+    public static function userOrNull(): ?Person
+    {
+        return self::$user;
+    }
+
+
+    public static function setUser(?Person $user): void
+    {
+        self::$user= $user;
+    }
+
 
     /**
     * check if valid cookie is set for a user
     *
     * returns false, if no valid cookie found (invalid, unknown user, etc.)
     */
-    public function setCurUserByCookie(?string $cookie_string= NULL): Person|false
+    public static function setCurUserByCookie(?string $cookie_string= NULL): Person|false
     {
         #log_message("setCurUserByCookie()", LOG_MESSAGE_DEBUG);
 
@@ -47,35 +69,35 @@ class Auth
 
         if(!$user=Person::getByCookieString(asKey($cookie_string))) {
             log_message(" Failed: Person::getByCookieString() without result", LOG_MESSAGE_DEBUG);
-            $this->removeUserCookie();
+            self::removeUserCookie();
             return false;
         }
 
         if(confGet('CHECK_IP_ADDRESS') && asCleanString(getServerVar('REMOTE_ADDR')) != $user->ip_address) {
             new FeedbackMessage( __("Your IP-Address changed. Please relogin."));
             log_message(" Failed: IP-Adress changed", LOG_MESSAGE_DEBUG);
-            $this->removeUserCookie();
+            self::removeUserCookie();
             return false;
         }
 
         if(!$user->can_login || $user->state != ITEM_STATE_OK) {
             new FeedbackWarning( __("Your account has been disabled. "));
             log_message(" Failed: User disabled", LOG_MESSAGE_DEBUG);
-            $this->removeUserCookie();
+            self::removeUserCookie();
             return false;
         }
 
         ### success ###
-        $this->cur_user= $user;
+        self::$user= $user;
 
         $user->last_login= getGMTString();
-        $this->cur_user->update(array('last_login'),false);
+        self::$user->update(array('last_login'),false);
 
         return $user;
     }
 
 
-    public function setCurUserAsAnonymous(?string $cookie_string= NULL): ?Person
+    public static function setCurUserAsAnonymous(?string $cookie_string= NULL): ?Person
     {
         global $PH;
 
@@ -96,15 +118,15 @@ class Auth
         }
 
         ### disable rendering for traffic exhaustive browsers ###
-        if($this->isUglyCrawler()) {
+        if(self::isUglyCrawler()) {
             exit();
         }
 
         ### success ###
-        $this->cur_user= $user;
+        self::$user= $user;
 
         $user->last_login= getGMTString();
-        $this->cur_user->update(array('last_login'),false);
+        self::$user->update(array('last_login'),false);
 
         return $user;
     }
@@ -115,7 +137,7 @@ class Auth
     *
     * returns false, if no valid cookie found (invalid, unknown user, etc.)
     */
-    public function setCurUserByIdentifier(?string $identifier_string): Person|false
+    public static function setCurUserByIdentifier(?string $identifier_string): Person|false
     {
         log_message("setCurUserByIdentifier()", LOG_MESSAGE_DEBUG);
 
@@ -128,25 +150,25 @@ class Auth
         }
 
         ### success ###
-        $this->cur_user= $user;
+        self::$user= $user;
 
-        $this->cur_user->last_login= getGMTString();
-        $this->cur_user->ip_address= asCleanString(getServerVar('REMOTE_ADDR'));
+        self::$user->last_login= getGMTString();
+        self::$user->ip_address= asCleanString(getServerVar('REMOTE_ADDR'));
 
         /**
         * create new cookie
         */
-        if(confGet('CHECK_IP_ADDRESS') || !isSecretToken($this->cur_user->cookie_string)) {
-            $this->cur_user->cookie_string= $this->cur_user->calcCookieString();
+        if(confGet('CHECK_IP_ADDRESS') || !isSecretToken(self::$user->cookie_string)) {
+            self::$user->cookie_string= self::$user->calcCookieString();
         }
 
-        $this->cur_user->update(array('last_login','cookie_string','ip_address'), false);
+        self::$user->update(array('last_login','cookie_string','ip_address'), false);
 
         log_message("setCurUserByIdentifier()->success", LOG_MESSAGE_DEBUG);
         return $user;
     }
 
-	public function checkLdapOption($name)
+	public static function checkLdapOption($name)
 	{
 		if(!$user=Person::getByNickname($name)) {
             log_message("login failed, unknown person '$name' from ". getServerVar('REMOTE_ADDR', true) , LOG_MESSAGE_LOGIN_FAILURE);
@@ -160,10 +182,10 @@ class Auth
 		return true;
 	}
 	
-	public function tryLoginUserByLdap($name, $password)
+	public static function tryLoginUserByLdap($name, $password)
 	{
-		return $this->limitLogin($name, function() use ($name, $password) {
-			return $this->checkLoginByLdap($name, $password);
+		return self::limitLogin($name, function() use ($name, $password) {
+			return self::checkLoginByLdap($name, $password);
 		});
 	}
 
@@ -171,12 +193,12 @@ class Auth
     /**
     * refuse to check passwords after too many failures
     */
-    private function limitLogin(?string $name, callable $check_login): Person|false
+    private static function limitLogin(?string $name, callable $check_login): Person|false
     {
         $limit= new LoginLimit(confGet('DIR_TEMP'), confGet('LOGIN_LIMIT_MINUTES') * 60, confGet('LOGIN_LIMIT_PER_NAME'), confGet('LOGIN_LIMIT_PER_ADDRESS'));
         $address= getServerVar('REMOTE_ADDR', true);
 
-        if($this->is_login_blocked= $limit->isBlocked($name, $address)) {
+        if(self::$is_login_blocked= $limit->isBlocked($name, $address)) {
             log_message("login refused after too many failures, person '$name' from $address", LOG_MESSAGE_LOGIN_FAILURE);
             return false;
         }
@@ -190,7 +212,7 @@ class Auth
     }
 
 
-	private function checkLoginByLdap($name, $password)
+	private static function checkLoginByLdap($name, $password)
 	{
 		$user = Person::getByNickname($name);
 		
@@ -218,7 +240,7 @@ class Auth
 			return false;
 		}
 		
-		$this->cur_user= $user;
+		self::$user= $user;
 
         /**
         * if cookie-string is empty add appropriate setting
@@ -236,24 +258,24 @@ class Auth
         if(
             confGet('CHECK_IP_ADDRESS')
             ||
-            !isSecretToken($this->cur_user->cookie_string)
+            !isSecretToken(self::$user->cookie_string)
         ) {
             log_message("tryLoginUser()->calcCookieString()", LOG_MESSAGE_DEBUG);
 
-            $this->cur_user->cookie_string= $this->cur_user->calcCookieString();
+            self::$user->cookie_string= self::$user->calcCookieString();
 
         }
 
-        $this->cur_user->ip_address= asCleanString(getServerVar('REMOTE_ADDR'));
+        self::$user->ip_address= asCleanString(getServerVar('REMOTE_ADDR'));
 
-        $this->updateTimeOffset();
+        self::updateTimeOffset();
 
         /**
         * update user
         */
         log_message("tryLoginUser()->update cur_user", LOG_MESSAGE_DEBUG);
-        $this->cur_user->last_login= getGMTString();
-        $this->cur_user->update(array('last_login','cookie_string','ip_address','time_offset'),false);
+        self::$user->last_login= getGMTString();
+        self::$user->update(array('last_login','cookie_string','ip_address','time_offset'),false);
 
         log_message("tryLoginUser()->success", LOG_MESSAGE_DEBUG);
         log_message("'$name' logged in from ". getServerVar('REMOTE_ADDR', true), LOG_MESSAGE_LOGIN_SUCCESS);
@@ -272,15 +294,15 @@ class Auth
     *
     * @return       false if login wasn't successfull
     */
-    public function tryLoginUser(?string $name, ?string $password): Person|false
+    public static function tryLoginUser(?string $name, ?string $password): Person|false
     {
-        return $this->limitLogin($name, function() use ($name, $password) {
-            return $this->checkLogin($name, $password);
+        return self::limitLogin($name, function() use ($name, $password) {
+            return self::checkLogin($name, $password);
         });
     }
 
 
-    private function checkLogin(?string $name, ?string $password): Person|false
+    private static function checkLogin(?string $name, ?string $password): Person|false
     {
         log_message("tryLoginUser()", LOG_MESSAGE_DEBUG);
         if(!$user=Person::getByNickname($name)) {
@@ -305,7 +327,7 @@ class Auth
             return false;
         }
 
-        $this->cur_user= $user;
+        self::$user= $user;
 
         ### replace hashes of former versions, and the cookies created with them ###
         if(passwordNeedsRehash($user->password)) {
@@ -332,28 +354,28 @@ class Auth
         if(
             confGet('CHECK_IP_ADDRESS')
             ||
-            !isSecretToken($this->cur_user->cookie_string)
+            !isSecretToken(self::$user->cookie_string)
         ) {
             log_message("tryLoginUser()->calcCookieString()", LOG_MESSAGE_DEBUG);
 
-            $this->cur_user->cookie_string= $this->cur_user->calcCookieString();
+            self::$user->cookie_string= self::$user->calcCookieString();
 
         }
 
-        $this->cur_user->ip_address= asCleanString(getServerVar('REMOTE_ADDR', true));
+        self::$user->ip_address= asCleanString(getServerVar('REMOTE_ADDR', true));
 
 
 
 
 
-        $this->updateTimeOffset();
+        self::updateTimeOffset();
 
         /**
         * update user
         */
         log_message("tryLoginUser()->update cur_user", LOG_MESSAGE_DEBUG);
-        $this->cur_user->last_login= getGMTString();
-        $this->cur_user->update(array('last_login','cookie_string','ip_address','time_offset'),false);
+        self::$user->last_login= getGMTString();
+        self::$user->update(array('last_login','cookie_string','ip_address','time_offset'),false);
 
         log_message("tryLoginUser()->success", LOG_MESSAGE_DEBUG);
         log_message("'$name' logged in from ". getServerVar('REMOTE_ADDR', true), LOG_MESSAGE_LOGIN_SUCCESS);
@@ -363,10 +385,10 @@ class Auth
     /**
     * set the offset of the user's time to gmt in seconds. The browser sends its time when logging in.
     */
-    private function updateTimeOffset(): void
+    private static function updateTimeOffset(): void
     {
-        if($this->cur_user->time_zone != TIME_OFFSET_AUTO) {
-            $this->cur_user->time_offset = (float)$this->cur_user->time_zone * 60 * 60;
+        if(self::$user->time_zone != TIME_OFFSET_AUTO) {
+            self::$user->time_offset = (float)self::$user->time_zone * 60 * 60;
             return;
         }
         if(!preg_match('/^(\d+):(\d+):(\d+)$/D', (string)get('user_timeoffset'), $matches)) {
@@ -386,25 +408,25 @@ class Auth
         if(confGet('ROUND_AUTO_DETECTED_TIME_OFFSET')) {
             $offset= intval(($offset + 30*60) / 60 / 60) *60 * 60;
         }
-        $this->cur_user->time_offset = $offset;
+        self::$user->time_offset = $offset;
         log_message("usertime offset = $offset sec", LOG_MESSAGE_LOGIN_SUCCESS);
     }
 
-    public function storeUserCookie(): void
+    public static function storeUserCookie(): void
     {
-        if($this->cur_user) {
+        if(self::$user) {
 
             /**
-            * since the user might have been edited, the auth->cur_user object might no longer
+            * since the user might have been edited, the current user might no longer
             * be up to date. So first get it fresh from db...
             */
-            if(!$this->cur_user= Person::getVisibleById($this->cur_user->id, false)) {
+            if(!self::$user= Person::getVisibleById(self::$user->id, false)) {
                 trigger_error("storeUserCookie() could not get current person from db?", E_USER_ERROR);
                 exit();
             }
             if(!setcookie(
                 'NORD_UID',
-                $this->cur_user->cookie_string,
+                self::$user->cookie_string,
                 getCookieOptions(confGet('COOKIE_LIFETIME')))
             ) {
                 global $PH;
@@ -420,7 +442,7 @@ class Auth
     *
     * @usedby       pages/login.inc >> logout()
     */
-    public function removeUserCookie(): void
+    public static function removeUserCookie(): void
     {
         global $g_login_cookie;
         if($g_login_cookie) {
@@ -435,16 +457,7 @@ class Auth
 
     public static function isAnonymousUser(): bool
     {
-        global $auth;
-        if(!isset($auth->cur_user)) {
-            return true;
-        }
-        else if(confGet('ANONYMOUS_USER') == $auth->cur_user->id) {
-            return true;
-        }
-        else {
-            return false;
-        }
+        return !self::$user || confGet('ANONYMOUS_USER') == self::$user->id;
     }
     
     
@@ -501,8 +514,7 @@ class Auth
         }
         
         ### try to login with nickname / password ###
-        global $auth;
-        return $auth->tryLoginUser($username, $password);
+        return self::tryLoginUser($username, $password);
     }
 
 
@@ -606,15 +618,8 @@ class Auth
         return false;
     }
 
-    public function hideOtherPeoplesDetails(): bool {
-        $hide_because_user_is_anonymous = $this->cur_user->id == confGet('ANONYMOUS_USER');
-
-        $details_hidden_by_default=  confGet('HIDE_OTHER_PEOPLES_DETAILS') 
-                                        && $this->cur_user 
-                                        && !($this->cur_user->user_rights & RIGHT_VIEWALL);
-
-        return $hide_because_user_is_anonymous || $details_hidden_by_default;
+    public static function hideOtherPeoplesDetails(): bool {
+        return self::isAnonymousUser()
+            || confGet('HIDE_OTHER_PEOPLES_DETAILS') && !(self::user()->user_rights & RIGHT_VIEWALL);
     }
 }
-
-$auth= new Auth();

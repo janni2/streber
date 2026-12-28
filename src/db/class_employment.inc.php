@@ -87,8 +87,7 @@ class Employment extends DbProjectItem {
     */
     static function getEditableById(int|string|null $id): ?Employment
     {
-        global $auth;
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_EDIT) {
+        if(Auth::user()->user_rights & RIGHT_COMPANY_EDIT) {
             return Employment::getById(intval($id));
         }
         return NULL;

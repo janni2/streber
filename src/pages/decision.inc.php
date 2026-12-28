@@ -244,14 +244,13 @@ function getNameToDecide($item)
 */
 function getRecipientsOfDecision($item, $decision)
 {
-    global $auth;
     $ids= array($item->created_by);
     if($decision == PLAN_APPROVAL) {
         $ids= array_map(function($person) { return $person->id; }, $item->getAssignedPeople(false)) ?: $ids;
     }
     $people= array();
     foreach(Project::getById($item->project)->getProjectPeople() as $pp) {
-        if(in_array($pp->person, $ids) && $pp->person != $auth->cur_user->id && $pp->getPerson()) {
+        if(in_array($pp->person, $ids) && $pp->person != Auth::user()->id && $pp->getPerson()) {
             $people[]= $pp;
         }
     }

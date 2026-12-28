@@ -14,7 +14,6 @@
 function TaskView()
 {
     global $PH;
-    global $auth;
 
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
@@ -59,7 +58,7 @@ function TaskView()
 
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
+        if($project->isPersonVisibleTeamMember(Auth::user())) {
             require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
             if(!$editable && canReportDone($task)) {
                 $page->add_function(new PageFunction(array(
@@ -178,8 +177,8 @@ function TaskView()
 #
             #}
 
-            if($auth->cur_user->settings & USER_SETTING_ENABLE_BOOKMARKS) {
-                $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$task->id));
+            if(Auth::user()->settings & USER_SETTING_ENABLE_BOOKMARKS) {
+                $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$task->id));
                 if((!$item) || ($item[0]->is_bookmark == 0)){
                     $page->add_function(new PageFunction(array(
                         'target'    =>'itemsAsBookmark',
@@ -400,7 +399,7 @@ function TaskView()
 
     #--- feedback notice ------------------------------------------------------------
     {
-        if($view = ItemPerson::getAll(array('person'=>$auth->cur_user->id, 'item'=>$task->id, 'feedback_requested_by'=>true))){
+        if($view = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$task->id, 'feedback_requested_by'=>true))){
             if ($requested_by= Person::getPeople( array( 'id' => $view[0]->feedback_requested_by ) )) {
                 echo "<div class=item_notice>";
                 echo "<h3>" . sprintf(__("Your feedback is requested by %s."), asHtml($requested_by[0]->nickname) ) . "</h3>";
@@ -604,7 +603,6 @@ function TaskView()
 function taskViewAsDocu()
 {
     global $PH;
-    global $auth;
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
@@ -645,7 +643,7 @@ function taskViewAsDocu()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
+        if($project->isPersonVisibleTeamMember(Auth::user())) {
             ### edit ###
             if($editable) {
 
@@ -738,8 +736,8 @@ function taskViewAsDocu()
                 )));
             }
 
-            if($auth->cur_user->settings & USER_SETTING_ENABLE_BOOKMARKS) {
-                $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$task->id));
+            if(Auth::user()->settings & USER_SETTING_ENABLE_BOOKMARKS) {
+                $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$task->id));
                 if((!$item) || ($item[0]->is_bookmark == 0)){
                     $page->add_function(new PageFunction(array(
                         'target'    =>'itemsAsBookmark',
@@ -825,7 +823,7 @@ function taskViewAsDocu()
 
     #--- feedback notice ------------------------------------------------------------
     {
-        if($view = ItemPerson::getAll(array('person'=>$auth->cur_user->id, 'item'=>$task->id, 'feedback_requested_by'=>true))){
+        if($view = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$task->id, 'feedback_requested_by'=>true))){
             if ($requested_by= Person::getPeople( array( 'id' => $view[0]->feedback_requested_by ) )) {
                 echo "<div class=item_notice>";
                 echo "<h3>" . sprintf(__("Your feedback is requested by %s."), asHtml($requested_by[0]->nickname) ) . "</h3>";

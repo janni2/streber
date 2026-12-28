@@ -69,9 +69,8 @@ function canPlannerAssignTo(ProjectPerson $project_person): bool
 */
 function countChangesOfToday(Project $project): int
 {
-    global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
-    $me= intval($auth->cur_user->id);
+    $me= intval(Auth::user()->id);
     $project_id= intval($project->id);
     $since= gmdate('Y-m-d H:i:s', time() - 24 * 60 * 60);
     $dbh= new DB_Mysql;

@@ -18,7 +18,6 @@
 function globalView()
 {
     global $PH;
-    global $auth;
     $id=get('id');
     foreach($PH->hash as $phandle) {
         if($phandle->cleanurl === $id) {
@@ -26,9 +25,9 @@ function globalView()
             if( (! $phandle->valid_for_anonymous) 
                 &&
                 ( 
-                    (!$auth->cur_user) 
+                    (!Auth::userOrNull()) 
                     || 
-                    ($auth->cur_user->id == 0) 
+                    (Auth::user()->id == 0) 
                 ) 
              ) {
                 $PH->show('loginForm');
@@ -304,19 +303,18 @@ function systemInfo()
     }
     echo "</div>";
 
-    global $auth;
     echo "<br>";
     echo "<h2>Timezone detection</h2>";
     echo "<div class=text>";
     echo "<ul>";
-    echo "<li> time-offset for user: " . $auth->cur_user->time_offset ."sec";
-    echo "<li> renderDateHtml(): " . (renderDateHtml($auth->cur_user->last_login)) ."";
-    echo "<li> original db-string (should be GMT): " . ($auth->cur_user->last_login);
+    echo "<li> time-offset for user: " . Auth::user()->time_offset ."sec";
+    echo "<li> renderDateHtml(): " . (renderDateHtml(Auth::user()->last_login)) ."";
+    echo "<li> original db-string (should be GMT): " . (Auth::user()->last_login);
 
-    echo "<li> strToClienttime(): " .  strToClientTime($auth->cur_user->last_login);
-    echo "<li> gmdate:(strToClientTime) ". gmdate("H:i:s", strToClientTime($auth->cur_user->last_login));
-    echo "<li> strToTime(): " .  strToTime($auth->cur_user->last_login);
-    echo "<li> date(strToTime): ". date("H:i:s", strToTime($auth->cur_user->last_login));
+    echo "<li> strToClienttime(): " .  strToClientTime(Auth::user()->last_login);
+    echo "<li> gmdate:(strToClientTime) ". gmdate("H:i:s", strToClientTime(Auth::user()->last_login));
+    echo "<li> strToTime(): " .  strToTime(Auth::user()->last_login);
+    echo "<li> date(strToTime): ". date("H:i:s", strToTime(Auth::user()->last_login));
     echo "</ul>";
     echo "</div>";
 
@@ -574,16 +572,15 @@ function deleteLog()
 /**
 * generates an image with a number that is computed as: @ingroup pages
 *
-*  substr(md5( $key . $auth->cur_user->identifier ), 0, 5)
+*  substr(md5( $key . Auth::user()->identifier ), 0, 5)
 *
 * With captcha tests, the key is been sent in a CRC-protected hidden field.
 */
 function imageRenderCaptcha()
 {
-    global $auth;
 
     if($key = get('key')) {
-        $md5= md5( $key . $auth->cur_user->identifier );
+        $md5= md5( $key . Auth::userOrNull()?->identifier );
     }
     else {
         $md5= "---";

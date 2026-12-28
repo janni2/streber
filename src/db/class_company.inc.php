@@ -196,9 +196,8 @@ class Company extends DbProjectItem
     */
     static function getEditableById(int|string|null $id): ?Company
     {
-        global $auth;
         if(
-            $auth->cur_user->user_rights & RIGHT_COMPANY_EDIT
+            Auth::user()->user_rights & RIGHT_COMPANY_EDIT
         ) {
             return Company::getById(intval($id));
         }
@@ -228,7 +227,6 @@ class Company extends DbProjectItem
     #------------------------------------------------------------
     public static function getAll(?array $args=NULL): array
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default parameter ###
@@ -280,7 +278,7 @@ class Company extends DbProjectItem
         }
 
         ### show all ###
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_COMPANY_VIEWALL) {
             $str=
                 "SELECT c.*, ic.* from {$prefix}company c, {$prefix}item ic
                 WHERE
@@ -296,7 +294,7 @@ class Company extends DbProjectItem
         else {
                $str= "SELECT DISTINCT c.*, ic.* from {$prefix}company c, {$prefix}project p, {$prefix}projectperson upp, {$prefix}item ic
                  WHERE
-                        upp.person = {$auth->cur_user->id}
+                        upp.person = " . intval(Auth::user()->id) . "
                     AND upp.state = 1         /* upp all user projectpeople */
 
                     AND  upp.project = p.id  /* all user projects */
@@ -348,7 +346,6 @@ class Company extends DbProjectItem
     #---------------------------
     function getProjects($f_order_by=NULL, $f_status_min=1, $f_status_max=4)
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         $status_min= intval($f_status_min);
@@ -357,7 +354,7 @@ class Company extends DbProjectItem
        #"SELECT * FROM {$prefix}project WHERE company = \"$this->id\" AND state=1 ORDER BY name"
 
         ### all projects ###
-        if($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
+        if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
             $str=
                 "SELECT p.* from {$prefix}project p
                 WHERE
@@ -374,7 +371,7 @@ class Company extends DbProjectItem
             $str=
                 "SELECT p.* from {$prefix}project p, {$prefix}projectperson upp
                 WHERE
-                        upp.person = {$auth->cur_user->id}
+                        upp.person = " . intval(Auth::user()->id) . "
                     AND upp.state = 1       /* all projectpeople of user */
 
 
@@ -508,24 +505,23 @@ class Company extends DbProjectItem
     #---------------------------
     function validateView(): bool
     {
-        global $auth;
         global $PH;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         ### all ###
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_VIEWALL) {
             return true;
         }
         
         ### all companies ###
-        if($auth->cur_user->user_rights & RIGHT_COMPANY_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_COMPANY_VIEWALL) {
             return true;
         }
 
 
            $str= "SELECT COUNT(*) AS cnt from {$prefix}company c, {$prefix}project p, {$prefix}projectperson upp
              WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.state = 1         /* upp all user projectpeople */
 
                 AND  p.id = upp.project   /* all user projects */

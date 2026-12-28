@@ -20,10 +20,9 @@
 function homeTimetracking()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
-    $person= $auth->cur_user;
+    $person= Auth::user();
 
     ### create from handle ###
     $PH->defineFromHandle(array('person'=>$person->id));
@@ -65,7 +64,6 @@ function build_effort_edit_form()
     $effort = new Effort();
     global $g_effort_status_names;
     global $PH;
-    global $auth;
     
     $last_end_time = '';
     if($last=Effort::getDateCreatedLast()) {
@@ -119,7 +117,6 @@ function build_effort_edit_form()
 function ajaxUserEfforts()
 {
     global $PH;
-    global $auth;
 
     $numberOfDays =  get('days');
     if($numberOfDays == 0 ) {
@@ -127,7 +124,7 @@ function ajaxUserEfforts()
     }
 
     $efforts= Effort::getAll(array(
-        'person'=> $auth->cur_user->id,
+        'person'=> Auth::user()->id,
         'effort_time_min'=> getGMTString( (time() - $numberOfDays * 24 * 60*60 )),        
     ));
     
@@ -157,7 +154,6 @@ function ajaxUserEfforts()
 function ajaxUserProjects()
 {
     global $PH;
-    global $auth;
     
     $projects = array();
     
@@ -210,7 +206,6 @@ function ajaxUserTasks()
 function newEffortFromTimeTracking() 
 {    
     global $PH;
-    global $auth;
     
     $time_end = intval(get('effort_end_seconds'));
     if( $time_end == 0) {
@@ -232,7 +227,7 @@ function newEffortFromTimeTracking()
         $PH->abortWarning(__("Could not get project of effort"));
     }
 
-    if(!$project->isPersonVisibleTeamMember($auth->cur_user)) {
+    if(!$project->isPersonVisibleTeamMember(Auth::user())) {
         $PH->abortWarning("ERROR: Insufficient rights");        
     }
 
@@ -262,7 +257,7 @@ function newEffortFromTimeTracking()
 
 
     ### get person ###
-    $new_effort->person= $auth->cur_user->id;
+    $new_effort->person= Auth::user()->id;
     
     ### go back to from if validation fails ###
     $failure= false;

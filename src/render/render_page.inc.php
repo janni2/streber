@@ -222,7 +222,6 @@ class Page
         
         ### set global page-var
         global $_PAGE;
-        global $auth;
         global $PH;
         if(isset($_PAGE) && is_object($_PAGE)) {
             trigger_error("'page' global var already defined!", E_USER_NOTICE);
@@ -244,10 +243,10 @@ class Page
         ### tabs without use for the person are only shown if they are open ###
         $has_people= false;
         $has_companies= false;
-        if(isset($auth->cur_user) && $auth->cur_user) {
-            $has_people= !$auth->hideOtherPeoplesDetails()
-                && ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT || confGet('ANONYMOUS_USER'));
-            $has_companies= $auth->cur_user->user_rights & RIGHT_COMPANY_CREATE || Company::getAll();
+        if(Auth::userOrNull()) {
+            $has_people= !Auth::hideOtherPeoplesDetails()
+                && (Auth::user()->user_rights & RIGHT_PERSON_EDIT || confGet('ANONYMOUS_USER'));
+            $has_companies= Auth::user()->user_rights & RIGHT_COMPANY_CREATE || Company::getAll();
         }
 
         $this->tabs=array(
@@ -499,7 +498,6 @@ class PageHtmlStart extends PageElement {
 
     public function __toString()
     {
-        global $auth;
 
         ### include theme-config ###
         if($theme_config= getThemeFile("theme_config.inc.php")) {
@@ -522,8 +520,8 @@ class PageHtmlStart extends PageElement {
         .'<html>'
         .'<head>'
         .'<meta http-equiv="Content-type" content="text/html; charset=utf-8">';
-        if(isset($auth->cur_user->language)) {
-            $buffer.='<meta http-equiv="Content-Language" content="'.$auth->cur_user->language.'">';
+        if(isset(Auth::userOrNull()->language)) {
+            $buffer.='<meta http-equiv="Content-Language" content="'.Auth::user()->language.'">';
         }
         
         $buffer.='<META HTTP-EQUIV="PRAGMA" CONTENT="NO-CACHE">'
@@ -557,7 +555,7 @@ class PageHtmlStart extends PageElement {
                 . '<script type="text/javascript" src="js/searchhi.js"></script>';
 
         $page_settings= array(
-            'csrfToken'     => isset($auth->cur_user) ? getCsrfToken($auth->cur_user->cookie_string) : NULL,
+            'csrfToken'     => Auth::userOrNull() ? getCsrfToken(Auth::user()->cookie_string) : NULL,
             'sideboard'     => (bool)confGet('TASKDETAILS_IN_SIDEBOARD'),
             'autofocus'     => $this->page->autofocus_field ? $this->page->autofocus_field : NULL,
             'highlight'     => array_values(array_filter(explode(' ', (string)asCleanString(get('q'))), 'strlen')),
@@ -648,7 +646,6 @@ class PageHeader extends PageElement
 
     private function PageHeaderAsHTML(){
         global $PH;
-        global $auth;
 
 
         echo(new PageHtmlStart);
@@ -661,8 +658,8 @@ class PageHeader extends PageElement
                 : 'index.php';
 
         $buffer= '<form id="my_form" name="my_form" action="'. $submit_url .'" method="post" enctype="multipart/form-data" >';
-        if($auth->cur_user) {
-            $buffer.= '<input type="hidden" name="csrf_token" value="' . getCsrfToken($auth->cur_user->cookie_string) . '">';
+        if(Auth::userOrNull()) {
+            $buffer.= '<input type="hidden" name="csrf_token" value="' . getCsrfToken(Auth::user()->cookie_string) . '">';
         }
         $buffer.="\n<div id=\"header\">
                 <div id=\"logo\">";
@@ -674,10 +671,10 @@ class PageHeader extends PageElement
                 "</div>";
 
         ### account if logged in ###
-        if($auth->cur_user) {
+        if(Auth::userOrNull()) {
 
             ### login / register if anonymous user ###
-            if($auth->cur_user->id == confGet('ANONYMOUS_USER')) {
+            if(Auth::user()->id == confGet('ANONYMOUS_USER')) {
                 $buffer.="<div id=\"user_functions\">"
                        ."<span class=\"features\">"
                        . "<b>".$PH->getLink('loginForm',__('Login'),array()). "</b>";
@@ -692,14 +689,14 @@ class PageHeader extends PageElement
 
             ### account / logout ###
             else {
-                $link_home= $PH->getLink('personView',$auth->cur_user->name,array('person'=>$auth->cur_user->id),'name');;
+                $link_home= $PH->getLink('personView',Auth::user()->name,array('person'=>Auth::user()->id),'name');;
 
                 $buffer.="<div id=\"user_functions\">"
                        . "<span class=\"user\">". __("you are"). " </span>"
                        . $link_home
                        ."<em>|</em>"
                        ."<span class=\"features\">"
-                      #. $PH->getLink('personEdit',__('Profile'),array('person'=>$auth->cur_user->id))
+                      #. $PH->getLink('personEdit',__('Profile'),array('person'=>Auth::user()->id))
                       #. "<em> | </em>"
                       . "<a href=\"$logout_url\">" . __("Logout") ."</a>"
                       . "</span>"
@@ -826,7 +823,6 @@ class PageHeaderSections extends PageElement {
         /**
         * we do not display sections for crawlers, to do not complain
         */
-        global $auth;
         if(!$tab_found && !Auth::isCrawler()) { 
             trigger_error("Could not find tab '{$this->page->cur_tab}' in list...", E_USER_NOTICE);
         }
@@ -1215,10 +1211,9 @@ class PageFooter extends PageElement
         global $g_count_db_statements;
         global $time_total;
         global $PH;
-        global $auth;
 
         $view= 'NORMAL';
-        if(isset($auth) && $auth->cur_user && ($auth->cur_user->user_rights & RIGHT_VIEWALL)) {
+        if(Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)) {
             $view = 'ALL';
         }
         else if(Auth::isAnonymousUser()) {
@@ -1280,14 +1275,13 @@ class PageFooter extends PageElement
 */
 function render_errors() {
     global $g_error_list;
-    global $auth;
 
     $buffer="";
 
     if($g_error_list) {
         $buffer.='<div class="error_list">';
 
-        if($auth && $auth->cur_user && ($auth->cur_user->user_rights & RIGHT_VIEWALL)) {
+        if(Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)) {
             $str_link= "(see 'errors.log.php' for details)";
         }
         else {

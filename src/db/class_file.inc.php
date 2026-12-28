@@ -201,7 +201,6 @@ class File extends DbProjectItem
     */
     static function getAll(?array $args=NULL): array
         {
-        global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -277,13 +276,13 @@ class File extends DbProjectItem
             ? "AND f.id = " . intval($id)
             : "";
 
-		if ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+		if (Auth::user()->user_rights & RIGHT_VIEWALL)
 		{
 			$str_projectperson = "";
 		}
 		else
 		{
-			$str_projectperson = "AND upp.person = {$auth->cur_user->id} AND upp.state = 1";
+			$str_projectperson = "AND upp.person = " . intval(Auth::user()->id) . " AND upp.state = 1";
 		}
 
         if($visible_only) {
@@ -297,9 +296,9 @@ class File extends DbProjectItem
                 $str_project2
 
                 $str_is_alive
-                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned(Auth::user()->id) . "
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND i.id = f.id
@@ -429,7 +428,6 @@ class File extends DbProjectItem
     */
     public static function getUploaded()
     {
-        global $auth;
 
         $upload_id= 'userfile';                            # id of upload field
 

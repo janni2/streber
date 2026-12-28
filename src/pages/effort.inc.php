@@ -15,7 +15,6 @@
 function effortView()
 {
     global $PH;
-    global $auth;
     global $g_effort_billing_names;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
@@ -64,7 +63,7 @@ function effortView()
             'name'  =>__('Edit')
         )));
         
-        $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$effort->id));
+        $item = ItemPerson::getAll(array('person'=>Auth::user()->id,'item'=>$effort->id));
         if((!$item) || ($item[0]->is_bookmark == 0)){
             $page->add_function(new PageFunction(array(
                 'target' =>'itemsAsBookmark',
@@ -167,7 +166,7 @@ function effortView()
             echo "</div>";
         }
         else {
-            if($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
+            if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
                 echo '<div class="empty">' . $PH->getLink('effortEdit','',array('effort'=>$effort->id)) . "</div>";
             }
             else {
@@ -186,7 +185,6 @@ function effortView()
 function effortViewMultiple()
 {
     global $PH;
-    global $auth;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get effort ####
@@ -402,7 +400,7 @@ function effortViewMultiple()
                 echo "</div>";
             }
             else {
-                if($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
+                if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
                     echo '<div class="empty">' . $PH->getLink('effortEdit','',array('effort'=>$effort->id)) . "</div>";
                 }
                 else {
@@ -424,7 +422,6 @@ function effortViewMultiple()
 function effortNew()
 {
     global $PH;
-    global $auth;
 
     $name=get('new_name')
         ? get('new_name')
@@ -471,7 +468,7 @@ function effortNew()
         }
     }
 
-    if(!$project->isPersonVisibleTeamMember($auth->cur_user)) {
+    if(!$project->isPersonVisibleTeamMember(Auth::user())) {
         $PH->abortWarning("ERROR: Insufficient rights");        
     }
 
@@ -529,7 +526,7 @@ function effortNew()
         'time_end' =>$now,
         'task'  =>$task_id,
         'as_duration'=>$as_duration,
-        'person' =>$auth->cur_user->id,
+        'person' =>Auth::user()->id,
         )
     );
     $PH->show('effortEdit',array('effort'=>$newEffort->id),$newEffort);
@@ -708,7 +705,6 @@ function effortEdit($effort=NULL)
 function effortEditSubmit()
 {
     global $PH;
-    global $auth;
 
     ### Validate form crc        
     if(!validateFormCrc()) {
@@ -747,7 +743,7 @@ function effortEditSubmit()
         $PH->abortWarning(__("Could not get project of effort"));
     }
 
-    if(!$project->isPersonVisibleTeamMember($auth->cur_user)) {
+    if(!$project->isPersonVisibleTeamMember(Auth::user())) {
         $PH->abortWarning("ERROR: Insufficient rights");        
     }
 
@@ -1077,7 +1073,6 @@ function effortEditMultiple()
 function effortEditMultipleSubmit()
 {
     global $PH;
-    global $auth;
     
     $ids = array();
     $count = 0;

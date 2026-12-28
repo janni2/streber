@@ -92,7 +92,6 @@ function taskEdit($task=NULL)
 
     ### write form #####
     {
-        global $auth;
         global $REPRODUCIBILITY_VALUES;
 
         global $g_prio_names;
@@ -478,7 +477,7 @@ function taskEdit($task=NULL)
 
         ## internal area ##
         {
-            if((confGet('INTERNAL_COST_FEATURE')) && ($auth->cur_user->user_rights & RIGHT_VIEWALL) && ($auth->cur_user->user_rights & RIGHT_EDITALL)){
+            if((confGet('INTERNAL_COST_FEATURE')) && (Auth::user()->user_rights & RIGHT_VIEWALL) && (Auth::user()->user_rights & RIGHT_EDITALL)){
                 $tab_group->add($tab=new Page_Tab("internal",__("Internal")));
                 $tab->add($task->fields['calculation']->getFormElement($task));
             }
@@ -488,8 +487,7 @@ function taskEdit($task=NULL)
         /**
         * to reduce spam, enforce captcha test for guests
         */
-        global $auth;
-        if($auth->cur_user->id == confGet('ANONYMOUS_USER')) {
+        if(Auth::user()->id == confGet('ANONYMOUS_USER')) {
             $form->addCaptcha();
         }
 
@@ -539,7 +537,6 @@ function taskEdit($task=NULL)
 function taskEditSubmit()
 {
     global $PH;
-    global $auth;
 
     /**
     * keep a list of items linking to this task, task is new
@@ -630,8 +627,7 @@ function taskEditSubmit()
                     if(isset($task)) {
                         ### Check if now longer new ###
                         if($task->status == STATUS_NEW) {
-                            global $auth;
-                            if($task->created < $auth->cur_user->last_login) {
+                            if($task->created < Auth::user()->last_login) {
                                 $task->status = STATUS_OPEN;
                             }
                         }
@@ -697,8 +693,7 @@ function taskEditSubmit()
 
     ### Check if now longer new ###
     if($status_old == $task->status && $task->status == STATUS_NEW) {
-        global $auth;
-        if($task->created < $auth->cur_user->last_login) {
+        if($task->created < Auth::user()->last_login) {
             $task->status = STATUS_OPEN;
         }
     }

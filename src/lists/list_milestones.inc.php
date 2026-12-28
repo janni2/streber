@@ -193,7 +193,6 @@ class ListBlock_milestones extends ListBlock
     public function print_automatic($project=NULL, $parent_task=NULL)
     {
         global $PH;
-        global $auth;
 
 
         if(!isset($this->query_options['status_max'])) {
@@ -242,7 +241,7 @@ class ListBlock_milestones extends ListBlock
 	        unset($this->columns['estimated']);
         }
 
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_VIEWALL) {
             $this->query_options['visible_only']=false;
         }
 

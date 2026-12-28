@@ -19,7 +19,6 @@
 function ProjView()
 {
     global $PH;
-    global $auth;
     require_once(confGet('DIR_STREBER') . "render/render_wiki.inc.php");
 
 
@@ -67,7 +66,7 @@ function ProjView()
         }
 
         ### page functions ###
-        if($project->isPersonVisibleTeamMember($auth->cur_user)) {
+        if($project->isPersonVisibleTeamMember(Auth::user())) {
             if($editable) {
                 $page->add_function(new PageFunction(array(
                     'target'    =>'projEdit',
@@ -81,7 +80,7 @@ function ProjView()
 
             /*
             $item = ItemPerson::getAll(array(
-                'person'=>$auth->cur_user->id,
+                'person'=>Auth::user()->id,
                 'item'=>$project->id
             ));
             if((!$item) || ($item[0]->is_bookmark == 0)){
@@ -205,7 +204,7 @@ function ProjView()
 
 
     #--- list team -----------------------------------------------------------
-    if($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
+    if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
         $list= new ListBlock_projectTeam();
         $list->title= __('Team members');
         $list->show_icons=true;
@@ -250,8 +249,8 @@ function ProjView()
         require_once(confGet('DIR_STREBER') . './lists/list_changes.inc.php');
 
         $list= new ListBlock_changes();
-        $list->query_options['date_min']= $auth->cur_user->last_logout;
-        $list->query_options['not_modified_by']= $auth->cur_user->id;
+        $list->query_options['date_min']= Auth::user()->last_logout;
+        $list->query_options['not_modified_by']= Auth::user()->id;
         $list->query_options['project']= $project->id;
         //$list->print_automatic($project);
         $list->print_automatic();

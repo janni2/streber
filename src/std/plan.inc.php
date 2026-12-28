@@ -30,14 +30,13 @@ define('PLAN_REJECTED', 6);         # an own suggestion has been rejected, until
 */
 function getPlan(): array
 {
-    global $auth;
 
     $entries= array();
     $projects= array();
     foreach(Project::getAll() as $project) {
         $projects[$project->id]= $project;
     }
-    $me= $auth->cur_user->id;
+    $me= Auth::user()->id;
 
     ### questions ###
     foreach(ItemPerson::getAll(array('person' => $me, 'feedback_requested_by' => true)) as $ip) {
@@ -103,12 +102,11 @@ function getPlan(): array
 */
 function getProjectsWithDecisions(): array
 {
-    global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
     $dbh= new DB_Mysql;
     $sth= $dbh->prepare(
         "SELECT pp.project from {$prefix}projectperson pp, {$prefix}item i
-        WHERE pp.person = " . intval($auth->cur_user->id) . "
+        WHERE pp.person = " . intval(Auth::user()->id) . "
             AND pp.state = 1
             AND pp.level_edit <= " . PUB_LEVEL_SUGGESTED . "
             AND pp.level_view <= " . PUB_LEVEL_SUGGESTED . "
@@ -190,7 +188,6 @@ function comparePlanEntries(array $a, array $b): int
 */
 function getDecision(DbProjectItem $item): ?int
 {
-    global $auth;
     if($item->state != ITEM_STATE_OK || !in_array($item->type, array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT))) {
         return NULL;
     }
@@ -198,7 +195,7 @@ function getDecision(DbProjectItem $item): ?int
     if(!$project || !$project->isCurrentUserManager() || !$item->isEditable()) {
         return NULL;
     }
-    if($item->pub_level == PUB_LEVEL_SUGGESTED && $item->created_by != $auth->cur_user->id && $item->canSetPubLevel(PUB_LEVEL_OPEN)
+    if($item->pub_level == PUB_LEVEL_SUGGESTED && $item->created_by != Auth::user()->id && $item->canSetPubLevel(PUB_LEVEL_OPEN)
         && (!($item instanceof Task) || $item->status < STATUS_APPROVED)) {
         return PLAN_SUGGESTION;
     }
@@ -233,7 +230,6 @@ function buildDecisionLinks(DbProjectItem $item): array
 */
 function canReportDone(Task $task): bool
 {
-    global $auth;
     if($task->state != ITEM_STATE_OK || $task->status < STATUS_NEW || $task->status >= STATUS_COMPLETED
         || !in_array($task->category, array(TCATEGORY_TASK, TCATEGORY_BUG)) || Auth::isAnonymousUser()) {
         return false;
@@ -243,7 +239,7 @@ function canReportDone(Task $task): bool
         return false;
     }
     foreach($task->getAssignedPeople(false) as $person) {
-        if($person->id == $auth->cur_user->id) {
+        if($person->id == Auth::user()->id) {
             return true;
         }
     }
@@ -269,7 +265,6 @@ function reportDone(Task $task): void
 */
 function getRejectedSuggestions(): array
 {
-    global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
     $dbh= new DB_Mysql;
     $sth= $dbh->prepare(
@@ -277,7 +272,7 @@ function getRejectedSuggestions(): array
         WHERE t.id = i.id
             AND i.state = " . ITEM_STATE_OK . "
             AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
-            AND i.created_by = " . intval($auth->cur_user->id) . "
+            AND i.created_by = " . intval(Auth::user()->id) . "
             AND t.status = " . STATUS_CLOSED . "
             AND t.resolve_reason = " . RESOLVED_REJECTED
     );
@@ -298,7 +293,6 @@ function getRejectedSuggestions(): array
 */
 function getSuggestionsForProjects(array $project_ids, int|string|null $person_id= NULL): array
 {
-    global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
     $dbh= new DB_Mysql;
     $sth= $dbh->prepare(
@@ -306,7 +300,7 @@ function getSuggestionsForProjects(array $project_ids, int|string|null $person_i
         WHERE i.project IN (" . join(',', array_map('intval', $project_ids)) . ")
             AND i.state = " . ITEM_STATE_OK . "
             AND i.pub_level = " . PUB_LEVEL_SUGGESTED . "
-            AND i.created_by " . ($person_id ? '= ' . intval($person_id) : '!= ' . intval($auth->cur_user->id)) . "
+            AND i.created_by " . ($person_id ? '= ' . intval($person_id) : '!= ' . intval(Auth::user()->id)) . "
             AND i.type IN (" . join(',', array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT)) . ")
         ORDER BY i.created"
     );
@@ -323,7 +317,6 @@ function getSuggestionsForProjects(array $project_ids, int|string|null $person_i
 */
 function requestFeedback(Task $task, Project $project, ?string $nicknames, ?Comment $comment=NULL): void
 {
-    global $auth;
 
     $team= array();
     foreach($project->getProjectPeople() as $pp) {
@@ -348,14 +341,14 @@ function requestFeedback(Task $task, Project $project, ?string $nicknames, ?Comm
         }
 
         if($views= ItemPerson::getAll(array('person' => $person->id, 'item' => $task->id))) {
-            $views[0]->feedback_requested_by= $auth->cur_user->id;
+            $views[0]->feedback_requested_by= Auth::user()->id;
             $views[0]->update();
         }
         else {
             $view= new ItemPerson(array(
                 'item'                  => $task->id,
                 'person'                => $person->id,
-                'feedback_requested_by' => $auth->cur_user->id,
+                'feedback_requested_by' => Auth::user()->id,
             ));
             $view->insert();
         }
@@ -372,7 +365,6 @@ function requestFeedback(Task $task, Project $project, ?string $nicknames, ?Comm
 */
 function getOpenQuestion(Task $task): ?Comment
 {
-    global $auth;
     $last= NULL;
     foreach(Comment::getAll(array('task' => $task->id)) as $comment) {
         ### several comments may be written within a second ###
@@ -380,7 +372,7 @@ function getOpenQuestion(Task $task): ?Comment
             $last= $comment;
         }
     }
-    return $last && $last->created_by != $auth->cur_user->id
+    return $last && $last->created_by != Auth::user()->id
         ? $last
         : NULL;
 }

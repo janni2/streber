@@ -186,8 +186,7 @@ class Project extends DbProjectItem
         $id = intval($id);
         
         if(!$for_person) {
-            global $auth;
-            $for_person= $auth->cur_user;
+            $for_person= Auth::user();
         }
 
         if($id) {
@@ -214,9 +213,8 @@ class Project extends DbProjectItem
     static function getEditableById(int|string|null $id): ?Project
     {
         $id = intval($id);
-        global $auth;
         if(
-            $auth->cur_user->user_rights & RIGHT_PROJECT_EDIT
+            Auth::user()->user_rights & RIGHT_PROJECT_EDIT
         ) {
             return Project::getVisibleById($id, NULL, false);
         }
@@ -251,7 +249,6 @@ class Project extends DbProjectItem
 
     function getTaskPeople($order_by=NULL, $visible_only=true, $alive_only=true)
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
         if(!$order_by) {
             $order_by="comment";
@@ -266,7 +263,7 @@ class Project extends DbProjectItem
             $str_query=
             "SELECT i.*, tp.* from {$prefix}item i, {$prefix}taskperson tp,  {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->id
                 AND upp.state = 1
 
@@ -277,7 +274,7 @@ class Project extends DbProjectItem
 
                 AND ( i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND tp.id = i.id
@@ -377,7 +374,6 @@ class Project extends DbProjectItem
     */
     function getComments($args=Array())
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -426,16 +422,16 @@ class Project extends DbProjectItem
             $str_query=
             "SELECT i.*, c.* from {$prefix}item i, {$prefix}comment c, {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->id
                 AND upp.state = 1
 
                 AND i.type = '".ITEM_COMMENT."'
                 AND i.project = $this->id
                 $str_is_alive
-                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned(Auth::user()->id) . "
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND c.id = i.id
@@ -520,7 +516,6 @@ class Project extends DbProjectItem
     */
     function getIssues($order_by=NULL, $visible_only=true, $alive_only=true){
 
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
 
@@ -535,7 +530,7 @@ class Project extends DbProjectItem
             $str_query=
             "SELECT i.*, iss.* from {$prefix}item i, {$prefix}issue iss, {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->id
                 AND upp.state = 1
 
@@ -545,7 +540,7 @@ class Project extends DbProjectItem
 
                 AND ( i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND iss.id = i.id
@@ -619,14 +614,13 @@ class Project extends DbProjectItem
     **/
     function getProjectPeople(?array $args=NULL): array
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default parameter ###
         $order_by=NULL;
         $alive_only=true;
         //$visible_only=true;
-        $visible_only = ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+        $visible_only = (Auth::user()->user_rights & RIGHT_VIEWALL)
                         ? false
                         : true;
         $person_id = NULL;
@@ -652,7 +646,7 @@ class Project extends DbProjectItem
                   : "";
 
         ### all users ###
-        if($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
+        if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
             $s_query=
             "SELECT i.*, pp.* from {$prefix}item i, {$prefix}projectperson pp, {$prefix}person person
             WHERE
@@ -670,7 +664,7 @@ class Project extends DbProjectItem
             $s_query=
             "SELECT i.*, pp.* from {$prefix}item i, {$prefix}projectperson pp, {$prefix}projectperson upp, {$prefix}person person
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->id
                 AND upp.state = 1
 
@@ -681,9 +675,9 @@ class Project extends DbProjectItem
                 AND (
                       i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                       OR
-                      pp.person =  {$auth->cur_user->id}
+                      pp.person =  " . intval(Auth::user()->id) . "
                 )
                 AND person.id = pp.person
                 $s_person
@@ -728,15 +722,14 @@ class Project extends DbProjectItem
     */
     function getTeamMemberNames()
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
 
         ### all users ###
         if(
-            ($auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN)
+            (Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN)
             ||
-            ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+            (Auth::user()->user_rights & RIGHT_VIEWALL)
         ) {
             $str_query=
             "SELECT person.name, person.nickname from {$prefix}item i, {$prefix}projectperson pp, {$prefix}person person
@@ -755,7 +748,7 @@ class Project extends DbProjectItem
             $str_query=
             "SELECT person.name, person.nickname from {$prefix}item i, {$prefix}projectperson pp, {$prefix}projectperson upp, {$prefix}person person
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->id
                 AND upp.state = 1
 
@@ -766,9 +759,9 @@ class Project extends DbProjectItem
                 AND (
                       i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                       OR
-                      pp.person =  {$auth->cur_user->id}
+                      pp.person =  " . intval(Auth::user()->id) . "
                 )
                 AND person.id = pp.person
                 ORDER BY person.name
@@ -865,7 +858,6 @@ class Project extends DbProjectItem
     */
     public static function getAll(?array $args=NULL): array
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
 
@@ -879,7 +871,7 @@ class Project extends DbProjectItem
         $status_min=    STATUS_UNDEFINED;
         $status_max=    STATUS_OPEN;
         $company=       NULL;
-        $visible_only=  ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+        $visible_only=  (Auth::user()->user_rights & RIGHT_VIEWALL)
                         ? false
                         : true;
         $search=        NULL;
@@ -943,7 +935,7 @@ class Project extends DbProjectItem
             $str=
                 "SELECT  i.*, p.* from {$prefix}item i, {$prefix}projectperson upp, $AND_person_visible_part1 {$prefix}project p left join {$prefix}company c on p.company = c.id
                 WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                     AND upp.state = 1
                     AND upp.project = p.id
                     $AND_person_visible_part2
@@ -1021,14 +1013,13 @@ class Project extends DbProjectItem
     */
     function getCurrentProjectPerson(): ?ProjectPerson
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT i.*, pp.* from {$prefix}item i, {$prefix}projectperson pp
             WHERE
-                    pp.person = {$auth->cur_user->id}
+                    pp.person = " . intval(Auth::user()->id) . "
                 AND pp.project = $this->id
                 AND pp.state = 1
 
@@ -1089,8 +1080,7 @@ class Project extends DbProjectItem
     */
     public function canBookEfforts(): bool
     {
-        global $auth;
-        if(!($this->settings & PROJECT_SETTING_ENABLE_EFFORTS) || !($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS)) {
+        if(!($this->settings & PROJECT_SETTING_ENABLE_EFFORTS) || !(Auth::user()->settings & USER_SETTING_ENABLE_EFFORTS)) {
             return false;
         }
         return $this->isCurrentUserInTeam();
@@ -1116,8 +1106,7 @@ class Project extends DbProjectItem
     */
     public function isCurrentUserManager(): bool
     {
-        global $auth;
-        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+        if(Auth::user()->user_rights & RIGHT_EDITALL) {
             return true;
         }
         $pp= $this->getCurrentProjectPerson();
@@ -1130,8 +1119,7 @@ class Project extends DbProjectItem
     */
     public function isCurrentUserInTeam(): bool
     {
-        global $auth;
-        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+        if(Auth::user()->user_rights & RIGHT_EDITALL) {
             return true;
         }
         $pp= $this->getCurrentProjectPerson();
@@ -1149,7 +1137,6 @@ class Project extends DbProjectItem
     public function validateViewItem(?DbProjectItem $item=NULL, bool $abort_on_error=false): bool
     {
         global $PH;
-        global $auth;
 
         if(!$item) {
             if($abort_on_error) {
@@ -1159,10 +1146,10 @@ class Project extends DbProjectItem
             return false;
         }
 
-        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+        if(Auth::user()->user_rights & RIGHT_EDITALL) {
             return true;
         }
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_VIEWALL) {
             return true;
         }
 
@@ -1201,9 +1188,8 @@ class Project extends DbProjectItem
     public function validateEditItem(?DbProjectItem $item=NULL, bool $abort_on_error=true): bool
     {
         global $PH;
-        global $auth;
 
-        if( isset($auth) &&  $auth->isAnonymousUser()) {
+        if( Auth::isAnonymousUser()) {
            return false;
         }
         
@@ -1215,7 +1201,7 @@ class Project extends DbProjectItem
             return false;
         }
 
-        if($auth->cur_user->user_rights & RIGHT_EDITALL) {
+        if(Auth::user()->user_rights & RIGHT_EDITALL) {
             return true;
         }
 
@@ -1251,8 +1237,7 @@ class Project extends DbProjectItem
     public function validateView(int $status_min=STATUS_UPCOMING, int $status_max=STATUS_APPROVED, bool $abort_page=true, ?Person $for_person=NULL): bool
     {
         if(!$for_person) {
-            global $auth;
-            $for_person= $auth->cur_user;
+            $for_person= Auth::user();
         }
         global $PH;
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -1321,7 +1306,6 @@ class Project extends DbProjectItem
 
     public function getNextMilestone()
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         $dbh = new DB_Mysql;

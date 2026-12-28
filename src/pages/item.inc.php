@@ -168,7 +168,6 @@ function moveItemsToNextLayer($direction)
 function itemsSendNotification()
 {
     global $PH;
-    global $auth;
     $valid = false;
     
     if($ids = getPassedIds('task', 'tasks_*')){
@@ -201,14 +200,14 @@ function itemsSendNotification()
     
     if($valid){
         foreach($ids as $id){
-            if($item = ItemPerson::getAll(array('person'=>$auth->cur_user->id, 'item'=>$id))){
+            if($item = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$id))){
                 $item[0]->notify_on_change = true;
                 $item[0]->update();
             }
             else{
                 $new_view = new ItemPerson(array(
                 'item'=>$id,
-                'person'=>$auth->cur_user->id,
+                'person'=>Auth::user()->id,
                 'notify_on_change'=>1));
                 
                 $new_view->insert();
@@ -227,7 +226,6 @@ function itemsSendNotification()
 function itemsRemoveNotification()
 {
     global $PH;
-    global $auth;
     $valid = false;
     
     if($ids = getPassedIds('task', 'tasks_*')){
@@ -280,7 +278,6 @@ function itemsRemoveNotification()
 function itemViewDiff()
 {
     global $PH;
-    global $auth;
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
@@ -307,9 +304,9 @@ function itemViewDiff()
     
     if(!$date1) {
         #if(count($versions) > 1) {
-        #    if($auth->cur_user->last_logout < $versions[count($versions)-2]->date_to)
+        #    if(Auth::user()->last_logout < $versions[count($versions)-2]->date_to)
         #    {
-        #        $date1 = $auth->cur_user->last_logout;
+        #        $date1 = Auth::user()->last_logout;
         #    }
         #    else {
         #        $date1 = $versions[count($versions)-2]->date_from;
@@ -317,7 +314,7 @@ function itemViewDiff()
         #}
         #else {            
         foreach(array_reverse($versions) as $v) {
-            if ($v->author == $auth->cur_user->id) {
+            if ($v->author == Auth::user()->id) {
                 $date1= $v->date_from;
                 break;
             }
@@ -516,7 +513,7 @@ function itemViewDiff()
                 __('summary'),
                 array(
                     'item'=>$item->id,
-                    'date1'=>$auth->cur_user->last_logout,
+                    'date1'=>Auth::user()->last_logout,
                     'date2'=> getGMTString(),
                ), NULL, true);
 

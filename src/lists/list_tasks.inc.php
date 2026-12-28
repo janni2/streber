@@ -565,7 +565,6 @@ class ListBlock_tasks extends ListBlock
     public function print_automatic($project=NULL, $parent_task=NULL, $filter_empty_folders=false)
     {
         global $PH;
-        global $auth;
 
         if($project) {
             $this->query_options['project']= $project->id;
@@ -610,7 +609,7 @@ class ListBlock_tasks extends ListBlock
             $this->query_options['order_by']= $sort;
         }
 
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_VIEWALL) {
             $this->query_options['visible_only']=false;
         }
         $tasks = array();

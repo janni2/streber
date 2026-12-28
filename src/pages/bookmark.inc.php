@@ -12,7 +12,6 @@
 function itemsAsBookmark()
 {
     global $PH;
-    global $auth;
     
     $count = 0;
     $valid = false;
@@ -57,7 +56,6 @@ function itemsAsBookmark()
 function itemsRemoveBookmark()
 {
     global $PH;
-    global $auth;
 
     $count = 0;
     $error = 0;
@@ -99,7 +97,7 @@ function itemsRemoveBookmark()
     else{
         foreach($ids as $id){
             if($item = ItemPerson::getAll(array(
-                    'person'=>$auth->cur_user->id,
+                    'person'=>Auth::user()->id,
                     'item'=>$id)
                 )){
                 $item[0]->is_bookmark = 0;
@@ -132,7 +130,6 @@ function itemBookmarkEdit($bookmark=NULL)
 {
     /** @var PageHandler $PH */
     global $PH;
-    global $auth;
     global $g_notitychange_period;
     
     $is_already_bookmark = FALSE;
@@ -149,7 +146,7 @@ function itemBookmarkEdit($bookmark=NULL)
             exit();
         }
         
-        if(!$bookmark = ItemPerson::getAll(array('item'=>$ids[0], 'person'=>$auth->cur_user->id, 'is_bookmark'=>1))) {
+        if(!$bookmark = ItemPerson::getAll(array('item'=>$ids[0], 'person'=>Auth::user()->id, 'is_bookmark'=>1))) {
             $PH->abortWarning(__("An error occured"), ERROR_NOTE);
         }
         else{
@@ -175,7 +172,7 @@ function itemBookmarkEdit($bookmark=NULL)
             exit();
         }
                 
-        if($bookmarkitem = ItemPerson::getAll(array('person'=>$auth->cur_user->id, 'item'=>$bookmark[0], 'is_bookmark'=>0))){
+        if($bookmarkitem = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$bookmark[0], 'is_bookmark'=>0))){
             $editbookmark = $bookmarkitem[0];
             
             if(!$item = DbProjectItem::getById($editbookmark->item)){
@@ -183,7 +180,7 @@ function itemBookmarkEdit($bookmark=NULL)
             }
             $is_already_bookmark = FALSE;
         }
-        elseif($bookmarkitem = ItemPerson::getAll(array('person'=>$auth->cur_user->id, 'item'=>$bookmark[0], 'is_bookmark'=>1))){
+        elseif($bookmarkitem = ItemPerson::getAll(array('person'=>Auth::user()->id, 'item'=>$bookmark[0], 'is_bookmark'=>1))){
             $editbookmark = $bookmarkitem[0];
             
             if(!$item = DbProjectItem::getById($editbookmark->item)){
@@ -196,7 +193,7 @@ function itemBookmarkEdit($bookmark=NULL)
             $editbookmark = new ItemPerson(array(
             'id'=>0,
             'item'=>$bookmark[0],
-            'person'=>$auth->cur_user->id,
+            'person'=>Auth::user()->id,
             'is_bookmark'=>1,
             'notify_on_change'=>false,
             'notify_if_unchanged'=>false,
@@ -323,7 +320,6 @@ function itemBookmarkEditSubmit()
 {
     /** @var PageHandler $PH */
     global $PH;
-    global $auth;
 
     ### cancel ? ###
     if(get('form_do_cancel')) {
@@ -344,13 +340,13 @@ function itemBookmarkEditSubmit()
     $is_already_bookmark = getOnePassedId('is_already_bookmark');
     $count = 0;
     if(($bm_id != 0) && ($is_already_bookmark)){
-        if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>$auth->cur_user->id, 'is_bookmark'=>1))) {
+        if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>Auth::user()->id, 'is_bookmark'=>1))) {
             $PH->abortWarning(__('Could not get bookmark'));
             return;
         }
     }
     elseif(($bm_id != 0) && (!$is_already_bookmark)){
-        if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>$auth->cur_user->id))) {
+        if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>Auth::user()->id))) {
             $PH->abortWarning(__('Could not get bookmark'));
             return;
         }
@@ -360,7 +356,7 @@ function itemBookmarkEditSubmit()
         $bookmark = new ItemPerson(array(
             'id'=>0,
             'item'=>$id,
-            'person'=>$auth->cur_user->id,
+            'person'=>Auth::user()->id,
             'is_bookmark'=>1,
             'created'=>$date));
     }
@@ -423,7 +419,6 @@ function itemBookmarkEditSubmit()
 function itemBookmarkEditMultiple($thebookmarks=NULL)
 {
     global $PH;
-    global $auth;
     global $g_notitychange_period;
     
     $is_already_bookmark = array();
@@ -441,7 +436,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
         
         foreach($item_ids as $is)
         {
-            if($bookmark = ItemPerson::getAll(array('item'=>$is, 'person'=>$auth->cur_user->id))){
+            if($bookmark = ItemPerson::getAll(array('item'=>$is, 'person'=>Auth::user()->id))){
                 if($item = DbProjectItem::getById($bookmark[0]->item)){
                     $bookmarks[] = $bookmark[0];
                     $items[] = $item;
@@ -454,14 +449,14 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
         $item_ids = $thebookmarks;
         
         foreach($item_ids as $is){
-            if($bookmark = ItemPerson::getAll(array('item'=>$is, 'person'=>$auth->cur_user->id, 'is_bookmark'=>0))){
+            if($bookmark = ItemPerson::getAll(array('item'=>$is, 'person'=>Auth::user()->id, 'is_bookmark'=>0))){
                 if($item = DbProjectItem::getById($bookmark[0]->item)){
                     $bookmarks[] = $bookmark[0];
                     $items[] = $item;
                     $is_already_bookmark[$bookmark[0]->id] = false;
                 }
             }
-            elseif($bookmark = ItemPerson::getAll(array('item'=>$is, 'person'=>$auth->cur_user->id, 'is_bookmark'=>1))){
+            elseif($bookmark = ItemPerson::getAll(array('item'=>$is, 'person'=>Auth::user()->id, 'is_bookmark'=>1))){
                 if($item = DbProjectItem::getById($bookmark[0]->item)){
                     $bookmarks[] = $bookmark[0];
                     $items[] = $item;
@@ -473,7 +468,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
                 $bookmark = new ItemPerson(array(
                     'id'=>0,
                     'item'=>$is,
-                    'person'=>$auth->cur_user->id,
+                    'person'=>Auth::user()->id,
                     'is_bookmark'=>1,
                     'notify_if_unchanged'=>0,
                     'notify_on_change'=>0,
@@ -645,7 +640,6 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
 function itemBookmarkEditMultipleSubmit()
 {
     global $PH;
-    global $auth;
     
     ### cancel ? ###
     if(get('form_do_cancel')) {
@@ -671,7 +665,7 @@ function itemBookmarkEditMultipleSubmit()
         $is_bookmark[$bm_id] =  $is_already_bookmark;
         
         if(($bm_id != 0) && ($is_already_bookmark)){
-            if(!$bookmark = ItemPerson::getAll(array('id'=>$bm_id, 'person'=>$auth->cur_user->id, 'is_bookmark'=>1))) {
+            if(!$bookmark = ItemPerson::getAll(array('id'=>$bm_id, 'person'=>Auth::user()->id, 'is_bookmark'=>1))) {
                 $error++;
             }
             else{
@@ -679,7 +673,7 @@ function itemBookmarkEditMultipleSubmit()
             }
         }
         elseif(($bm_id != 0) && (!$is_already_bookmark)){
-            if(!$bookmark = ItemPerson::getAll(array('id'=>$bm_id, 'person'=>$auth->cur_user->id, 'is_bookmark'=>0))) {
+            if(!$bookmark = ItemPerson::getAll(array('id'=>$bm_id, 'person'=>Auth::user()->id, 'is_bookmark'=>0))) {
                 $error++;
             }
             else{
@@ -691,7 +685,7 @@ function itemBookmarkEditMultipleSubmit()
             $bookmark = new ItemPerson(array(
                 'id'=>0,
                 'item'=>$bm_item,
-                'person'=>$auth->cur_user->id,
+                'person'=>Auth::user()->id,
                 'is_bookmark'=>1,
                 'created'=>$date));
             $bookmark_array[] = $bookmark;

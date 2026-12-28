@@ -451,7 +451,6 @@ foreach($filters_str as $fs=>$value) {
     function getNumSubtasks()
     {
         global $PH;
-        global $auth;
 
         if(!$project= Project::getById($this->project)) {
             $PH->abortWarning(__("task without project?"), ERROR_BUG);
@@ -580,22 +579,21 @@ foreach($filters_str as $fs=>$value) {
     */
     function getNumComments()
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT COUNT(*) AS cnt from {$prefix}item i, {$prefix}comment c, {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->project
                 AND upp.state = 1
 
                 AND i.type = '".ITEM_COMMENT."'
                 AND i.project = $this->project
                 AND i.state = 1
-                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($auth->cur_user->id) . "
+                AND ( i.pub_level >= upp.level_view " . getSqlForAssigned(Auth::user()->id) . "
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND c.id = i.id
@@ -617,7 +615,6 @@ foreach($filters_str as $fs=>$value) {
     */
     function getSumEfforts()
     {
-        global $auth;
         $sum=0;
 
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -626,7 +623,7 @@ foreach($filters_str as $fs=>$value) {
 
             "SELECT SUM(unix_timestamp(e.time_end) - unix_timestamp(e.time_start)) from {$prefix}item i, {$prefix}effort e, {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 AND upp.project = $this->project
                 AND upp.state = 1
 
@@ -635,7 +632,7 @@ foreach($filters_str as $fs=>$value) {
                 AND i.project = $this->project
                 AND ( i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND e.id = i.id
@@ -661,7 +658,6 @@ foreach($filters_str as $fs=>$value) {
     
     function getSumTaskEfforts()
     {
-        global $auth;
         $sum=0;
 
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -786,7 +782,6 @@ foreach($filters_str as $fs=>$value) {
     */
     static function getAll(?array $args=NULL): array
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -968,11 +963,11 @@ foreach($filters_str as $fs=>$value) {
 		
 		$str_person = $person
 		            ? $person
-					: $auth->cur_user->id;
+					: Auth::user()->id;
 					
         if(is_null($visible_only)) {
 
-            $visible_only   = $auth->cur_user && ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+            $visible_only   = Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)
                             ? false
                             : true                            ;
         }
@@ -984,7 +979,7 @@ foreach($filters_str as $fs=>$value) {
                 "SELECT i.*, t.* from {$prefix}item i, {$prefix}task t, {$prefix}taskperson tp, {$prefix}projectperson upp, {$prefix}item itp
                 WHERE
 
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
 					/*upp.person = $str_person*/
                     $str_project
                     AND i.type = '".ITEM_TASK."'
@@ -998,7 +993,7 @@ foreach($filters_str as $fs=>$value) {
 
                     AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($str_person) . "
                           OR
-                          /*i.created_by = {$auth->cur_user->id}*/
+                          /*i.created_by = " . intval(Auth::user()->id) . "*/
 						  i.created_by = $str_person
                     )
 
@@ -1027,7 +1022,7 @@ foreach($filters_str as $fs=>$value) {
                            ".
                            #        AND (itp.pub_level >= upp.level_view
                            #            OR
-                           #            itp.created_by = {$auth->cur_user->id}
+                           #            itp.created_by = " . intval(Auth::user()->id) . "
                            #        )
                            "
                     $str_match
@@ -1038,7 +1033,7 @@ foreach($filters_str as $fs=>$value) {
                 $str_query=
                 "SELECT i.*, t.* from {$prefix}item i, {$prefix}task t, {$prefix}projectperson upp
                 WHERE
-                        /*upp.person = {$auth->cur_user->id}*/
+                        /*upp.person = " . intval(Auth::user()->id) . "*/
 						upp.person = $str_person
                     $str_project
                     AND i.type = '".ITEM_TASK."'
@@ -1059,7 +1054,7 @@ foreach($filters_str as $fs=>$value) {
                     $str_is_news
                     AND ( i.pub_level >= upp.level_view " . getSqlForAssigned($str_person) . "
                           OR
-                          /*i.created_by = {$auth->cur_user->id}*/
+                          /*i.created_by = " . intval(Auth::user()->id) . "*/
 						  i.created_by = $str_person
                     )
 
@@ -1213,7 +1208,7 @@ foreach($filters_str as $fs=>$value) {
         ### all projects ###
         #
         # TODO @@@ CHECK projeckt-assigment / visible people...
-        # if( $auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN) {
+        # if( Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
         $query_str=
             "SELECT itp.*, tp.* from {$prefix}item itp, {$prefix}person pers, {$prefix}taskperson tp
             WHERE
@@ -1282,7 +1277,6 @@ foreach($filters_str as $fs=>$value) {
     * get the assigned people of several tasks at once, as list for each task-id
     */
     static function getAssignedPeopleOfTasks(array $tasks, bool $visible_only=true): array {
-        global $auth;
 
         $people= array();
         $project_ids= array();
@@ -1316,7 +1310,7 @@ foreach($filters_str as $fs=>$value) {
         $sth= $dbh->prepare($query_str);
         $sth->execute();
 
-        $shows_all= !$visible_only || $auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN;
+        $shows_all= !$visible_only || Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN;
         $projects= array();
         foreach($sth->fetchall_assoc() as $row) {
             $task_id= $row['assigned_task'];

@@ -157,7 +157,6 @@ class Issue extends DbProjectItem {
     */
     static function getAll(?array $args=Array()): array
     {
-        global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -201,7 +200,7 @@ class Issue extends DbProjectItem {
             $str_query=
             "SELECT i.*, iss.* from {$prefix}item i, {$prefix}issue iss, {$prefix}projectperson upp
             WHERE
-                    upp.person = {$auth->cur_user->id}
+                    upp.person = " . intval(Auth::user()->id) . "
                 $AND_project1
                 AND upp.state = 1
 
@@ -211,7 +210,7 @@ class Issue extends DbProjectItem {
                 $str_is_alive
                 AND ( i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
 
                 AND iss.id = i.id
@@ -249,8 +248,7 @@ class Issue extends DbProjectItem {
     static function getCreatedRecently($person_id=NULL)
     {
         if(!$person_id) {
-            global $auth;
-            $person_id= $auth->cur_user->id;
+            $person_id= Auth::user()->id;
         }
         else {
             $person_id= intval($person_id);

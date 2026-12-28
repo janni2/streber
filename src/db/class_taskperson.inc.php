@@ -126,7 +126,6 @@ class TaskPerson extends DbProjectItem {
 
     static function getTaskPeople( $args=NULL)
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###

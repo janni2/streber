@@ -134,7 +134,6 @@ class ListBlock_projectTeam extends ListBlock
 	public function print_automatic(&$project)
     {
         global $PH;
-		global $auth;
 
         if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
@@ -147,7 +146,7 @@ class ListBlock_projectTeam extends ListBlock
             $this->query_options['order_by']= $sort;
         }
 
-        if($auth->cur_user->user_rights & RIGHT_VIEWALL) {
+        if(Auth::user()->user_rights & RIGHT_VIEWALL) {
 	   		$this->query_options['alive_only'] = true;
 			$this->query_options['visible_only'] = false;
         }

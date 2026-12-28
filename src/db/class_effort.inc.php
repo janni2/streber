@@ -172,14 +172,13 @@ class Effort extends DbProjectItem
 
     public static function getDateCreatedLast()
     {
-        global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT MAX(e.time_end)
                  from {$prefix}item i,  {$prefix}effort e
-                WHERE   i.created_by={$auth->cur_user->id}
+                WHERE   i.created_by=" . intval(Auth::user()->id) . "
                     AND i.type = '".ITEM_EFFORT."'
                     AND e.id = i.id
                     AND i.state = 1
@@ -228,7 +227,6 @@ class Effort extends DbProjectItem
 
     static function getAll(?array $args=NULL): array
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
 
         ### default params ###
@@ -305,13 +303,13 @@ class Effort extends DbProjectItem
             ? 'AND e.person=' . intval($person)
             : '';
 
-        if ($auth->cur_user->user_rights & RIGHT_VIEWALL)
+        if (Auth::user()->user_rights & RIGHT_VIEWALL)
         {
             $str_projectperson = "";
         }
         else
         {
-            $str_projectperson = "AND upp.person = {$auth->cur_user->id} AND upp.state = 1";
+            $str_projectperson = "AND upp.person = " . intval(Auth::user()->id) . " AND upp.state = 1";
         }
 
         $str_match= $search
@@ -334,7 +332,7 @@ class Effort extends DbProjectItem
                 $str_is_alive
                 AND ( i.pub_level >= upp.level_view
                       OR
-                      i.created_by = {$auth->cur_user->id}
+                      i.created_by = " . intval(Auth::user()->id) . "
                 )
                 AND i.project = p.id
                 AND upp.project = i.project     /* being member of another project is not enough */
@@ -389,7 +387,6 @@ class Effort extends DbProjectItem
     
     static function getSumEfforts($args=NULL)
     {
-        global $auth;
         $sum = 0.0;
 
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -629,7 +626,6 @@ class Effort extends DbProjectItem
 
     public static function getMinMaxTime($args=NULL)
     {
-        global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
 

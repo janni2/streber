@@ -30,13 +30,12 @@ function getLayerDescription(int|string $pub_level): string
 */
 function isLayerShown(object $item): bool
 {
-    global $auth;
     static $in_team= array();
 
     if(!isset($item->pub_level) || !$item->project) {
         return false;
     }
-    if($item->created_by == $auth->cur_user->id && $item->pub_level < PUB_LEVEL_OPEN) {
+    if($item->created_by == Auth::user()->id && $item->pub_level < PUB_LEVEL_OPEN) {
         return true;
     }
     if(!isset($in_team[$item->project])) {
@@ -52,8 +51,7 @@ function isLayerShown(object $item): bool
 */
 function isCurrentUserConcerned(DbProjectItem $item): bool
 {
-    global $auth;
-    return isPersonConcerned($item, $auth->cur_user->id);
+    return isPersonConcerned($item, Auth::user()->id);
 }
 
 
@@ -125,12 +123,11 @@ function buildLayerBadge(object $item): string
 */
 function getLayersToMove(DbProjectItem $item): array
 {
-    global $auth;
     $levels= array();
     if($item->isEditable()) {
         for($level= PUB_LEVEL_PRIVATE; $level <= PUB_LEVEL_CLIENTEDIT; $level++) {
             if($level != $item->pub_level
-                && ($level != PUB_LEVEL_PRIVATE || $item->created_by == $auth->cur_user->id)
+                && ($level != PUB_LEVEL_PRIVATE || $item->created_by == Auth::user()->id)
                 && $item->canSetPubLevel($level)) {
                 $levels[]= $level;
             }

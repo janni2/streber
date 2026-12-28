@@ -12,7 +12,6 @@
 function TopicExportAsHtml()
 {
     global $PH;
-    global $auth;
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 

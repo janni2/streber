@@ -69,7 +69,6 @@ function callApi($function, $params)
 */
 function apiPlan()
 {
-    global $auth;
     $reasons= array(
         PLAN_FEEDBACK   => 'answer',
         PLAN_SUGGESTION => 'decide',
@@ -100,7 +99,7 @@ function apiPlan()
         }
         $plan[]= $row;
     }
-    answerApi(array('person' => (string)$auth->cur_user->name, 'plan' => $plan));
+    answerApi(array('person' => (string)Auth::user()->name, 'plan' => $plan));
 }
 
 
@@ -474,10 +473,9 @@ function checkPlannerLimitForApi($project)
 */
 function checkSuggestionLimitForApi($project)
 {
-    global $auth;
     $limit= confGet('MAX_OPEN_SUGGESTIONS');
     $count= 0;
-    foreach(getSuggestionsForProjects(array($project->id), $auth->cur_user->id) as $item) {
+    foreach(getSuggestionsForProjects(array($project->id), Auth::user()->id) as $item) {
         $count+= $item->type != ITEM_TASK || $item->status < STATUS_APPROVED ? 1 : 0;
     }
     if($count >= $limit) {

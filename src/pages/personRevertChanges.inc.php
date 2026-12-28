@@ -31,10 +31,9 @@
 function personRevertChanges()
 {
     global $PH;
-    global $auth;
     
     ### check rights ###
-    if(!($auth->cur_user->user_rights & RIGHT_PROJECT_EDIT)) {
+    if(!(Auth::user()->user_rights & RIGHT_PROJECT_EDIT)) {
         $PH->abortWarning("You require the right to edit projects.");
         return;
     }

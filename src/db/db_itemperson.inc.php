@@ -157,14 +157,13 @@ class ItemPerson extends DbItem
 
     static function getAll(?array $args=NULL): array{
 
-        global $auth;
 
         $prefix = confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
 
         ## default parameter ##
         $id               = NULL;
-        $person           = $auth->cur_user->id;
+        $person           = Auth::user()->id;
         $item             = NULL;
         $items            = NULL;       # several ids
         $viewed           = NULL;
@@ -275,7 +274,6 @@ class ItemPerson extends DbItem
     
     static function getPeople(int|string|null $item=NULL, int|string|null $notify_on_change=NULL): ?array
     {
-        global $auth;
 
         $prefix = confGet('DB_TABLE_PREFIX');
         $dbh = new DB_Mysql;
@@ -302,7 +300,6 @@ class ItemPerson extends DbItem
     
     public function update(?array $args=NULL, bool $update_modifier=true): bool
     {
-        global $auth;
         $dbh = new DB_Mysql;
 
         $prefix= confGet('DB_TABLE_PREFIX');

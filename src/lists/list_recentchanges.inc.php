@@ -19,7 +19,6 @@
 */
 function getChangesOfProjects($projects, $limit)
 {
-    global $auth;
     $project_changes= array();
     $num_lines= 0;
     foreach($projects as $project) {
@@ -30,8 +29,8 @@ function getChangesOfProjects($projects, $limit)
             'limit_offset'      => 0,
             'type'              => array(ITEM_TASK, ITEM_FILE),
         );
-        if($auth->cur_user->settings & USER_SETTING_FILTER_OWN_CHANGES) {
-            $options['not_modified_by'] = $auth->cur_user->id;
+        if(Auth::user()->settings & USER_SETTING_FILTER_OWN_CHANGES) {
+            $options['not_modified_by'] = Auth::user()->id;
         }
         if($changes= ChangeLine::getChangeLines($options)) {
             $project_changes[$project->id]= $changes;
@@ -48,7 +47,6 @@ function getChangesOfProjects($projects, $limit)
 function printRecentChanges($projects, $print_project_headlines= true)
 {
     global $PH;
-    global $auth;
     /**
     * With many projects only a few lines of each are shown, and one more tells if there is a link to more.
     * With less than that, there is space for more lines of each.
@@ -62,7 +60,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
 
     ### Setup block ###
     {
-        if($auth->cur_user->settings & USER_SETTING_FILTER_OWN_CHANGES) {
+        if(Auth::user()->settings & USER_SETTING_FILTER_OWN_CHANGES) {
             $link_name = __("Also show yours", "E.i. also show your changes");
         }
         else {
@@ -72,7 +70,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
         $block=new PageBlock(array(
             'title' =>__('Recent changes'),
             'id'    =>'recentchanges',
-            'headline_links' => array($PH->getLink('personToggleFilterOwnChanges', $link_name , array('person'=> $auth->cur_user->id))),
+            'headline_links' => array($PH->getLink('personToggleFilterOwnChanges', $link_name , array('person'=> Auth::user()->id))),
         ));
         $block->render_blockStart();
     }
@@ -86,7 +84,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
 
         ### more options ###
         echo "<p class=more>";
-        echo $PH->getLink('personToggleFilterOwnChanges', $link_name , array('person'=> $auth->cur_user->id));
+        echo $PH->getLink('personToggleFilterOwnChanges', $link_name , array('person'=> Auth::user()->id));
         echo "</p>";
         $block->render_blockEnd();
     } 
@@ -126,7 +124,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
             ### more options ###
             echo "<p class=more>";
 
-            if($auth->cur_user->settings & USER_SETTING_FILTER_OWN_CHANGES) {
+            if(Auth::user()->settings & USER_SETTING_FILTER_OWN_CHANGES) {
                 $link_name = __("Also show your changes");
             }
             else {
@@ -165,10 +163,9 @@ function printRecentChanges($projects, $print_project_headlines= true)
 function printChangeLine($c)
 {
     global $PH;
-    global $auth;
 
     
-    if($c->person_by == $auth->cur_user->id) {
+    if($c->person_by == Auth::user()->id) {
         $changed_by_current_user= true;
     }
     else {

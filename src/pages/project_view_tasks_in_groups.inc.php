@@ -17,7 +17,6 @@
 function projViewTasks()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -169,7 +168,6 @@ function renderTaskGroup($tasks, $title, $milestone_id, $project_id, $view_colla
 
 function buildListEntryForTask($task, $task_assignments, $num_comments)
 {
-    global $auth;
     $classIsDone = $task->isDone() ? "isDone":'';
 
 
@@ -180,7 +178,7 @@ function buildListEntryForTask($task, $task_assignments, $num_comments)
             continue;
         }
 
-        $currentUserClass= ($person->id == $auth->cur_user->id) ? "current-user" : '';
+        $currentUserClass= ($person->id == Auth::user()->id) ? "current-user" : '';
         $isNewClass = $assignment->isChangedForUser() ? "isNew": '';
 
         $assignments.= $sep .  "<span class='assignment $currentUserClass $isNewClass'>" . asHtml($person->name) . "</span>";

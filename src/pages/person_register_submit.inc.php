@@ -17,7 +17,6 @@
 function personRegisterSubmit()
 {
     global $PH;
-    global $auth;
 
     ### cancel ? ###
     if(get('form_do_cancel')) {
@@ -111,8 +110,8 @@ function personRegisterSubmit()
             }
             else{
                 $person->time_offset= $zone * 60.0 * 60.0;
-                if($person->id == $auth->cur_user->id) {
-                    $auth->cur_user->time_offset= $zone * 60.0 * 60.0;
+                if($person->id == Auth::user()->id) {
+                    Auth::user()->time_offset= $zone * 60.0 * 60.0;
                 }
             }
         }
@@ -125,8 +124,8 @@ function personRegisterSubmit()
             $person->theme= $theme;
 
             ### update immediately / without page-reload ####
-            if($person->id == $auth->cur_user->id) {
-                $auth->cur_user->theme = $theme;
+            if($person->id == Auth::user()->id) {
+                Auth::user()->theme = $theme;
             }
         }
 
@@ -136,8 +135,8 @@ function personRegisterSubmit()
             $person->language= $language;
 
             ### update immediately / without page-reload ####
-            if($person->id == $auth->cur_user->id) {
-                $auth->cur_user->language =$language;
+            if($person->id == Auth::user()->id) {
+                Auth::user()->language =$language;
                 setLang($language);
             }
         }

@@ -295,8 +295,7 @@ class ListFilter_assigned_to extends ListFilter
     public function __construct($args=NULL)
     {
         parent::__construct($args);
-        global $auth;
-        $this->default = $auth->cur_user->id;
+        $this->default = Auth::user()->id;
     }
 }
 
@@ -454,7 +453,6 @@ class ListFilter_category extends ListFilter
     public function __construct($args=NULL)
     {
         parent::__construct($args);
-        global $auth;
         $this->default = 0;
     }
 }
@@ -465,7 +463,6 @@ class ListFilter_category_in extends ListFilter
     public function __construct($args=NULL)
     {
         parent::__construct($args);
-        global $auth;
         $this->default = array(0);
     }
 }
@@ -518,8 +515,7 @@ class ListFilter_modified_by extends ListFilter
     public function __construct($args=NULL)
     {
         parent::__construct($args);
-        global $auth;
-        $this->default = $auth->cur_user->id;
+        $this->default = Auth::user()->id;
     }
 }
 
@@ -532,8 +528,7 @@ class ListFilter_not_modified_by extends ListFilter
     public function __construct($args=NULL)
     {
         parent::__construct($args);
-        global $auth;
-        $this->default = $auth->cur_user->id;
+        $this->default = Auth::user()->id;
     }
 }
 
@@ -1192,7 +1187,6 @@ class ListBlock extends PageBlock
 
     function render_trow($obj, $style='')
     {
-        global $auth;
 
         $this->row_count++;
         $oddeven =($this->row_count %2)
@@ -1595,9 +1589,8 @@ class ListBlock extends PageBlock
         }
 
         ### functions of the team, clients can't use them ###
-        global $auth;
-        if($fn->target == 'effortNew' && !$auth->cur_user->canBookEfforts()
-            || in_array($fn->target, array('tasksApproved', 'tasksClosed', 'tasksMoveToFolder', 'itemsMoveOut', 'itemsMoveBack')) && !$auth->cur_user->isInTeam()
+        if($fn->target == 'effortNew' && !Auth::user()->canBookEfforts()
+            || in_array($fn->target, array('tasksApproved', 'tasksClosed', 'tasksMoveToFolder', 'itemsMoveOut', 'itemsMoveBack')) && !Auth::user()->isInTeam()
         ) {
             return;
         }

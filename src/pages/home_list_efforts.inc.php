@@ -20,10 +20,9 @@
 function homeListEfforts()
 {
     global $PH;
-    global $auth;
 
     ### get current project ###
-    $person= $auth->cur_user;
+    $person= Auth::user();
         
     $presets= array(
         ### all ###
@@ -154,7 +153,7 @@ function homeListEfforts()
                     'id'        => 'last_logout',
                     'visible'   => true,
                     'active'    => true,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -174,7 +173,7 @@ function homeListEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 7,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -194,7 +193,7 @@ function homeListEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 14,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -214,7 +213,7 @@ function homeListEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 21,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -234,7 +233,7 @@ function homeListEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 28,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(
@@ -254,7 +253,7 @@ function homeListEfforts()
                     'visible'   => true,
                     'active'    => true,
                     'factor'    => 29,
-                    'value'     => $auth->cur_user->id,
+                    'value'     => Auth::user()->id,
                 ),
             ),
             'list_settings' => array(

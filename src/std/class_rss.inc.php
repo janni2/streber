@@ -27,7 +27,6 @@ class RSS
     static function updateRSS($project)
     {
         global $PH;
-        global $auth;
         
         if(!$project) {
             return NULL;
@@ -40,7 +39,7 @@ class RSS
             $not_modified_by = NULL;
         }
         else {
-            $not_modified_by= $auth->cur_user->id;
+            $not_modified_by= Auth::user()->id;
         }
 
         ### get all the changes (array of history items) ##

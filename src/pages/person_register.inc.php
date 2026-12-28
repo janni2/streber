@@ -18,7 +18,6 @@
 function personRegister($person=NULL)
 {
     global $PH;
-    global $auth;
 
     if(!confGet('REGISTER_NEW_USERS')) {
         $PH->abortWarning(__("Registering is not enabled"));
