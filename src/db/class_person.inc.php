@@ -810,7 +810,6 @@ class Person extends DbProjectItem {
     function getEmployments()
     {
         $prefix = confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_employment.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare("
             SELECT * FROM {$prefix}employment em, {$prefix}item i
@@ -861,7 +860,6 @@ class Person extends DbProjectItem {
                     : '';
 
 
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
         $dbh = new DB_Mysql;
 
         ### ignore rights ###
@@ -1010,7 +1008,6 @@ class Person extends DbProjectItem {
 
         $projects=array();
         foreach($tmp as $n_array) {
-            require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
             if($n_array['id']){
                 if($proj = Project::getById($n_array['id'])){
                     $projects[] = $proj;
@@ -1059,7 +1056,6 @@ class Person extends DbProjectItem {
         foreach($tmp as $t) {
             $efforts[]=new Effort($t);
         }*/
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $efforts= Effort::getAll(array(
             'person'=> $this->id
         ));
@@ -1073,7 +1069,6 @@ class Person extends DbProjectItem {
     #---------------------------
     function getCompanies()
     {
-        require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
         $emps= $this->getEmployments();
         $cs=array();
         foreach($emps as $e) {

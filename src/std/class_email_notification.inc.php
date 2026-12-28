@@ -12,9 +12,6 @@
  * @usedby:
 **/
 
-require_once(confGet('DIR_STREBER') . './std/class_email.inc.php');
-
-
 class EmailNotification extends Email
 {
     public   $information_count;
@@ -251,7 +248,6 @@ class EmailNotification extends Email
     private function addRecentChanges()
     {
         ### list project changes ###
-        require_once(confGet('DIR_STREBER') . './lists/list_changes.inc.php');
 
         $updates_html='';
         $updates_txt='';

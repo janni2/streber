@@ -4,13 +4,6 @@
 
 /**\file  pages relating to company */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_companies.inc.php');
-
-
 /**
 * companyList
 *
@@ -485,7 +478,6 @@ function companyView()
     #--- list open projects------------------------------------------------------------
 
     {
-        require_once(confGet('DIR_STREBER') . 'lists/list_projects.inc.php');
         $order_by= get('sort_'.$PH->cur_page->id."_projects");
 
         $list= new ListBlock_projects();
@@ -622,7 +614,6 @@ function companyEdit($company=NULL)
     ### write form #####
     {
         global $g_ccategory_names;
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
 
         $form=new PageForm();
         $form->button_cancel=true;
@@ -736,10 +727,7 @@ function companyEditSubmit()
         if($company->insert()){
             ### link to a company ###
             if($p_id = get('person')) {
-                require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-
                 if($p = Person::getVisibleById($p_id)) {
-                    require_once(confGet('DIR_STREBER') . 'db/class_employment.inc.php');
                     $e = new Employment(array(
                         'id'=>0,
                         'person'=>$p->id,
@@ -806,7 +794,6 @@ function companyLinkPeople() {
     ### write form #####
     {
         require_once(confGet('DIR_STREBER') . 'pages/person.inc.php');
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
         $people= Person::getPeople();
         $list= new ListBlock_people();
         $list->show_functions=false;
@@ -836,7 +823,6 @@ function companyLinkPeople() {
 function companyLinkPeopleSubmit()
 {
     global $PH;
-    require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
 
     $id= getOnePassedId('company','companies_*');
     $company= Company::getEditableById($id);

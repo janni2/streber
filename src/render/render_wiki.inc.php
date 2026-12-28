@@ -1166,7 +1166,6 @@ class FormatBlockLink extends FormatBlock
                 */
                 case 'image':
                     measure_start("blockLink::__construct::image");
-                    require_once(confGet('DIR_STREBER') . './db/class_file.inc.php');
 
                     if( ($item= DbProjectItem::getVisibleById(intVal($target)))
                         &&  $item->type == ITEM_FILE
@@ -1334,7 +1333,6 @@ class FormatBlockLink extends FormatBlock
                     break;
 
                 case ITEM_FILE:
-                    require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                     if($file= File::getVisibleById($item->id)) {
                         if($name) {
                             $html= $PH->getLink('fileDownloadAsImage',$name,array('file'=>$file->id), NULL, true);
@@ -1346,7 +1344,6 @@ class FormatBlockLink extends FormatBlock
                     break;
 
                 case ITEM_COMMENT:
-                    require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
                     if($comment= Comment::getVisibleById($item->id)) {
                         if($name) {
                             $html= $PH->getLink('commentView',$name,array('comment'=>$comment->id), NULL, true);

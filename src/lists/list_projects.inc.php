@@ -17,7 +17,6 @@ class ListGroupingCompany extends ListGrouping {
     */
     public function render(&$item)
     {
-        require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
         if(isset($item->company)) {
             if($c= Company::getVisibleById($item->company)) {
                 return $c->getLink();
@@ -367,7 +366,6 @@ class ListBlockCol_ProjectCompany extends ListBlockCol
     function render_tr(&$project, $style="")
     {
         if(is_null($this->companies)) {
-            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
             $this->companies= array();
             foreach(Company::getAll() as $c) {
                 $this->companies[$c->id]= $c;
@@ -425,7 +423,6 @@ class ListBlockCol_ProjectEffortSum extends ListBlockCol{
 
         //$value= round($project->getEffortsSum()/60/60,1);
         if(is_null($this->sums)) {
-            require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
             $this->sums= Effort::getOpenSumsOfProjects();
         }
         $value = round(($this->sums[$project->id] ?? 0)/60/60,1);

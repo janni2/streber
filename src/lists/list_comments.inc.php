@@ -120,7 +120,6 @@ class ListBlockCol_CommentPoster extends ListBlockCol
 
             ### get version ###
             {
-                require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
                 $versions= ItemVersion::getFromItem($obj);
                 if(count($versions) > 1) {
                     $column_poster.= "<br>" . 

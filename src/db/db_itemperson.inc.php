@@ -14,9 +14,6 @@
 *
 **/
 
-require_once(confGet('DIR_STREBER') . "db/db.inc.php");
-
-
 global $g_itemperson_fields;
 $g_itemperson_fields=array();
 foreach(array(

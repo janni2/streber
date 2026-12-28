@@ -11,14 +11,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemchange.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-
-
-
 /**
 * Submit data of a newly registered person @ingroup pages
 */
@@ -268,10 +260,7 @@ function personRegisterSubmit()
         new FeedbackHint(__("Thank you for registration! After your request has been approved by a moderator, you will can an email."));
         ### link to a company ###
         if($c_id= get('company')) {
-            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-
             if($c= Company::getVisibleById($c_id)) {
-                require_once(confGet('DIR_STREBER') . 'db/class_employment.inc.php');
                 $e= new Employment(array(
                     'id'=>0,
                     'person'=>$person->id,
@@ -282,7 +271,6 @@ function personRegisterSubmit()
         }
 
         ## assigne to project ##
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
         $prj_num = confGet('REGISTER_NEW_USERS_TO_PROJECT');
 
         global $g_user_profile_names;

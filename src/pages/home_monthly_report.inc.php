@@ -9,14 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_project_team.inc.php');
-
 /**
 * display all booked efforts for a month as a TSV list
 *

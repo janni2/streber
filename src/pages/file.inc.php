@@ -11,11 +11,7 @@
 
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
 
 /**
 * View details of a file (versions, etc) @ingroup pages
@@ -430,8 +426,6 @@ function fileEdit($file=NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
         $form=new PageForm();
         $form->button_cancel=true;
 
@@ -880,7 +874,6 @@ function FilesMoveToFolder()
 
         ### write list of folders ###
         {
-            require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
             $list= new ListBlock_tasks();
             $list->query_options['show_folders']= true;
             #$list->query_options['folders_only']= true;

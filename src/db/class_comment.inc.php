@@ -187,7 +187,6 @@ class Comment extends DbProjectItem
     {
         global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
 
         ### default params ###
         $order_by=      'c.name';

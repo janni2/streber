@@ -347,7 +347,6 @@ class File extends DbProjectItem
     	$sth->execute(array('date_min' => $date_min, 'date_max' => $date_max));
     	$tmp=$sth->fetchall_assoc();
     	$files=array();
-        require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
         foreach($tmp as $t) {
             $file=new File($t);
             $files[]=$file;

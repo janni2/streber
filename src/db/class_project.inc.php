@@ -242,7 +242,6 @@ class Project extends DbProjectItem
 
     function getEfforts($order_by=NULL, $visible_only=true, $alive_only=true)
     {
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $efforts= Effort::getAll(array(
             'project'   => $this->id
         ));
@@ -257,7 +256,6 @@ class Project extends DbProjectItem
         if(!$order_by) {
             $order_by="comment";
         }
-        require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
         $dbh = new DB_Mysql;
 
         $str_is_alive= $alive_only
@@ -316,7 +314,6 @@ class Project extends DbProjectItem
     function getOpenEffortsSum()
     {
         $sum=0.0;
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
             
         $efforts= Effort::getAll(array(
             'project'   => $this->id,
@@ -419,7 +416,6 @@ class Project extends DbProjectItem
             : '';
 
 
-        require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
         $dbh = new DB_Mysql;
 
         $str_is_alive= $alive_only
@@ -528,7 +524,6 @@ class Project extends DbProjectItem
         $prefix= confGet('DB_TABLE_PREFIX');
 
 
-        require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
         $dbh = new DB_Mysql;
 
         $str_is_alive= $alive_only
@@ -710,7 +705,6 @@ class Project extends DbProjectItem
                 ". getOrderByString($order_by, 'person.name')
                 ;
         }
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
 
         $dbh = new DB_Mysql;
 
@@ -736,7 +730,6 @@ class Project extends DbProjectItem
     {
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
         $dbh = new DB_Mysql;
 
         ### all users ###
@@ -837,7 +830,6 @@ class Project extends DbProjectItem
         if(!$this->company) {
             return "";
         }
-        require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
         if($company= Company::getVisibleById($this->company)) {
             return $company->getLink($show_long);
         }
@@ -1032,7 +1024,6 @@ class Project extends DbProjectItem
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT i.*, pp.* from {$prefix}item i, {$prefix}projectperson pp

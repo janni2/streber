@@ -393,7 +393,6 @@ class Form_Dropdown extends PageFormElement {
     }
 }
 
-define('NO_OPTION_GROUP', '__NO_GROUP__');
 
 /**
 * Builds a grouped drop down list

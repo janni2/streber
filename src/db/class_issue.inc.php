@@ -258,7 +258,6 @@ class Issue extends DbProjectItem {
 
 		$prefix= confGet('DB_TABLE_PREFIX');
 
-        require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT i.*, iss.*

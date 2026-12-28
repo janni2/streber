@@ -10,8 +10,6 @@
  * @author Thomas Mann
  */
 
-require_once(confGet('DIR_STREBER') . './db/class_project.inc.php');
-
 define('RATE_TYPE_PROJECT', 10);
 define('RATE_TYPE_PERSON', 10);
 define('RATE_TYPE_COMPANY', 5);
@@ -188,8 +186,6 @@ class SearchResult extends BaseObject
         * search companies
         */
         {
-            require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
-
 			$args = array('order_str'=>NULL,
 						  'has_id'=>NULL,
 						  'search'=>$search_query);
@@ -215,7 +211,6 @@ class SearchResult extends BaseObject
         * search people
         */
         {
-            require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
             foreach($people= Person::getPeople(array(
                             'search'=>$search_query   #$search=NULL
                             ))
@@ -240,7 +235,6 @@ class SearchResult extends BaseObject
         * search projects
         */
         {
-            require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
             $projects= Project::getAll(array(
                                    'status_min'=>0,   #$status_min=2,
                                    'status_max'=>10,  #$status_max=5,
@@ -306,7 +300,6 @@ class SearchResult extends BaseObject
         * search tasks
         */
         {
-            require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
             $order_str=get('sort_'.$PH->cur_page->id."_tasks");
             $tasks= Task::getAll(array(
                                 'order_by'=>$order_str,     #$order_by=NULL,
@@ -377,7 +370,6 @@ class SearchResult extends BaseObject
         * search comments
         */
         {
-            require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
             $comments= Comment::getAll(array(
                                 'search'=>$search_query   #$search=NULL
                                 ));
@@ -509,7 +501,6 @@ function search()
 {
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . "lists/list_searchresults.inc.php");
 
     /**
     * note: Default search uses boolean mode. This leads to the problem that a lot of search requests
@@ -588,7 +579,6 @@ function search()
     if($search_query && intval($search_query) == $search_query) {
 
         $id= intval($search_query);
-        require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
 
         ### visibile item?
         if($item = DbProjectItem::getVisibleById($id)) {

@@ -9,13 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
-
 /**
 * show details of an Effort @ingroup pages
 */
@@ -616,8 +609,6 @@ function effortEdit($effort=NULL)
         ));
         $block->render_blockStart();
 
-
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
 
         $form=new PageForm();
         $form->button_cancel=true;

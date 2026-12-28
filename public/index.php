@@ -101,6 +101,7 @@ else{
 
 
 ### include the core-classes (php5) ###
+require_once( confGet('DIR_STREBER') . 'std/autoload.inc.php');
 require_once( confGet('DIR_STREBER') . 'db/db.inc.php');
 require_once( confGet('DIR_STREBER') . 'std/class_auth.inc.php');
 require_once( confGet('DIR_STREBER') . 'db/db_item.inc.php');

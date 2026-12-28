@@ -9,14 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_project_team.inc.php');
-
-
 /**
 * display efforts for current user  @ingroup pages
 *
@@ -29,10 +21,7 @@ function homeListEfforts()
 {
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-    require_once(confGet('DIR_STREBER') . 'lists/list_efforts.inc.php');
 
-    
     ### get current project ###
     $person= $auth->cur_user;
         
@@ -328,7 +317,6 @@ function homeListEfforts()
     {
         $order_by=get('sort_'.$PH->cur_page->id."_efforts");
 
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         /*$efforts= Effort::getAll(array(
             'person'    => $person->id,
             'order_by'  => $order_by,

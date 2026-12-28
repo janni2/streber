@@ -2,13 +2,6 @@
 # streber - a php5 based project management system  (c) 2005-2007  / www.streber-pm.org
 # Distributed under the terms and conditions of the GPL as stated in lang/license.html
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_taskfolders.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_comments.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-
 /**\file
 * Pages related to displaying Tasks
 *
@@ -25,8 +18,6 @@ function TaskView()
 
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
-    require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-
 
     ### get task ####
     $tsk=get('tsk');
@@ -231,7 +222,6 @@ function TaskView()
     #--- write info-block ------------
     if($task->isMilestoneOrVersion()){
         measure_stop('current milestone');
-        require_once(confGet('DIR_STREBER') . 'blocks/current_milestone_block.inc.php');        
         $block= new CurrentMilestoneBlock($project);
         $block->current_milestone= $task;
         $block->title= __("Open milestone");
@@ -315,7 +305,6 @@ function TaskView()
 
         ### get version ###
         {
-            require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
             $versions= ItemVersion::getFromItem($task);
             if(count($versions) > 1) {
                 $str_version=     $PH->getLink('itemViewDiff',
@@ -361,7 +350,6 @@ function TaskView()
 
     #--- navigation structure for documentation --------------------------------------------
     if($task->category == TCATEGORY_FOLDER) {
-        require_once(confGet('DIR_STREBER') . 'lists/list_docustructure.inc.php');
         $list=new Block_DocuNavigation(array(
             'current_task'=> $task,
             'root'          => $task,
@@ -376,7 +364,6 @@ function TaskView()
 
     #--- list files --------------------------------------------------------------------------
     {
-        require_once(confGet('DIR_STREBER') . 'lists/list_files.inc.php');
         $list= new ListBlock_files();
         #$list->query_options['visible_only']= false;
         $list->query_options['parent_item']= $task->id;
@@ -402,7 +389,7 @@ function TaskView()
 
         require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
         if(canAttachFiles($task)) {
-            $list->summary= buildFileUploadForm( $task );
+            $list->summary= FilesAttachedToItemBlock::buildUploadForm($task);
         }
 
         $list->print_automatic($project);
@@ -444,7 +431,6 @@ function TaskView()
 
     #--- issue report -------------------------------------------------------------
     if($task->category == TCATEGORY_BUG && $task->issue_report) {
-        require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
         $issue= new Issue($task->issue_report);
 
 
@@ -599,7 +585,6 @@ function TaskView()
 
     #--- list comments --------
     {
-        require_once(confGet('DIR_STREBER') . 'blocks/comments_on_item_block.inc.php');
         print new CommentsOnItemBlock($task);
     }
 
@@ -622,7 +607,6 @@ function taskViewAsDocu()
     global $auth;
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
-    require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
 
     ### get task ####
     $tsk=get('tsk');
@@ -755,8 +739,6 @@ function taskViewAsDocu()
             }
 
             if($auth->cur_user->settings & USER_SETTING_ENABLE_BOOKMARKS) {
-                require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-
                 $item = ItemPerson::getAll(array('person'=>$auth->cur_user->id,'item'=>$task->id));
                 if((!$item) || ($item[0]->is_bookmark == 0)){
                     $page->add_function(new PageFunction(array(
@@ -785,7 +767,6 @@ function taskViewAsDocu()
 
     #--- navigation structure for documentation --------------------------------------------
     {
-        require_once(confGet('DIR_STREBER') . 'lists/list_docustructure.inc.php');
         $list=new Block_DocuNavigation(array(
             'current_task'=> $task
         ));
@@ -813,7 +794,6 @@ function taskViewAsDocu()
 
         ### get version ###
         {
-            require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
             $versions= ItemVersion::getFromItem($task);
             if(count($versions) > 1) {
                 $str_version=     $PH->getLink('itemViewDiff',
@@ -836,7 +816,6 @@ function taskViewAsDocu()
 
     #--- list files --------
     {
-        require_once(confGet('DIR_STREBER') . 'blocks/files_attached_to_item.inc.php');
         print new FilesAttachedToItemBlock($task);
     }
     
@@ -846,7 +825,6 @@ function taskViewAsDocu()
 
     #--- feedback notice ------------------------------------------------------------
     {
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');        
         if($view = ItemPerson::getAll(array('person'=>$auth->cur_user->id, 'item'=>$task->id, 'feedback_requested_by'=>true))){
             if ($requested_by= Person::getPeople( array( 'id' => $view[0]->feedback_requested_by ) )) {
                 echo "<div class=item_notice>";
@@ -879,7 +857,6 @@ function taskViewAsDocu()
 
     #--- list comments --------
     {
-        require_once(confGet('DIR_STREBER') . 'blocks/comments_on_item_block.inc.php');
         print new CommentsOnItemBlock($task);
     }
 
@@ -918,18 +895,5 @@ function buildRequestFeedbackInput( $project )
             'autocomplete_list'=> join(',', $nicknames),
         )                           
     );
-}
-
-
-function buildFileUploadForm( $task )
-{
-    return
-        '<div class=footer_form><h3>'. __('Attach new file').'</h3>'
-        .'<input type="hidden" name="parent_task" value="' .$task->id. '">'
-        .'<input type="hidden" name="MAX_FILE_SIZE" value="'.confGet('FILE_UPLOAD_SIZE_MAX').'" />'
-        .'<input id="userfiletask" name="userfile" type="file" size="3" accept="*" /> '
-        .'<input style="margin-top:5px;margin-bottom:5px;margin-left:20px;" class="button" type="button" value="' .__('Upload'). '" data-go="filesUpload"/>'
-        .'</div>';
-
 }
 ?>

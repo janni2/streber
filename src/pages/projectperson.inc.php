@@ -8,12 +8,6 @@
 */
 
 
-require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_projectperson.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list.inc.php");
-
-
 /**
 * Edit a team member @ingroup pages
 */
@@ -59,8 +53,6 @@ function projectPersonEdit($pp= NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . "render/render_form.inc.php");
-
         $form=new PageForm();
         $form->button_cancel=true;
 		

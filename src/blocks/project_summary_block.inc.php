@@ -9,8 +9,6 @@
  * @author     Thomas Mann
  */
 
-require_once(confGet('DIR_STREBER') . "render/render_page.inc.php");
-
 class ProjectSummaryBlock extends PageBlock
 {
     public $project;

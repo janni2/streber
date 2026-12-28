@@ -1,7 +1,7 @@
 parameters:
     level: 2
     phpVersion: 80300
-    paths: [config, public/index.php, public/install, src]
+    paths: [config, public/index.php, public/install, src, tools]
     excludePaths:
         analyse: [src/lib]
     scanDirectories: [src/lib, lang]

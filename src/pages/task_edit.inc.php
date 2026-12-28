@@ -14,12 +14,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-
-
 /**
 * Edit a task
 *
@@ -98,8 +92,6 @@ function taskEdit($task=NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-        
         global $auth;
         global $REPRODUCIBILITY_VALUES;
 
@@ -548,7 +540,6 @@ function taskEditSubmit()
 {
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
 
     /**
     * keep a list of items linking to this task, task is new

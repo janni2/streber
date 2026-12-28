@@ -3,8 +3,6 @@
 # Copyright (c) 2005 Thomas Mann - thomas@pixtur.de
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
-require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
-
 /**
  * derived ListBlock-class for listing efforts
  *

@@ -3,10 +3,6 @@
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
 require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
 
 /**
 * who can see which items of a project, or only what one team member sees @ingroup pages

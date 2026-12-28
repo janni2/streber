@@ -8,11 +8,6 @@
 
 require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
-
 
 /**
 * accept a suggestion or approve a completed task @ingroup pages
@@ -65,8 +60,6 @@ function acceptItem($item, $decision)
 function decisionReject()
 {
     global $PH;
-    require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-    require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
 
     list($item, $decision)= getItemToDecide();
     $project= Project::getVisibleById($item->project);

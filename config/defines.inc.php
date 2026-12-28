@@ -365,6 +365,17 @@ $g_time_zones=array(
 
 
 /**
+* how somebody has been assigned to a task
+*/
+define('ASSIGNTYPE_UNDEFINED', 0);
+define('ASSIGNTYPE_INITIAL', 1);
+define('ASSIGNTYPE_CHANGED', 2);
+define('ASSIGNTYPE_ADDED', 3);
+
+define('NO_OPTION_GROUP', '__NO_GROUP__');                 # options outside of the groups, see Form_DropdownGrouped
+define('LINE_BREAK', "\n");                                # in mails
+
+/**
 * convert text to html-format (add line-breaks)
 *
 * if project has wiki-link, solve links

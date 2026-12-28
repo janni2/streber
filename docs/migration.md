@@ -85,13 +85,13 @@ changed almost every file at once. The original plan is in the history: `git sho
 
 These proposals were **not** implemented:
 
-- Namespaces, autoloading, and a container instead of `global` variables. There are still about 900 `global` lines
+- Namespaces, and a container instead of `global` variables. There are still about 900 `global` lines
 - A query builder or PDO. Queries are still readable SQL, but text and dates are sent separately with placeholders
 - Type hints for all existing code. The rights and the database layer have them, other code gets them when somebody works on it. There is also no common code style
 - Another router instead of the `PageHandler`
 
-Nobody would notice them while using streber, but they would make its maintenance easier. Autoloading is the smallest step
-and replaces the lists of `require_once`. Fewer `global` variables show what a function needs, and PHPStan can check it.
+Autoloading was one of them and has been done later: `src/std/autoload.inc.php` loads the classes, 547 `require_once` are gone.
+Nobody would notice the others while using streber, but fewer `global` variables would make its maintenance easier. They show what a function needs, and PHPStan can check it.
 
 ## Still open
 

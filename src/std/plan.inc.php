@@ -8,10 +8,6 @@
 * Only uses items the user can see, so everybody gets the part of the plan that is meant for them.
 */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 
 ### reasons why something waits for a person, sorted by urgency ###

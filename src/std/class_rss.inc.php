@@ -6,14 +6,7 @@
 */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_changes.inc.php');
 require_once(confGet('DIR_STREBER') . 'lib/class_feedcreator.inc.php');
-require_once(confGet('DIR_STREBER') . 'std/class_changeline.inc.php');
-
-
 
 /**
 * StreberPM Project RSS Feed Integration Class

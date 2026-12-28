@@ -215,7 +215,6 @@ class ListBlockCol_PersonCompanies extends ListBlockCol
     function render_tr(&$person, $style="")
     {
         if(is_null($this->companies)) {
-            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
             $this->companies= Company::getAllByPerson();
         }
         print '<td>' . Person::buildCompanyLinks($this->companies[$person->id] ?? array()) . '</td>';

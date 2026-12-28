@@ -245,7 +245,6 @@ class Page
         $has_people= false;
         $has_companies= false;
         if(isset($auth->cur_user) && $auth->cur_user) {
-            require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
             $has_people= !$auth->hideOtherPeoplesDetails()
                 && ($auth->cur_user->user_rights & RIGHT_PERSON_EDIT || confGet('ANONYMOUS_USER'));
             $has_companies= $auth->cur_user->user_rights & RIGHT_COMPANY_CREATE || Company::getAll();

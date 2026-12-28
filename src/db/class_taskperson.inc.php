@@ -11,10 +11,6 @@
 *
 */
 
-define('ASSIGNTYPE_UNDEFINED', 0);
-define('ASSIGNTYPE_INITIAL', 1);
-define('ASSIGNTYPE_CHANGED', 2);
-define('ASSIGNTYPE_ADDED', 3);
 
 
 

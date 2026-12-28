@@ -11,15 +11,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemchange.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_misc.inc.php');
-
-
 /**
 * Delete a person
 */

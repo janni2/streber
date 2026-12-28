@@ -1,7 +1,5 @@
 <?php if(!function_exists('startedIndexPhp')) { header("location:../index.php"); exit();}
 
-require_once("db_item.inc.php");
-
 /**
 * cache some db-elements
 *
@@ -336,7 +334,6 @@ foreach($filters_str as $fs=>$value) {
 
     function getProject()
     {
-        require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
         if(!$project= Project::getById($this->project)) {
             trigger_error("Task:getProject. project-id not set",E_USER_WARNING);
         }
@@ -585,7 +582,6 @@ foreach($filters_str as $fs=>$value) {
     {
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT COUNT(*) AS cnt from {$prefix}item i, {$prefix}comment c, {$prefix}projectperson upp
@@ -625,7 +621,6 @@ foreach($filters_str as $fs=>$value) {
         $sum=0;
 
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $dbh = new DB_Mysql;
         $query_str=
 
@@ -670,7 +665,6 @@ foreach($filters_str as $fs=>$value) {
         $sum=0;
 
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $dbh = new DB_Mysql;
         $query_str=
 
@@ -1212,7 +1206,6 @@ foreach($filters_str as $fs=>$value) {
         $task_ids= join(',', array_map('intval', array_keys($assignments)));
 
         $prefix = confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
         $dbh = new DB_Mysql;
 
         $order_by="pers.name";

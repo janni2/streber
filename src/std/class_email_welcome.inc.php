@@ -12,9 +12,6 @@
  * @usedby:
 **/
 
-require_once(confGet('DIR_STREBER') . './std/class_email.inc.php');
-
-
 class EmailWelcome extends Email
 {
     public      $information_count;

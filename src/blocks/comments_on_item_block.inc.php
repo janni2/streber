@@ -10,12 +10,8 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . "render/render_page.inc.php");
-require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-require_once(confGet('DIR_STREBER') . "render/render_list_column.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list_column_special.inc.php");
-
 require_once(confGet('DIR_STREBER') . "pages/task_view.inc.php");   // for build request feedback form
+require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 
 /**
@@ -104,7 +100,6 @@ class CommentsOnItemBlock extends PageBlock
 
             ### get version ###
             {
-                require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
                 $versions= ItemVersion::getFromItem($c);
                 if(count($versions) > 1) {
                                     echo " (" . $PH->getLink('itemViewDiff', 
@@ -161,7 +156,6 @@ class CommentsOnItemBlock extends PageBlock
         global $PH;
         echo "<div class=footer_form>";
 
-        require_once(confGet('DIR_STREBER') . "render/render_form.inc.php");
         $project= new Project($this->item_with_comments->project);
 
         $form=new PageForm();

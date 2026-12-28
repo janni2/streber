@@ -6,12 +6,6 @@
 * Create and revoke the access tokens of a person
 */
 
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'std/access_token.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_misc.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-
-
 /**
 * people manage their own tokens, those of others need the right to edit user rights
 */
@@ -45,7 +39,6 @@ function getPersonForAccessTokens()
 function personAccessTokens($new_token= NULL)
 {
     global $PH;
-    require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
 
     $person= getPersonForAccessTokens();
 

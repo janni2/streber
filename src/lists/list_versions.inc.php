@@ -9,6 +9,7 @@
 *
 */
 
+require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 
 
@@ -95,7 +96,6 @@ class ListBlock_versions extends ListBlock
     */
     public function print_automatic()
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
         global $PH;
 

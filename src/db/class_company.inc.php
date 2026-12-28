@@ -431,7 +431,6 @@ class Company extends DbProjectItem
     function getEmployments()
     {
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_employment.inc.php');
 
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
@@ -459,8 +458,6 @@ class Company extends DbProjectItem
     function getPeople()
     {
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-        require_once(confGet('DIR_STREBER') . 'db/class_employment.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
                         "SELECT p.* FROM {$prefix}person p,{$prefix}employment em, {$prefix}item i

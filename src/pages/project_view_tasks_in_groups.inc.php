@@ -11,18 +11,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_projectperson.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
-require_once(confGet('DIR_STREBER') . "db/db_itemperson.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_taskfolders.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_comments.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_tasks.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_project_team.inc.php");
-
-
 /**
 * list tasks of a project @ingroup pages
 */

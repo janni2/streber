@@ -9,12 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-
 /**
 * export selected efforts as a CSV ready for copy and paste into a spread-sheet  @ingroup pages
 **

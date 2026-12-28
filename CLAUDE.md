@@ -119,7 +119,8 @@ The `id` parameter maps to the `?go=` query parameter, and `req` points to the f
 /tests/           - Unit tests and tests of a running installation
 ```
 
-Include files with `require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php')`. The working directory is `/public/`.
+Classes are loaded automatically (`src/std/autoload.inc.php`). Run `composer classmap` after adding, moving or renaming a class, it writes `src/std/class_map.inc.php`.
+Files with functions or constants have to be included where they are used: `require_once(confGet('DIR_STREBER') . 'std/layers.inc.php')`, except for those `index.php` includes. `tests/unit/AutoloadTest.php` finds forgotten and needless includes. The working directory is `/public/`.
 Paths of page handles (`req`) are relative to `/src/`.
 
 ### Authentication & Rights
@@ -219,7 +220,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 
 ### Testing
 
-- `tests/unit/`: PHPUnit, without database
+- `tests/unit/`: PHPUnit, without database. `AutoloadTest.php` checks the class map and the includes with `tools/SourceFiles.php`
 - `tests/smoke.py`: creates items, visits all pages, reports php errors, wrong escaping of names and inline scripts
 - `tests/rights_test.py`: what people with different profiles can see and change, all languages
 - `tests/levels_test.py`: every way to save an item, with each profile and publication level

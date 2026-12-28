@@ -9,18 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_project_team.inc.php');
-
-
-
-
-
-
 /**
 * render home view @ingroup pages
 */
@@ -69,8 +57,6 @@ function home() {
 
 
 
-        require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-        
         $block=new PageBlock(array(
             'title' =>__('Active projects'),
             'id'    =>'projects'
@@ -112,7 +98,6 @@ function home() {
 
     #--- what waits for the person ----
     {
-        require_once(confGet('DIR_STREBER') . 'blocks/plan_block.inc.php');
         $block= new PlanBlock();
         $block->render();
     }
@@ -166,7 +151,6 @@ function homeBookmarks()
 
     ### list bookmarks ###
     {
-        require_once(confGet('DIR_STREBER') . 'lists/list_bookmarks.inc.php');
         $list_bookmarks = new ListBlock_bookmarks();
         $list_bookmarks->print_automatic();
     }
@@ -319,7 +303,6 @@ function homeAllChanges()
 
     $page= new Page();
 
-    require_once(confGet('DIR_STREBER') . 'lists/list_changes.inc.php');
     $list = new ListBlock_changes();
     #$list->query_options['']
     #require_once(confGet('DIR_STREBER') . './lists/list_changes.inc.php');

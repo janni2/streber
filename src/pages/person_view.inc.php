@@ -11,13 +11,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemchange.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_misc.inc.php');
 require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 /**
@@ -207,7 +200,6 @@ function personView()
 
         #--- list companies -----------------------------------
 
-        require_once(confGet('DIR_STREBER') . 'lists/list_companies.inc.php');
         $companies = $person->getCompanies();
         $list = new ListBlock_companies();
         $list->title = __('works for','List title');
@@ -283,8 +275,6 @@ function personView()
         */
         $order_by= get('sort_'.$PH->cur_page->id."_projects");
 
-        require_once(confGet('DIR_STREBER') . 'lists/list_projects.inc.php');
-
         $projects= $person->getProjects($order_by);
         if($projects || $person->can_login) {
 
@@ -313,7 +303,6 @@ function personView()
 
     ### list assigned tasks ###
     {
-        require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
         $list= new ListBlock_tasks(array(
             'active_block_function'=>'list'
         ));

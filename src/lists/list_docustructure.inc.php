@@ -4,12 +4,6 @@
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
-
-
-
-
-
 define('LEVEL_NONE',    -1);
 define('LEVEL_PARENTS', 0);
 define('LEVEL_NORMAL',  1);

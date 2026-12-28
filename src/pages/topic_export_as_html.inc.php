@@ -2,13 +2,6 @@
 # streber - a php5 based project management system  (c) 2005-2007  / www.streber-pm.org
 # Distributed under the terms and conditions of the GPL as stated in lang/license.html
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_taskfolders.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_comments.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-
 /**\file
 * Renders item and all children into a single html file
 */
@@ -22,7 +15,6 @@ function TopicExportAsHtml()
     global $auth;
 
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
-    require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
 
     ### get task ####
     $tsk=get('tsk');

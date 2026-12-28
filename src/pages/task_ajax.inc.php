@@ -2,14 +2,11 @@
 # streber - a php5 based project management system  (c) 2005-2007  / www.streber-pm.org
 # Distributed under the terms and conditions of the GPL as stated in lang/license.html
 
-require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
-
-
 /**\file
 * pages relating to AJAX interacting with tasks
 */
 
+require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 /**
 * test function for development @ingroup pages
@@ -26,7 +23,6 @@ function taskRenderDetailsViewResponse()
     global $PH;
 
     if($task_id=intval(get('tsk'))) {
-        require_once(confGet('DIR_STREBER') . "render/render_wiki.inc.php");
 
         ### headline ###
 
@@ -181,8 +177,6 @@ function _getTastFieldOptions($task, $field)
 * returns the new value or an error-message
 */
 function taskSetProperty() {
-    require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-
     $task_id = intval( get('task_id'));
     if(!$task = Task::getEditableById($task_id)) {
         echo __("Meh, Not allowed!");
@@ -281,8 +275,6 @@ function _renderComments($task)
     global $PH;
     global $auth;
     
-    require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
-
     $comments = $task->getComments(array('order_by'=>'created'  ));
     echo "<div class='content-section discussion'>";
     echo "<h3>";
@@ -436,8 +428,6 @@ function taskBuildListEntryResponse()
 */
 function taskAddComment() 
 {
-    require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-
     $task_id = intval( get('task_id'));
     if(!$task = Task::getEditableById($task_id)) {
         echo json_encode(array('error' => "Task #$task_id is not editiable"));

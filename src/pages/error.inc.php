@@ -15,7 +15,6 @@
 function error()
 {
     global $PH;
-    require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
 
     ### set up page ####
     {

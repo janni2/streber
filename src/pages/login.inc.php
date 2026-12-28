@@ -9,12 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-
-
 global $g_tabs_login;
 $g_tabs_login= array(
             "login" =>array(
@@ -76,8 +70,6 @@ function loginForm() {
 
     ### write form ###
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
         if($msg= confGet('LOGIN_MESSAGE')) {
             echo
             "<div class=text>"
@@ -86,7 +78,6 @@ function loginForm() {
         }
 
 
-        require_once(confGet('DIR_STREBER') . "blocks/login_block.inc.php");
         print new LoginBlock();
 
 
@@ -247,7 +238,6 @@ function logout(){
     * send notifications
     */
     {
-        require_once(confGet('DIR_STREBER') . 'std/mail.inc.php');
         Notifier::sendNotifications();
     }
 }
@@ -286,9 +276,6 @@ function loginForgotPassword()
 
     ### write form ###
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
-
         $block=new PageBlock(array(
             'title' =>__('Please enter your nickname'),
             'id'    =>'functions',
@@ -348,7 +335,6 @@ function loginForgotPasswordSubmit()
         if($person=Person::getByNickname(get('login_name'))) {
             if($person->can_login) {
                 if($person->office_email || $person->personal_email) {
-                    require_once(confGet('DIR_STREBER') . 'std/class_email_password_reminder.inc.php');
                     $email = new EmailPasswordReminder($person);
                     $email->send();
 

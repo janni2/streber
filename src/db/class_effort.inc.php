@@ -175,7 +175,6 @@ class Effort extends DbProjectItem
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
 
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare(
             "SELECT MAX(e.time_end)
@@ -394,7 +393,6 @@ class Effort extends DbProjectItem
         $sum = 0.0;
 
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $dbh = new DB_Mysql;
         
         $project = NULL;
@@ -455,8 +453,6 @@ class Effort extends DbProjectItem
     static function getEffortPeople($args=NULL)
     {
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
         $dbh = new DB_Mysql;
         
         $project = NULL;
@@ -523,8 +519,6 @@ class Effort extends DbProjectItem
     static function getEffortTasks($args=NULL)
     {
         $prefix= confGet('DB_TABLE_PREFIX');
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
         $dbh = new DB_Mysql;
         
         $project = NULL;
@@ -591,7 +585,6 @@ class Effort extends DbProjectItem
         
     function getProject()
     {
-        require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
         if(!$this->project) {
             #trigger_error("Task:getProject. project-id not set",E_USER_WARNING);
             return NULL;
@@ -614,7 +607,6 @@ class Effort extends DbProjectItem
 
     function getPerson()
     {
-        require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
         if($this->person) {
             $person= Person::getById($this->person);
         }

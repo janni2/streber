@@ -37,7 +37,6 @@ class FilesAttachedToItemBlock extends PageBlock
         global $PH;
         global $auth;
 
-        require_once(confGet('DIR_STREBER') . 'lists/list_files.inc.php');
         $files= File::getall(array('parent_item'=> $this->item_with_attachments->id));
 
         $list= new ListBlock_files();
@@ -64,7 +63,7 @@ class FilesAttachedToItemBlock extends PageBlock
 
         require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
         if(canAttachFiles($this->item_with_attachments)) {
-            $list->summary= buildFileUploadForm( $this->item_with_attachments );
+            $list->summary= self::buildUploadForm($this->item_with_attachments);
         }
         
         $list->print_automatic($project);
@@ -73,4 +72,17 @@ class FilesAttachedToItemBlock extends PageBlock
         return "";
     }
 
+    /**
+    * html code to attach a new file
+    */
+    public static function buildUploadForm(DbProjectItem $task): string
+    {
+        return
+            '<div class=footer_form><h3>'. __('Attach new file').'</h3>'
+            .'<input type="hidden" name="parent_task" value="' .$task->id. '">'
+            .'<input type="hidden" name="MAX_FILE_SIZE" value="'.confGet('FILE_UPLOAD_SIZE_MAX').'" />'
+            .'<input id="userfiletask" name="userfile" type="file" size="3" accept="*" /> '
+            .'<input style="margin-top:5px;margin-bottom:5px;margin-left:20px;" class="button" type="button" value="' .__('Upload'). '" data-go="filesUpload"/>'
+            .'</div>';
+    }
 }

@@ -9,14 +9,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_project_team.inc.php');
-
-
 /**
 * display efforts for current user  @ingroup pages
 *
@@ -29,8 +21,6 @@ function homeTimetracking()
 {
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-    require_once(confGet('DIR_STREBER') . 'lists/list_efforts.inc.php');
 
     ### get current project ###
     $person= $auth->cur_user;
@@ -117,8 +107,6 @@ function build_effort_edit_form()
             .  "<p><textarea name='description' id='description' placeholder='Comment'></textarea></p>"
             . "</div>";
     
-    require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');    
-
     $PH->go_submit='newEffortFromTimeTracking';
     echo "<input type=hidden id='effort_project_id' name='effort_project_id' value=''>";
     echo "<input type=hidden id='effort_task_id'  name='effort_task_id' value=''>";
@@ -132,7 +120,6 @@ function ajaxUserEfforts()
 {
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
 
     $numberOfDays =  get('days');
     if($numberOfDays == 0 ) {
@@ -171,7 +158,6 @@ function ajaxUserProjects()
 {
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
     
     $projects = array();
     
@@ -225,7 +211,6 @@ function newEffortFromTimeTracking()
 {    
     global $PH;
     global $auth;
-    require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
     
     $time_end = intval(get('effort_end_seconds'));
     if( $time_end == 0) {

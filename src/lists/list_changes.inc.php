@@ -14,13 +14,6 @@
 
 */
 
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_page.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
-require_once(confGet('DIR_STREBER') . 'std/class_changeline.inc.php');
-
-
 class ListBlock_changes extends ListBlock
 {
     private  $list_changes_newer_than= '';                      # timestamp

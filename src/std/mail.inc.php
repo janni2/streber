@@ -3,15 +3,8 @@
 # Distributed under the terms and conditions of the GPL as stated in lang/license.html
 
 
-require_once(confGet('DIR_STREBER') . './db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . './db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . './db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . './db/db_item.inc.php');
-require_once(confGet('DIR_STREBER') . './db/db_itemperson.inc.php');
-require_once(confGet('DIR_STREBER') . './std/class_email_notification.inc.php');
 //require_once(confGet('DIR_STREBER') . 'render/render_misc.inc.php');
 
-define('LINE_BREAK', "\n");
 
 class Notifier
 {

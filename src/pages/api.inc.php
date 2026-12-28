@@ -7,7 +7,6 @@
 * and show only what the person of the token can see. The MCP server in mcp.inc.php uses the same functions.
 */
 
-require_once(confGet('DIR_STREBER') . 'std/access_token.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/planner.inc.php');
@@ -446,7 +445,6 @@ function getAssigneeForApi($project, $person_id)
 
 function assignForApi($task, $person_id)
 {
-    require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
     $assignment= new TaskPerson(array(
         'id'        => 0,
         'person'    => intval($person_id),

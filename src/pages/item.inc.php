@@ -7,16 +7,6 @@
 */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_taskfolders.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_comments.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-
-
 /**
 * Channels the view an item to correct page @ingroup pages
 *
@@ -309,7 +299,6 @@ function itemViewDiff()
         $PH->abortWarning("this item has an invalid project id", ERROR_DATASTRUCTURE);
     }
 
-    require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
     $versions= ItemVersion::getFromItem($item);
 
     $date1= get('date1');

@@ -2,7 +2,6 @@
 # streber - a php based project management system
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
-require_once(confGet('DIR_STREBER') . 'render/render_page.inc.php');
 require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
 
 /**

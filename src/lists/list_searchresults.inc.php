@@ -8,8 +8,6 @@
 * Classes for listing a search result
 */
 
-require_once(confGet('DIR_STREBER') . './render/render_list.inc.php');
-
 /**
 * List search results 
 *

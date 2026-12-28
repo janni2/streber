@@ -11,15 +11,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_people.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_projects.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_efforts.inc.php');
 require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 
@@ -441,8 +432,6 @@ function personViewProjects()
     {
         $order_by = get('sort_'.$PH->cur_page->id."_projects");
 
-        require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-        
         $list= new ListBlock_projects();
         unset($list->functions['effortNew']);
         unset($list->functions['projNew']);
@@ -694,8 +683,6 @@ function personViewTasks()
     {
         $order_by = get('sort_'.$PH->cur_page->id."_tasks");
 
-        require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-        
         $list= new ListBlock_tasks(array(
             'active_block_function'=>'list'
         ));
@@ -1063,8 +1050,6 @@ function personViewEfforts()
     {
         $order_by=get('sort_'.$PH->cur_page->id."_efforts");
 
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-
         $list= new ListBlock_efforts();
         unset($list->functions['effortNew']);
         unset($list->functions['effortNew']);
@@ -1266,9 +1251,6 @@ function personViewChanges()
     
     #--- list efforts --------------------------------------------------------------------------
     {
-        require_once(confGet('DIR_STREBER') . './lists/list_changes.inc.php');
-        
-
         $list= new ListBlock_changes();
         $list->no_items_html= __('no changes yet');
         
@@ -1440,7 +1422,6 @@ function personEdit($person=NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
         global $g_pcategory_names;
 
         $form=new PageForm();
@@ -2068,8 +2049,6 @@ function personEditSubmit()
         if(($person->settings & USER_SETTING_NOTIFICATIONS) && $person->can_login) {
             $person->settings |= USER_SETTING_SEND_ACTIVATION;            
 
-            require_once(confGet('DIR_STREBER') . 'std/class_email_welcome.inc.php');
-
             $email= new EmailWelcome($person);
             
             if($email->information_count) {
@@ -2091,10 +2070,7 @@ function personEditSubmit()
 
             ### link to a company ###
             if($c_id= get('company')) {
-                require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-
                 if($c= Company::getVisibleById($c_id)) {
-                    require_once(confGet('DIR_STREBER') . 'db/class_employment.inc.php');
                     $e= new Employment(array(
                         'id'=>0,
                         'person'=>$person->id,
@@ -2105,7 +2081,6 @@ function personEditSubmit()
             }
 
             ## assigne to project ##
-            require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
             $prj_num = get('assigned_prj');
 
             if(isset($prj_num)){
@@ -2202,7 +2177,6 @@ function personSendActivation()
     $person->settings |= USER_SETTING_SEND_ACTIVATION;
 
     {
-        require_once(confGet('DIR_STREBER') . 'std/class_email_password_reminder.inc.php');
         $email= new EmailPasswordReminder($person);
         $result= $email->send();
         if($result === true) {
@@ -2243,8 +2217,6 @@ function peopleFlushNotifications()
         if(!$person= Person::getEditableById($id)) {
             $PH->abortWarning("Invalid person-id!");
         }
-
-        require_once(confGet('DIR_STREBER') . 'std/class_email_notification.inc.php');
 
         $email= new EmailNotification($person);
         if($email->information_count) {
@@ -2322,8 +2294,6 @@ function personEditRights($person=NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
         echo "<div>";
         echo __("Please consider that activating login-accounts might trigger security-issues.");
         echo "</div>";
@@ -2457,7 +2427,6 @@ function personLinkCompanies() {
     ### write form #####
     {
         require_once(confGet('DIR_STREBER') . 'pages/company.inc.php');
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
         $companies = Company::getAll();
         $list = new ListBlock_companies();
         $list->show_functions = false;
@@ -2482,7 +2451,6 @@ function personLinkCompanies() {
 function personLinkCompaniesSubmit()
 {
     global $PH;
-    require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
 
     $id = getOnePassedId('person','people_*');
     $person = Person::getEditableById($id);

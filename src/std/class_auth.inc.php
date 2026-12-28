@@ -35,9 +35,6 @@ class Auth
     {
         #log_message("setCurUserByCookie()", LOG_MESSAGE_DEBUG);
 
-        measure_start('include Person');
-        require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
-        measure_stop('include Person');
         global $PH;
 
         if(!$cookie_string) {
@@ -80,9 +77,6 @@ class Auth
 
     public function setCurUserAsAnonymous(?string $cookie_string= NULL): ?Person
     {
-        measure_start('include Person');
-        require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
-        measure_stop('include Person');
         global $PH;
 
         if(!$au= confGet('ANONYMOUS_USER')) {
@@ -124,8 +118,6 @@ class Auth
     public function setCurUserByIdentifier(?string $identifier_string): Person|false
     {
         log_message("setCurUserByIdentifier()", LOG_MESSAGE_DEBUG);
-
-        require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
 
         if(!$user=Person::getByIdentifierString(asKey($identifier_string))) {
             return false;
@@ -181,7 +173,6 @@ class Auth
     */
     private function limitLogin(?string $name, callable $check_login): Person|false
     {
-        require_once(confGet('DIR_STREBER') . 'std/login_limit.inc.php');
         $limit= new LoginLimit(confGet('DIR_TEMP'), confGet('LOGIN_LIMIT_MINUTES') * 60, confGet('LOGIN_LIMIT_PER_NAME'), confGet('LOGIN_LIMIT_PER_ADDRESS'));
         $address= getServerVar('REMOTE_ADDR', true);
 

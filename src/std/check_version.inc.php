@@ -34,7 +34,6 @@ function testPhpVersion() {
 * - returns string, if error or true on success
 */
 function testDb() {
-    require_once(dirname(__FILE__)."/../db/db.inc.php");
     $db= new DB_Mysql();
     if($db=$db->getVersion()) {
         if($db['version'] < confGet('STREBER_VERSION')) {

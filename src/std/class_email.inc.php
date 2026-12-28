@@ -3,8 +3,6 @@
 # Copyright (c) 2005 Thomas Mann - thomas@pixtur.de
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
-require_once(confGet('DIR_STREBER') . './std/mail.inc.php');
-
 /**
  * This base class handles the necessary work to sent a Email to a given recipient:
  * - temporarily changing current user

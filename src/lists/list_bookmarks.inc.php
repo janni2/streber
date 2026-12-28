@@ -14,9 +14,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_item.inc.php');
-
 class ListGroupingType extends ListGrouping {
 
     public function __construct($args=NULL) {
@@ -204,7 +201,6 @@ class ListBlockCol_ItemType extends ListBlockCol
             $type_name = $g_item_type_names[$type];
             switch($type){
                 case ITEM_TASK:
-					require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
 					if($task = Task::getVisibleById($item->id)) {
 						$type_name = $g_tcategory_names[$task->category];
 						$status_name = asHtml($g_status_names[$task->status]);
@@ -227,7 +223,6 @@ class ListBlockCol_ItemType extends ListBlockCol
 					break;
 
 				case ITEM_FILE:
-					require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
 					if($f = File::getVisibleById($item->id)) {
 						$status_name = asHtml($g_status_names[$f->status]);
 						if($f->status >= STATUS_COMPLETED){
@@ -237,7 +232,6 @@ class ListBlockCol_ItemType extends ListBlockCol
 					break;
 
 				case ITEM_PROJECT:
-					require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
 					if($prj = Project::getVisibleById($item->id)) {
 						$status_name = asHtml($g_status_names[$prj->status]);
 						if($prj->status >= STATUS_COMPLETED){
@@ -251,7 +245,6 @@ class ListBlockCol_ItemType extends ListBlockCol
 					break;
 
 				case ITEM_VERSION:
-					require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
 					if($tsk = Task::getVisibleById($item->id)) {
 						$status_name = asHtml($g_status_names[$tsk->status]);
 						if($tsk->status >= STATUS_COMPLETED){
@@ -337,7 +330,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 		if($type = $item->type){
 			switch($type) {
                 case ITEM_TASK:
-                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     if($task = Task::getVisibleById($item->id)) {
                         $str_name = asHtml($task->name);
                         $str_url = $PH->getUrl('taskView',array('tsk'=>$task->id));
@@ -355,7 +347,6 @@ class ListBlockCol_ItemName extends ListBlockCol
                     break;
 
 				case ITEM_COMMENT:
-					require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
 					if($comment = Comment::getVisibleById($item->id)) {
 						$str_name = asHtml($comment->name);
 						if($comment->comment) {
@@ -374,7 +365,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 					break;
 
 				case ITEM_PERSON:
-					require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
 					if($person = Person::getVisibleById($item->id)) {
 						$str_name = asHtml($person->name);
 						$str_url = $PH->getUrl('personView',array('person'=>$person->id));
@@ -382,7 +372,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 					break;
 
 				case ITEM_EFFORT:
-					require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
 					if($e = Effort::getVisibleById($item->id)) {
 						$str_name = asHtml($e->name);
 						$str_url = $PH->getUrl('effortEdit',array('effort'=>$e->id));
@@ -394,7 +383,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 					break;
 
 				case ITEM_FILE:
-					require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
 					if($f = File::getVisibleById($item->id)) {
 						$str_name = asHtml($f->org_filename);
 						$str_url = $PH->getUrl('fileView',array('file'=>$f->id));
@@ -409,7 +397,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 					break;
 
 				case ITEM_PROJECT:
-					require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
 					if($prj = Project::getVisibleById($item->id)) {
 						$str_name = asHtml($prj->name);
 						$str_url = $PH->getUrl('projView',array('prj'=>$prj->id));
@@ -420,7 +407,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 					break;
 
 				case ITEM_COMPANY:
-					require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
 					if($c = Company::getVisibleById($item->id)) {
 						$str_name = asHtml($c->name);
 						$str_url = $PH->getUrl('companyView',array('company'=>$c->id));
@@ -428,7 +414,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 					break;
 
 				case ITEM_VERSION:
-					require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
 					if($tsk = Task::getVisibleById($item->id)) {
 						$str_name = asHtml($tsk->name);
 						$str_url = $PH->getUrl('taskView',array('tsk'=>$tsk->id));

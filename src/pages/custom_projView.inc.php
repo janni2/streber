@@ -13,20 +13,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_projectperson.inc.php");
-require_once(confGet('DIR_STREBER') . "db/db_itemperson.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_taskfolders.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_comments.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_tasks.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_project_team.inc.php");
-
-
-
-
-
 #---------------------------------------------------------------------------
 # view Project
 #---------------------------------------------------------------------------
@@ -195,7 +181,6 @@ function ProjView()
     #--- write info-block ------------
     {
         measure_stop('current milestone');
-        require_once(confGet('DIR_STREBER') . 'blocks/current_milestone_block.inc.php');        
         $block= new CurrentMilestoneBlock($project);
         $block->render();
         measure_stop('current milestone');
@@ -210,7 +195,6 @@ function ProjView()
 
     ### write docu structure ###
     {
-        require_once(confGet('DIR_STREBER') . 'lists/list_docustructure.inc.php');
         if(Task::getDocuTasks($project->id,0)) {
             $list=new Block_DocuNavigation(array(
                 'project_id' => $project->id
@@ -250,7 +234,6 @@ function ProjView()
     #--- news -----------------------------------------------------------
     if ($project->settings & PROJECT_SETTING_ENABLE_NEWS) 
     {
-        require_once(confGet('DIR_STREBER') . './blocks/project_news_block.inc.php');
         print new ProjectNewsBlock($project);
     }
 

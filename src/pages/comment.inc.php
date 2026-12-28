@@ -5,13 +5,6 @@
 
 /**\file  pages related to comments  */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_misc.inc.php');
-
-
 /**
 * View a comment
 * 
@@ -306,7 +299,6 @@ function commentEdit($comment=NULL)
     {
         global $COMMENTTYPE_VALUES;
         global $PUB_LEVEL_VALUES;
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
 
         $block=new PageBlock(array(
             'id'    =>'edit',
@@ -764,7 +756,6 @@ function commentsMoveToFolder()
     /**
     * build page folder list to select target...
     */
-    require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
 
     ### get project ####
     if(!$comment= Comment::getVisibleById($comment_ids[0])) {

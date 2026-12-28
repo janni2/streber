@@ -4,19 +4,6 @@
 
 /**\file   pages for working with tasks */
 
-require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_taskfolders.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_comments.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_taskperson.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-
-
 /**
 * Create a task as bug
 *
@@ -767,8 +754,6 @@ function taskEditDescription($task=NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
         $block=new PageBlock(array(
             'id'    =>'edit',
         ));
@@ -862,8 +847,6 @@ function TaskViewEfforts()
 {
     global $PH;
 
-    require_once(confGet('DIR_STREBER') . 'lists/list_efforts.inc.php');
-
     ### get current project ###
     $id=getOnePassedId('task','tasks_*');
     if(!$task=Task::getVisibleById($id)) {
@@ -905,7 +888,6 @@ function TaskViewEfforts()
     {
         $order_by=get('sort_'.$PH->cur_page->id."_efforts");
 
-        require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
         $efforts= Effort::getAll(array(
             'task'      => $task->id,
             'order_by'  => $order_by,
@@ -1048,8 +1030,6 @@ function TaskEditMultiple()
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
         global $g_status_names;
 
         echo "<ol>";

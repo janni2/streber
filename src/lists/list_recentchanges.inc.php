@@ -14,9 +14,6 @@
 
 */
 
-require_once(confGet('DIR_STREBER') . 'std/class_changeline.inc.php');
-
-
 /**
 * returns a list of changelines for each project-id which has some, until there are enough to fill the block
 */

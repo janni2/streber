@@ -4,9 +4,6 @@
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');
-
-
 class ListGroupingMimetype extends ListGrouping
 {
 

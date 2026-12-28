@@ -4,10 +4,6 @@
 # Distributed under the terms and conditions of the GPL as stated in docs/license.txt
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
-require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-
-
 /**
  * derived ListBlock-class for listing milestones (aka roadmap)
  *
@@ -18,6 +14,9 @@ require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
  * @usedby:
  *
  */
+
+require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
+
 class ListBlock_milestones extends ListBlock
 {
 
@@ -92,7 +91,6 @@ class ListBlock_milestones extends ListBlock
     {
 
         global $PH;
-        require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 		$this->render_header();
 

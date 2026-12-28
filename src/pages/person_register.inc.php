@@ -11,12 +11,6 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/db_itemchange.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_list.inc.php');
-
 /**
 * Register a new Person @ingroup pages
 *
@@ -55,7 +49,6 @@ function personRegister($person=NULL)
 
     ### write form #####
     {
-        require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
         global $g_pcategory_names;
 
         $form=new PageForm();

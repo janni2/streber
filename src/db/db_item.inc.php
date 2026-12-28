@@ -1,8 +1,6 @@
 <?php if(!function_exists('startedIndexPhp')) { header("location:../index.php"); exit();}
 
 
-require_once(confGet('DIR_STREBER') . "db/db.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_fields.inc.php");
 require_once(confGet('DIR_STREBER') . "render/render_fields.inc.php");
 require_once(confGet('DIR_STREBER') . 'std/assigned.inc.php');
 
@@ -304,8 +302,6 @@ abstract class DbItem {
             }
         }
 
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-
         if($view = ItemPerson::getAll(array('person'=>$user->id, 'item'=>$this->id))){
             $view[0]->viewed        = true;
             $view[0]->viewed_last   = getGMTString();
@@ -384,7 +380,6 @@ abstract class DbItem {
         if(!is_null($this->_views)) {
             return $this->_views;
         }
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
         return ItemPerson::getAll(array(
             'person'=> $auth->cur_user->id,
             'item'  => $this->id,
@@ -401,7 +396,6 @@ abstract class DbItem {
         if(!$items) {
             return;
         }
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
         $views= array();
         foreach(ItemPerson::getAll(array(
             'person'    => $auth->cur_user->id,
@@ -420,7 +414,6 @@ abstract class DbItem {
     public function removeFeedbackRequest(): void
     {
         global $auth;
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
 
         foreach(ItemPerson::getAll(array(
             'person'=>$auth->cur_user->id,
@@ -439,8 +432,6 @@ abstract class DbItem {
     */
     public function nowChangedByUser(): void
     {
-        require_once(confGet('DIR_STREBER') . 'std/mail.inc.php');
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
         global $auth;
 
         if ($ips = ItemPerson::getAll(array(
@@ -737,8 +728,6 @@ class DbProjectItem extends DbItem {
 
             }
             else if($i->type == ITEM_COMPANY) {
-                require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-
                 if($c= Company::getVisibleById($id)) {
                     return $i;
                 }
@@ -771,7 +760,6 @@ class DbProjectItem extends DbItem {
             }
         }
         else if($this->type == ITEM_PERSON) {
-            require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
             return (bool)Person::getEditableById($this->id);
         }
         else if($p= Project::getById($this->project)) {
@@ -791,7 +779,6 @@ class DbProjectItem extends DbItem {
     */
     static function getEditableById(int|string|null $id): ?DbProjectItem
     {
-        require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
         if($i= DbProjectItem::getById(intval($id))) {
             if($i->isEditable()) {
                 return $i;
@@ -1014,7 +1001,6 @@ class DbProjectItem extends DbItem {
             }
 
             if($log_changes && $log_changed_fields) {
-                require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
                 foreach($log_changed_fields as $name) {
 
                     /**
@@ -1153,7 +1139,6 @@ class DbProjectItem extends DbItem {
         if(count($tmp) != 1) {
             return NULL;
         }
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
         $pp=new ProjectPerson($tmp[0]);
         return $pp;
     }
@@ -1333,8 +1318,6 @@ class DbProjectItem extends DbItem {
             if($this->modified_by != $auth->cur_user->id) {
 
                 if($abort_on_failure) {
-                    require_once(confGet('DIR_STREBER') . 'db/class_person.inc.php');
-
                     if($person= Person::getVisibleById($this->modified_by)) {
                         $link_person= $person->getLink();
                     }
@@ -1513,7 +1496,6 @@ class DbProjectItem extends DbItem {
             " . getOrderByString($order_by)
             . $str_limit;
         }
-        require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
 
         $dbh = new DB_Mysql;
 
@@ -1525,7 +1507,6 @@ class DbProjectItem extends DbItem {
         
         if($unviewed_only)
         {
-            require_once(confGet('DIR_STREBER') . "db/db_itemperson.inc.php");
             $viewed_items=array();
             foreach(ItemPerson::getAll(array(
                 'person'=> $auth->cur_user->id,
@@ -1585,7 +1566,6 @@ class DbProjectItem extends DbItem {
                 continue;
             }
             $table= strtolower($class);
-            require_once(confGet('DIR_STREBER') . "db/class_$table.inc.php");
             $sth= $dbh->prepare("SELECT i.*, t.* from {$prefix}item i, {$prefix}$table t
                 WHERE t.id = i.id AND i.type = $type AND i.id IN (" . join(',', $ids) . ")");
             $sth->execute();
@@ -1638,42 +1618,34 @@ class DbProjectItem extends DbItem {
         if($type = $item->type){
             switch($type) {
                 case ITEM_TASK:
-                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     $item_full = Task::getVisibleById($item->id);
                     break;
 
                 case ITEM_COMMENT:
-                    require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
                     $item_full = Comment::getVisibleById($item->id);
                     break;
 
                 case ITEM_PERSON:
-                    require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
                     $item_full = Person::getVisibleById($item->id);
                     break;
 
                 case ITEM_EFFORT:
-                    require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
                     $item_full = Effort::getVisibleById($item->id);
                     break;
 
                 case ITEM_FILE:
-                    require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                     $item_full = File::getVisibleById($item->id);
                     break;
 
                 case ITEM_PROJECT:
-                    require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
                     $item_full = Project::getVisibleById($item->id);
                     break;
 
                 case ITEM_COMPANY:
-                    require_once(confGet('DIR_STREBER') . "db/class_company.inc.php");
                     $item_full = Company::getVisibleById($item->id);
                     break;
 
                 case ITEM_VERSION:
-                    require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     $item_full = Task::getVisibleById($item->id);
                     break;
 
@@ -1688,9 +1660,6 @@ class DbProjectItem extends DbItem {
 
     public function getFieldsChangedForCurrentUser(): array
     {
-        require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-
         global $auth;
 
         ### has user last edited this item? ###
@@ -1736,9 +1705,6 @@ class DbProjectItem extends DbItem {
     */
     public function getTextfieldWithUpdateNotes(string $fieldname): ?string
     {
-        require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
-        require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
-
         global $auth;
 
         ### has user last edited this item? ###
@@ -1771,8 +1737,6 @@ class DbProjectItem extends DbItem {
             return $this->$fieldname;
         }
         $old_version = $changes[ 0 ]->value_old;
-
-        require_once(confGet('DIR_STREBER') . "std/difference_engine.inc.php");
 
         $ota = explode( "\n", str_replace( "\r\n", "\n", $old_version ) );
         $nta = explode( "\n", str_replace( "\r\n", "\n", $new_version ) );

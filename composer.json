@@ -19,6 +19,7 @@
         "phpunit/phpunit": "^11.0"
     },
     "scripts": {
+        "classmap": "@php tools/class_map.php",
         "test": "phpunit",
         "analyse": "phpstan analyse --memory-limit=1G"
     },

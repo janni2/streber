@@ -14,17 +14,6 @@
  */
 
 
-require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_task.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_comment.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_effort.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_issue.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-require_once(confGet('DIR_STREBER') . 'render/render_form.inc.php');
-
-
 /**
 * to tasks to folder...
 *
@@ -287,14 +276,7 @@ function ajaxListProjectFolders()
     global $PH;
     global $auth;
 
-    require_once(confGet('DIR_STREBER') . 'std/class_changeline.inc.php');
     require_once(confGet('DIR_STREBER') . 'lists/list_recentchanges.inc.php');
-    require_once(confGet('DIR_STREBER') . 'render/render_block.inc.php');
-
-    require_once(confGet('DIR_STREBER') . 'lists/list_taskfolders.inc.php');
-    require_once(confGet('DIR_STREBER') . 'lists/list_comments.inc.php');
-    require_once(confGet('DIR_STREBER') . 'lists/list_tasks.inc.php');
-
 
     header("Content-type: text/html; charset=utf-8");
 

@@ -16,9 +16,6 @@
 * Because most information in streber is display as lists, this is a major task for rendering.
 */
 
-require_once(confGet('DIR_STREBER') . "render/render_block.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list_column.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list_column_special.inc.php");
 require_once(confGet('DIR_STREBER') . "std/export.inc.php");
 
 abstract class ListFilter extends BaseObject
@@ -932,7 +929,6 @@ class ListGroupingCreatedBy extends ListGrouping
     */
     public function render(&$item)
     {
-        require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
         if($person= Person::getVisibleById($item->created_by)) {
             $name= sprintf(__("created by %s"), $person->getLink());
         }
@@ -957,7 +953,6 @@ class ListGroupingProject extends ListGrouping
     */
     public function render(&$item)
     {
-        require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
         if($project= Project::getVisibleById($item->project)) {
             $name= sprintf($project->getLink());
         }
@@ -982,7 +977,6 @@ class ListGroupingTask extends ListGrouping
     */
     public function render(&$item)
     {
-        require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
         if($task = Task::getVisibleById($item->task)){
             $name = $task->name;
         }
@@ -1007,7 +1001,6 @@ class ListGroupingModifiedBy extends ListGrouping
     */
     public function render(&$item)
     {
-        require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
         if($person= Person::getVisibleById($item->modified_by)) {
             $name= sprintf(__("modified by %s"), $person->getLink());
         }

@@ -8,10 +8,6 @@
 * This only decides what is displayed. The rights are checked by DbProjectItem::canSetPubLevel().
 */
 
-require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
-require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
-
-
 /**
 * what a layer means, from the inside to the outside
 */

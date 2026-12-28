@@ -11,25 +11,11 @@
  *
  */
 
-require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_projectperson.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
-require_once(confGet('DIR_STREBER') . "db/db_itemperson.inc.php");
-require_once(confGet('DIR_STREBER') . "render/render_list.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_taskfolders.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_comments.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_tasks.inc.php");
-require_once(confGet('DIR_STREBER') . "lists/list_project_team.inc.php");
-
-
 /**
 * list active projects @ingroup pages
 */
 function projList()
 {
-    require_once(confGet('DIR_STREBER') . "lists/list_projects.inc.php");
-
     global $PH;
     global $auth;
 
@@ -124,8 +110,6 @@ function projList()
 */
 function ProjListClosed()
 {
-    require_once(confGet('DIR_STREBER') . "lists/list_projects.inc.php");
-
     global $PH;
     global $auth;
 
@@ -189,8 +173,6 @@ function ProjListClosed()
 */
 function ProjListTemplates()
 {
-    require_once(confGet('DIR_STREBER') . "lists/list_projects.inc.php");
-
     global $PH;
     global $auth;
 
@@ -425,7 +407,6 @@ function ProjViewChanges()
     $PH->defineFromHandle(array('prj'=>$project->id, 'preset_id'=>$preset_id));
 
     ## init known filters for preset ##
-    require_once(confGet('DIR_STREBER') . './lists/list_changes.inc.php');
     $page= new Page();
     $list = new ListBlock_changes();
     $list->query_options['project']= $project->id;
@@ -705,7 +686,6 @@ function ProjViewFiles()
 
     ### list files ###
     {
-        require_once(confGet('DIR_STREBER') . "lists/list_files.inc.php");
         $list= new ListBlock_files();
         #$list->query_options['visible_only']= false;
         unset($list->columns['summary']);
@@ -790,7 +770,6 @@ function ProjViewMilestones()
 
     #--- list milestones --------------------------------------------------------------------------
     {
-        require_once(confGet('DIR_STREBER') . "lists/list_milestones.inc.php");
         $list= new ListBlock_milestones();
 
         echo "<div class=milestone_views>";
@@ -829,11 +808,6 @@ function ProjViewEfforts()
 {
     global $PH;
     global $auth;
-    
-    require_once(confGet('DIR_STREBER') . "lists/list_efforts.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortsperson.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortstask.inc.php");
-
     
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -1163,7 +1137,6 @@ function ProjViewEfforts()
     {
         $order_by=get('sort_'.$PH->cur_page->id."_efforts");
 
-        require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
         $efforts= Effort::getAll(array(
             'project'=> $project->id,
             'order_by'=> $order_by,
@@ -1250,13 +1223,6 @@ function projViewEffortCalculations()
 {
     global $PH;
     global $auth;
-    
-    require_once(confGet('DIR_STREBER') . "lists/list_efforts.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortsperson.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortstask.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortstaskcalculation.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortspersoncalculation.inc.php");
-    require_once(confGet('DIR_STREBER') . "lists/list_effortsprojectcalculation.inc.php");
     
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
@@ -1353,8 +1319,6 @@ function ProjViewVersions()
 {
     global $PH;
     global $auth;
-
-    require_once(confGet('DIR_STREBER') . "lists/list_versions.inc.php");
 
     ### get current project ###
     $id =getOnePassedId('prj','projects_*');
@@ -1487,7 +1451,6 @@ function projEdit($project=NULL)
 {
     global $PH;
     global $auth;
-    require_once (confGet('DIR_STREBER')."db/class_company.inc.php");
 
     if(!$project) {
 
@@ -1521,7 +1484,6 @@ function projEdit($project=NULL)
     {
         global $g_status_names;
         global $g_prio_names;
-        require_once(confGet('DIR_STREBER') . "render/render_form.inc.php");
 
         ### form background ###
         $block=new PageBlock(array(
@@ -1904,7 +1866,6 @@ function projAddPerson()
     ### write form #####
     {
         require_once(confGet('DIR_STREBER') . "pages/person.inc.php");
-        require_once(confGet('DIR_STREBER') . "render/render_form.inc.php");
 
         ### write list of people ###
         {
@@ -1965,8 +1926,6 @@ function projAddPerson()
 function projAddPersonSubmit()
 {
     global $PH;
-
-    require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
 
     $id= getOnePassedId('project','');
     if(!$project= Project::getEditableById($id)) {
@@ -2152,10 +2111,6 @@ function projNewFromTemplate() {
 */
 function projDuplicate($org_project_id=NULL)
 {
-    require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
-    require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
-    require_once(confGet('DIR_STREBER') . "db/class_issue.inc.php");
-
     global $PH;
     global $auth;
 
@@ -2440,8 +2395,6 @@ function projDuplicate($org_project_id=NULL)
 */
 function projViewAsRSS()
 {
-    require_once(confGet('DIR_STREBER') . "std/class_rss.inc.php");
-
     global $PH;
     global $auth;
 

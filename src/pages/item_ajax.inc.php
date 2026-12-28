@@ -1,6 +1,4 @@
 <?php if(!function_exists('startedIndexPhp')) { header("location:../index.php"); exit();}
-require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
-require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
 
 /**
 * contains functions for querying and editing items with ajax
@@ -202,7 +200,6 @@ function itemSaveField()
 */
 function AjaxMoreChanges()
 {
-    require_once(confGet('DIR_STREBER') . 'std/class_changeline.inc.php');
     require_once(confGet('DIR_STREBER') . 'lists/list_recentchanges.inc.php');
 
     global $auth;

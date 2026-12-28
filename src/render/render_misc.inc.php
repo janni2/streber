@@ -501,9 +501,6 @@ function buildProjectSelector()
 
     global $PH;
 
-	require_once(confGet('DIR_STREBER') . 'db/class_company.inc.php');
-    require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
-
     $buffer.="<span id=projectselector class=selector>&nbsp;</span>";
     $buffer.= "<span style='display:none;' id='projectselectorlist' class=selectorlist><span class=selectorlist_content>";
 
@@ -1245,8 +1242,6 @@ function renderFilesize($bytes)
 */
 function render_changes($text_org,$text_new)
 {
-    require_once(confGet('DIR_STREBER') . "std/difference_engine.inc.php");
-
     $buffer= '';
 
 	$ota = explode( "\n", str_replace( "\r\n", "\n", $text_org ) );
