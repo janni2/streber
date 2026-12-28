@@ -48,4 +48,50 @@ function getDateLocale()
     }
     return preg_replace('/[.@,].*$/', '', $locale);
 }
+
+
+/**
+* forms send nothing for an empty date, older ones "-"
+*/
+function isEmptyDate(?string $date): bool
+{
+    return in_array(trim((string)$date), array('', '-', '0000-00-00'), true);
+}
+
+
+/**
+* yyyy-mm-dd as sent by date fields, or dd.mm.yyyy with an optional day of the week. A time is ignored.
+* Returns yyyy-mm-dd, or NULL if it is not a date.
+*/
+function parseDate(?string $date): ?string
+{
+    $date= trim((string)$date);
+    if(preg_match('/^(\d{4})-(\d\d?)-(\d\d?)(?!\d)/', $date, $matches)) {
+        list(, $year, $month, $day)= $matches;
+    }
+    else if(preg_match('/^(?:\w+,?\s*)?(\d\d?)\.\s*(\d\d?)\.\s*(\d{4})(?!\d)/u', $date, $matches)) {
+        list(, $day, $month, $year)= $matches;
+    }
+    else {
+        return NULL;
+    }
+    return checkdate((int)$month, (int)$day, (int)$year)
+        ? sprintf('%04d-%02d-%02d', $year, $month, $day)
+        : NULL;
+}
+
+
+/**
+* returns yyyy-mm-dd hh:mm:ss, or NULL if one of them is wrong. The seconds are optional.
+*/
+function parseDateTime(?string $date, ?string $time): ?string
+{
+    if(!($date= parseDate($date))
+        || !preg_match('/^(\d\d?):(\d\d?)(?::(\d\d?))?$/D', trim((string)$time), $matches)
+        || $matches[1] > 23 || $matches[2] > 59 || ($matches[3] ?? 0) > 59
+    ) {
+        return NULL;
+    }
+    return $date . sprintf(' %02d:%02d:%02d', $matches[1], $matches[2], $matches[3] ?? 0);
+}
 ?>

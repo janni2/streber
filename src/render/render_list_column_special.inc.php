@@ -157,7 +157,7 @@ class ListBlockColTime extends ListBlockCol{
             preg_match("/(..):(..):(..)/",$value,$matches);
             list($all,$hh,$mm,$ss)=$matches;
             #$format="$hh:$mm";
-            $hours=$hh*1+ ($mm/60);
+            $hours=intval($hh) + intval($mm)/60;
             $format=round($hours,1)."<span class='entity'>h</span>";
         }
 		print "<td class='$this->style $style_overwrite'>$format</td>";

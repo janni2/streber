@@ -60,7 +60,7 @@ function taskEdit($task=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true,'autofocus_field'=>'task_name'));
+        $page= new Page(array('autofocus_field'=>'task_name'));
 
         initPageForTask($page, $task, $project);
         

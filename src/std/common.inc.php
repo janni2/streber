@@ -442,22 +442,6 @@ function fillMissingValues(&$list, $settings)
 
 
 
-/**
-* convert a string int months
-* NOTE: this check is very loose to also fit for german
-*/
-function string2month(&$string) {
-    $mon=1;
-    foreach(array('Jan','Feb','Ma?.r','Apr','Ma','Jun','Jul','Aug','Sep','O','Nov','Dec') as $m) {
-        if(preg_match("/^$m/i",$string,$matches)) {
-            return "$mon";      # TODO-printf-formated layout for 2 digits
-        }
-        ++$mon;
-    }
-    return false;
-}
-
-
 function mysqlDatetime2utc($datetime) {
     $out=array();
     if(preg_match("/\b(\d\d\d\d)[^\d](\d?\d)[^\d](\d?\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)\b/",$datetime,$matches)) {

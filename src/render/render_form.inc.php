@@ -257,6 +257,8 @@ class Form_HiddenField extends PageFormElement {
 
 class Form_DateTime extends PageFormElement
 {
+    public bool $is_duration= false;        # hours and minutes instead of a time of the day
+
     PUBLIC function __construct($name=false, $title="", $value=false, $tooltip=NULL)
     {
         $this->type='datetime';
@@ -270,39 +272,11 @@ class Form_DateTime extends PageFormElement
     PUBLIC function __toString()
     {
 
-        $value_date= "-";
-        $value_time= "-";
-
-
-
-        if($this->value != "0000-00-00 00:00:00" && $this->value != "0000-00-00" ) {
-
-            $time= strToClientTime($this->value);
-
-            /**
-            * if strToClientTime fails, use try mySQL
-            */
-            if($time < 0 || $time==false) {
-                $str_array=mysqlDatetime2utc($this->value);
-                $str= $str_array['year']  ."-".
-                        $str_array['mon'] .'-'.
-                        $str_array['day'] ." ".
-                        $str_array['hour'].":".
-                        $str_array['min']  .":".
-                        $str_array['sec'];
-                $time= strToClientTime($str);
-            }
-
-            /**
-            * @@@ this format must be parsable by jsCalendar
-            */
-            if($time != -1) {
-                $value_date= gmdate("D, d.m.Y",$time);
-                $value_time= gmdate("H:i",$time);
-            }
-        }
-        else {
-            $time = 0;
+        $value_date= '';
+        $value_time= '';
+        if($time= $this->value ? strToClientTime($this->value) : 0) {
+            $value_date= gmdate("Y-m-d", $time);
+            $value_time= gmdate("H:i", $time);
         }
 
         $label=isset($this->title)
@@ -313,14 +287,12 @@ class Form_DateTime extends PageFormElement
             :  ucwords($this->name);
 
         $field_id= $this->name;
+        $time_attributes= $this->is_duration ? "type=text placeholder='hh:mm'" : 'type=time';
 
         $buffer= "<p $tooltip " . $this->renderCssClasses() .  ">"
             ."<label>$label</label>"
-            ."<input class=inp_date data-calendar='trigger_{$field_id}_date' id='{$field_id}_date' name='{$field_id}_date' value='$value_date'>"
-            ."<span class=button_calendar id='trigger_{$field_id}_date'>...</span>"
-
-            ."<input class=inp_time id='{$field_id}_time' name='{$field_id}_time' value='$value_time'>"
-            ."<span class=slider_time id='drag_{$field_id}' data-time-slider='{$field_id}_time'>&nbsp;&nbsp;</span>"
+            ."<input type=date class=inp_date id='{$field_id}_date' name='{$field_id}_date' value='$value_date'>"
+            ."<input $time_attributes class=inp_time id='{$field_id}_time' name='{$field_id}_time' value='$value_time'>"
             ."</p>";
 
         return $buffer;
@@ -343,53 +315,12 @@ class Form_Date extends PageFormElement {
 
     PUBLIC function __toString()
     {
-        $str_value=$this->value;
-        if($str_value=="0000-00-00") {
-            $str_value="-";
-        }
-
+        $str_value= parseDate($this->value) ?? '';
 
         $buffer= "<p " . $this->renderCssClasses() . ">"
             ."<label>$this->title</label>"
-            ."<input class=inp_date data-calendar='trigger_{$this->name}' name='$this->name' id='$this->name' value='$str_value'>"
-            ."<span class=button_calendar id='trigger_{$this->name}'>...</span>"
+            ."<input type=date class=inp_date name='$this->name' id='$this->name' value='$str_value'>"
             ."</p>";
-
-        return $buffer;
-    }
-}
-
-#====================================================================================
-# Time
-#====================================================================================
-class Form_Time extends PageFormElement {
-
-    PUBLIC function __construct($name=false, $title="", $value=false)
-    {
-        $this->type='time';
-        parent::__construct();
-        $this->name=    $name;
-        $this->title=   $title;
-        $this->value=   $value;
-    }
-
-    PUBLIC function __toString()
-    {
-        $str_value=$this->value;
-        if($str_value=="0000-00-00" || $str_value=="00-00-00") {
-            $str_value="-";
-        }
-
-        $tooltip= isset($this->tooltip)
-            ? "title='$this->tooltip'"
-            :  ucwords($this->name);
-
-        $buffer= "<p $tooltip " . $this->renderCssClasses() .  ">"
-            ."<label>$this->title</label>"
-            ."<input class=inp_time id='{$this->name}' name='{$this->name}' value='$str_value'>"
-            ."<span class=slider_time id='drag_{$this->name}' data-time-slider='{$this->name}'>%</span>"
-            ."</p>";
-
 
         return $buffer;
     }

@@ -91,28 +91,22 @@ function extractToc2($code)
     # get all H1, H2, …, H6 elements
     foreach ($xpath->query('//*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6]') as $h_tag) {
         
-        list($current_h_level) = sscanf($h_tag->tagName, 'h%u');
+        list($current_h_level) = sscanf($h_tag->nodeName, 'h%u');
         
         if ($current_h_level  < $last_h_level) {
             # move upwards
             for ($i=$current_h_level ; $i<$last_h_level; $i++) {
-                if($head->tagName == "li")
+                if($head->nodeName == "li")
                     $head = &$head->parentNode;
-                if($head->tagName == "ol")
+                if($head->nodeName == "ol")
                     $head = &$head->parentNode;
             }
         } 
         else if ($current_h_level  > $last_h_level && $head->lastChild) {
             # move downwards and create new lists
             for ($i=$last_h_level; $i<$current_h_level ; $i++) {
-                if(!$head->hasChildren) {
-                    $head->appendChild($doc->createElement('ol'));    
-                    $head = &$head->lastChild;
-                }
-                else {
-                    $head->lastChild->appendChild($doc->createElement('ol'));
-                    $head = &$head->lastChild->lastChild;
-                }
+                $head->appendChild($doc->createElement('ol'));
+                $head = &$head->lastChild;
             }
         }
         $last_h_level = $current_h_level ;
@@ -132,7 +126,7 @@ function extractToc2($code)
         while (!is_null($tmp) && $tmp != $frag) {
             $levels[] = $tmp->childNodes->length;
             
-            if($tmp->tagName =='li') {
+            if($tmp->nodeName =='li') {
                 $tmp = &$tmp->parentNode;
             }
 
@@ -151,7 +145,7 @@ function extractToc2($code)
         # Fix edit links
         if($current_h_level  > 0) {
             $h_tag->insertBefore($anchor, $h_tag->firstChild);
-            if($h_tag->lastChild->tagName =='a') {
+            if($h_tag->lastChild->nodeName =='a') {
                 $h_tag->lastChild->nodeValue= " ⇗";                
             }
             

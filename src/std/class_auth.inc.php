@@ -29,8 +29,7 @@ class Auth
     /**
     * check if valid cookie is set for a user
     *
-    * @return       false, if no valid cookie found (invalid, unknown user, etc.)
-    *               $user-object on success
+    * returns false, if no valid cookie found (invalid, unknown user, etc.)
     */
     public function setCurUserByCookie(?string $cookie_string= NULL): Person|false
     {
@@ -120,8 +119,7 @@ class Auth
     /**
     * check if valid cookie is set for a user
     *
-    * @return       false, if no valid cookie found (invalid, unknown user, etc.)
-    *               $user-object on success
+    * returns false, if no valid cookie found (invalid, unknown user, etc.)
     */
     public function setCurUserByIdentifier(?string $identifier_string): Person|false
     {
@@ -257,49 +255,7 @@ class Auth
 
         $this->cur_user->ip_address= asCleanString(getServerVar('REMOTE_ADDR'));
 
-        /**
-        * guess time client time offset to gmt in seconds
-        */
-        if($this->cur_user->time_zone == TIME_OFFSET_AUTO) {
-
-            ### store date-offsetset for this user ###
-
-            if($time_offset= get('user_timeoffset')) {
-                list($hour,$min,$sec) = explode(':',$time_offset);
-                $client_day_seconds= $hour*60*60 + $min*60 + $sec;
-
-                ### get servertime ###
-                if($t= get('edit_request_time')) {
-                    $t= get('edit_request_time');
-                }
-                else {
-                    $t= time();
-                }
-                list($hour,$min,$sec) = explode(':', gmdate('H:i:s', $t));
-                $server_day_seconds= $hour*60*60 + $min*60 + $sec;
-                $offset= $server_day_seconds - $client_day_seconds;
-                if($offset < - 12*60*60) {
-                    $offset+= 24*60*60;
-                }
-                else if($offset > 12*60*60) {
-                    $offset-= 24*60*60;
-                }
-                $offset *= -1;
-
-                if(confGet('ROUND_AUTO_DETECTED_TIME_OFFSET')) {
-                    $offset= intval(($offset + 30*60) / 60 / 60) *60 * 60;
-                }
-
-                $this->cur_user->time_offset = $offset;
-                log_message("usertime offset = $offset sec", LOG_MESSAGE_LOGIN_SUCCESS);
-            }
-            else {
-                new FeedbackWarning(__("Unable to automatically detect client time zone"));
-            }
-        }
-        else {
-            $this->cur_user->time_offset = $this->cur_user->time_zone * 60.0 * 60.0;
-        }
+        $this->updateTimeOffset();
 
         /**
         * update user
@@ -399,49 +355,7 @@ class Auth
 
 
 
-        /**
-        * guess time client time offset to gmt in seconds
-        */
-        if($this->cur_user->time_zone == TIME_OFFSET_AUTO) {
-
-            ### store date-offsetset for this user ###
-
-            if($time_offset= get('user_timeoffset')) {
-                list($hour,$min,$sec) = explode(':',$time_offset);
-                $client_day_seconds= $hour*60*60 + $min*60 + $sec;
-
-                ### get servertime ###
-                if($t= get('edit_request_time')) {
-                    $t= get('edit_request_time');
-                }
-                else {
-                    $t= time();
-                }
-                list($hour,$min,$sec) = explode(':', gmdate('H:i:s', $t));
-                $server_day_seconds= $hour*60*60 + $min*60 + $sec;
-                $offset= $server_day_seconds - $client_day_seconds;
-                if($offset < - 12*60*60) {
-                    $offset+= 24*60*60;
-                }
-                else if($offset > 12*60*60) {
-                    $offset-= 24*60*60;
-                }
-                $offset *= -1;
-
-                if(confGet('ROUND_AUTO_DETECTED_TIME_OFFSET')) {
-                    $offset= intval(($offset + 30*60) / 60 / 60) *60 * 60;
-                }
-
-                $this->cur_user->time_offset = $offset;
-                log_message("usertime offset = $offset sec", LOG_MESSAGE_LOGIN_SUCCESS);
-            }
-            else {
-                new FeedbackWarning(__("Unable to automatically detect client time zone"));
-            }
-        }
-        else {
-            $this->cur_user->time_offset = $this->cur_user->time_zone * 60.0 * 60.0;
-        }
+        $this->updateTimeOffset();
 
         /**
         * update user
@@ -453,6 +367,36 @@ class Auth
         log_message("tryLoginUser()->success", LOG_MESSAGE_DEBUG);
         log_message("'$name' logged in from ". getServerVar('REMOTE_ADDR', true), LOG_MESSAGE_LOGIN_SUCCESS);
         return $user;
+    }
+
+    /**
+    * set the offset of the user's time to gmt in seconds. The browser sends its time when logging in.
+    */
+    private function updateTimeOffset(): void
+    {
+        if($this->cur_user->time_zone != TIME_OFFSET_AUTO) {
+            $this->cur_user->time_offset = (float)$this->cur_user->time_zone * 60 * 60;
+            return;
+        }
+        if(!preg_match('/^(\d+):(\d+):(\d+)$/D', (string)get('user_timeoffset'), $matches)) {
+            new FeedbackWarning(__("Unable to automatically detect client time zone"));
+            return;
+        }
+        $client_day_seconds= intval($matches[1])*60*60 + intval($matches[2])*60 + intval($matches[3]);
+        $server_day_seconds= (intval(get('edit_request_time')) ?: time()) % (24*60*60);
+
+        $offset= $client_day_seconds - $server_day_seconds;
+        if($offset > 12*60*60) {
+            $offset-= 24*60*60;
+        }
+        else if($offset < -12*60*60) {
+            $offset+= 24*60*60;
+        }
+        if(confGet('ROUND_AUTO_DETECTED_TIME_OFFSET')) {
+            $offset= intval(($offset + 30*60) / 60 / 60) *60 * 60;
+        }
+        $this->cur_user->time_offset = $offset;
+        log_message("usertime offset = $offset sec", LOG_MESSAGE_LOGIN_SUCCESS);
     }
 
     public function storeUserCookie(): void

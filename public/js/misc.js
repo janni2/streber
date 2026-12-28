@@ -280,20 +280,16 @@ function AjaxWikiEdit(dom_element, item_id, field)
             $(this).addClass('edit_chapter');
             $(this).attr('title', 'Doubleclick to edit chapter');
 
-            $(this).editable('index.php?go=itemSaveField&item=' + item_id + '&field=' + field_name + '&chapter=' + chapter_name, {
-                loadurl:'index.php?go=itemLoadField&item=' + item_id + '&field=' + field_name + '&chapter=' + chapter_name,
-                type:'textarea',
-                submit:'Save',
-                cancel:'Cancel',
-                chapter:true,
-                obj:dom_element,
-                placeholder:'',
-                onblur:'ignore',
-                event:'dblclick',
-                callback:function(value, settings){
-                  keepParentNode = this.parentNode
-                  $(this.parentNode).html( value );
-                  keepParentNode.ajax_edit.initEditChapters();
+            var params= '&item=' + item_id + '&field=' + field_name + '&chapter=' + chapter_name;
+            var parent= this.parentNode;
+            makeEditable(this, {
+                url:        'index.php?go=itemSaveField' + params,
+                load_url:   'index.php?go=itemLoadField' + params,
+                event:      'dblclick',
+                multiline:  true,
+                done: function(html) {
+                    $(parent).html(html);
+                    parent.ajax_edit.initEditChapters();
                 }
             });
         });
@@ -335,109 +331,49 @@ function AjaxTextFieldEdit(dom_element, item_id, field_name)
         }
 
         $(this.dom_element).addClass('edit_chapter');
-        $(this.dom_element).attr('title', 'Doubleclick to edit');        
-        
+        $(this.dom_element).attr('title', 'Click to edit');
 
-        $(this.dom_element).editable('index.php?go=itemSaveField&item=' + this.item_id + '&field=' + this.field_name + "&plain=42", {
-            loadurl:'index.php?go=itemLoadField&item=' + this.item_id + '&field=' + this.field_name + "&plain=true" ,
-            type:'text',
-            submit:'Save',
-            cancel:'Cancel',
-            obj:dom_element,
-            placeholder:'',
-            chapter:null,
-            autoheight:true,
-            onblur:'ignore',
-            event:'click',
-
-            
-            callback:function(value, settings){
-                
-                $(this).html( value );
+        var params= '&item=' + this.item_id + '&field=' + this.field_name;
+        makeEditable(this.dom_element, {
+            url:        'index.php?go=itemSaveField' + params + '&plain=42',
+            load_url:   'index.php?go=itemLoadField' + params + '&plain=true',
+            event:      'click',
+            done: function(html) {
+                $(_self.dom_element).html(html);
 
                 //--- update linked itemfields
-                $('.itemfield').each(function(e) {
-
+                $('.itemfield').each(function() {
                     if($(this).attr('item_id')== _self.item_id && $(this).attr('field_name') == _self.field_name) {
-                        $(this).html(value);
+                        $(this).html(html);
                     }
-                });                         
+                });
             }
         });
-        
     }
     this.init();
 }
 
 function initAutocompleteSearch()
-{    
-    var self= this;
-    self.searchInput = $('span#tab_search input.searchfield');
-    self.searchQuery = "";
-
-    // e.g. login page
-    if(!self.searchInput.length)
+{
+    // not on all pages, e.g. login
+    var $search = $('span#tab_search input.searchfield');
+    if(!$search.length) {
         return;
-
-    self.lastRequestQuery = null;
-    
-    self.ac= new $.Ninja.Autocomplete(self.searchInput, {
-        submit:function() {
+    }
+    new Autocomplete($search, {
+        submit: function() {
             submitPageForm('search');
         },
-        get:function (q, callback) {
-            self.searchQuery = q;
-            if(q == self.lastRequestQuery) 
-                return;
-
-            self.lastRequestQuery = q;
-
-            $.ajax({
-                url: 'index.php',
-                dataType: 'json',
-                data: {
-                    go: 'ajaxSearch',
-                    q: q
-                },
-                success: function (data) {
-                    // skip obsolete requests
-                    if(q != self.lastRequestQuery) {
-                        return;
-                    }
-
-                    var rich_value_map = {}, values = [];
-
-                    if(data != null) {
-                        values= $.map(data, function (item) {
-
-                          rich_value_map[item.name.replace("\n","")]= item.id;
-                          return item.name;
-                        });                        
-                    }
-                    self.searchInput.data('rich-values', rich_value_map);
-                    callback(values);
-                },
-
-            error: function (request, status, message) {
-              $.ninja.error(message);
-            }
-          });
+        get: function(text, callback) {
+            getSuggestions({go: 'ajaxSearch', q: text}, callback);
         },
-        select:function() {
-            var value = self.searchInput.data('rich-values')[ $(self.searchInput).val() ];
-            if( value > 0) {
-                $('form#my_form').submit(function (e) {
-                    e.preventDefault();                    
-                });                
-                window.location= "" + value ;
-                return false;
+        select: function(item) {
+            $search.val(this.text);
+            if(item.id > 0) {
+                window.location= '' + item.id;
             }
-            else if (value == -1) {
-                $(self.searchInput).val(self.searchQuery);
-                $('form#my_form').submit();
-            }
-            else {
-                $(self.searchInput).val(self.searchQuery);
+            else if(item.id == -1) {
+                submitPageForm('search');
             }
         }
     });
@@ -445,23 +381,20 @@ function initAutocompleteSearch()
 
 
 /**
-* initialize handlers for autocompletion input fields on startup
-* 
-* Called by render_page js-code if page->use_autocomplete enabled
+* fields with a list of possible values: <input class=autocomplete autocomplete_list="anna,tom">
 */
 function initAutocompleteFields() {
-    $("input.autocomplete").each(function() {
-        if($(this).attr('autocomplete_list')) {
-            var autocomplete_list= $(this).attr('autocomplete_list');
-            $(this).autocomplete(autocomplete_list.split(','), {
-                delay: 150,
-                selectFirst: false,
-                multiple: true,
-                //mustMatch: true,
-                autoFill: true
-              });
-        }
+    $("input.autocomplete[autocomplete_list]").each(function() {
+        var names = $(this).attr('autocomplete_list').split(',');
+        new Autocomplete(this, {
+            multiple: true,
+            get: function(text, callback) {
+                callback(!text ? [] : names.filter(function(name) {
+                    return name.toLowerCase().startsWith(text.toLowerCase());
+                }).map(function(name) {
+                    return {name: name};
+                }));
+            }
+        });
     });
 }
-
-

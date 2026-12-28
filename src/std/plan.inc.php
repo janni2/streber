@@ -203,10 +203,10 @@ function getDecision(DbProjectItem $item): ?int
         return NULL;
     }
     if($item->pub_level == PUB_LEVEL_SUGGESTED && $item->created_by != $auth->cur_user->id && $item->canSetPubLevel(PUB_LEVEL_OPEN)
-        && ($item->type != ITEM_TASK || $item->status < STATUS_APPROVED)) {
+        && (!($item instanceof Task) || $item->status < STATUS_APPROVED)) {
         return PLAN_SUGGESTION;
     }
-    if($item->type == ITEM_TASK && $item->status == STATUS_COMPLETED && in_array($item->category, array(TCATEGORY_TASK, TCATEGORY_BUG))) {
+    if($item instanceof Task && $item->status == STATUS_COMPLETED && in_array($item->category, array(TCATEGORY_TASK, TCATEGORY_BUG))) {
         return PLAN_APPROVAL;
     }
     return NULL;

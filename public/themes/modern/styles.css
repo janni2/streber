@@ -458,7 +458,7 @@ div.form                      { margin: 0; padding: 14px 10px 0; }
 div.footer_form textarea,
 div.details-container .content-section.discussion textarea,
 .sortable li.new-task-line input,
-div.timetracking input, div.timetracking textarea, div.timetracking a#trigger_date {
+div.timetracking input, div.timetracking textarea {
   padding:          4px 7px;
   background-color: var(--surface);
   border:           1px solid var(--line-strong);
@@ -595,16 +595,15 @@ div.wiki div.frame            { background: var(--surface-head); border-radius: 
 /* ==== menus, suggestions, time tracking, footer ========= */
 .contextMenus                 { padding: 5px 0; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 6px 18px var(--shadow); }
 .menuItem, .menuItemOn        { padding: 4px 13px; font: 13px var(--font); }
-.menuItemOn, div.ninja-item.ninja-hover { background: var(--accent); color: var(--button-text); }
-div.ninja-item.ninja-hover small { color: var(--button-text); }
-div.ninja-list                { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 6px 18px var(--shadow); line-height: 1.4; }
-div.ninja-item small          { color: var(--text-soft); }
+.menuItemOn, div.autocomplete-item.active { background: var(--accent); color: var(--button-text); }
+div.autocomplete-item.active small { color: var(--button-text); }
+div.autocomplete-list                { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 6px 18px var(--shadow); line-height: 1.4; }
+div.autocomplete-item small          { color: var(--text-soft); }
 
 div.timetable .d3 a.timeblock { background: var(--accent); color: var(--button-text); border-color: var(--surface); border-radius: 3px; opacity: 1; }
 div.timetable div.d3 a.new.timeblock { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 div.timetable svg text        { font-size: 12px; text-transform: none; }
-div.star-rating a             { filter: grayscale(1); opacity: .45; }
-div.star-rating-on a, div.star-rating-hover a { filter: hue-rotate(35deg) saturate(1.2); opacity: 1; }
+div.timetracking span.rating label { color: var(--line-strong); }
 div.timetable div.currentTime { background-color: var(--new); }
 textarea::placeholder, input::placeholder { font: inherit; color: var(--text-soft); opacity: 1; }
 

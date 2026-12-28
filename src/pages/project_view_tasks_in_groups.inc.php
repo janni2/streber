@@ -41,10 +41,7 @@ function projViewTasks()
     $fromHandle = $PH->defineFromHandle(array('prj'=>$project->id));
 
     $page= new Page();
-    $page->extra_header_html  = '<script type="text/javascript" src="js/jquery.event.drop-2.2.js"></script>';
-    $page->extra_header_html .= '<script type="text/javascript" src="js/jquery.event.drag-2.2.js"></script>';
-    $page->extra_header_html .= '<script type="text/javascript" src="js/tasklist.js"></script>';
-    $page->extra_header_html .= '<script type="text/javascript" src="js/jquery.scrollintoview.js"></script>';
+    $page->extra_header_html = '<script type="text/javascript" src="js/tasklist.js?v=' . confGet('STREBER_VERSION') . '"></script>';
     
 
     ### init known filters for preset ###
@@ -225,6 +222,7 @@ function buildListEntryForTask($task, $task_assignments, $num_comments)
     }
     return 
      "<li id='task-{$task->id}' data-id='{$task->id}' class='$classIsDone dragable'>"
+    ."<span class='drag-handle' aria-hidden='true'></span>"
     ."<section class='itemfield' item_id='{$task->id}'' field_name='name'>" . asHtml($task->name) . " $newMarker</section>"
     ."<small>$additionalInfo $layer $assignments</small>"
     ."</li>";

@@ -31,6 +31,7 @@ What has been done so far is summed up in [docs/migration.md](docs/migration.md)
 ## User interface
 
 - [x] Replace jQuery 1.x
+- [x] Replace the old jQuery plugins
 - [x] Script error on the login page (autocomplete without search field)
 - [x] Usable on small screens, while keeping the look
 - [x] Modern theme with the same navigation, the old look is still available as theme "Clean"

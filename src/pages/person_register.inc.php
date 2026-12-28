@@ -37,7 +37,7 @@ function personRegister($person=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'person_name'));
+        $page= new Page(array('autofocus_field'=>'person_name'));
         $page->cur_tab='people';
         $page->type=__('Edit Person','Page type');
         $page->title= __("Register as a new user");

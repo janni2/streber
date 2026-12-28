@@ -171,9 +171,8 @@ function itemSaveField()
     $object->update(array($field_name));
     
     ### mark parent of comment as changes 
-    if($item->type == ITEM_COMMENT) {
+    if($object instanceof Comment) {
         if($parent_task= Task::getById($object->task)) {
-            print "calling now changed by user";
             $parent_task->nowChangedByUser();
         }
     }

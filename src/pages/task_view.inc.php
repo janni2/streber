@@ -59,7 +59,6 @@ function TaskView()
     {
         $page= new Page();
 
-        $page->use_autocomplete = true;
         initPageForTask($page, $task, $project);
 
         $page->title_minor_html=$PH->getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
@@ -652,7 +651,6 @@ function taskViewAsDocu()
     measure_start("page_render");
     {
         $page= new Page();
-        $page->use_autocomplete= true;
 
         initPageForTask($page, $task, $project);
 

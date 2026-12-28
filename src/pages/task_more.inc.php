@@ -754,7 +754,7 @@ function taskEditDescription($task=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>false, 'autofocus_field'=>'task_name'));
+        $page= new Page(array('autofocus_field'=>'task_name'));
 
         initPageForTask($page, $task);
 
@@ -1029,7 +1029,7 @@ function TaskEditMultiple()
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true));
+        $page= new Page();
         $page->cur_tab='projects';
 
 

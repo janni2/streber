@@ -546,14 +546,14 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
                     case ITEM_COMMENT:
                         require_once(confGet('DIR_STREBER') . "db/class_comment.inc.php");
                         if($comment = Comment::getVisibleById($item->id)) {
-                            $str_link = $comment->getLink(false);
+                            $str_link = $comment->getLink();
                         }
                         break;
         
                     case ITEM_PERSON:
                         require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
                         if($person = Person::getVisibleById($item->id)) {
-                            $str_link = $person->getLink(false);
+                            $str_link = $person->getLink();
                         }
                         break;
         
@@ -567,7 +567,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
                     case ITEM_FILE:
                         require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                         if($f = File::getVisibleById($item->id)) {
-                            $str_link = $f->getLink(false);
+                            $str_link = $PH->getLink('fileView', $f->org_filename, array('file'=>$f->id));
                         }
                         break;
         

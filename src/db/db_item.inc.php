@@ -197,7 +197,7 @@ abstract class DbItem {
         $t_fields= array();
         foreach($this->field_states as $m_key => $m_state) {
             if(!isset($this->$m_key) && $this->$m_key!=NULL) {
-                trigger_error("$m_key is not a member of $this and can't be passed to db", E_USER_ERROR);
+                trigger_error("$m_key is not a member of $this->_type and can't be passed to db", E_USER_ERROR);
             }
 
             $t_fields[]= $m_key;
@@ -830,7 +830,7 @@ class DbProjectItem extends DbItem {
             foreach($g_item_fields as $f) {
                 $name= $f->name;
                 if(!isset($this->$name) && $this->$name!=NULL) {
-                    trigger_error("$name is not a member of $this and can't be passed to db",E_USER_WARNING);
+                    trigger_error("$name is not a member of $this->_type and can't be passed to db",E_USER_WARNING);
                 }
                 $t_fields[]=$name;
                 $values[$name]= $this->$name;
@@ -863,7 +863,7 @@ class DbProjectItem extends DbItem {
                 ### skip project-item fields ###
                 if(isset($this->fields[$name]) && isset($this->fields[$name]->in_db_object) || !isset($g_item_fields[$name])) {
                     if(!isset($this->$name) && $this->$name!=NULL) {
-                        trigger_error("$name is not a member of $this and can't be passed to db", E_USER_WARNING);
+                        trigger_error("$name is not a member of $this->_type and can't be passed to db", E_USER_WARNING);
                     }
                     $t_fields[]=$name;
                     $values[$name]= $this->$name;
@@ -936,7 +936,7 @@ class DbProjectItem extends DbItem {
                 
                 if(isset($this->_values_org[$name])) {
                     if(!isset($this->$name) && $this->$name!=NULL) {
-                        trigger_error("$name is not a member of $this and can't be passed to db", E_USER_WARNING);
+                        trigger_error("$name is not a member of $this->_type and can't be passed to db", E_USER_WARNING);
                     }
 
                     if ($this->_values_org[$name] == $this->$name) {
@@ -988,7 +988,7 @@ class DbProjectItem extends DbItem {
                    || !isset($g_item_fields[$name])
                 ){
                     if(!isset($this->$name) && $this->$name!=NULL) {
-                        trigger_error("$name is not a member of $this and can't be passed to db", E_USER_WARNING);
+                        trigger_error("$name is not a member of $this->_type and can't be passed to db", E_USER_WARNING);
                         continue;
                     }
                     if(isset($this->_values_org[$name])) {

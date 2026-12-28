@@ -295,35 +295,13 @@ function TimeTrackingForm() {
     /*
     * Setup project autocomplete search (should actually be preloaded...)
     */
-    var ac= new $.Ninja.Autocomplete(ttf.$projectInput, {
-        get:function (q, callback) {
-            $.ajax({
-                url: 'index.php',
-                dataType: 'json',
-                data: {
-                    go: 'ajaxUserProjects',
-                    q: q
-                },
-                success: function (data) {
-                    var rich_value_map = {};
-
-                    values= $.map(data, function (item) {
-                      rich_value_map[item.name]= item.id;
-                      return item.name;
-                    });
-                    ttf.$projectInput.data('rich-values', rich_value_map);
-                    callback(values);
-                },
-
-            error: function (request, status, message) {
-              $.ninja.error(message);
-            }
-          });
+    new Autocomplete(ttf.$projectInput, {
+        get: function(text, callback) {
+            getSuggestions({go: 'ajaxUserProjects', q: text}, callback);
         },
-        select:function() {
-            var value = ttf.$projectInput.data('rich-values')[ this.$element.val() ];
-            if( ttf.$projectId.val() != value) {
-                ttf.$projectId.val( value );
+        select: function(item) {
+            if(ttf.$projectId.val() != item.id) {
+                ttf.$projectId.val(item.id);
                 ttf.$taskInput.val('');
                 ttf.$taskId.val(0);
             }
@@ -333,40 +311,23 @@ function TimeTrackingForm() {
     /*
     * Setup Task autocomplete search (should actually be preloaded...)
     */
-    var ac= new $.Ninja.Autocomplete(ttf.$taskInput, {
-        get:function (q, callback) {
-            $.ajax({
-                url: 'index.php',
-                dataType: 'json',
-                data: {
-                    go: 'ajaxUserTasks',
-                    q: q,
-                    prj: ttf.$projectId.val()
-                },
-                success: function (data) {
-                    var rich_value_map = {};
-
-                    values= $.map(data, function (item) {
-                      rich_value_map[item.name]= item.id;
-                      return item.name;
-                    });
-                    ttf.$taskInput.data('rich-values', rich_value_map);
-                    callback(values);
-                },
-
-            error: function (request, status, message) {
-              $.ninja.error(message);
-            }
-          });
+    new Autocomplete(ttf.$taskInput, {
+        get: function(text, callback) {
+            getSuggestions({go: 'ajaxUserTasks', q: text, prj: ttf.$projectId.val()}, callback);
         },
-        select:function() {
-            var fixedLineBreak = this.$element.val().replace("\n","")
-            var value = ttf.$taskInput.data('rich-values')[ fixedLineBreak ];
-            ttf.$taskId.val( value );
+        select: function(item) {
+            ttf.$taskId.val(item.id);
         }
     });
 
-
+    // yyyy-mm-dd in local time, as used by date fields
+    this.getDateString = function(d)
+    {
+        function pad(number, length) {
+            return String(number).padStart(length, '0');
+        }
+        return pad(d.getFullYear(), 4) + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2);
+    }
 
     this.getTimeStringFromSeconds = function( s )
     {
@@ -453,7 +414,7 @@ function TimeTrackingForm() {
 
         
         var d = new Date( seconds * 1000);
-        $('#effort_date').val( d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate() );
+        $('#effort_date').val( ttf.getDateString(d) );
 
     }
     ttf.getStartTime= function() {
@@ -489,15 +450,6 @@ function TimeTrackingForm() {
         }
     });
     
-    $("#previous_date").click(function(){
-      var st= ttf.getStartTime();
-      
-      $('#trigger_date').html("1974-07-30");            
-  
-    });
-    
-
-
     /**
     * events for end time
     */
@@ -591,31 +543,26 @@ function TimeTrackingForm() {
         if(lastEnd != 0) {
             ttf.setStartTime(lastEnd);
             ttf.setEndTime(lastEnd + 15*60);
-            var lastEndDate= new Date(lastEnd*1000);
-            $('#trigger_date').html(lastEndDate.getFullYear() + "-" + (lastEndDate.getMonth()+1) + "-" + lastEndDate.getDate());
         }
     }
 
 
-    xcal = Calendar.setup({
-        inputField  : "effort_date",
-        ifFormat    : "%Y-%m-%d",
-        button      : "trigger_date",
-        onUpdate: function(e) {
-            var st= ttf.getStartTime();
-            $('#trigger_date').html(e.date.getFullYear() + "-" + (e.date.getMonth()+1) + "-" + e.date.getDate());
-            
-            var sd = new Date(st * 1000);
-            sd.setFullYear( e.date.getFullYear());
-            sd.setMonth( e.date.getMonth());
-            sd.setDate( e.date.getDate());
-            ttf.setStartTime( sd * 0.001 );
-                        
-            var et=ttf.getEndTime();
-            var duration = (et==0) ? 60 * 60
-                                   : et - st;
-            ttf.setEndTime( sd * 0.001 + duration );
+    /**
+    * another day, but the same time and duration
+    */
+    $('#effort_date').on('change', function() {
+        var date= /^(\d{4,})-(\d\d)-(\d\d)$/.exec(this.value);
+        if(!date) {
+            return;
         }
+        var st= ttf.getStartTime();
+        var et= ttf.getEndTime();
+        var duration= et == 0 ? 60 * 60 : et - st;
+
+        var start= new Date(st * 1000);
+        start.setFullYear(date[1], date[2] - 1, date[3]);
+        ttf.setStartTime(start * 0.001);
+        ttf.setEndTime(start * 0.001 + duration);
     });
 
     setInterval(this.updateDuration, 1000);    

@@ -196,13 +196,6 @@ function commentNew() {
         }
     }
 
-    ### try single company-id ###
-    if($id=getOnePassedId('company','companies_*',false)) { #no not abort if not found
-        if($company= Company::getVisibleById($id)) {
-            $newComment->company= $company->id;
-        }
-    }
-
     ### try single person-id ###
     if($id=getOnePassedId('person','people_*',false)) { #no not abort if not found
         if($person= Person::getVisibleById($id)) {
@@ -293,7 +286,7 @@ function commentEdit($comment=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'comment_name'));
+        $page= new Page(array('autofocus_field'=>'comment_name'));
         initPageForComment($page, $comment, $project);
 
 
@@ -756,7 +749,7 @@ function commentsMoveToFolder()
                 $comment->update();
             }
             else {
-                new FeedbackWarning(sprintf(__("Can not edit comment %s"), asHtml($comment->name)));
+                new FeedbackWarning(sprintf(__("Can not edit comment %s"), intval($id)));
             }
         }
 
@@ -785,7 +778,7 @@ function commentsMoveToFolder()
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>false, 'autofocus_field'=>'company_name'));
+        $page= new Page(array('autofocus_field'=>'company_name'));
         $page->cur_tab='projects';
         $page->type= __("Edit tasks");
         $page->title= $project->name;

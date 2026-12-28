@@ -29,7 +29,7 @@ class RSS
     * must be called from a project-related page!
     *
     *
-    * @param project - current project object used in: proj.inc.php <- function call
+    * @param Project $project     current project, used in proj.inc.php
     */
     static function updateRSS($project)
     {

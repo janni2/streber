@@ -158,98 +158,23 @@ function FieldDatetime_parseForm(&$field,&$obj) {
 }
 
 /**
-* returns NULL on failure
+* a date in the time zone of the user as string in GMT. NULL if there is no such field
 */
-function getDateTimeFieldValue($field_id) {
-    $value_date=get($field_id.'_date');
-    if($value_date ==="" || $value_date ==="-") {
-        $value_date="0000-00-00";
+function getDateTimeFieldValue(string $field_id): ?string
+{
+    $date= get($field_id . '_date');
+    if(is_null($date)) {
+        return NULL;
     }
-
-    $value_time=get($field_id.'_time');
-    if($value_time==="" || $value_time=== "-") {
-        $value_time="00:00:00";
+    $time= trim((string)get($field_id . '_time'), ' -');
+    if(isEmptyDate($date)) {
+        return '0000-00-00 00:00:00';
     }
-
-    if($value_date && $value_time) {
-        $value= $value_date." ". $value_time;
-
-        # dd.mm.yyyyy hh:mm:ss
-        if(
-            preg_match("/\b(\d?\d)[^\d](\d?\d)[^\d](\d\d\d\d)\s+(\d\d)[^\d](\d?\d)[^\d](\d?\d)\b/",$value,$matches)
-            && count($matches)==7
-        ) {
-            $value=$matches[3].'-'.$matches[2].'-'.$matches[1] .' '. $matches[4] .':'. $matches[5] .':'. $matches[6];
-        }
-        # yyyy-mm-dd hh:mm:ss
-        else if(
-            preg_match("/\b(\d\d\d\d)[^\d](\d?\d)[^\d](\d?\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)\b/",$value,$matches)
-            && count($matches)==7
-        ) {
-            # $value=$value;        # just fine...
-        }
-        # Thursday, January 01, 1970 01:00:00
-        else if(
-            preg_match("/(\w*)\s(\d\d),\s*(\d\d\d\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)/i", $value, $matches)
-            && count($matches)==7
-            && $mon=string2month($matches[1])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[2] .' '. $matches[4] .':'. $matches[5] .':'. $matches[6];
-        }
-        # Thursday, January 01, 1970 01:00
-        else if(
-            preg_match("/(\w*)\s(\d\d),\s*(\d\d\d\d)\s+(\d\d)[^\d](\d\d)/i", $value, $matches)
-            && count($matches)==6
-            && $mon=string2month($matches[1])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[2] .' '. $matches[4] .':'. $matches[5] .':00';
-        }
-        # Thursday, January 01, 1970
-        else if(
-            preg_match("/(\w*)\s(\d\d),\s*(\d\d\d\d)/i", $value, $matches)
-            && count($matches)==4
-            && $mon=string2month($matches[1])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[2] .' 00-00-00';
-        }
-        # Donnerstag, 30. Novemeber 1970 12:12:00
-        else if(
-            preg_match("/(\d?\d)\.\s*(\w*)\s*(\d\d\d\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)/i", $value, $matches)
-            && count($matches)==7
-            && $mon=string2month($matches[2])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[1] .' '. $matches[4] .':'. $matches[5] .':'. $matches[6];
-        }
-
-        # Tue, 31.12.2001 12:12:00
-        else if(
-            preg_match("/(\d\d)\.\s*(\d\d)\.\s*(\d\d\d\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)/i", $value, $matches)
-            && count($matches)==7
-        ) {
-            $value=$matches[3].'-'.$matches[2].'-'.$matches[1] .' '. $matches[4] .':'. $matches[5] .':'. $matches[6];
-        }
-
-        # Tue, 31.12.2001 12:12
-        else if(
-            preg_match("/(\d\d)\.\s*(\d\d)\.\s*(\d\d\d\d)\s+(\d?\d)[^\d](\d?\d)/i", $value, $matches)
-            && count($matches)==6
-        ) {
-            $value=$matches[3].'-'.$matches[2].'-'.$matches[1] .' '. $matches[4] .':'. $matches[5] .':00';
-        }
-
-
-        else {
-            new FeedbackMessage(sprintf(__("<b>%s</b> is not a known format for date."), $value));
-            $value="0000-00-00 00:00:00";
-        }
-
-        global $auth;
-
-        if($value != "0000-00-00 00:00:00") {
-            $value= clientTimeStrToGMTString($value);
-        }
-        return $value;
+    if(!$value= parseDateTime($date, $time === '' ? '00:00' : $time)) {
+        new FeedbackMessage(sprintf(__("<b>%s</b> is not a known format for date."), asHtml("$date $time")));
+        return '0000-00-00 00:00:00';
     }
+    return clientTimeStrToGMTString($value);
 }
 
 #====================================================================================
@@ -263,61 +188,19 @@ function FieldDate_parseForm(&$field,&$obj) {
     $name= $field->name;
     $field_id= $obj->_type.'_'.$name;
     $value=get($field_id);
-    if($value || $value==="") {
-
-        # dd.mm.yyyyy
-        if($value=="" ||$value == "-" ) {
-            $value="0000-00-00";
-        }
-        else if(
-            preg_match("/\b(\d?\d)[^\d](\d?\d)[^\d](\d\d\d\d)/",$value,$matches)
-            && count($matches)==4
-        ) {
-            $value=$matches[3].'-'.$matches[2].'-'.$matches[1];
-        }
-        # yyyy-mm-dd
-        else if(
-            preg_match("/\b(\d\d\d\d)[^\d](\d?\d)[^\d](\d?\d)\b/",$value,$matches)
-            && count($matches)==4
-        ) {
-            # $value=$value;        # just fine...
-        }
-        # Thursday, January 01, 1970
-        else if(
-            preg_match("/(\w*)\s(\d\d),\s*(\d\d\d\d)/i", $value, $matches)
-            && count($matches)==4
-            && $mon=string2month($matches[1])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[2];
-        }
-        # Thursday, January 01, 1970
-        else if(
-            preg_match("/(\w*)\s(\d\d),\s*(\d\d\d\d)/i", $value, $matches)
-            && count($matches)==4
-            && $mon=string2month($matches[1])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[2];
-        }
-        # Donnerstag, 30. Novemeber 1970 12:12:00
-        else if(
-            preg_match("/(\d?\d)\.\s*(\w*)\s*(\d\d\d\d)/i", $value, $matches)
-            && count($matches)==4
-            && $mon=string2month($matches[2])
-        ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[1];
+    if(is_null($value)) {
+        return;
+    }
+    $obj->$name= '0000-00-00';
+    if(!isEmptyDate($value)) {
+        if($date= parseDate($value)) {
+            $obj->$name= $date;
         }
         else {
-            if($value != "-") {
-                new FeedbackMessage(sprintf(__("<b>%s</b> is not a known format for date."), $value));
-                $value="0000-00-00";
-            }
+            new FeedbackMessage(sprintf(__("<b>%s</b> is not a known format for date."), asHtml($value)));
         }
-        $obj->$name= $value;
     }
 }
-
-
-
 
 #====================================================================================
 function FieldHidden_getFormElement(&$field,&$obj) {

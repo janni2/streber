@@ -171,7 +171,12 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Ids and levels from requests or the database are strings: `int|string|null`, cast inside with `intval()`. Values nobody has checked, like tokens, are `mixed`
 - Overriding methods need the types of their parent, e.g. `getById(): ?Task` for `?DbProjectItem`
 - `$PH->abortWarning()` never returns. Fields are described with `@property` at the class, add new ones there
-- PHPStan runs at level 1 without exceptions, constants need `define()` in lower case
+- PHPStan runs at level 2 without exceptions, constants need `define()` in lower case
+
+**JavaScript:**
+- No build step, no plugins. `page.js` connects the elements of all pages, `new Autocomplete()` shows suggestions, `makeEditable()` edits in place, `tasklist.js` drags tasks
+- Never insert names with `.html()`, use `.text()`
+- Dates: `Form_Date` and `Form_DateTime` use the date fields of the browser, `parseDate()` and `parseDateTime()` read them
 
 **Security:**
 - All GET/POST parameters filtered via `filterGlobalArrays()`

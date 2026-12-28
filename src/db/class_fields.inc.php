@@ -59,7 +59,7 @@ class Field
     /**
     * constructor
     *
-    * @param assoc array
+    * @param array $args   assoc array
     */
     public function __construct($args=NULL)
     {
@@ -208,16 +208,6 @@ class FieldDate extends Field {
         parent::__construct($args);
     }
 
-}
-
-#================================================================================================================
-class FieldTime extends Field {
-    public function __construct($args=NULL) {
-        $this->type=__class__;
-        $this->view_in_forms=true;
-        $this->view_in_lists=true;
-        parent::__construct($args);
-    }
 }
 
 #================================================================================================================

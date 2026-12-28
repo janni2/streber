@@ -17,8 +17,9 @@
   padding-top:50px;  
 }
 
-/* touch screens, see makeListItemResortable() */
+/* touch screens, see startDraggingTask() */
 .sortable li.dragable .drag-handle {
+  display: none;
   float: right;
   width: 44px;
   height: 36px;
@@ -27,6 +28,12 @@
   background: linear-gradient(currentColor, currentColor) center 13px / 18px 2px no-repeat,
               linear-gradient(currentColor, currentColor) center 21px / 18px 2px no-repeat;
   opacity: 0.4;
+}
+
+@media (pointer: coarse) {
+  .sortable li.dragable .drag-handle {
+    display: block;
+  }
 }
 
 .projViewTasks div#layout {
@@ -378,10 +385,8 @@ ol.sortable.collapsed {
   box-shadow: rgba(0,0,0,0.3) -1px 1px 3px;
 }
 
-.sortable .dragging {
-   background-color: #BEE;
-   border-color: #8BB;
-   
+.sortable li.dragging {
+   opacity: 0.1;
 }
 
 .sortable li.isDone {
@@ -391,7 +396,10 @@ ol.sortable.collapsed {
 }
 
 .projViewTasks .proxy {
-   position:absolute;
+   position:fixed;
+   z-index:10;
+   opacity:0.75;
+   pointer-events:none;
    background-color: #fff;
   box-shadow: rgba(0,0,0,0.3) -1px 1px 3px;  
 }

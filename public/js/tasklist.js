@@ -18,14 +18,13 @@ $(function() {
       var x= new NewTaskLine(this);
    });
 
-   $('li.dragable').each(function() {
-       makeListItemResortable(this);
-   } );
-
-   // The differentiation between these to intersecting list elements is done be comparing tagNames in the drop-function 
-   $('div.task-group').each(function() {
-      makeListItemResortable(this);
+   $(document).on('click', 'li.dragable', function() {
+      if(suppressClick)
+         return;
+      selectListEntry(this);
+      updateListItemForTask($(this).data('id'));
    });
+   $(document).on('pointerdown', 'li.dragable', startDraggingTask);
 
    // Collapse groups
    $('.task-group .icon').click(function(e) 
@@ -167,9 +166,9 @@ function selectListEntry(elem)
    updateDetailsContainerWithTask(task_id);
 
    // Scroll Item into view
-   $("li.dragable.selected").scrollintoview( {
-      duration: 200
-   });
+   elem = $(elem)[0];
+   if(elem)
+      elem.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 
 }
 
@@ -183,7 +182,6 @@ function updateListItemForTask(task_id)
       $('li#task-'+task_id).replaceWith(str);
       
       $('li#task-'+task_id).addClass('selected');
-      makeListItemResortable($('li#task-'+task_id) );
    });
 
 }
@@ -268,108 +266,110 @@ function NewTaskLine(dom_element)
          $(_self.ol).find('li.new-task-link').before( newLine);
          $(_self.newTaskLine).children('input').val('');
          selectListEntry(newLine);
-         makeListItemResortable(newLine);
       });      
    }
 }
 
 
-function makeListItemResortable(item)
+/**
+* Drag a task to another position or into another milestone. The task moves while dragging, a copy follows the pointer.
+*
+* With a finger only the handle can be dragged, everything else has to scroll the page.
+*/
+var suppressClick = false;
+
+function startDraggingTask(event)
 {
-   //console.log("makeListItemResortable:",item, this);
-   if($(item).is('li')) {
-      $(item).click(function(e) 
-      {
-         selectListEntry(this);
-         var task_id=  $(e.currentTarget).data('id')
+   var down = event.originalEvent;
+   if(down.button !== 0 || !down.isPrimary || (down.pointerType === 'touch' && !$(event.target).is('.drag-handle')))
+      return;
 
-         if(task_id)
-            updateListItemForTask(task_id);
-      });   
-   }
+   var li = this;
+   var container = $(li).closest('.page-content')[0];
+   var original = {parent: li.parentNode, next: li.nextSibling};
+   var grabbed = down.clientY - li.getBoundingClientRect().top;
+   var $proxy = null;
 
-   // dragging the whole item would prevent scrolling on touch screens
-   var options = {};
-   if(window.matchMedia('(pointer: coarse)').matches) {
-      if(!$(item).is('li'))
-         return;
-      $(item).filter('li').prepend("<span class='drag-handle' aria-hidden='true'></span>");
-      options.handle = '.drag-handle';
-   }
+   // otherwise the browser selects text or drags a link
+   event.preventDefault();
 
-   $(item).drag("start",function( ev, dd )
+   $(document)
+      .on('pointermove.taskDrag', function(e) { move(e.originalEvent); })
+      .on('pointerup.taskDrag', function(e) { stop(e.originalEvent, true); })
+      .on('pointercancel.taskDrag', function(e) { stop(e.originalEvent, false); })
+      .on('keydown.taskDrag', function(e) {
+         if(e.key === 'Escape')
+            stop(down, false);
+      });
+
+   function begin()
    {
-      $(this)
-         .css("opacity", 0.1);
-      selectListEntry(this);
-      return $( this ).clone()
-         .css("opacity", .75 )
-         .addClass("proxy")
-         .appendTo( this.parentNode );
-   
-   }, options)
-   .drag(function( ev, dd ){
-      var drop = dd.drop[0],
-      method = $.data( drop || {}, "drop+reorder" );
+      var rect = li.getBoundingClientRect();
+      container.setPointerCapture(down.pointerId);          // the task itself loses it when it is moved
+      selectListEntry(li);
+      $proxy = $(li).clone().removeAttr('id').addClass('proxy').css({left: rect.left, width: rect.width}).appendTo(li.parentNode);
+      $(li).addClass('dragging');
+   }
 
-      var position = $('div.page-content').position();
-      var scrollOffsetY = $('div.page-content').scrollTop() - position.top;
-
-      $( dd.proxy ).css({
-         top: dd.offsetY + scrollOffsetY
-      });
-      
-      if ( drop && ( drop != dd.current || method != dd.method ) ){   
-         $( this )[ method ]( drop );
-         dd.current = drop;
-         dd.method = method;
-         dd.update();
+   function move(e)
+   {
+      if(e.pointerId !== down.pointerId)
+         return;
+      if(!$proxy) {
+         if(Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 5)
+            return;
+         begin();
       }
-   })
-   .drag("end",function( ev, dd ){      
-      var position = $('div.page-content').position();
-      var scrollOffsetY = $('div.page-content').scrollTop() - position.top;
+      $proxy.css('top', e.clientY - grabbed);
 
-      var finalPosY=  $(this).position().top + $('div.page-content').scrollTop(); 
-      var e = this;
-      $( dd.proxy ).animate({
-         top: finalPosY
-      },{
-         duration: 100,
-         complete: function(){
-            $(this).remove();
-            $(e).css("opacity",1);
-            var task_id=  $(e).data('id')
+      $('.task-group ol.sortable:visible').each(function() {
+         var tasks = $(this).children('li.dragable:not(.proxy)').toArray();
+         if(!tasks.length && isInside(this.parentNode, e))
+            $(this).prepend(li);
 
-            if(task_id)
-               updateListItemForTask(task_id);
-         }            
-      })
-      $( this ).removeClass('dragging');
+         tasks.forEach(function(other) {
+            if(other !== li && isInside(other, e)) {
+               var rect = other.getBoundingClientRect();
+               $(li)[e.clientY > rect.top + rect.height / 2 ? 'insertAfter' : 'insertBefore'](other);
+            }
+         });
+      });
+   }
 
-      $.post('index.php',{
+   function isInside(elem, e)
+   {
+      var rect = elem.getBoundingClientRect();
+      return e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+   }
+
+   function stop(e, save)
+   {
+      if(e.pointerId !== down.pointerId)
+         return;
+      $(document).off('.taskDrag');
+      if(!$proxy)
+         return;                                            // just a click
+
+      suppressClick = true;
+      setTimeout(function() { suppressClick = false; }, 0);
+      $proxy.remove();
+      $(li).removeClass('dragging');
+
+      if(!save) {
+         original.parent.insertBefore(li, original.next);
+         return;
+      }
+      var task_id = $(li).data('id');
+      $.post('index.php', {
          go: 'taskSetOrderId',
-         task_id: $(e).data('id'),
-         order_id: $(e).index(),
-         milestone_id: $(e).parents('div.task-group').data('milestone-id'),
-      }, 
-      function(result) {
+         task_id: task_id,
+         order_id: $(li).index(),
+         milestone_id: $(li).closest('div.task-group').data('milestone-id'),
+      }, function() {
+         updateListItemForTask(task_id);
       });
-   })
-   .drop("init",function( ev, dd ){
-      return !( this == dd.drag || this.tagName != dd.drag.tagName);
-   });   
-   $.drop({
-      tolerance: function( event, proxy, target ){
-         var test = event.pageY > ( target.top + target.height / 2 );
-         $.data( target.elem, "drop+reorder", test ? "insertAfter" : "insertBefore" );   
-         return this.contains( target, [ event.pageX, event.pageY ] );
-      }
-   });
+   }
 }
-
-jQuery(function($){
-});
 
 function selectTaskInUrl()
 {

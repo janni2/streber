@@ -57,7 +57,7 @@ def request(url, data=None, headers=None, label=None):
         status, final, body, kind = e.code, url, e.read().decode('utf-8', 'replace'), e.headers.get_content_type()
     times[label] = time.time() - start
     found = ['HTTP %d' % status] if status >= 400 else []
-    found += [html.unescape(re.sub(r'<[^>]+>', '', body[m.start():m.start() + 230])).split('\n')[0] for m in BAD.finditer(body)]
+    if 'javascript' not in kind: found += [html.unescape(re.sub(r'<[^>]+>', '', body[m.start():m.start() + 230])).split('\n')[0] for m in BAD.finditer(body)]
     if kind == 'text/html': found += ['wrong escaping: ' + body[max(0, m.start() - 80):m.end() + 20] for m in UNESCAPED.finditer(body)][:1]
     if kind == 'text/html' and '<html' in body and '</html>' not in body: found += ['the page stops before its end']
     if '<body' in body: found += ['inline script: ' + m.group()[:120] for m in INLINE.finditer(body)]
@@ -109,6 +109,12 @@ def create_items(tag, password):
     submit('index.php?go=commentNew&parent_task=%s&prj=%s' % (tid, pid), comment_name='Kommentar ' + tag + ' <x>', comment_description=text + ' <x>')
     submit('index.php?go=effortNew&parent_task=%s&prj=%s' % (tid, pid), effort_name='Aufwand ' + tag + ' <x>')
     submit('index.php?go=taskEdit&tsk=' + tid, task_description=text + ' <x>\n\nchanged')
+    # date fields send yyyy-mm-dd, dd.mm.yyyy has been used before
+    for sent, day in (('2027-02-03', '2027-02-03'), ('Thu, 04.02.2027', '2027-02-04'), ('', '')):
+        submit('index.php?go=taskEdit&tsk=' + tid, task_planned_end_date=sent, task_planned_end_time='08:05' if sent else '')
+        form = Forms(); form.feed(request('index.php?go=taskEdit&tsk=' + tid)[1])
+        saved = [(f['fields']['task_planned_end_date'], f['fields']['task_planned_end_time']) for f in form.forms if 'task_planned_end_date' in f['fields']]
+        if saved != [(day, '08:05' if sent else '')]: problems['date "%s" has been saved as %s' % (sent, saved)] = 'taskEdit'
     # uploading shows a form to enter the details, which has to be submitted, too
     body = submit('index.php?go=taskView&tsk=' + tid, files=('note.txt', b'hello ' + tag.encode()), go='filesUpload')
     submit('fileEdit after upload', body=body, file_name='note' + tag + ' <x>')
@@ -159,6 +165,21 @@ def crawl(queue, seconds):
     print('  visited %d pages of %d different kinds, %d left' % (visited, len({k[0] for k in kinds}), len(queue)))
 
 
+def check_files():
+    """all scripts and styles exist, and what the styles use"""
+    pages = ('home', 'projList', 'homeTimetracking', 'taskNew', 'projViewTasks&prj=' + re.search(r'prj=(\d+)', ' '.join(times)).group(1))
+    todo = {urllib.parse.urljoin(BASE, html.unescape(u)) for p in pages
+            for u in re.findall(r'(?:src|href)=["\']([^"\']+\.(?:js|css)[^"\']*)', request('index.php?go=' + p)[1])}
+    done = set()
+    while todo - done:
+        url = (todo - done).pop(); done.add(url)
+        _, body = request(url)
+        if '.css' in url:
+            body = re.sub(r'/\*.*?\*/', '', body, flags=re.S)
+            todo |= {urllib.parse.urljoin(url, u) for u in re.findall(r'url\(["\']?([^"\')]+)', body) if not u.startswith('data:')}
+    print('  checked %d scripts, styles and images' % len(done))
+
+
 def main():
     tag, password, seconds = uuid.uuid4().hex[:6], uuid.uuid4().hex, float(os.environ.get('SMOKE_SECONDS', 40)) / 2
     for name, secret, shown in (('admin', os.environ['STREBER_PASSWORD'], 'admin'), ('pat' + tag, password, "Pat O'Neil " + tag)):
@@ -168,6 +189,7 @@ def main():
             break
         print('logged in as %s' % user.group(1))
         queue = create_items(tag, password) if name == 'admin' else queue
+        if name == 'admin': check_files()
         crawl(queue, seconds)
     for url, seconds in sorted(times.items(), key=lambda t: -t[1])[:3]: print('  %.2fs %s' % (seconds, url.replace(BASE, '')))
     for problem, where in problems.items(): print('- %s\n      at %s' % (problem[:260], where.replace(BASE, '')))

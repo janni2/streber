@@ -21,7 +21,7 @@ class ListGroupingMimetype extends ListGrouping
     */
     public function render(&$item)
     {
-        if(! ($item instanceof DbProjectItem)) {
+        if(! ($item instanceof File)) {
             trigger_error("can't group for mimetype",E_USER_NOTICE);
             return "---";
         }
@@ -45,7 +45,7 @@ class ListGroupingParentItem extends ListGrouping
     */
     public function render(&$item)
     {
-        if(! ($item instanceof DbProjectItem)) {
+        if(! ($item instanceof File)) {
             trigger_error("can't group for parent_item",E_USER_NOTICE);
             return "---";
         }

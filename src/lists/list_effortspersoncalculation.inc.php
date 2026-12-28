@@ -189,17 +189,17 @@ class ListBlockCol_EffortPersonAmountSalary extends ListBlockCol
 				if($project = Project::getVisibleById($obj->project)){
 					if($pp = $project->getProjectPeople(array('person_id'=>$person->id))){
 						if($pp[0]->salary_per_hour){
-							$sum_all = ($sum * $pp[0]->salary_per_hour);
+							$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
 						}
 						else{
-							$sum_all = ($sum * $person->salary_per_hour);
+							$sum_all = ($sum * (float)$person->salary_per_hour);
 						}
 					}
 					else{
-						$sum_all = ($sum * $person->salary_per_hour);
+						$sum_all = ($sum * (float)$person->salary_per_hour);
 					}
 				}
-				//$sum_all = ($sum * $person->salary_per_hour);
+				//$sum_all = ($sum * (float)$person->salary_per_hour);
 			}
 		}
 			
@@ -275,17 +275,17 @@ class ListBlockCol_EffortPersonCalcGraph extends ListBlockCol
 					if($project = Project::getVisibleById($obj->project)){
 						if($pp = $project->getProjectPeople(array('person_id'=>$person->id))){
 							if($pp[0]->salary_per_hour){
-								$sum_all = ($sum * $pp[0]->salary_per_hour);
+								$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
 							}
 							else{
-								$sum_all = ($sum * $person->salary_per_hour);
+								$sum_all = ($sum * (float)$person->salary_per_hour);
 							}
 						}
 						else{
-							$sum_all = ($sum * $person->salary_per_hour);
+							$sum_all = ($sum * (float)$person->salary_per_hour);
 						}
 					}
-					//$sum_all = ($sum * $person->salary_per_hour);
+					//$sum_all = ($sum * (float)$person->salary_per_hour);
 				}
 			}
 			

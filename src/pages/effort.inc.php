@@ -577,7 +577,7 @@ function effortEdit($effort=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'effort_name'));
+        $page= new Page(array('autofocus_field'=>'effort_name'));
         $page->cur_tab='projects';
         $page->type=__('Edit Effort','page type');
         $page->title=$effort->name;
@@ -641,6 +641,7 @@ function effortEdit($effort=NULL)
 
             $tmp_edit= $effort->fields['time_end']->getFormElement($effort);
             $tmp_edit->title=__("Date / Duration","Field label when booking time-effort as duration");
+            $tmp_edit->is_duration=true;
             $form->add($tmp_edit);
         }
         else {
@@ -954,7 +955,7 @@ function effortEditMultiple()
     
     ### set up page and write header ####
     {
-        $page = new Page(array('use_jscalendar'=>true,'autofocus_field'=>'effort_name'));
+        $page = new Page(array('autofocus_field'=>'effort_name'));
         $page->cur_tab = 'projects';
 
 

@@ -33,7 +33,9 @@ The README describes the [current state](../README.md#security).
 
 ### 3. User interface (`6849d79`, `43a8b24`, `0abbd9c`)
 
-- New jQuery, small screens, dragging on touch screens, dark colors
+- New jQuery. Its old plugins (5100 lines for calendar, dragging, suggestions, editing in place) were later replaced by
+  date fields of the browser and three small scripts: `autocomplete.js`, `inline-edit.js` and a part of `tasklist.js`
+- Small screens, dragging on touch screens, dark colors
 - A modern theme with the same structure: tabs, breadcrumbs and dense tables. The old look is still available as "Clean"
 
 ### 4. Clean up (`07d290d`, `d628e1d`, `fcc34f5`)
@@ -79,7 +81,7 @@ with a copy of your data. These changes affect existing installations:
 
 The first plan of October 2025 proposed to rebuild the code in eight phases. Only the first one (tools) and the last one
 (tests) were done, the rest was replaced by the steps above. They change what people notice, while a rebuild would have
-changed almost every file without a visible benefit. The original plan is in the history: `git show 7ca230f:MODERNIZATION_PLAN.md`
+changed almost every file at once. The original plan is in the history: `git show 7ca230f:MODERNIZATION_PLAN.md`
 
 These proposals were **not** implemented:
 
@@ -88,11 +90,12 @@ These proposals were **not** implemented:
 - Type hints for all existing code. The rights and the database layer have them, other code gets them when somebody works on it. There is also no common code style
 - Another router instead of the `PageHandler`
 
-They can still make sense where a file is changed anyway, but none of them is planned.
+Nobody would notice them while using streber, but they would make its maintenance easier. Autoloading is the smallest step
+and replaces the lists of `require_once`. Fewer `global` variables show what a function needs, and PHPStan can check it.
 
 ## Still open
 
-- PHPStan checks at level 1, the higher ones need more types
+- PHPStan checks at level 2, the higher ones need more types
 - Sending mails: the Docker image contains no program for it, streber tells that a mail could not be sent
 - Migration of MySQL data, and testing or removing the `mysqli` driver
 

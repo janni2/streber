@@ -406,7 +406,7 @@ function fileEdit($file=NULL)
     {
 
 
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'file_name'));
+        $page= new Page(array('autofocus_field'=>'file_name'));
         initPageForFile($page, $file, $project);
 
         if($file->id) {
@@ -818,7 +818,7 @@ function FilesMoveToFolder()
                 $file->update();
             }
             else {
-                $PH->messages[]= sprintf(__("Can not edit file %s"), $file->name);
+                new FeedbackWarning(sprintf(__("Can not edit file %s"), intval($id)));
             }
         }
 
@@ -851,7 +851,7 @@ function FilesMoveToFolder()
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>false, 'autofocus_field'=>'company_name'));
+        $page= new Page(array('autofocus_field'=>'company_name'));
         $page->cur_tab='projects';
         $page->type= __("Edit files");
         $page->title="$project->name";

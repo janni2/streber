@@ -10,8 +10,6 @@
  * <select data-navigate>                open the url of the selected option
  * <a data-more-changes="[prj,start,n]"> load additional changes of a project
  * <input data-focus-go="search">        return key in this field submits the form to this page handle
- * <input data-calendar="button_id">     date field with calendar
- * <span data-time-slider="field_id">    drag to change the time in this field
  */
 var g_enable_sideboard = false;
 
@@ -62,24 +60,11 @@ $(function() {
             document.my_form.elements['go'].value = $(this).attr('data-focus-go');
         });
 
-    $('[data-calendar]').each(function() {
-        Calendar.setup({
-            inputField: this.id,
-            ifFormat:   '%a, %d.%m.%Y',         // has to be parsable by php, see render_form.inc.php
-            button:     $(this).attr('data-calendar')
-        });
-    });
-    $('[data-time-slider]').each(function() {
-        DragSlider.init(this, $(this).attr('data-time-slider'), 'time');
-    });
-
     // the server uses this to guess the time zone
     var now = new Date();
     $('#user_timeoffset').val(now.getHours() + ':' + now.getMinutes() + ':' + now.getSeconds());
 
-    if(settings.autocomplete) {
-        initAutocompleteFields();
-    }
+    initAutocompleteFields();
 
     var field = settings.autofocus && document.my_form.elements[settings.autofocus];
     if(field && field.focus) {

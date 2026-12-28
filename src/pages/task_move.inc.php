@@ -109,7 +109,7 @@ function TasksMoveToFolder()
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>false));
+        $page= new Page();
 
 
         $page->cur_tab='projects';
@@ -235,8 +235,9 @@ function _moveTask($task_id, $target_project_id, $target_task_id)
 
 
         ### move linked issue
-        if($task->issue_report) {
-            $task->issue_report->project = $target_project_id;
+        if($task->issue_report > 0 && ($issue= Issue::getById($task->issue_report))) {
+            $issue->project = $target_project_id;
+            $issue->update();
         }
     }
     $task->update();

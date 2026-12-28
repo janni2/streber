@@ -67,7 +67,7 @@ global $PH;
     
     ### set up page and write header ####
     {
-        $page = new Page(array('use_jscalendar'=>true));
+        $page = new Page();
         $page->cur_tab = 'projects';
 
         $page->options[] = new NaviOption(array(

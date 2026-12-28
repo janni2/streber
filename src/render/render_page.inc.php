@@ -209,14 +209,12 @@ class Page
     public  $cur_crumb;         # for overwriting active breadcrumb
     public  $html_close;
     public  $content_col;
-    public  $use_jscalendar =false;
     public  $autofocus_field=false;
     public  $functions      =array();
     public  $content_columns=false;
     public  $format         = FORMAT_HTML;
     public  $extra_header_html = '';    # useful for injecting addition javascript load statements
     public  $extra_js = '';
-    public  $use_autocomplete = false;
 
     #--- constructor ---------------------------
     public function __construct($args=NULL)
@@ -536,7 +534,6 @@ class PageHtmlStart extends PageElement {
         ."<title>$title</title>";
 
         $buffer.= "<link rel=\"stylesheet\" title=\"top\" media=\"screen\" type=\"text/css\" href=\"". getThemeFile("styles.css") . "?v=" . confGet('STREBER_VERSION') ."\">";
-        $buffer.= "<!--[if IE]><link rel=\"stylesheet\" title=\"ie\" media=\"screen\" type=\"text/css\" href=\"". getThemeFile("styles_ie.css") . "?v=" . confGet('STREBER_VERSION') ."\"><![endif]-->";
 
 
         ### link print-style ###
@@ -549,18 +546,11 @@ class PageHtmlStart extends PageElement {
                 . '<link rel="stylesheet" media="screen and (max-width: 800px)" type="text/css" href="' . getThemeFile("mobile.css") . "?v=" . confGet('STREBER_VERSION') . '">';
 
         $buffer.=   '<script type="text/javascript" src="js/jquery-3.7.1.min.js"></script>'
-                    .'<script type="text/javascript" src="js/jquery.jeditable.1.5.x.js"></script>'
+                    .'<script type="text/javascript" src="js/autocomplete.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
+                    .'<script type="text/javascript" src="js/inline-edit.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
                     .'<script type="text/javascript" src="js/misc.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
                     .'<script type="text/javascript" src="js/listFunctions.js'. "?v=" . confGet('STREBER_VERSION') . '"></script>'
-                    .'<script type="text/javascript" src="js/ninja.js"></script>'
-                    .'<script type="text/javascript" src="js/ninja-autocomplete.js"></script>'
                     ;
-
-        if($this->page->use_autocomplete) {
-            $buffer.='<script type="text/javascript" src="js/jquery.autocomplete.1.0.2.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>';
-            $buffer.='<link rel="stylesheet" type="text/css" href="' . getThemeFile("jquery.autocomplete.css") .'?v=' . confGet('STREBER_VERSION') . '" />';
-        }
-        
 
         ### js/page.js calls the functions of the other scripts after loading, see there for the attributes ###
         $buffer.= '<script type="text/javascript" src="js/page.js' . "?v=" . confGet('STREBER_VERSION') . '"></script>'
@@ -570,7 +560,6 @@ class PageHtmlStart extends PageElement {
         $page_settings= array(
             'csrfToken'     => isset($auth->cur_user) ? getCsrfToken($auth->cur_user->cookie_string) : NULL,
             'sideboard'     => (bool)confGet('TASKDETAILS_IN_SIDEBOARD'),
-            'autocomplete'  => (bool)$this->page->use_autocomplete,
             'autofocus'     => $this->page->autofocus_field ? $this->page->autofocus_field : NULL,
             'highlight'     => array_values(array_filter(explode(' ', (string)asCleanString(get('q'))), 'strlen')),
         );
@@ -578,16 +567,6 @@ class PageHtmlStart extends PageElement {
         /**
         * for notes on searchi see: http://www.kryogenix.org/code/browser/searchhi/
         */
-
-        ### add calendar-functions for form-pages ###
-        # NOTE: including calendar tremedously increases loading time!
-        if($this->page->use_jscalendar) {
-            $buffer.= '<style type="text/css">@import url(' . getThemeFile('/calendar-win2k-1.css') . ');</style>'
-            . '<script type="text/javascript" src="js/calendar.js"></script>'
-            . '<script type="text/javascript" src="js/lang/calendar-en.js"></script>'
-            . '<script type="text/javascript" src="js/calendar-setup.js"></script>'
-            . '<script type="text/javascript" src="js/dragslider.js"></script>';
-        }
 
         ### add extra html ###
         $buffer.= $this->page->extra_header_html;

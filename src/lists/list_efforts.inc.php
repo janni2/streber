@@ -231,7 +231,7 @@ class ListBlock_efforts extends ListBlock
                     /**
                     * separate new days with style
                     */
-                    $day= gmdate('z',strToClientTime( $e->time_end ) )*1;
+                    $day= intval(gmdate('z',strToClientTime( $e->time_end ) ));
                     if($day != $day_last) {
                         $day_last= $day;
                         $this->render_trow($e,'isNewDay');
@@ -248,7 +248,7 @@ class ListBlock_efforts extends ListBlock
                     /**
                     * separate new days with style
                     */
-                    $day= gmdate('z',strToClientTime( $e->time_end ) )*1;
+                    $day= intval(gmdate('z',strToClientTime( $e->time_end ) ));
                     if($day != $day_last) {
                         $day_last= $day;
                         $this->render_trow($e,'isNewDay');

@@ -88,13 +88,39 @@ div.timetracking span.rating {
   float:right;
 }
 
+/* one star for each radio button, all up to the selected one are lit */
+div.timetracking span.rating label {
+  color: #ccc;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+div.timetracking span.rating input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+div.timetracking span.rating label:has(input:checked),
+div.timetracking span.rating label:has(~ label input:checked) {
+  color: #e8a317;
+}
+
+div.timetracking span.rating label:hover,
+div.timetracking span.rating label:has(~ label:hover) {
+  color: #f5c04a;
+}
+
+div.timetracking span.rating label:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+}
+
 div.timetracking p {
   padding:3px 0;
 }
 
-div.timetracking a#previous_date,
-div.timetracking a#next_date,
-div.timetracking a#trigger_date,
 div.timetracking textarea,
 div.timetracking input {
   background:white;
@@ -103,19 +129,6 @@ div.timetracking input {
   border-radius:5px;
   font-size:13px;
   margin:0;
-}
-
-div.timetracking a#previous_date {
-  border-right:none;
-  margin-right:-4px;
-  padding-right:8px;
-}
-div.timetracking a#next_date {
-  opacity:0;
-  margin:0;
-}
-div.timetracking a#trigger_date {
-  width:200px;
 }
 
 div.timetracking input.project {
@@ -148,11 +161,9 @@ div.timetracking textarea{
 
 
 
-div.timetracking a#trigger_date {
-  color: #999;
+div.timetracking input#effort_date {
   margin-right:15px;
-  width:120px;
-  font-size:13px;
+  width:130px;
 }
 
 textarea::-webkit-input-placeholder,
@@ -173,46 +184,7 @@ input:-moz-placeholder {
 
 
 
-/* jQuery.Rating Plugin CSS - http://www.fyneworks.com/jquery/star-rating/ */
-div.rating-cancel,div.star-rating {
-  float: left;
-  width: 17px;
-  height: 15px;
-  text-indent: -999em;
-  cursor: pointer;
-  display: block;
-  background: transparent;
-  overflow: hidden
-}
-div.rating-cancel,div.rating-cancel a {
-  background: url(img/delete.gif) no-repeat 0 -16px
-}
-div.star-rating,div.star-rating a {
-  background: url(img/star.gif) no-repeat 0 0px
-}
-div.rating-cancel a,div.star-rating a {
-  display: block;
-  width: 16px;
-  height: 100%;
-  background-position: 0 0px;
-  border: 0
-}
-div.star-rating-on a {
-  background-position: 0 -16px!important
-}
-div.star-rating-hover a {
-  background-position: 0 -32px
-}
-/* Read Only CSS */
-div.star-rating-readonly a {
-  cursor: default !important
-}
-/* Partial Star CSS */
-div.star-rating {
-  background: transparent!important;
-  overflow: hidden!important
-}
-/* END jQuery.Rating Plugin CSS */
+
 
 
 

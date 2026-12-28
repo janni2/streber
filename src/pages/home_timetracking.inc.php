@@ -40,12 +40,11 @@ function homeTimetracking()
 
     ### set up page ####
     {
-        $page= new Page(array('use_jscalendar'=>true));
+        $page= new Page();
         $page->cur_tab='home';
         $page->title=__("Time tracking");
 
         $page->extra_header_html .= '<script type="text/javascript" src="js/timetracking.js'  . "?v=" . confGet('STREBER_VERSION'). '"></script>';
-        $page->extra_header_html .= '<script type="text/javascript" src="js/jquery.rating.js'  . "?v=" . confGet('STREBER_VERSION'). '"></script>';
 
         $page->type=__("Person");
         $page->options= build_home_options();
@@ -86,24 +85,20 @@ function build_effort_edit_form()
         }        
     }
     
+    $stars= '';
+    for($i= 1; $i <= 5; $i++) {
+        $stars.= "<label title='$i'><input type=radio name='productivity' value='$i'" . ($i == 3 ? ' checked' : '') . ">★</label>";
+    }
+
     echo "<h3>" . __("New Effort") . "</h3>"
             . "<div class='timetracking'>"
             . "<p>"
             . "<p>"
-            .  "<input type=hidden placeholder='Date' class='time date' id='effort_date' >"
-            //.  "<a id='previous_date'>◀</a>"
-            .  "<a href='' id='trigger_date'>Today</a>"
-            //.  "<a id='next_date'>▶</a>"
+            .  "<input type=date id='effort_date' >"
             .  "<input placeholder='Start' class='time start' id='effort_start' >"
             .  "<input placeholder='Time' class='time duration' id='effort_duration' >"
             .  "<input placeholder='Now' class='time end' id='effort_end' >"
-            . '<span class="rating">'
-            .  '<input name="productivity" type="radio" class="star required" value="1"/>'
-            .  '<input name="productivity" type="radio" class="star" value="2"/>'
-            .  '<input name="productivity" type="radio" class="star" value="3" checked="checked"/>'
-            .  '<input name="productivity" type="radio" class="star" value="4"/>'
-            .  '<input name="productivity" type="radio" class="star" value="5"/>'
-            . '</span>'
+            . "<span class=rating>$stars</span>"
             . "</p>"
             . "<p>"
             .  "<input placeholder='Project' class='project' id='effort_project' >"

@@ -600,7 +600,7 @@ function companyEdit($company=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'company_name'));
+        $page= new Page(array('autofocus_field'=>'company_name'));
         $page->cur_tab='companies';
         $page->type=__("Edit Company");
         $page->title=$company->name;
@@ -787,7 +787,7 @@ function companyLinkPeople() {
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'company_name'));
+        $page= new Page(array('autofocus_field'=>'company_name'));
         $page->cur_tab='companies';
         $page->type=__("Edit Company");
         $page->title=sprintf(__("Edit %s"),$company->name);

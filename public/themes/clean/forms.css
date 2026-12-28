@@ -78,27 +78,6 @@ div.form {
         -moz-border-radius:4px 1px 1px 4px;
     }
 
-    .form .datetime .button_calendar {
-        font-size:0.06em;
-        padding:13px 9px 2px 9px;
-        -moz-border-radius:0px 0px 0px 0px;
-        background:#BBBBBB url(img/bg_button_calendar.gif);
-        background-repeat:no-repeat;
-        color:#bbb;
-        cursor:pointer;
-    }
-    .form .datetime .slider_time {
-        padding:13px 12px 2px 12px;
-        font-size:0.06em;
-        -moz-border-radius:3px 4px 4px 3px;
-        background:#BBB url(img/bg_slider_time.gif);
-        color:#bbb;
-        background-repeat:no-repeat;
-        cursor:move;
-        border-left:1px solid #EEEEFF;
-    }
-
-
     .form .inp_dtime {
         width:7%;
         margin:2px 0px 2px 4px;

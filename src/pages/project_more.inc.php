@@ -521,7 +521,7 @@ function ProjViewChanges()
 
     #--- list changes --------------------------------------------------------------------------
     {
-        $list->print_automatic($project);
+        $list->print_automatic();
     }
 
 
@@ -1413,7 +1413,7 @@ function ProjViewVersions()
         $list->query_options['project']= $project->id;
 
 
-        $list->print_automatic($project);
+        $list->print_automatic();
     }
 
 
@@ -1502,7 +1502,7 @@ function projEdit($project=NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true,'autofocus_field'=>'project_name'));
+        $page= new Page(array('autofocus_field'=>'project_name'));
         $page->cur_tab='projects';
         $page->type= __("Edit Project");
         $page->title=$project->name;
@@ -1884,7 +1884,7 @@ function projAddPerson()
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>false));
+        $page= new Page();
         $page->cur_tab='projects';
         $page->type= __("Edit Project");
         $page->title="$project->name";
@@ -2384,11 +2384,9 @@ function projDuplicate($org_project_id=NULL)
         $dict_comments=array(0 => 0);
         $new_comments=array();
 
-        if($org_comments= $org_project->getComments(
-                                            "",      # $order_by=NULL,
-                                            false,   # $visible_only=true,
-                                            false    # $alive_only=true
-        )) {
+        if($org_comments= $org_project->getComments(array(
+            'on_task'   => 'any',
+        ))) {
             foreach($org_comments as $c) {
 
                 $org_comment_id= $c->id;
@@ -2398,9 +2396,6 @@ function projDuplicate($org_project_id=NULL)
                     $c->task= $dict_tasks[$c->task];
                 }
                 if(isset($dict_efforts[$c->effort])) {
-                    $c->effort= $dict_efforts[$c->effort];
-                }
-                if(isset($dict_effort[$c->effort])){
                     $c->effort= $dict_efforts[$c->effort];
                 }
 
@@ -2421,7 +2416,7 @@ function projDuplicate($org_project_id=NULL)
 
         ### pass2: comment / on comment ###
         foreach($new_comments as $nc) {
-            $nc->comment= $dict_comments[$nc->comment];
+            $nc->comment= $dict_comments[$nc->comment] ?? 0;      # the other one might be deleted
             if(!$nc->update()) {
                 trigger_error("Failed to update new comment. DB structure might have been corrupted.",E_USER_WARNING);
                 return;

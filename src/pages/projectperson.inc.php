@@ -42,7 +42,7 @@ function projectPersonEdit($pp= NULL)
 
     ### set up page and write header ####
     {
-        $page= new Page(array('use_jscalendar'=>true, 'autofocus_field'=>'projectperson_name'));
+        $page= new Page(array('autofocus_field'=>'projectperson_name'));
     	$page->cur_tab='projects';
         $page->type=__("Edit Team Member");
         $page->title=sprintf(__("role of %s in %s","edit team-member title"),$person->name,$project->name);
