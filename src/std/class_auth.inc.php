@@ -16,7 +16,7 @@
 class Auth
 {
 
-    public $cur_user=NULL;  # NOTE: this object must not be used for data-manipulation
+    public ?Person $cur_user=NULL;  # NOTE: this object must not be used for data-manipulation
     public $is_login_blocked= false;    # set by tryLogin...() after too many failures
 
     /**
@@ -32,7 +32,7 @@ class Auth
     * @return       false, if no valid cookie found (invalid, unknown user, etc.)
     *               $user-object on success
     */
-    public function setCurUserByCookie($cookie_string= NULL)
+    public function setCurUserByCookie(?string $cookie_string= NULL): Person|false
     {
         #log_message("setCurUserByCookie()", LOG_MESSAGE_DEBUG);
 
@@ -79,7 +79,7 @@ class Auth
     }
 
 
-    public function setCurUserAsAnonymous($cookie_string= NULL)
+    public function setCurUserAsAnonymous(?string $cookie_string= NULL): ?Person
     {
         measure_start('include Person');
         require_once(confGet('DIR_STREBER') . "db/class_person.inc.php");
@@ -99,7 +99,7 @@ class Auth
         if(!$user->can_login) {
             new FeedbackWarning( __("Anonymous account has been disabled. "));
             log_message(" Failed: Anonymous account disabled", LOG_MESSAGE_DEBUG);
-            return false;
+            return NULL;
         }
 
         ### disable rendering for traffic exhaustive browsers ###
@@ -123,7 +123,7 @@ class Auth
     * @return       false, if no valid cookie found (invalid, unknown user, etc.)
     *               $user-object on success
     */
-    public function setCurUserByIdentifier($identifier_string)
+    public function setCurUserByIdentifier(?string $identifier_string): Person|false
     {
         log_message("setCurUserByIdentifier()", LOG_MESSAGE_DEBUG);
 
@@ -181,7 +181,7 @@ class Auth
     /**
     * refuse to check passwords after too many failures
     */
-    private function limitLogin($name, $check_login)
+    private function limitLogin(?string $name, callable $check_login): Person|false
     {
         require_once(confGet('DIR_STREBER') . 'std/login_limit.inc.php');
         $limit= new LoginLimit(confGet('DIR_TEMP'), confGet('LOGIN_LIMIT_MINUTES') * 60, confGet('LOGIN_LIMIT_PER_NAME'), confGet('LOGIN_LIMIT_PER_ADDRESS'));
@@ -325,7 +325,7 @@ class Auth
     *
     * @return       false if login wasn't successfull
     */
-    public function tryLoginUser($name,$password)
+    public function tryLoginUser(?string $name, ?string $password): Person|false
     {
         return $this->limitLogin($name, function() use ($name, $password) {
             return $this->checkLogin($name, $password);
@@ -333,7 +333,7 @@ class Auth
     }
 
 
-    private function checkLogin($name, $password)
+    private function checkLogin(?string $name, ?string $password): Person|false
     {
         log_message("tryLoginUser()", LOG_MESSAGE_DEBUG);
         if(!$user=Person::getByNickname($name)) {
@@ -455,7 +455,7 @@ class Auth
         return $user;
     }
 
-    public function storeUserCookie()
+    public function storeUserCookie(): void
     {
         if($this->cur_user) {
 
@@ -475,7 +475,6 @@ class Auth
                 global $PH;
                 new FeedbackError(__('Could not set cookie.'));
                 log_message("storeUserCookie() Failed", LOG_MESSAGE_DEBUG);
-                return false;
             }
         }
     }
@@ -486,7 +485,7 @@ class Auth
     *
     * @usedby       pages/login.inc >> logout()
     */
-    public function removeUserCookie()
+    public function removeUserCookie(): void
     {
         global $g_login_cookie;
         if($g_login_cookie) {
@@ -499,7 +498,7 @@ class Auth
     }
 
 
-    public static function isAnonymousUser()
+    public static function isAnonymousUser(): bool
     {
         global $auth;
         if(!isset($auth->cur_user)) {
@@ -523,7 +522,7 @@ class Auth
     *       PHP in CGI-mode. Read more at http://www.streber-pm.org/3733
     *    
     */
-    public static function getUserByHttpAuth()
+    public static function getUserByHttpAuth(): Person|false
     {
         log_message("setCurUserByHttpAuth()", LOG_MESSAGE_DEBUG);
         $tmp_auth = '';
@@ -581,7 +580,7 @@ class Auth
     *
     * To avoid this Page handles can be disabled for crawlers.
     */
-    public static function isCrawler()
+    public static function isCrawler(): bool
     {
         if(!Auth::isAnonymousUser()) {
             return false;
@@ -592,7 +591,7 @@ class Auth
     /**
     * checks if a string matches a known crawler agent-string.
     */
-    public static function agentStringMatchesCrawler($agent) {
+    public static function agentStringMatchesCrawler(?string $agent): bool {
         $crawlers= array(
             "/Googlebot/",
             "/Yahoo! Slurp;/",
@@ -648,13 +647,14 @@ class Auth
                 return true;
             }
         }
+        return false;
     }
     /**
     * there are some web crawlers which only cause traffic
     *
     * those are provided with empty page
     */
-    public static function isUglyCrawler()
+    public static function isUglyCrawler(): bool
     {
         if($agent= getServerVar('HTTP_USER_AGENT')){
             $crawlers= array(
@@ -667,10 +667,11 @@ class Auth
                     return true;
                 }
             }
-        }      
+        }
+        return false;
     }
 
-    public function hideOtherPeoplesDetails() {
+    public function hideOtherPeoplesDetails(): bool {
         $hide_because_user_is_anonymous = $this->cur_user->id == confGet('ANONYMOUS_USER');
 
         $details_hidden_by_default=  confGet('HIDE_OTHER_PEOPLES_DETAILS') 

@@ -17,11 +17,12 @@
 * @uses:           DbProjectList
 * @usedby:
 *
-*/
-
-
-
-
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $person
+ * @property int|string $company
+ * @property string $comment
+ */
 class Employment extends DbProjectItem {
     public $name;
     public $project;
@@ -41,7 +42,7 @@ class Employment extends DbProjectItem {
     }
 
 
-    static function initFields()
+    static function initFields(): void
     {
         
         global $g_employment_fields;
@@ -72,7 +73,7 @@ class Employment extends DbProjectItem {
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?Employment
     {
         $e= new Employment(intval($id));
         if($e->id) {
@@ -84,7 +85,7 @@ class Employment extends DbProjectItem {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Employment
     {
         global $auth;
         if($auth->cur_user->user_rights & RIGHT_COMPANY_EDIT) {

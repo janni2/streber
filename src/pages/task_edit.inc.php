@@ -750,7 +750,7 @@ function taskEditSubmit()
         $forward_comment = '';
         $old_task_assignments = array();
         
-        if(isset($task_assignments)) {
+        if($task_assignments) {
             foreach($task_assignments as $id=>$t_old) {
                 $id_new= get('task_assigned_to_'.$id);
                 $forward_state = get('task_forward_to_'.$id);

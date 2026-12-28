@@ -264,10 +264,8 @@ class ListBlockCol_ItemType extends ListBlockCol
 					break;
             }
 
-			if($s = $item->state){
-				if(isset($s) && $s == -1){
-					$status_name = __('deleted');
-				}
+			if($item->state == -1){
+				$status_name = __('deleted');
 			}
 
             echo "<td><span class=$isDone>$type_name</span><br><span class='sub who'>$status_name</span></td>";
@@ -437,7 +435,7 @@ class ListBlockCol_ItemName extends ListBlockCol
 						if($tsk->status >= STATUS_COMPLETED){
 							$isDone = "class=isDone";
 						}
-						if($prj = Project::getVisibleById($task->project)) {
+						if($prj = Project::getVisibleById($tsk->project)) {
 							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 							$html_details .=__('in', 'very short for IN folder...'). ' '. $link;
 						}

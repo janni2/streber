@@ -86,7 +86,7 @@ class Block_DocuNavigation extends PageBlock
                 $tasks[]= $pt;
             }
             ### current level is children of last parent tasks ###
-            foreach(Task::getDocuTasks($this->project_id, $pt->id) as $p) {
+            foreach(Task::getDocuTasks($this->project_id, end($parents)->id) as $p) {
 
                 $p->level = LEVEL_NORMAL;
                 $p->view_collapsed= 1;

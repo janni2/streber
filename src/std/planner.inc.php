@@ -19,7 +19,7 @@ require_once(confGet('DIR_STREBER') . 'std/plan.inc.php');
 /**
 * has the current user the role in this project?
 */
-function isCurrentUserPlanner($project)
+function isCurrentUserPlanner(Project $project): bool
 {
     $pp= $project->getCurrentProjectPerson();
     return $pp && intval($pp->role) == PROFILE_AGENT_PLANNER && $pp->level_create >= PUB_LEVEL_OPEN;
@@ -29,7 +29,7 @@ function isCurrentUserPlanner($project)
 /**
 * agents with less rights than the planner
 */
-function isAgentRole($project_person)
+function isAgentRole(ProjectPerson $project_person): bool
 {
     return in_array(intval($project_person->role), array(PROFILE_AGENT, PROFILE_AGENT_DEVELOPER, PROFILE_AGENT_USER));
 }
@@ -38,7 +38,7 @@ function isAgentRole($project_person)
 /**
 * only suggestions of the team and of agents. What clients want is decided by a human.
 */
-function canPlannerDecide($item)
+function canPlannerDecide(DbProjectItem $item): bool
 {
     $project= Project::getVisibleById($item->project);
     if(!$project || !isCurrentUserPlanner($project) || getDecision($item) != PLAN_SUGGESTION) {
@@ -57,7 +57,7 @@ function canPlannerDecide($item)
 * Assigning a task shows it to those who see only assigned tasks. For people from outside this is a publication, so a human
 * has to do it.
 */
-function canPlannerAssignTo($project_person)
+function canPlannerAssignTo(ProjectPerson $project_person): bool
 {
     return $project_person->level_view <= PUB_LEVEL_OPEN && $project_person->level_create >= PUB_LEVEL_OPEN
         || in_array(intval($project_person->role), array(PROFILE_AGENT, PROFILE_AGENT_DEVELOPER));
@@ -67,7 +67,7 @@ function canPlannerAssignTo($project_person)
 /**
 * how many items of a project the current user has created or changed within a day
 */
-function countChangesOfToday($project)
+function countChangesOfToday(Project $project): int
 {
     global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');

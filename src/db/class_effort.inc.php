@@ -20,7 +20,19 @@
 
 /**
 * class for handling project - efforts
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $name
+ * @property int|string $task
+ * @property int|string $billing
+ * @property int|string $productivity
+ * @property string $time_start
+ * @property string $time_end
+ * @property int|string $person
+ * @property string $description
+ * @property int|string $as_duration
+ * @property int|string $status
+ */
 class Effort extends DbProjectItem
 {
     public $level;              # level if child of parent-tasks
@@ -42,7 +54,7 @@ class Effort extends DbProjectItem
     /**
     *  setup the database fields for effort-object as global assoc-array
     */
-    static function initFields()
+    static function initFields(): void
     {
         global $effort_fields;
         $effort_fields=array();
@@ -113,7 +125,7 @@ class Effort extends DbProjectItem
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?Effort
     {
         $e= new Effort(intval($id));
         if($e->id) {
@@ -130,7 +142,7 @@ class Effort extends DbProjectItem
     * - this function is slow
     * - lists should check visibility with sql-querries
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?Effort
     {
         if($e= Effort::getById(intval($id))) {
             if($p= Project::getById($e->project)) {
@@ -145,7 +157,7 @@ class Effort extends DbProjectItem
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Effort
     {
         if($e= Effort::getById(intval($id))) {
             if($p= Project::getById($e->project)) {
@@ -215,7 +227,7 @@ class Effort extends DbProjectItem
         return $sums;
     }
 
-    static function getAll( $args=NULL)
+    static function getAll(?array $args=NULL): array
     {
         global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');

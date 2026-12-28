@@ -48,7 +48,7 @@ function homeTimetracking()
         $page->extra_header_html .= '<script type="text/javascript" src="js/jquery.rating.js'  . "?v=" . confGet('STREBER_VERSION'). '"></script>';
 
         $page->type=__("Person");
-        $page->options= build_home_options($person);
+        $page->options= build_home_options();
 
         echo(new PageHeader);
         build_history_table();

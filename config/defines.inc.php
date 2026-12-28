@@ -15,27 +15,27 @@
 *
 * @@@ move somewhere else (but remind that it is required by "install/install.php"
 */
-DEFINE('ITEM_PROJECT',      1);
-DEFINE('ITEM_TASK',         2);
-DEFINE('ITEM_PERSON',       3);
-DEFINE('ITEM_PROJECTPERSON', 4);
-DEFINE('ITEM_COMPANY',      5);
-DEFINE('ITEM_EMPLOYMENT',   6);
-DEFINE('ITEM_ISSUE',        7);
-DEFINE('ITEM_EFFORT',       8);
-DEFINE('ITEM_TASK_EFFORT',  9);
-DEFINE('ITEM_COMMENT',      10);
-DEFINE('ITEM_FILE',         11);
+define('ITEM_PROJECT',      1);
+define('ITEM_TASK',         2);
+define('ITEM_PERSON',       3);
+define('ITEM_PROJECTPERSON', 4);
+define('ITEM_COMPANY',      5);
+define('ITEM_EMPLOYMENT',   6);
+define('ITEM_ISSUE',        7);
+define('ITEM_EFFORT',       8);
+define('ITEM_TASK_EFFORT',  9);
+define('ITEM_COMMENT',      10);
+define('ITEM_FILE',         11);
 #DEFINE('ITEM_DEADLINE',     12);                           # reservated
-DEFINE('ITEM_VERSION',      13);
-DEFINE('ITEM_APPOINTMENT',  14);
-DEFINE('ITEM_TASKPERSON',   15);
+define('ITEM_VERSION',      13);
+define('ITEM_APPOINTMENT',  14);
+define('ITEM_TASKPERSON',   15);
 
-DEFINE('ITEM_STATE_OK',     1);
-DEFINE('ITEM_STATE_DELETED',-1);
+define('ITEM_STATE_OK',     1);
+define('ITEM_STATE_DELETED',-1);
 
 
-DEFINE('MAX_STORED_FROM_HANDLES',50);  # how many from-handles are stored in one file for each user in _tmp
+define('MAX_STORED_FROM_HANDLES',50);  # how many from-handles are stored in one file for each user in _tmp
 
 
 define('PROFILE_USER',0);

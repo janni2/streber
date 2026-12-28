@@ -207,7 +207,9 @@ function effortViewMultiple()
     $number = 0;
     $sum = 0;
     $count = 0;
-
+    $e_array = array();
+    $e_ids = array();
+    $project = NULL;
 
     foreach($ids as $id) {
         if($e= Effort::getEditableById($id)) {
@@ -911,6 +913,7 @@ function effortEditMultiple()
     
     $efforts = array();
     $different_fields=array();
+    $project = NULL;
     
     $edit_fields = array(
         'status',
@@ -944,6 +947,10 @@ function effortEditMultiple()
             }
         }
     }
+    if(!$project) {
+        $PH->abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
+    }
+    $effort = $efforts[0];
     
     ### set up page and write header ####
     {

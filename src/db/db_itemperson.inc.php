@@ -75,11 +75,25 @@ foreach(array(
             $g_itemperson_fields[$f->name]=$f;
        }
 
+/**
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $person
+ * @property int|string $item
+ * @property int|string $viewed
+ * @property string $viewed_last
+ * @property int|string $view_count
+ * @property int|string $is_bookmark
+ * @property int|string $notify_on_change
+ * @property int|string $notify_if_unchanged
+ * @property string $comment
+ * @property string $notify_date
+ * @property string $created
+ * @property int|string $feedback_requested_by
+ */
 class ItemPerson extends DbItem
 {
 
     public $fields_itemperson;
-    private $_values_org = array();
     public $children = array();
 
     public function __construct($id_or_array=NULL)
@@ -135,7 +149,7 @@ class ItemPerson extends DbItem
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?ItemPerson
     {
         $i = new ItemPerson( intval($id));
         if($i->id) {
@@ -144,7 +158,7 @@ class ItemPerson extends DbItem
         return NULL;
     }
 
-    static function getAll($args=NULL){
+    static function getAll(?array $args=NULL): array{
 
         global $auth;
 
@@ -258,13 +272,11 @@ class ItemPerson extends DbItem
 
             return $itempeople;
         }
-        else{
-            return NULL;
-        }
+        return array();
     }
 
     
-    static function getPeople($item=NULL,$notify_on_change=NULL)
+    static function getPeople(int|string|null $item=NULL, int|string|null $notify_on_change=NULL): ?array
     {
         global $auth;
 
@@ -291,7 +303,7 @@ class ItemPerson extends DbItem
         return NULL;
     }
     
-    public function update($args=NULL, $update_modifier=true)
+    public function update(?array $args=NULL, bool $update_modifier=true): bool
     {
         global $auth;
         $dbh = new DB_Mysql;
@@ -325,24 +337,12 @@ class ItemPerson extends DbItem
                 continue;
             }
 
-            ### skip project-item fields ###
-            if((isset($this->fields[$name]) && isset($this->fields[$name]->in_db_object)) || !isset($g_item_fields[$name])){
-
-                if(!isset($this->$name) && $this->$name!=NULL) {
-                    trigger_error("$name is not a member of $this and can't be passed to db", E_USER_WARNING);
-                    continue;
-                }
-                if(isset($this->_values_org[$name])) {
-                    if (  $this->_values_org[$name] == stripslashes($this->$name)) {
-                        continue;
-                    }
-                    else if($this->fields[$name]->log_changes) {
-                        $log_changed_fields[]=$name;
-                    }
-                }
-                $t_pairs[]= "$name = :$name";
-                $values[$name]= $this->$name;
+            if(!isset($this->$name) && $this->$name!=NULL) {
+                trigger_error("$name is not a member of $this->_type and can't be passed to db", E_USER_WARNING);
+                continue;
             }
+            $t_pairs[]= "$name = :$name";
+            $values[$name]= $this->$name;
         }
         if(count($t_pairs)) {
             $str_query= 'UPDATE '
@@ -352,6 +352,7 @@ class ItemPerson extends DbItem
             $sth= $dbh->prepare($str_query);
             $sth->execute($values);
         }
+        return true;
     }
 }
 

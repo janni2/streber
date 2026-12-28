@@ -11,6 +11,7 @@
 
 
 global $g_form_fields;
+global $g_supported_db_types;        # from install.php
 $g_form_fields=array(
     'db_type'=>array(
         'id'        =>'db_type',
@@ -180,7 +181,7 @@ function print_setup_form(){
             ### checkboxes ###
             if(isset($f['type']) && ($f['type'] == 'checkbox')) {
                 $str_checked="";
-                if( isset($value) && $value) {
+                if($value) {
                     $str_checked="checked";
                 }
                 echo "<p><label for name='{$f['id']}' class=checkbox><input type=checkbox $str_checked name='{$f['id']}' value='{$f['id']}'></label>{$f['label']}:</p>";
@@ -221,9 +222,9 @@ function print_setup_form(){
 
 
 
-DEFINE('RESULT_GOOD',0);
-DEFINE('RESULT_FAILED',1);
-DEFINE('RESULT_PROBLEM',2);
+define('RESULT_GOOD',0);
+define('RESULT_FAILED',1);
+define('RESULT_PROBLEM',2);
 
 function print_testStart($p_message=NULL)
 {

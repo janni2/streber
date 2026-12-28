@@ -128,6 +128,7 @@ if(!$requested_page_id = get('go')) {
 */
 measure_start('authorize');
 
+/** @var Auth $auth */
 require_once( confGet('DIR_STREBER') . 'std/access_token.inc.php');
 $access_token= getBearerToken();
 if(!is_null($access_token)) {
@@ -169,6 +170,10 @@ measure_stop('authorize');
     }
     measure_stop('language');
 }
+
+/**
+* @var int $g_tags_removed      see filterGlobalArrays()
+*/
 
 /** include framework */
 measure_start('plugins');

@@ -166,6 +166,13 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Classes use CamelCase (e.g., `DbProjectItem`)
 - Member variables use snake_case (e.g., `$this->pub_level`)
 
+**Types:**
+- New and changed functions declare the types of parameters and return values. Leave other code as it is until you work on it anyway
+- Ids and levels from requests or the database are strings: `int|string|null`, cast inside with `intval()`. Values nobody has checked, like tokens, are `mixed`
+- Overriding methods need the types of their parent, e.g. `getById(): ?Task` for `?DbProjectItem`
+- `$PH->abortWarning()` never returns. Fields are described with `@property` at the class, add new ones there
+- PHPStan runs at level 1 without exceptions, constants need `define()` in lower case
+
 **Security:**
 - All GET/POST parameters filtered via `filterGlobalArrays()`
 - Use `get('param')` function to retrieve parameters safely

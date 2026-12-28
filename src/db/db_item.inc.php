@@ -17,12 +17,17 @@ require_once(confGet('DIR_STREBER') . 'std/assigned.inc.php');
 // DbItem
 // - handles connection of objects to database
 //====================================================================
+/**
+ * @property string $name
+ * @property string $modified
+ * @property int|string $modified_by
+ */
 abstract class DbItem {
     public $id=-1;                 # all items need to have an id
     public $_type;              # name of table like "user", etc. Needed to be set by derived class
     public $fields;             # reference to global assoc. array of Field-Objects
-    private $_views= NULL;              # what the current user has seen of this item, see getViewsOfUser()
-    private $field_states;      # assoc. array of field-names and field states. Required for lazy loading.
+    private ?array $_views= NULL;              # what the current user has seen of this item, see getViewsOfUser()
+    protected $field_states;      # assoc. array of field-names and field states. Required for lazy loading.
     public static $fields_static;   # do not overwrite in derived classes!
 
 
@@ -98,7 +103,7 @@ abstract class DbItem {
     #-------------------------------------------------
     # delete
     #-------------------------------------------------
-    public function deleteFull()
+    public function deleteFull(): bool
     {
         if(!$this->id) {
           trigger_error("Deleting requires id",E_USER_ERROR);
@@ -115,7 +120,7 @@ abstract class DbItem {
     #-------------------------------------------------
     # mark_delete (sets object-state to -1)
     #-------------------------------------------------
-    public function delete()
+    public function delete(): bool
     {
         if(!$this->id) {
             trigger_error("Deleting requires id", E_USER_ERROR);
@@ -132,7 +137,7 @@ abstract class DbItem {
     #-------------------------------------------------
     # update()  / write to db
     #-------------------------------------------------
-    public function update($args=NULL, $update_modifier=true)
+    public function update(?array $args=NULL, bool $update_modifier=true): bool
     {
         if(!$this->id) {
           trigger_error("needs id to call update()", E_USER_ERROR);
@@ -176,7 +181,7 @@ abstract class DbItem {
     *
     * returns true on success
     */
-    public function insert()
+    public function insert(): bool
     {
         if($this->id) {
           trigger_error("User object which already has an id, can't be inserted", E_USER_ERROR);
@@ -218,7 +223,7 @@ abstract class DbItem {
     *
     * overwrite default length with optional parameter
     */
-    function getShort($length = false)
+    function getShort(int|false $length = false): string
     {
         if(isset($this->short) && $this->short && $this->short !="") {
             return $this->short;
@@ -249,7 +254,7 @@ abstract class DbItem {
     /**
     * trimmed output with with full name as html-title
     */
-    function getShortWithTitle()
+    function getShortWithTitle(): string
     {
         if(isset($this->short) && $this->short && $this->short !="") {
             return "<span title='". asHtml($this->name). "'>".asHtml($this->short)."</span>";
@@ -269,7 +274,7 @@ abstract class DbItem {
 
 
 
-    static function getItemType($id)
+    static function getItemType(int|string|null $id): ?int
     {
         $id = intval($id);
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -280,13 +285,13 @@ abstract class DbItem {
             " );
         $sth->execute();
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['type'];
+        return $tmp ? intval($tmp[0]['type']) : NULL;
     }
 
     /**
     *
     */
-    public function nowViewedByUser($user=NULL)
+    public function nowViewedByUser(?Person $user=NULL): void
     {
         global $auth;
 
@@ -295,7 +300,7 @@ abstract class DbItem {
                 $user = $auth->cur_user;
             }
             else{
-                return NULL;
+                return;
             }
         }
 
@@ -329,7 +334,7 @@ abstract class DbItem {
     * - 1 if new
     * - 2 if updated
     */
-    public function isChangedForUser()
+    public function isChangedForUser(): int
     {
         global $auth;
 
@@ -361,7 +366,7 @@ abstract class DbItem {
     *   - id - if feedback is required
     *   - 0  - if not feedback requested
     */
-    public function isFeedbackRequestedForUser()
+    public function isFeedbackRequestedForUser(): int|string
     {
         global $auth;
 
@@ -373,7 +378,7 @@ abstract class DbItem {
         return 0;
     }
 
-    private function getViewsOfUser()
+    private function getViewsOfUser(): array
     {
         global $auth;
         if(!is_null($this->_views)) {
@@ -389,7 +394,7 @@ abstract class DbItem {
     /**
     * lists call this before they ask each item isChangedForUser(), so this needs only one query
     */
-    public static function loadViewsOfUser($items)
+    public static function loadViewsOfUser(?array $items): void
     {
         global $auth;
         $items= array_filter((array)$items, function($item) { return $item instanceof DbItem && $item->id > 0; });
@@ -412,7 +417,7 @@ abstract class DbItem {
     /**
     * the current user has answered, so the item no longer waits for them
     */
-    public function removeFeedbackRequest()
+    public function removeFeedbackRequest(): void
     {
         global $auth;
         require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
@@ -432,7 +437,7 @@ abstract class DbItem {
     * - creates new row (if not existed)
     * - 
     */
-    public function nowChangedByUser()
+    public function nowChangedByUser(): void
     {
         require_once(confGet('DIR_STREBER') . 'std/mail.inc.php');
         require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
@@ -460,7 +465,7 @@ abstract class DbItem {
 
 
     #--- set --------------------------------------
-    function __set($name, $val)
+    function __set(string $name, mixed $val): void
     {
        if (isset($this->$name) || isset($this->field_states[$name])) {
            $this->$name = $val;
@@ -471,7 +476,7 @@ abstract class DbItem {
     }
 
     #--- get --------------------------------------
-    function __get($name)
+    function __get(string $name)
     {
        if(isset($this->$name)) {
            return $this->$name;
@@ -490,7 +495,7 @@ abstract class DbItem {
 DbProjectItem::initItemFields();
 
 
-function addProjectItemFields(&$ref_fields) {
+function addProjectItemFields(?array &$ref_fields): void {
     global $g_item_fields;
     foreach($g_item_fields as $f) {
         $ref_fields[$f->name]=$f;
@@ -511,7 +516,20 @@ function addProjectItemFields(&$ref_fields) {
 *   There might be other tables, that use 'Fields' but do not refer to the almighty-
 *   item-table those are directly derived from DbItem.
 *
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $type
+ * @property int|string $created_by
+ * @property string $created
+ * @property int|string $modified_by
+ * @property string $modified
+ * @property int|string $deleted_by
+ * @property string $deleted
+ * @property int|string $pub_level
+ * @property int|string $state
+ * @property int|string $project
+ * @property string $name
+ */
 class DbProjectItem extends DbItem {
 
     public $fields_project;
@@ -609,7 +627,7 @@ class DbProjectItem extends DbItem {
         }
     }
     
-    static function initItemFields() {
+    static function initItemFields(): void {
         global $g_item_fields;
         $g_item_fields=array();
         
@@ -682,7 +700,7 @@ class DbProjectItem extends DbItem {
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?DbProjectItem
     {
         $i= new DbProjectItem(intval($id));
         if($i->id) {
@@ -699,7 +717,7 @@ class DbProjectItem extends DbItem {
     * - this function is slow
     * - lists should check visibility with sql-querries
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?DbProjectItem
     {
         if($i= DbProjectItem::getById(intval($id))) {
             if($i->type == ITEM_PROJECT) {
@@ -744,7 +762,7 @@ class DbProjectItem extends DbItem {
         return NULL;
     }
 
-    public function isEditable()
+    public function isEditable(): bool
     {
         if($this->type == ITEM_PROJECT) {
             global $auth;
@@ -771,7 +789,7 @@ class DbProjectItem extends DbItem {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?DbProjectItem
     {
         require_once(confGet('DIR_STREBER') . 'db/class_project.inc.php');
         if($i= DbProjectItem::getById(intval($id))) {
@@ -786,7 +804,7 @@ class DbProjectItem extends DbItem {
     /***************************************************************
     * insert objects to database
     */
-    public function insert()
+    public function insert(): bool
     {
         global $g_item_fields;
 
@@ -866,7 +884,7 @@ class DbProjectItem extends DbItem {
     /***************************************************************
     * update objects in database
     */
-    public function update($args=NULL, $update_modifier=true, $log_changes= true)
+    public function update(?array $args=NULL, bool $update_modifier=true, bool $log_changes= true): bool
     {
         global $auth;
         global $g_item_fields;
@@ -1019,7 +1037,7 @@ class DbProjectItem extends DbItem {
     *
     * returns true on success
     */
-    public function delete()
+    public function delete(): bool
     {
         global $auth;
         if(!$this->id) {
@@ -1083,7 +1101,7 @@ class DbProjectItem extends DbItem {
     * this should only be used in critical situations which would
     * otherwise lead to database inconsistencies.
     */
-    public function deleteFromDb()
+    public function deleteFromDb(): bool
     {
         if(!$this->id) {
           trigger_error("Deleting requires id",E_USER_ERROR);
@@ -1110,7 +1128,7 @@ class DbProjectItem extends DbItem {
     *
     * this can be used to find the max pub_level a user can set
     */
-    public function getProjectPerson() {
+    public function getProjectPerson(): ?ProjectPerson {
         global $auth;
 
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -1146,7 +1164,7 @@ class DbProjectItem extends DbItem {
     * - reducing the pub_level is like deleting an item for others
     * - raising the pub_level might reveal information to outsiders
     */
-    public function getValidUserSetPublicLevels()
+    public function getValidUserSetPublicLevels(): ?array
     {
         global $g_pub_level_names;
 
@@ -1198,7 +1216,7 @@ class DbProjectItem extends DbItem {
     * - compares with the level in the database, so it doesn't matter if pub_level has already been changed
     * - keeping the current level is always possible
     */
-    public function canSetPubLevel($pub_level)
+    public function canSetPubLevel(int|string|null $pub_level): bool
     {
         global $auth;
         $pub_level= intval($pub_level);
@@ -1230,7 +1248,7 @@ class DbProjectItem extends DbItem {
     * Everything people write has a publication level that depends on their rights. Companies, people and
     * the assignments to projects and tasks have their own rules.
     */
-    private function hasRestrictedPubLevel()
+    private function hasRestrictedPubLevel(): bool
     {
         global $auth;
         return isset($auth->cur_user) && $auth->cur_user
@@ -1241,7 +1259,7 @@ class DbProjectItem extends DbItem {
     /**
     * new items are not published further than the current user may
     */
-    private function restrictPubLevelOfNew()
+    private function restrictPubLevelOfNew(): void
     {
         global $auth;
         global $PH;
@@ -1269,7 +1287,7 @@ class DbProjectItem extends DbItem {
     *
     * This is the last line of defence. Pages should ask canSetPubLevel() before.
     */
-    private function validateChangedPubLevel($update_fields)
+    private function validateChangedPubLevel(?array $update_fields): void
     {
         global $PH;
 
@@ -1292,7 +1310,7 @@ class DbProjectItem extends DbItem {
 
 
 
-    function validateEditRequestTime($abort_on_failure= true)
+    function validateEditRequestTime(bool $abort_on_failure= true): bool
     {
         global $PH;
         global $auth;
@@ -1303,7 +1321,7 @@ class DbProjectItem extends DbItem {
                 exit();
             }
             else {
-                return NULL;
+                return false;
             }
         }
 
@@ -1331,14 +1349,14 @@ class DbProjectItem extends DbItem {
                     );
                 }
                 else {
-                    return NULL;
+                    return false;
                 }
             }
         }
         return true;
     }
 
-    function getLabel()
+    function getLabel(): string
     {
         if(isset($this->fields['name'])) {
             return $this->name;
@@ -1352,7 +1370,7 @@ class DbProjectItem extends DbItem {
     *
     * This function is used for getting changed items for projects or by user, etc.
     */
-    static function getAll($args=array())
+    static function getAll(?array $args=array()): array
     {
         global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
@@ -1547,7 +1565,7 @@ class DbProjectItem extends DbItem {
     *
     * @param $types    type of the item by id
     */
-    public static function getVisibleObjects($types)
+    public static function getVisibleObjects(array $types): array
     {
         global $auth;
         $classes= array(
@@ -1610,7 +1628,7 @@ class DbProjectItem extends DbItem {
     * DbProjectItem. It's somehow weird, that this method is placed inside the
     * parent class.
     */
-    public static function getObjectById($id)
+    public static function getObjectById(int|string|null $id): ?DbProjectItem
     {
         $id= intval($id);
         if(!$item = DbProjectItem::getById($id)) {
@@ -1665,9 +1683,10 @@ class DbProjectItem extends DbItem {
             }
             return $item_full;
         }
+        return NULL;
     }
 
-    public function getFieldsChangedForCurrentUser()
+    public function getFieldsChangedForCurrentUser(): array
     {
         require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
         require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
@@ -1715,7 +1734,7 @@ class DbProjectItem extends DbItem {
     * internal function to add update markers to wiki texts
     * these markers will later be replaced by render_wiki (see render_wiki.inc.php FormatBlockChangemarks)
     */
-    public function getTextfieldWithUpdateNotes($fieldname)
+    public function getTextfieldWithUpdateNotes(string $fieldname): ?string
     {
         require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
         require_once(confGet('DIR_STREBER') . 'db/db_itemperson.inc.php');
@@ -1792,7 +1811,7 @@ class DbProjectItem extends DbItem {
         return $buffer;
     }
     
-    public static function getEditRatioOfWordLevelDiff($wld) {
+    public static function getEditRatioOfWordLevelDiff(WordLevelDiff $wld): int|float {
         $word_count = 0;
         $change_count = 0;
         foreach($wld->edits as $e) {
@@ -1807,7 +1826,7 @@ class DbProjectItem extends DbItem {
 
 }
 
-function formatWordLevelDiff($wld) {
+function formatWordLevelDiff(WordLevelDiff $wld): string {
     $buffer_new ='';
     foreach($wld->edits as $e) {
         switch($e->type) {

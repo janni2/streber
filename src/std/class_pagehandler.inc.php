@@ -819,8 +819,9 @@ class PageHandler extends BaseObject
     # abort and show error
     # - tries to display from page first
     # - otherwise shows 'home'
+    # - never returns
     #-------------------------------------------------------------------
-    public function abortWarning($warning=NULL ,$type=ERROR_WARNING) {
+    public function abortWarning($warning=NULL ,$type=ERROR_WARNING): never {
         $link_report_bugs= confGet('LINK_REPORT_BUGS');
 
         if($type == ERROR_WARNING) {
@@ -836,6 +837,7 @@ class PageHandler extends BaseObject
             #trigger_error("Abort Warning Insufficient rights", E_USER_NOTICE);
             log_message("Abort Warning Insufficient rights", LOG_MESSAGE_DEBUG);
 
+            $str_reason= '';
             if($warning) {
                 $str_reason= ' ('. $warning. ')';
             }

@@ -13,7 +13,7 @@
 /**
 * create the table when it is needed for the first time, so existing installations don't have to be upgraded
 */
-function getAccessTokenTable()
+function getAccessTokenTable(): string
 {
     static $table= NULL;
     if(!$table) {
@@ -41,7 +41,7 @@ function getAccessTokenTable()
 *
 * @param $days     0 for a token that does not expire
 */
-function createAccessTokenForPerson($person_id, $name, $days)
+function createAccessTokenForPerson(int $person_id, string $name, int $days): string
 {
     global $auth;
     $table= getAccessTokenTable();
@@ -64,7 +64,7 @@ function createAccessTokenForPerson($person_id, $name, $days)
 }
 
 
-function getAccessTokensOfPerson($person_id)
+function getAccessTokensOfPerson(int $person_id): array
 {
     $table= getAccessTokenTable();
     $dbh= new DB_Mysql;
@@ -74,7 +74,7 @@ function getAccessTokensOfPerson($person_id)
 }
 
 
-function revokeAccessToken($person_id, $id)
+function revokeAccessToken(int $person_id, ?string $id): void
 {
     $table= getAccessTokenTable();
     $dbh= new DB_Mysql;
@@ -85,7 +85,7 @@ function revokeAccessToken($person_id, $id)
 /**
 * returns the person a token belongs to, or NULL if the token is not valid
 */
-function getPersonByAccessToken($token)
+function getPersonByAccessToken(mixed $token): ?Person
 {
     if(!is_string($token) || !preg_match('/^streber_([0-9a-f]{12})([0-9a-f]{32})$/D', $token, $matches)) {
         return NULL;
@@ -110,7 +110,7 @@ function getPersonByAccessToken($token)
 /**
 * the token sent with this request. NULL if there is none, '' if it is malformed.
 */
-function getBearerToken()
+function getBearerToken(): ?string
 {
     $header= $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? NULL;
     if($header === NULL && function_exists('getallheaders')) {
@@ -127,7 +127,7 @@ function getBearerToken()
 }
 
 
-function sendJson($data, $status= 200)
+function sendJson(mixed $data, int $status= 200): void
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');

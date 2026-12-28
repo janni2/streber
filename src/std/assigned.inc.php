@@ -18,7 +18,7 @@
 /**
 * condition for items "i", without the check of level_view. Uses only integers.
 */
-function buildAssignedCondition($person_id)
+function buildAssignedCondition(int|string $person_id): string
 {
     $prefix= confGet('DB_TABLE_PREFIX');
     $person= intval($person_id);
@@ -47,7 +47,7 @@ function buildAssignedCondition($person_id)
 /**
 * extends "i.pub_level >= upp.level_view" in queries. Empty for everybody who does not use this view in any project.
 */
-function getSqlForAssigned($person_id)
+function getSqlForAssigned(int|string|null $person_id): string
 {
     static $conditions= array();
     $id= intval($person_id);
@@ -67,7 +67,7 @@ function getSqlForAssigned($person_id)
 /**
 * does a member with this view see the item? Always false for members with other views.
 */
-function isVisibleAsAssigned($project_person, $item)
+function isVisibleAsAssigned(ProjectPerson $project_person, DbProjectItem $item): bool
 {
     if($project_person->level_view != PUB_LEVEL_ASSIGNED || !$item->id) {
         return false;

@@ -34,12 +34,10 @@ function ajaxSearch()
     foreach($results as $r) {
         $annotation = "";
         $project_id = $r->item->project;
-        $item_type_name;
 
         $item_type = DbItem::getItemType($r->item->id);
 
-        if( $item_type == ITEM_TASK) {
-            $t = Task::getVisibleById($r->item->id);
+        if( $item_type == ITEM_TASK && ($t = Task::getVisibleById($r->item->id))) {
             $item_type_name = $t->getLabel();
         }
         else {

@@ -12,7 +12,7 @@
 define('ACCESS_TOKEN_LIFETIME', 7 * 24 * 60 * 60);
 
 
-function hashPassword($password)
+function hashPassword(?string $password): string
 {
     return password_hash((string)$password, PASSWORD_DEFAULT);
 }
@@ -21,7 +21,7 @@ function hashPassword($password)
 /**
 * before password_hash() has been introduced, passwords were stored as md5
 */
-function isLegacyPasswordHash($hash)
+function isLegacyPasswordHash(?string $hash): bool
 {
     return preg_match('/^[0-9a-f]{32}$/D', (string)$hash) === 1;
 }
@@ -30,7 +30,7 @@ function isLegacyPasswordHash($hash)
 /**
 * people without password can't login
 */
-function verifyPassword($password, $hash)
+function verifyPassword(?string $password, ?string $hash): bool
 {
     $password= (string)$password;
     $hash= (string)$hash;
@@ -47,7 +47,7 @@ function verifyPassword($password, $hash)
 }
 
 
-function passwordNeedsRehash($hash)
+function passwordNeedsRehash(?string $hash): bool
 {
     return isLegacyPasswordHash($hash) || password_needs_rehash((string)$hash, PASSWORD_DEFAULT);
 }
@@ -56,13 +56,13 @@ function passwordNeedsRehash($hash)
 /**
 * 128 bit as 32 hex digits
 */
-function createSecretToken()
+function createSecretToken(): string
 {
     return bin2hex(random_bytes(16));
 }
 
 
-function isSecretToken($token)
+function isSecretToken(mixed $token): bool
 {
     return is_string($token) && preg_match('/^[0-9a-f]{32}$/D', $token) === 1;
 }
@@ -72,13 +72,13 @@ function isSecretToken($token)
 * token for links inside of mails, which allow to login without password.
 * The last 8 digits hold the time when it expires.
 */
-function createAccessToken($now= NULL)
+function createAccessToken(?int $now= NULL): string
 {
     return createSecretToken() . sprintf('%08x', ($now ?? time()) + ACCESS_TOKEN_LIFETIME);
 }
 
 
-function isValidAccessToken($token, $now= NULL)
+function isValidAccessToken(mixed $token, ?int $now= NULL): bool
 {
     return is_string($token)
         && preg_match('/^[0-9a-f]{40}$/D', $token) === 1
@@ -90,7 +90,7 @@ function isValidAccessToken($token, $now= NULL)
 * The token is derived from the secret inside of the login cookie: other sites can not read it, and it
 * changes whenever the cookie does.
 */
-function getCsrfToken($cookie_string)
+function getCsrfToken(mixed $cookie_string): string
 {
     if(!isSecretToken($cookie_string)) {
         return '';
@@ -99,7 +99,7 @@ function getCsrfToken($cookie_string)
 }
 
 
-function isValidCsrfToken($token, $cookie_string)
+function isValidCsrfToken(mixed $token, mixed $cookie_string): bool
 {
     $expected= getCsrfToken($cookie_string);
     return $expected !== '' && is_string($token) && hash_equals($expected, $token);
@@ -110,7 +110,7 @@ function isValidCsrfToken($token, $cookie_string)
 * false if the browser tells that the request has been sent by a page of another site. This also protects
 * forms which are used before logging in.
 */
-function isRequestFromSameSite($server)
+function isRequestFromSameSite(array $server): bool
 {
     if(isset($server['HTTP_SEC_FETCH_SITE'])) {
         return in_array($server['HTTP_SEC_FETCH_SITE'], array('same-origin', 'none'), true);
@@ -127,13 +127,13 @@ function isRequestFromSameSite($server)
 }
 
 
-function isHttpsRequest($server)
+function isHttpsRequest(array $server): bool
 {
     return !empty($server['HTTPS']) && strtolower($server['HTTPS']) !== 'off';
 }
 
 
-function getCookieOptions($lifetime)
+function getCookieOptions(int $lifetime): array
 {
     return array(
         'expires'   => time() + $lifetime,
@@ -145,7 +145,7 @@ function getCookieOptions($lifetime)
 }
 
 
-function sendSecurityHeaders()
+function sendSecurityHeaders(): void
 {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
@@ -159,7 +159,7 @@ function sendSecurityHeaders()
 /**
 * names of uploaded files are used to build paths
 */
-function asFilename($name)
+function asFilename(?string $name): string
 {
     return preg_replace("/[^a-z0-9-_]/i", '_', (string)$name);
 }
@@ -168,7 +168,7 @@ function asFilename($name)
 /**
 * only allows columns with an optional direction, e.g. "i.modified DESC, name"
 */
-function asOrderBy($str)
+function asOrderBy(?string $str): string
 {
     $parts= array();
     foreach(explode(',', (string)$str) as $part) {

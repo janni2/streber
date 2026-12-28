@@ -36,15 +36,15 @@ class MysqlException extends Exception {
 }
 
 interface DB_Connection {
-  public function prepare($query);
-  public function execute($query, array $values= array());
+  public function prepare(string $query): DB_Statement;
+  public function execute(string $query, array $values= array()): DB_Statement|bool;
 }
 
 interface DB_Statement {
-  public function execute(array $values= array());
-  public function fetch_row();
-  public function fetch_assoc();
-  public function fetchall_assoc();
+  public function execute(array $values= array()): DB_Statement;
+  public function fetch_row(): array|false;
+  public function fetch_assoc(): array;
+  public function fetchall_assoc(): array;
 }
 
 class DB_Mysql implements DB_Connection
@@ -90,7 +90,7 @@ class DB_Mysql implements DB_Connection
     * tries to connect to database
     * returns internal sql_obj-handler object
     */
-    public function connect() 
+    public function connect(): sql_class 
     {
         global $sql_obj;
         if(!is_object($sql_obj)){
@@ -112,7 +112,7 @@ class DB_Mysql implements DB_Connection
         return $sql_obj;
     }
 
-	public function prepare($query)
+	public function prepare(string $query): DB_Statement
 	{
 		global $sql_obj;
         if(!is_object($sql_obj)) {
@@ -123,7 +123,7 @@ class DB_Mysql implements DB_Connection
 	}
 
 
-    public function execute($query, array $values= array())
+    public function execute(string $query, array $values= array()): DB_Statement|bool
     {
         global $sql_obj;
         if(!is_object($sql_obj)){
@@ -147,7 +147,7 @@ class DB_Mysql implements DB_Connection
     }
 
 
-	public function lastId()
+	public function lastId(): int|string
 	{
 		#echo 'lastID '.$this->id.'<br />';
         global $sql_obj;
@@ -165,7 +165,7 @@ class DB_Mysql implements DB_Connection
     * this should be, if user-id is not set (checking always might
     * be too performance intensive)
     */
-	public   function getVersion()
+	public   function getVersion(): array|false|null
 	{
         global $sql_obj;
         if(!is_object($sql_obj)){
@@ -204,7 +204,7 @@ class DB_MysqlStatement implements DB_Statement
 	public $result;
 	public $query;
 	public $dbh;
-	public function __construct($dbh, $query) {
+	public function __construct(object $dbh, string $query) {
 		global $sql_obj;
         $this->query = $query;
 		$this->dbh = $dbh;
@@ -220,7 +220,7 @@ class DB_MysqlStatement implements DB_Statement
   * Never put text into a query. Use a placeholder like :name and pass the value here: execute(array('name' => $name)).
   * Values without a placeholder are ignored, because many conditions are optional.
   */
-  public function execute(array $values= array()) {
+  public function execute(array $values= array()): DB_MysqlStatement {
         global $sql_obj;
         $query = $this->query;
 
@@ -235,13 +235,13 @@ class DB_MysqlStatement implements DB_Statement
         return $this;
     }
 
-    public function fetch_row()
+    public function fetch_row(): array|false
     {
         global $sql_obj;
-        return $sql_obj->fetchRow();
+        return $sql_obj->fetchRow() ?: false;
     }
 
-    public function fetch_assoc()
+    public function fetch_assoc(): array
     {
         global $sql_obj;
         $row=array();
@@ -254,7 +254,7 @@ class DB_MysqlStatement implements DB_Statement
         return $row;
     }
 
-    public function fetchall_assoc()
+    public function fetchall_assoc(): array
     {
         global $sql_obj;
         $retval = array();

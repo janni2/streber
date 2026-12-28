@@ -2270,7 +2270,7 @@ function peopleFlushNotifications()
 
     ### display taskView ####
     if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$person->project));
+        $PH->show('personList');
     }
 }
 
@@ -2608,6 +2608,7 @@ function personCompaniesDelete()
 */
 function personAllItemsViewed()
 {
+    /** @var PageHandler $PH */
     global $PH;
     global $auth;
 

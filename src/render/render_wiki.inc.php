@@ -775,10 +775,12 @@ class FormatBlockHeadline extends FormatBlock
     public function renderAsHtml()
     {
         $buffer="<h$this->level>";
+        $html= '';
         foreach($this->children as $b) {
-            $buffer.= $b->renderAsHtml();
+            $html= $b->renderAsHtml();
+            $buffer.= $html;
         }
-        $buffer.= "<a name='" . asIdentifier($b->renderAsHtml()) .  "'  href='#"  . asIdentifier($b->renderAsHtml())  . "' title='" . __("Link to this chapter")  . "'  class='anchor' >π</a>";        
+        $buffer.= "<a name='" . asIdentifier($html) .  "'  href='#"  . asIdentifier($html)  . "' title='" . __("Link to this chapter")  . "'  class='anchor' >π</a>";        
         $buffer.= "</h$this->level>";
         return $buffer;
     }

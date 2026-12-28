@@ -102,7 +102,7 @@ class RenderException extends Exception
 {
   public $backtrace=NULL;
 
-  function __construct($message=false, $code=false)
+  function __construct($message=false)
   {
 	$this->message="";
     if($message) {
@@ -238,6 +238,7 @@ function initPageForComment($page, $comment, $project=NULL)
     }
     
     $page->cur_crumb= 'projViewTasks';
+    $task= NULL;
     if($comment->task) {
         if($task = Task::getVisibleById($comment->task)) {
             if($task->category == TCATEGORY_MILESTONE) {

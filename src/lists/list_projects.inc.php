@@ -66,12 +66,7 @@ class ListBlock_projects extends ListBlock
             'tooltip'=>__("Project priority (the icons have tooltips, too)"),
             'sort'=>1,
         )));
-        $this->add_col( new ListBlockColStatus(array(
-            'key'=>'status',
-            'name'=>"S",
-            'tooltip'=>__("Task-Status"),
-            'sort'=>0
-        )));
+        $this->add_col( new ListBlockColStatus());
         $this->add_col( new ListBlockCol_ProjectCompany);
 
         /*$this->add_col( new ListBlockColFormat(array(

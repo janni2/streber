@@ -18,6 +18,15 @@ define('ASSIGNTYPE_ADDED', 3);
 
 
 
+/**
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $task
+ * @property int|string $person
+ * @property string $comment
+ * @property int|string $assigntype
+ * @property int|string $forward
+ * @property string $forward_comment
+ */
 class TaskPerson extends DbProjectItem {
     public $name;
     public $project;
@@ -36,7 +45,7 @@ class TaskPerson extends DbProjectItem {
         }
     }
 
-    static function initFields()
+    static function initFields(): void
     {
         global $g_task_person_fields;
         $g_task_person_fields=array();
@@ -73,7 +82,7 @@ class TaskPerson extends DbProjectItem {
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?TaskPerson
     {
         $tp= new TaskPerson(intval($id));
         if($tp->id) {
@@ -90,7 +99,7 @@ class TaskPerson extends DbProjectItem {
     * - this function is slow
     * - lists should check visibility with sql-querries
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?TaskPerson
     {
         if($tp= TaskPerson::getById(intval($id))) {
             if($p= Project::getById($tp->project)) {
@@ -105,7 +114,7 @@ class TaskPerson extends DbProjectItem {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?TaskPerson
     {
         if($tp= TaskPerson::getById(intval($id))) {
             if($p= Project::getById($tp->project)) {

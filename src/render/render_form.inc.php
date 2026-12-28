@@ -237,7 +237,7 @@ class Form_Password extends PageFormElement {
 #====================================================================================
 class Form_HiddenField extends PageFormElement {
 
-    PUBLIC function __construct($name=false, $title="", $value=false, $tooltip=NULL)
+    PUBLIC function __construct($name=false, $title="", $value=false)
     {
         $this->type='input';
         parent::__construct();
@@ -380,7 +380,7 @@ class Form_Time extends PageFormElement {
             $str_value="-";
         }
 
-        $tooltip= isset($field->tooltip)
+        $tooltip= isset($this->tooltip)
             ? "title='$this->tooltip'"
             :  ucwords($this->name);
 
@@ -408,6 +408,7 @@ class Form_Edit extends PageFormElement {
         $this->name=    $name;
         $this->title=   $title;
         $this->value=   $value;
+        $this->tooltip= $tooltip;
         $this->rows= $rows;
     }
 

@@ -20,12 +20,12 @@
  *
  */
 
-DEFINE('ERROR_NOTE',        1);
-DEFINE('ERROR_WARNING',     2);
-DEFINE('ERROR_FATAL',       3);
-DEFINE('ERROR_BUG',         4);
-DEFINE('ERROR_RIGHTS',      5);
-DEFINE('ERROR_DATASTRUCTURE', 6);
+define('ERROR_NOTE',        1);
+define('ERROR_WARNING',     2);
+define('ERROR_FATAL',       3);
+define('ERROR_BUG',         4);
+define('ERROR_RIGHTS',      5);
+define('ERROR_DATASTRUCTURE', 6);
 
 
 global $g_error_list;

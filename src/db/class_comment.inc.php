@@ -74,7 +74,20 @@
 
 /**
 * class for handling project - comments
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $name
+ * @property string $time
+ * @property int|string $person
+ * @property int|string $comment
+ * @property int|string $task
+ * @property int|string $effort
+ * @property int|string $view_collapsed
+ * @property int|string $file
+ * @property int|string $starts_discussion
+ * @property string $description
+ * @property int|string $occasion
+ */
 class Comment extends DbProjectItem
 {
     public $level;              # level if child of parent-tasks
@@ -101,7 +114,7 @@ class Comment extends DbProjectItem
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?Comment
     {
         $c= new Comment(intval($id));
         if($c->id) {
@@ -118,7 +131,7 @@ class Comment extends DbProjectItem
     * - this function is slow
     * - lists should check visibility with sql-querries
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?Comment
     {
         if($c= Comment::getById(intval($id))) {
             if($c->id) {
@@ -135,7 +148,7 @@ class Comment extends DbProjectItem
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Comment
     {
         if($c= Comment::getById(intval($id))) {
             if($p= Project::getById($c->project)) {
@@ -170,7 +183,7 @@ class Comment extends DbProjectItem
     /**
     * getComments($project=false)
     */
-    static function getAll($args=Array())
+    static function getAll(?array $args=Array()): array
     {
         global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');

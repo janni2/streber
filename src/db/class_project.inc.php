@@ -27,7 +27,25 @@ $g_cache_projects=array();
 
 /**
 * Project
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $name
+ * @property string $short
+ * @property string $status_summary
+ * @property string $color
+ * @property string $date_start
+ * @property string $date_closed
+ * @property int|string $status
+ * @property string $projectpage
+ * @property string $wikipage
+ * @property int|string $prio
+ * @property string $description
+ * @property int|string $company
+ * @property int|string $show_in_home
+ * @property int|string $settings
+ * @property int|string $labels
+ * @property int|string $default_pub_level
+ */
 class Project extends DbProjectItem
 {
     public $_visible_team=NULL;    # assoc array for optimized visibility-check
@@ -44,7 +62,7 @@ class Project extends DbProjectItem
     }
 
 
-    static function initFields() 
+    static function initFields(): void 
     {
             
         global $g_project_fields;
@@ -138,7 +156,7 @@ class Project extends DbProjectItem
     *
     * - returns NULL if failed
     */
-    static function getById($id, $use_cache=false)
+    static function getById(int|string|null $id, bool $use_cache=false): ?Project
     {
         $id = intval($id);
         global $g_cache_projects;
@@ -163,7 +181,7 @@ class Project extends DbProjectItem
     *
     * - returns NULL if failed
     */
-    static function getVisibleById($id, $for_person=NULL, $use_cache=true)
+    static function getVisibleById(int|string|null $id, ?Person $for_person=NULL, bool $use_cache=true): ?Project
     {
         $id = intval($id);
         
@@ -193,7 +211,7 @@ class Project extends DbProjectItem
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Project
     {
         $id = intval($id);
         global $auth;
@@ -569,7 +587,7 @@ class Project extends DbProjectItem
     /**
     * create assoc. array of team for optimized visibilty-checks
     */
-    private function getVisibleTeam() {
+    private function getVisibleTeam(): array {
         $a= array();
         $people= $this->getPeople();
         foreach($people as $p) {
@@ -583,7 +601,7 @@ class Project extends DbProjectItem
     /**
     * isPersonVisibleTeamMember
     */
-    function isPersonVisibleTeamMember($person_or_id) {
+    function isPersonVisibleTeamMember(Person|int|string $person_or_id): bool {
 
         /**
         * reuse cached member list?
@@ -604,7 +622,7 @@ class Project extends DbProjectItem
     *
     * @see: getPeople()
     **/
-    function getProjectPeople($args=NULL)
+    function getProjectPeople(?array $args=NULL): array
     {
         global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
@@ -780,9 +798,9 @@ class Project extends DbProjectItem
     /**
     * get people (team)
     */
-    function getPeople($visible_only=true)
+    function getPeople(): array
     {
-        $ppeople= $this->getProjectPeople(NULL, true, $visible_only);
+        $ppeople= $this->getProjectPeople();
         $people= array();
         Person::loadByIds(array_map(function($pp) { return $pp->person; }, $ppeople));
         foreach($ppeople as $pp) {
@@ -831,7 +849,7 @@ class Project extends DbProjectItem
     /**
     * query project-objects from database
     */
-    static function queryFromDb($query_string, array $values= array())
+    static function queryFromDb(string $query_string, array $values= array()): array
     {
         $dbh = new DB_Mysql;
 
@@ -853,7 +871,7 @@ class Project extends DbProjectItem
     /**
     * get all open & Visible projects from db
     */
-    public static function getAll($args=NULL)
+    public static function getAll(?array $args=NULL): array
     {
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -861,7 +879,7 @@ class Project extends DbProjectItem
 
         if($args && !is_array($args)) {
             trigger_error("requires array as parameter", E_USER_WARNING);
-            return;
+            return array();
         }
 
         ### default params ###
@@ -1009,7 +1027,7 @@ class Project extends DbProjectItem
     *
     * primarily used for validating project-rights
     */
-    function getCurrentProjectPerson()
+    function getCurrentProjectPerson(): ?ProjectPerson
     {
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -1057,7 +1075,7 @@ class Project extends DbProjectItem
     *
     * aborts page, if current user may not create something in this project
     */
-    public function getCurrentLevelCreate()
+    public function getCurrentLevelCreate(): int|string
     {
         global $PH;
         if(!$pp= $this->getCurrentProjectPerson()) {
@@ -1078,7 +1096,7 @@ class Project extends DbProjectItem
     /**
     * People who can only suggest things, like clients, don't book efforts. See also Person::canBookEfforts()
     */
-    public function canBookEfforts()
+    public function canBookEfforts(): bool
     {
         global $auth;
         if(!($this->settings & PROJECT_SETTING_ENABLE_EFFORTS) || !($auth->cur_user->settings & USER_SETTING_ENABLE_EFFORTS)) {
@@ -1091,7 +1109,7 @@ class Project extends DbProjectItem
     /**
     * is there anything of this category the current user can see?
     */
-    public function hasVisibleTasks($category)
+    public function hasVisibleTasks(int $category): bool
     {
         return count(Task::getAll(array(
             'project'       => $this->id,
@@ -1105,7 +1123,7 @@ class Project extends DbProjectItem
     /**
     * does the current user decide about suggestions, and what others get to see?
     */
-    public function isCurrentUserManager()
+    public function isCurrentUserManager(): bool
     {
         global $auth;
         if($auth->cur_user->user_rights & RIGHT_EDITALL) {
@@ -1119,7 +1137,7 @@ class Project extends DbProjectItem
     /**
     * is the current user working on the project, and not only looking at it?
     */
-    public function isCurrentUserInTeam()
+    public function isCurrentUserInTeam(): bool
     {
         global $auth;
         if($auth->cur_user->user_rights & RIGHT_EDITALL) {
@@ -1137,7 +1155,7 @@ class Project extends DbProjectItem
     * - if abort_on_error is false, return with "false"
     * - to check for rights to create new items, use project->getCurrentLevelCreate();
     */
-    public function validateViewItem($item=NULL, $abort_on_error=false)
+    public function validateViewItem(?DbProjectItem $item=NULL, bool $abort_on_error=false): bool
     {
         global $PH;
         global $auth;
@@ -1189,7 +1207,7 @@ class Project extends DbProjectItem
     * - to check for rights to create new items, use project->getCurrentLevelCreate();
     *
     */
-    public function validateEditItem($item=NULL, $abort_on_error=true)
+    public function validateEditItem(?DbProjectItem $item=NULL, bool $abort_on_error=true): bool
     {
         global $PH;
         global $auth;
@@ -1239,7 +1257,7 @@ class Project extends DbProjectItem
     /**
     * validate project can be viewed
     */
-    public function validateView($status_min=STATUS_UPCOMING, $status_max=STATUS_APPROVED, $abort_page=true, $for_person=NULL)
+    public function validateView(int $status_min=STATUS_UPCOMING, int $status_max=STATUS_APPROVED, bool $abort_page=true, ?Person $for_person=NULL): bool
     {
         if(!$for_person) {
             global $auth;
@@ -1274,13 +1292,13 @@ class Project extends DbProjectItem
         else if($abort_page) {
             $PH->abortWarning(__("insufficient rights"),ERROR_RIGHTS);
         }
-        return NULL;
+        return false;
     }
 
     /**
     * delete together with all belonging tasks
     */
-    public function delete() {
+    public function delete(): bool {
 
         #--- first delete all tasks ---
         foreach($this->getTasks() as $t) {

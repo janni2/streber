@@ -40,7 +40,7 @@ function TaskView()
     }
 
     if($task->category == TCATEGORY_DOCU || ($task->category == TCATEGORY_FOLDER && $task->show_folder_as_documentation)) {
-        TaskViewAsDocu($task, $editable);
+        taskViewAsDocu();
         exit();
     }
 

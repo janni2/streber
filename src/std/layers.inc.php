@@ -15,7 +15,7 @@ require_once(confGet('DIR_STREBER') . 'db/class_projectperson.inc.php');
 /**
 * what a layer means, from the inside to the outside
 */
-function getLayerDescription($pub_level)
+function getLayerDescription(int|string $pub_level): string
 {
     $descriptions= array(
         PUB_LEVEL_PRIVATE   => __('only the author sees it'),
@@ -32,7 +32,7 @@ function getLayerDescription($pub_level)
 /**
 * The team sees all layers. Others only learn that something they wrote has not been accepted yet.
 */
-function isLayerShown($item)
+function isLayerShown(object $item): bool
 {
     global $auth;
     static $in_team= array();
@@ -54,14 +54,14 @@ function isLayerShown($item)
 /**
 * did the current user create the item, or is it assigned to them?
 */
-function isCurrentUserConcerned($item)
+function isCurrentUserConcerned(DbProjectItem $item): bool
 {
     global $auth;
     return isPersonConcerned($item, $auth->cur_user->id);
 }
 
 
-function isPersonConcerned($item, $person_id)
+function isPersonConcerned(DbProjectItem $item, int|string $person_id): bool
 {
     if($item->created_by == $person_id) {
         return true;
@@ -81,7 +81,7 @@ function isPersonConcerned($item, $person_id)
 /**
 * can the current user attach files to an item? Who suggested a task or works on it can do this without the right to edit it.
 */
-function canAttachFiles($item)
+function canAttachFiles(DbProjectItem $item): bool
 {
     if($item->state != ITEM_STATE_OK || Auth::isAnonymousUser() || !($project= Project::getVisibleById($item->project))) {
         return false;
@@ -95,7 +95,7 @@ function canAttachFiles($item)
 * the comments which are shown below an item, as array(comment, author). The author is NULL for people the current
 * user can't see. Only those who are concerned get their comments.
 */
-function getReadableComments($item)
+function getReadableComments(Task $item): array
 {
     $comments= array();
     $is_concerned= isCurrentUserConcerned($item);
@@ -112,7 +112,7 @@ function getReadableComments($item)
 /**
 * name of the layer, or nothing if it doesn't matter to the current user
 */
-function buildLayerBadge($item)
+function buildLayerBadge(object $item): string
 {
     if(!isLayerShown($item)) {
         return '';
@@ -127,7 +127,7 @@ function buildLayerBadge($item)
 *
 * Only authors can make something private, for all others it would just vanish.
 */
-function getLayersToMove($item)
+function getLayersToMove(DbProjectItem $item): array
 {
     global $auth;
     $levels= array();
@@ -147,7 +147,7 @@ function getLayersToMove($item)
 /**
 * the layer one step further out ($direction 1) or back inside (-1), NULL if there is none
 */
-function getNextLayer($item, $direction)
+function getNextLayer(DbProjectItem $item, int $direction): ?int
 {
     $levels= array_filter(getLayersToMove($item), function($level) use ($item, $direction) {
         return ($level - $item->pub_level) * $direction > 0;
@@ -162,7 +162,7 @@ function getNextLayer($item, $direction)
 /**
 * all layers side by side, those the item can be moved to are links
 */
-function buildLayerStrip($item, $link_params= array())
+function buildLayerStrip(DbProjectItem $item, array $link_params= array()): string
 {
     global $PH;
 
@@ -187,7 +187,7 @@ function buildLayerStrip($item, $link_params= array())
 /**
 * short links for places with little space, like comments. The keys are 1 (out) and -1 (back).
 */
-function buildLayerMoveLinks($item, $link_params= array())
+function buildLayerMoveLinks(DbProjectItem $item, array $link_params= array()): array
 {
     global $PH;
     $links= array();
@@ -205,7 +205,7 @@ function buildLayerMoveLinks($item, $link_params= array())
 /**
 * can this team member see the item? Same rule as Project::validateViewItem() for the current user
 */
-function canMemberSeeItem($project_person, $item)
+function canMemberSeeItem(ProjectPerson $project_person, DbProjectItem $item): bool
 {
     $person= $project_person->getPerson();
     return $person && $person->user_rights & (RIGHT_VIEWALL | RIGHT_EDITALL)
@@ -218,7 +218,7 @@ function canMemberSeeItem($project_person, $item)
 /**
 * everybody who can see the item, and a warning if somebody is assigned who can't. Only for project managers.
 */
-function buildLayerAudience($item, $project)
+function buildLayerAudience(DbProjectItem $item, Project $project): string
 {
     if(!$project->isCurrentUserManager()) {
         return '';
@@ -250,7 +250,7 @@ function buildLayerAudience($item, $project)
 /**
 * layer and audience as fields of a summary
 */
-function buildLayerSummary($item, $project)
+function buildLayerSummary(DbProjectItem $item, ?Project $project): string
 {
     $buffer= '';
     if(isLayerShown($item)) {

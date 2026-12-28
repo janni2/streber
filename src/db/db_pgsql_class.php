@@ -46,7 +46,7 @@ class sql_class
     private $columns = array();             # cached column types by table
     private $params = array();              # values of the last translated query for $1, $2...
 
-    public function __construct($server='', $user='', $pwd='', $database='')
+    public function __construct(?string $server='', ?string $user='', ?string $pwd='', ?string $database='')
     {
         $this->server   = $server;
         $this->user     = $user;
@@ -57,7 +57,7 @@ class sql_class
         }
     }
 
-    public function getConnect()
+    public function getConnect(): PgSql\Connection|false|null
     {
         return $this->connect;
     }
@@ -66,7 +66,7 @@ class sql_class
     * PostgreSQL selects the database when connecting. If it does not exist (while installing),
     * connect to the maintenance database, so that it can be created.
     */
-    public function connect()
+    public function connect(): bool
     {
         if($this->connect) {
             return true;
@@ -81,7 +81,7 @@ class sql_class
         return true;
     }
 
-    public function selectdb()
+    public function selectdb(): bool
     {
         if(!$this->database_selected && $this->open($this->database)) {
             $this->database_selected = true;
@@ -92,7 +92,7 @@ class sql_class
         return $this->database_selected;
     }
 
-    private function open($database)
+    private function open(?string $database): bool
     {
         $host = $this->server;
         $port = '5432';
@@ -127,7 +127,7 @@ class sql_class
     *
     * $values are the values of its placeholders by name, e.g. array('name' => "it's") for :name
     */
-    public function execute($query, array $values = array())
+    public function execute(string $query, array $values = array()): bool
     {
         global $g_count_db_statements;
         $g_count_db_statements++;
@@ -143,13 +143,13 @@ class sql_class
     /**
     * execute one or many statements in native PostgreSQL dialect
     */
-    public function executeNative($sql)
+    public function executeNative(string $sql): bool
     {
         $this->columns = array();
         return $this->run($sql, false);
     }
 
-    private function run($sql, $is_insert, $params = array())
+    private function run(string $sql, bool $is_insert, array $params = array()): bool
     {
         if(!$this->connect && !$this->connect()) {
             return false;
@@ -173,7 +173,7 @@ class sql_class
     /**
     * fetch assoc. array. If columns have the same name, the last one is returned (like mysql)
     */
-    public function fetchArray($type = "PGSQL_ASSOC")
+    public function fetchArray(string $type = "PGSQL_ASSOC"): array|false
     {
         return $this->fetch(PGSQL_ASSOC);
     }
@@ -181,12 +181,12 @@ class sql_class
     /**
     * fetch array with numerical and associative keys
     */
-    public function fetchRow()
+    public function fetchRow(): array|false
     {
         return $this->fetch(PGSQL_BOTH);
     }
 
-    private function fetch($mode)
+    private function fetch(int $mode): array|false
     {
         if(!$this->result) {
             return false;
@@ -210,7 +210,7 @@ class sql_class
         return $row;
     }
 
-    public function lastId()
+    public function lastId(): int|string
     {
         return $this->last_id;
     }
@@ -220,7 +220,7 @@ class sql_class
     /**
     * returns the query for PostgreSQL, getParams() returns the values for its $1, $2...
     */
-    public function translate($query, array $values = array())
+    public function translate(string $query, array $values = array()): string
     {
         $this->params = array();
         $tokens = $this->tokenize($query, $values);
@@ -248,12 +248,12 @@ class sql_class
         return $this->render($tokens);
     }
 
-    public function getParams()
+    public function getParams(): array
     {
         return $this->params;
     }
 
-    private function bind($value)
+    private function bind(string $value): string
     {
         $this->params[] = $this->clean($value);
         return '$' . count($this->params);
@@ -263,7 +263,7 @@ class sql_class
     * split query into tokens. Strings are decoded, white space and comments are reduced to a blank.
     * The text of a placeholder is its value.
     */
-    private function tokenize($query, $values)
+    private function tokenize(string $query, array $values): array
     {
         ### /s without /u works on bytes, which is fine because all delimiters are ascii
         preg_match_all(self::TOKEN_PATTERN, $query, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
@@ -302,7 +302,7 @@ class sql_class
         return $tokens;
     }
 
-    private function decodeString($literal)
+    private function decodeString(string $literal): string
     {
         $quote = $literal[0];
         return preg_replace_callback(
@@ -321,22 +321,22 @@ class sql_class
     /**
     * cutting long values bytewise can leave incomplete characters, which PostgreSQL refuses
     */
-    private function clean($value)
+    private function clean(string $value): string
     {
         return str_replace("\0", '', mb_scrub((string)$value, 'UTF-8'));
     }
 
-    private function quote($value)
+    private function quote(string $value): string
     {
         return "'" . str_replace("'", "''", $this->clean($value)) . "'";
     }
 
-    private function quoteIdentifier($name)
+    private function quoteIdentifier(string $name): string
     {
         return '"' . str_replace('"', '""', $name) . '"';
     }
 
-    private function renderToken($token)
+    private function renderToken(array $token): string
     {
         switch($token['type']) {
             case 'raw':
@@ -353,17 +353,17 @@ class sql_class
         return $token['text'] == '&&' ? 'AND' : $token['text'];
     }
 
-    private function isWord($token, $word)
+    private function isWord(?array $token, string $word): bool
     {
         return $token !== NULL && $token['type'] == 'word' && strcasecmp($token['text'], $word) == 0;
     }
 
-    private function isOp($token, $op)
+    private function isOp(?array $token, string $op): bool
     {
         return $token !== NULL && $token['type'] == 'op' && $token['text'] === $op;
     }
 
-    private function render($tokens)
+    private function render(array $tokens): string
     {
         $sql = '';
         $count = count($tokens);
@@ -413,7 +413,7 @@ class sql_class
     /**
     * INSERT [IGNORE] INTO table (columns) VALUES (values) [, (values)]
     */
-    private function translateInsert($tokens)
+    private function translateInsert(array $tokens): string
     {
         $count = count($tokens);
         $ignore = false;
@@ -498,7 +498,7 @@ class sql_class
     /**
     * UPDATE table SET column='value', ... WHERE ...
     */
-    private function convertUpdateValues($tokens)
+    private function convertUpdateValues(array $tokens): array
     {
         $types = $this->getColumns($tokens[1]['text']);
         $count = count($tokens);
@@ -518,7 +518,7 @@ class sql_class
     /**
     * convert a value to the type of its column, like mysql does without strict mode
     */
-    private function convertValue($token, $column)
+    private function convertValue(array $token, array $column): array
     {
         if(!in_array($token['type'], array('str', 'num', 'param'))) {
             return $token;
@@ -556,7 +556,7 @@ class sql_class
             : array('type' => 'raw', 'text' => $is_number ? $value : $this->quote($value), 'space' => $token['space']);
     }
 
-    private function getColumns($table)
+    private function getColumns(string $table): array
     {
         if(isset($this->columns[$table])) {
             return $this->columns[$table];

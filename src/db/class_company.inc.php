@@ -109,6 +109,21 @@ foreach(array(
 
 
 
+/**
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $name
+ * @property string $short
+ * @property string $tagline
+ * @property string $phone
+ * @property string $fax
+ * @property string $street
+ * @property string $zipcode
+ * @property string $homepage
+ * @property string $intranet
+ * @property string $email
+ * @property string $comments
+ * @property int|string $category
+ */
 class Company extends DbProjectItem
 {
 
@@ -145,7 +160,7 @@ class Company extends DbProjectItem
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?Company
     {
         $c= new Company(intval($id));
         if($c->id) {
@@ -161,7 +176,7 @@ class Company extends DbProjectItem
     * - returns NULL if failed
     * - this function is a double of validateView. Fix this
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?Company
     {
 
         $companies= Company::getAll(array(
@@ -179,7 +194,7 @@ class Company extends DbProjectItem
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Company
     {
         global $auth;
         if(
@@ -191,7 +206,7 @@ class Company extends DbProjectItem
     }
 
 
-    static function queryFromDb($query_string, array $values= array())
+    static function queryFromDb(string $query_string, array $values= array()): array
     {
         $dbh = new DB_Mysql;
 
@@ -211,7 +226,7 @@ class Company extends DbProjectItem
     #------------------------------------------------------------
     # get specific companies from db
     #------------------------------------------------------------
-    public static function getAll($args=NULL)
+    public static function getAll(?array $args=NULL): array
     {
         global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
@@ -494,7 +509,7 @@ class Company extends DbProjectItem
     #---------------------------
     # is company visible to user?
     #---------------------------
-    function validateView()
+    function validateView(): bool
     {
         global $auth;
         global $PH;
@@ -529,15 +544,10 @@ class Company extends DbProjectItem
 
         $count= $tmp[0]['cnt'];
 
-        if($count == 1) {
-            return true;
-        }
-        else if($count > 1) {
+        if($count != 1) {
             $PH->abortWarning(__("not available"),ERROR_RIGHTS);
         }
-        else{
-            $PH->abortWarning(__("not available"),ERROR_RIGHTS);
-        }
+        return true;
     }
 
 

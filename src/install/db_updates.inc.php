@@ -2,6 +2,13 @@
 # streber - a php5 based project management system  (c) 2005-2007  / www.streber-pm.org
 # Distributed under the terms and conditions of the GPL as stated in lang/license.html
 
+/**
+* included by upgrade() in install.php
+*
+* @var string $db_table_prefix
+* @var string|float $db_version
+*/
+
 ### update from 0.044 to 0.045
 if($db_version < 0.045) {
     $update_queries[]="ALTER TABLE `{$db_table_prefix}task`   ADD `view_collapsed` TINYINT NOT NULL";

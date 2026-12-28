@@ -97,12 +97,7 @@ class ListBlock_tasks extends ListBlock
             'func'=>'getProjectLink'
         )));
 
-        $this->add_col( new ListBlockColStatus(array(
-            'key'=>'status',
-            'name'=>__("Status","Columnheader"),
-            'tooltip'=>__("Task-Status"),
-            'sort'=>0
-        )));
+        $this->add_col( new ListBlockColStatus());
 
         $this->add_col( new ListBlockCol_TaskLabel());
         $this->add_col( new ListBlockColMethod(array(

@@ -139,8 +139,8 @@ class EmailNotification extends Email
                     if($pi->modified_by != $this->recipient->id){
                         $p = Person::GetVisibleById($pi->modified_by);
                         $object = DbProjectItem::getObjectById($pi->id);
-                        $changes_body_html .= '<li>' . sprintf(__("%s edited > %s"), $p->nickname, $object->name) . '</li>';
-                        $changes_body_plaintext .= '- ' . sprintf(__("%s edited > %s"), $p->nickname, $object->name) . '\n\r';
+                        $changes_body_html .= '<li>' . sprintf(__("%s edited > %s"), asHtml($p->nickname), asHtml($object->name)) . '</li>';
+                        $changes_body_plaintext .= '- ' . sprintf(__("%s edited > %s"), $p->nickname, $object->name) . "\n\r";
                     }
                 }
             }
@@ -224,12 +224,11 @@ class EmailNotification extends Email
                         if($diff >= $period){
 
                             ### diff in days ###
-                            $information_count++;
                             $days = round((time() - strToGMTime($miu->notify_date)) / 60 / 60 / 24);
                             $object = DbProjectItem::getObjectById($pi->id);
                             
                             $unchanged_body_html .= '<li>' . sprintf(__("%s (not touched since %s day(s))"), asHtml($object->name), $days) . '</li>';
-                            $unchanged_body_plaintext .= '- ' . sprintf(__("%s (not touched since %s day(s))"), $object->name, $days) . '\n\r';
+                            $unchanged_body_plaintext .= '- ' . sprintf(__("%s (not touched since %s day(s))"), $object->name, $days) . "\n\r";
                         }
                     }
                 }

@@ -662,11 +662,13 @@ function filesDelete()
 
     $counter=0;
     $errors=0;
+    $project_id=0;
     foreach($ids as $id) {
         $f= File::getEditableById($id);
         if(!$f) {
             $PH->abortWarning("Invalid file-id!");
         }
+        $project_id= $f->project;
         if($f->delete()) {
             $counter++;
         }
@@ -682,7 +684,7 @@ function filesDelete()
     }
 
     if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$f->project));
+        $PH->show('projView',array('prj'=>$project_id));
     }
 }
 

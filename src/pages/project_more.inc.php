@@ -2364,7 +2364,7 @@ function projDuplicate($org_project_id=NULL)
                 $tp->task= $dict_tasks[$tp->task];
             }
             else {
-                trigger_error("undefined task-id $e->task", E_USER_WARNING);
+                trigger_error("undefined task-id $tp->task", E_USER_WARNING);
             }
 
             $tp->id= 0;

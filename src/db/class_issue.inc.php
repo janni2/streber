@@ -12,11 +12,19 @@
  * @uses:
  * @usedby:
  *
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $task
+ * @property int|string $reproducibility
+ * @property int|string $severity
+ * @property string $plattform
+ * @property string $os
+ * @property string $version
+ * @property string $production_build
+ * @property string $steps_to_reproduce
+ * @property string $expected_result
+ * @property string $suggested_solution
  */
-
-
-
-
 class Issue extends DbProjectItem {
 
 	//=== constructor ================================================
@@ -31,7 +39,7 @@ class Issue extends DbProjectItem {
         }
    	}
 
-    static function initFields() 
+    static function initFields(): void 
     {
         global $g_issue_fields;
         $g_issue_fields=array();
@@ -93,7 +101,7 @@ class Issue extends DbProjectItem {
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?Issue
     {
         $i= new Issue(intval($id));
         if($i->id) {
@@ -110,7 +118,7 @@ class Issue extends DbProjectItem {
     * - this function is slow
     * - lists should check visibility with sql-querries
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?Issue
     {
         if($i= Issue::getById(intval($id))) {
             if($p= Project::getById($i->project)) {
@@ -128,7 +136,7 @@ class Issue extends DbProjectItem {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Issue
     {
         if($i= Issue::getById(intval($id))) {
             if($p= Project::getById($i->project)) {
@@ -147,7 +155,7 @@ class Issue extends DbProjectItem {
     /**
     * getIssues($project=false)
     */
-    static function getAll($args=Array())
+    static function getAll(?array $args=Array()): array
     {
         global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');

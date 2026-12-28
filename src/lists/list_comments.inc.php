@@ -16,7 +16,7 @@
 class ListBlock_comments extends ListBlock
 {
 
-    public function __construct($args=NULL) {
+    public function __construct() {
         global $PH;
 
         parent::__construct();

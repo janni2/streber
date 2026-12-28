@@ -12,7 +12,7 @@ class PlanBlock extends PageBlock
 {
     const MAX_ENTRIES = 20;
 
-    public function __construct($args=NULL)
+    public function __construct()
     {
         parent::__construct(array(
             'title' => __('Your plan'),

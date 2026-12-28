@@ -294,12 +294,14 @@ function projectPersonDelete()
 
     $counter=0;
     $errors=0;
+    $project_id=0;
     foreach($ids as $id) {
         $pp= ProjectPerson::getEditableById($id);
 
         if(!$pp) {
             $PH->abortWarning("Invalid project person-id!");
         }
+        $project_id= $pp->project;
         if($pp->delete()) {
             $counter++;
         }
@@ -318,7 +320,7 @@ function projectPersonDelete()
     }
 
     if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$pp->project));
+        $PH->show('projView',array('prj'=>$project_id));
     }
 }
 

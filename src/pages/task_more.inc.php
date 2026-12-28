@@ -173,7 +173,7 @@ function TaskNew()
     $parent_task_id =0;
 
     ### try to figure out parent_task ###
-    if($task_ids=getPassedIds('parent_task','tasks_*|folders_*',false)) {
+    if($task_ids=getPassedIds('parent_task','tasks_*|folders_*')) {
 
         if(count($task_ids) != 1) {
             $PH->abortWarning(__("Please select only one item as parent"),ERROR_NOTE);
@@ -1099,7 +1099,7 @@ function TaskEditMultiple()
 
 
         ### public-level ###
-        if(($pub_levels=$task->getValidUserSetPublicLevels())
+        if(($pub_levels=$tasks[0]->getValidUserSetPublicLevels())
             && count($pub_levels)>1) {
             if(isset($different_fields['pub_level'])) {
                 $pub_levels[('-- ' . __('keep different'). ' --')]= '__dont_change__';
@@ -1279,6 +1279,8 @@ function taskEditMultipleSubmit()
 
     $count=0;
     $errors=0;
+    $project= NULL;
+    $team= array();
     $number = get('number');
 
     ### cancel? ###
@@ -1298,7 +1300,7 @@ function taskEditMultipleSubmit()
 
 
             ### status ###
-            if($count == 1){
+            if(!$project || $project->id != $task->project) {
                 if(!$project = Project::getVisibleById($task->project)) {
                     $PH->abortWarning('could not get project');
                 }
@@ -1353,7 +1355,7 @@ function taskEditMultipleSubmit()
 
                 $different = get('different_ass');
                 if(isset($different) && !$different){
-                    if(isset($task_assignments) && count($task_assignments) != 0){
+                    if($task_assignments){
                         foreach($task_assignments as $tid=>$t_old){
                             $id_new = get('task_assign_to_'.$tid);
                             ## no changes ##
@@ -1480,7 +1482,7 @@ function taskEditMultipleSubmit()
 
             ### resolve reason ###
             $rs= get('task_resolve_reason');
-            if($rs && $rs != '__dont_change__' && $rs != $rs->resolve_reason) {
+            if($rs && $rs != '__dont_change__' && $rs != $task->resolve_reason) {
                 $task->resolve_reason= $rs;
                 $change= true;
             }
@@ -1496,40 +1498,32 @@ function taskEditMultipleSubmit()
                     }
                 }
                 ## overwrite assigend people ##
-                if(isset($task_people_overwrite)){
-                    if(isset($task_people_delete)){
-                        foreach($task_people_delete as $tpd){
-                            $tpd->delete();
-                            
-                        }
-                    }
-                    foreach($task_people_overwrite as $tpo)
-                    {
-                        $task_pers_over = new TaskPerson(array(
-                                        'person'=> $team[$tpo]->id,
-                                        'task'  => $task->id,
-                                        'comment'=>'',
-                                        'project'=>$project->id,
-                                        ));
-                        $task_pers_over->insert();
-                    }
+                foreach($task_people_delete as $tpd){
+                    $tpd->delete();
+                }
+                foreach($task_people_overwrite as $tpo)
+                {
+                    $task_pers_over = new TaskPerson(array(
+                                    'person'=> $team[$tpo]->id,
+                                    'task'  => $task->id,
+                                    'comment'=>'',
+                                    'project'=>$project->id,
+                                    ));
+                    $task_pers_over->insert();
                 }
 
                 ## add new person ##
-                if(isset($task_people_new)){
-                    foreach($task_people_new as $tpn){
-                        if(!isset($task_assigned_people[$tpn]))
-                        {
-                            $task_pers_new = new TaskPerson(array(
-                                         'person'=> $team[$tpn]->id,
-                                         'task'  => $task->id,
-                                         'comment'=>'',
-                                         'project'=>$project->id,
-                                          ));
-                           $task_pers_new->insert();
-                        }
+                foreach($task_people_new as $tpn){
+                    if(!isset($task_assigned_people[$tpn]))
+                    {
+                        $task_pers_new = new TaskPerson(array(
+                                     'person'=> $team[$tpn]->id,
+                                     'task'  => $task->id,
+                                     'comment'=>'',
+                                     'project'=>$project->id,
+                                      ));
+                       $task_pers_new->insert();
                     }
-
                 }
 
                 ##update##
@@ -1552,7 +1546,7 @@ function taskEditMultipleSubmit()
 
     ### return to from-page? ###
     if(!$PH->showFromPage()) {
-        $PH->show('taskView',array('tsk'=>$task->id));
+        $PH->show('taskView',array('tsk'=>$ids[0]));
     }
 
 }

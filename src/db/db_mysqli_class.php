@@ -18,17 +18,17 @@ interface sql_interface{
     // Set error msg
     # function error($msg=false);
     // Connection Database
-    function connect();
+    function connect(): bool;
     // Select Database
-    function selectdb();
+    function selectdb(): bool;
     // Execute query
-    function execute($tmp_query, array $values = array());
+    function execute(string $tmp_query, array $values = array()): bool;
     // Fetch Array
-    function fetchArray($type = "MYSQLI_ASSOC");
+    function fetchArray(string $type = "MYSQLI_ASSOC"): array|false|null;
     // Fetch row
-    function fetchRow();
+    function fetchRow(): array|false|null;
     // Get last ID
-    function lastId();
+    function lastId(): int|string;
 }
 
 # Class to connect the database
@@ -102,7 +102,7 @@ class sql_class implements sql_interface{
     /**
     * method connect: Connect DB
     */
-    public function connect(){
+    public function connect(): bool{
         if($this->connect = @mysqli_connect(
             $this->server,
             $this->user,
@@ -117,7 +117,7 @@ class sql_class implements sql_interface{
         return false;
     }
 
-    public function selectdb(){
+    public function selectdb(): bool{
         if(@mysqli_select_db($this->connect, $this->database)){
             $this->error('Database '.$this->database.' exists');
             return true;
@@ -130,7 +130,7 @@ class sql_class implements sql_interface{
     /**
     * method execute: execute query. $values are the values of its placeholders by name, e.g. array('name' => "it's") for :name
     */
-    public function execute($tmp_query, array $values = array()){
+    public function execute(string $tmp_query, array $values = array()): bool{
 
         ### mysqli only knows ? instead of names. Strings and comments stay as they are ###
         $params = array();
@@ -163,7 +163,7 @@ class sql_class implements sql_interface{
     /**
     * method fetchArray: fetch array
     */
-    public function fetchArray($type = "MYSQLI_ASSOC"){
+    public function fetchArray(string $type = "MYSQLI_ASSOC"): array|false|null{
 
         if(isset($this->result)){
             $tmp = @mysqli_fetch_array($this->result, constant($type));
@@ -177,7 +177,7 @@ class sql_class implements sql_interface{
     /**
     * method fetchRow: fetch array
     */
-    public function fetchRow(){
+    public function fetchRow(): array|false|null{
 
         if(isset($this->result)){
             $tmp = @mysqli_fetch_array($this->result);
@@ -192,7 +192,7 @@ class sql_class implements sql_interface{
     /**
     * method lastId: get last ID
     */
-    function lastId(){
+    function lastId(): int|string{
         $this->lastId = mysqli_insert_id($this->connect);
 
         if(DEBUG_SQL_DISPLAY == 1){echo 'LAST ID: '.$this->lastId.'<br />';}

@@ -9,7 +9,19 @@
 
 /**
 * Project Person - jointable between projects and people
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $person
+ * @property int|string $proj_rights
+ * @property int|string $level_create
+ * @property int|string $level_view
+ * @property int|string $level_edit
+ * @property int|string $level_reduce
+ * @property int|string $level_delete
+ * @property int|string $adjust_effort_style
+ * @property int|string $role
+ * @property string $salary_per_hour
+ */
 class ProjectPerson extends DbProjectItem {
     public $name;
     public $project;
@@ -29,7 +41,7 @@ class ProjectPerson extends DbProjectItem {
     /**
     * Init the objects fields
     */
-    static function initFields()
+    static function initFields(): void
     {
         global $projectperson_fields;
         $projectperson_fields=array();
@@ -103,7 +115,7 @@ class ProjectPerson extends DbProjectItem {
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?ProjectPerson
     {
         $pp= new ProjectPerson(intval($id));
         if($pp->id) {
@@ -120,7 +132,7 @@ class ProjectPerson extends DbProjectItem {
     * - this function is slow
     * - lists should check visibility with sql-querries
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?ProjectPerson
     {
         if($pp= ProjectPerson::getById($id)) {
             if($p= Project::getById($pp->project)) {
@@ -135,7 +147,7 @@ class ProjectPerson extends DbProjectItem {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?ProjectPerson
     {
         if($pp= ProjectPerson::getById($id)) {
             if($p= Project::getById($pp->project)) {
@@ -152,7 +164,7 @@ class ProjectPerson extends DbProjectItem {
     /**
     * give person-object to this projectProject
     */
-    public function getPerson()
+    public function getPerson(): ?Person
     {
         return Person::getById($this->person);
     }

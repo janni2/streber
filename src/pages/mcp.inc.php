@@ -102,6 +102,7 @@ function handleMcpRequest($method, $params)
     $server= array('name' => 'streber', 'version' => (string)confGet('STREBER_VERSION'));
     $capabilities= array('tools' => new stdClass);
     $cache= array();
+    $result= array();
 
     switch($method) {
         case 'tools/list':

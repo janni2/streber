@@ -139,6 +139,7 @@ function itemsRemoveBookmark()
 */
 function itemBookmarkEdit($bookmark=NULL)
 {
+    /** @var PageHandler $PH */
     global $PH;
     global $auth;
     global $g_notitychange_period;
@@ -339,6 +340,7 @@ function itemBookmarkEdit($bookmark=NULL)
 */
 function itemBookmarkEditSubmit()
 {
+    /** @var PageHandler $PH */
     global $PH;
     global $auth;
 
@@ -372,7 +374,7 @@ function itemBookmarkEditSubmit()
             return;
         }
     }
-    elseif($bm_id == 0){
+    else{
         $date = getGMTString();
         $bookmark = new ItemPerson(array(
             'id'=>0,

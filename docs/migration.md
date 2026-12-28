@@ -85,14 +85,14 @@ These proposals were **not** implemented:
 
 - Namespaces, autoloading, and a container instead of `global` variables. There are still about 900 `global` lines
 - A query builder or PDO. Queries are still readable SQL, but text and dates are sent separately with placeholders
-- Type hints and a common code style for existing code
+- Type hints for all existing code. The rights and the database layer have them, other code gets them when somebody works on it. There is also no common code style
 - Another router instead of the `PageHandler`
 
 They can still make sense where a file is changed anyway, but none of them is planned.
 
 ## Still open
 
-- PHPStan only checks at level 0, the higher ones need types
+- PHPStan checks at level 1, the higher ones need more types
 - Sending mails: the Docker image contains no program for it, streber tells that a mail could not be sent
 - Migration of MySQL data, and testing or removing the `mysqli` driver
 

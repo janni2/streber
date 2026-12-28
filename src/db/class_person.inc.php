@@ -25,7 +25,54 @@ $g_cache_visible_people=array();
 
 /**
 * People
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $nickname
+ * @property string $tagline
+ * @property string $mobile_phone
+ * @property string $office_phone
+ * @property string $office_fax
+ * @property string $office_street
+ * @property string $office_zipcode
+ * @property string $office_homepage
+ * @property string $office_email
+ * @property string $personal_phone
+ * @property string $personal_fax
+ * @property string $personal_street
+ * @property string $personal_zipcode
+ * @property string $personal_homepage
+ * @property string $personal_email
+ * @property string $birthdate
+ * @property string $color
+ * @property string $description
+ * @property string $password
+ * @property int|string $security_question
+ * @property int|string $security_answer
+ * @property int|string $profile
+ * @property int|string $theme
+ * @property int|string $language
+ * @property int|string $show_tasks_at_home
+ * @property string $date_highlight_changes
+ * @property int|string $can_login
+ * @property string $last_login
+ * @property string $last_logout
+ * @property int|string $user_rights
+ * @property int|string $cookie_string
+ * @property int|string $ip_address
+ * @property int|string $identifier
+ * @property int|string $settings
+ * @property int|string $notification_last
+ * @property int|string $notification_period
+ * @property int|string $time_zone
+ * @property int|string $time_offset
+ * @property int|string $user_level_create
+ * @property int|string $user_level_view
+ * @property int|string $user_level_edit
+ * @property int|string $user_level_reduce
+ * @property int|string $category
+ * @property string $salary_per_hour
+ * @property int|string $ldap
+ */
 class Person extends DbProjectItem {
     private $_team_settings;
     public $name;
@@ -51,7 +98,7 @@ class Person extends DbProjectItem {
     * NOTE: This is called twice, because it might be translated AFTER a
     *       the current user has been created.
     */
-    static function initFields()
+    static function initFields(): void
     {
         global $g_person_fields;
         $g_person_fields=array();
@@ -384,7 +431,7 @@ class Person extends DbProjectItem {
     *
     * - returns NULL if failed
     */
-    static function getById($id, $use_cache= true)
+    static function getById(int|string|null $id, bool $use_cache= true): ?Person
     {
         $id= intval($id);
         global $g_cache_people;
@@ -404,7 +451,7 @@ class Person extends DbProjectItem {
     /**
     * lists call this before they use getById(), so this needs only one query
     */
-    static function loadByIds($ids)
+    static function loadByIds(array $ids): void
     {
         global $g_cache_people;
         $ids= array_diff(array_map('intval', $ids), array_keys($g_cache_people));
@@ -434,7 +481,7 @@ class Person extends DbProjectItem {
     *
     * - returns NULL if failed
     */
-    static function getVisibleById($id, $use_cache= true)
+    static function getVisibleById(int|string|null $id, bool $use_cache= true): ?Person
     {
         if(!is_int($id) && !is_string($id)) {
             trigger_error('Person::getVisibleById() requires int-paramter',E_USER_WARNING);
@@ -468,7 +515,7 @@ class Person extends DbProjectItem {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id, $use_cache= false)
+    static function getEditableById(int|string|null $id, bool $use_cache= false): ?Person
     {
         if(!is_int($id) && !is_string($id)) {
             trigger_error('Person::getVisibleById() requires int-paramter',E_USER_WARNING);
@@ -497,10 +544,8 @@ class Person extends DbProjectItem {
         return NULL;
     }
 
-    public function isEditable() {
-        if(Person::getEditableById($this->id)) {
-            return true;
-        }
+    public function isEditable(): bool {
+        return (bool)Person::getEditableById($this->id);
     }
 
     public function getLink()
@@ -518,7 +563,7 @@ class Person extends DbProjectItem {
     /**
     * get Objects from db-query
     */
-    static function queryFromDb($query_string, array $values= array())
+    static function queryFromDb(string $query_string, array $values= array()): array
     {
 
         $dbh = new DB_Mysql;
@@ -541,7 +586,7 @@ class Person extends DbProjectItem {
     * - use "has_id" to query one person if visible
     */
     #$order_by=NULL, $accounts_only=false, $has_id=NULL, $search=NULL)
-    public static function getPeople($args=NULL)
+    public static function getPeople(?array $args=NULL): array
     {
         global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
@@ -715,7 +760,7 @@ class Person extends DbProjectItem {
     #------------------------------------------------------------
     # get person by nickname
     #------------------------------------------------------------
-    public static function getByNickname($nickname)
+    public static function getByNickname(?string $nickname): Person|false
     {
         $prefix= confGet('DB_TABLE_PREFIX');
         $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE nickname = :nickname", array('nickname' => $nickname));
@@ -728,7 +773,7 @@ class Person extends DbProjectItem {
     #------------------------------------------------------------
     # get person by cookie_string
     #------------------------------------------------------------
-    public static function getByCookieString($f_cookie_string)
+    public static function getByCookieString(mixed $f_cookie_string): Person|false
     {
         if(!isSecretToken($f_cookie_string)) {
             return false;
@@ -745,7 +790,7 @@ class Person extends DbProjectItem {
     #------------------------------------------------------------
     # get person by identifer_string
     #------------------------------------------------------------
-    public static function getByIdentifierString($f_identifier_string)
+    public static function getByIdentifierString(mixed $f_identifier_string): Person|false
     {
         if(!isValidAccessToken($f_identifier_string)) {
             return false;
@@ -876,7 +921,7 @@ class Person extends DbProjectItem {
     /**
     * can this person book efforts in at least one project? See also Project::canBookEfforts()
     */
-    public function canBookEfforts()
+    public function canBookEfforts(): bool
     {
         return $this->settings & USER_SETTING_ENABLE_EFFORTS && $this->isInTeam(PROJECT_SETTING_ENABLE_EFFORTS);
     }
@@ -886,7 +931,7 @@ class Person extends DbProjectItem {
     * does this person work on at least one project (with one of these settings), and not only look at it?
     * See also Project::isCurrentUserInTeam()
     */
-    public function isInTeam($project_settings= NULL)
+    public function isInTeam(?int $project_settings= NULL): bool
     {
         if($this->user_rights & RIGHT_EDITALL) {
             return true;
@@ -915,7 +960,7 @@ class Person extends DbProjectItem {
     }
 
 
-    public function getProjects($f_order_by=NULL, $f_status_min=STATUS_UPCOMING, $f_status_max= STATUS_COMPLETED)
+    public function getProjects($f_order_by=NULL, $f_status_min=STATUS_UPCOMING, $f_status_max= STATUS_COMPLETED): array
     {
         global $auth;
         $prefix= confGet('DB_TABLE_PREFIX');
@@ -1090,7 +1135,7 @@ class Person extends DbProjectItem {
     * note, if we want to keep the user logged in between sessions (CHECK_IP_ADDRESS == false)
     * this function must only be used for building new Cookie-strings when explicitly logging out.
     */
-    public function calcCookieString()
+    public function calcCookieString(): string
     {
         return createSecretToken();
     }

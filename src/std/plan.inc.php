@@ -32,7 +32,7 @@ define('PLAN_REJECTED', 6);         # an own suggestion has been rejected, until
 * - due       date like "2026-12-31" or ''
 * - prio
 */
-function getPlan()
+function getPlan(): array
 {
     global $auth;
 
@@ -105,7 +105,7 @@ function getPlan()
 /**
 * returns the ids of the projects in which the current user sees and edits suggestions
 */
-function getProjectsWithDecisions()
+function getProjectsWithDecisions(): array
 {
     global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
@@ -127,7 +127,7 @@ function getProjectsWithDecisions()
 /**
 * every item is listed once, with the first reason. $projects remembers the visible projects by id.
 */
-function addToPlan(&$entries, &$projects, $reason, $item, $task)
+function addToPlan(array &$entries, array &$projects, int $reason, DbProjectItem $item, ?Task $task): void
 {
     if(isset($entries[$item->id])) {
         return;
@@ -153,7 +153,7 @@ function addToPlan(&$entries, &$projects, $reason, $item, $task)
 /**
 * the date of the task or of its milestone
 */
-function getDueDateOfTask($task)
+function getDueDateOfTask(Task $task): string
 {
     if($date= getPlannedDate($task)) {
         return $date;
@@ -165,7 +165,7 @@ function getDueDateOfTask($task)
 }
 
 
-function getPlannedDate($task)
+function getPlannedDate(Task $task): string
 {
     $date= substr((string)$task->planned_end, 0, 10);
     return $date == '0000-00-00' ? '' : $date;
@@ -175,7 +175,7 @@ function getPlannedDate($task)
 /**
 * first what others wait for, then by date and priority. Tasks without date come after those with date.
 */
-function comparePlanEntries($a, $b)
+function comparePlanEntries(array $a, array $b): int
 {
     $key= function($e) {
         return array(
@@ -192,7 +192,7 @@ function comparePlanEntries($a, $b)
 /**
 * what has to be decided about this item by the current user: PLAN_SUGGESTION, PLAN_APPROVAL or NULL
 */
-function getDecision($item)
+function getDecision(DbProjectItem $item): ?int
 {
     global $auth;
     if($item->state != ITEM_STATE_OK || !in_array($item->type, array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT))) {
@@ -216,7 +216,7 @@ function getDecision($item)
 /**
 * links to decide about an item
 */
-function buildDecisionLinks($item)
+function buildDecisionLinks(DbProjectItem $item): array
 {
     global $PH;
     $params= array('item' => $item->id);
@@ -235,7 +235,7 @@ function buildDecisionLinks($item)
 /**
 * can the current user tell that the task is done? For people who work on it, but are not allowed to edit it.
 */
-function canReportDone($task)
+function canReportDone(Task $task): bool
 {
     global $auth;
     if($task->state != ITEM_STATE_OK || $task->status < STATUS_NEW || $task->status >= STATUS_COMPLETED
@@ -258,7 +258,7 @@ function canReportDone($task)
 /**
 * changes only the status, so the project manager can approve the task
 */
-function reportDone($task)
+function reportDone(Task $task): void
 {
     $task->status= STATUS_COMPLETED;
     $task->completion= 100;
@@ -271,7 +271,7 @@ function reportDone($task)
 /**
 * rejected suggestions of the current user which have not been viewed since
 */
-function getRejectedSuggestions()
+function getRejectedSuggestions(): array
 {
     global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
@@ -300,7 +300,7 @@ function getRejectedSuggestions()
 /**
 * what others suggested in these projects, or what one person suggested
 */
-function getSuggestionsForProjects($project_ids, $person_id= NULL)
+function getSuggestionsForProjects(array $project_ids, int|string|null $person_id= NULL): array
 {
     global $auth;
     $prefix= confGet('DB_TABLE_PREFIX');
@@ -325,7 +325,7 @@ function getSuggestionsForProjects($project_ids, $person_id= NULL)
 *
 * $nicknames is a list like "anna, tom", $comment the question
 */
-function requestFeedback($task, $project, $nicknames, $comment=NULL)
+function requestFeedback(Task $task, Project $project, ?string $nicknames, ?Comment $comment=NULL): void
 {
     global $auth;
 
@@ -374,7 +374,7 @@ function requestFeedback($task, $project, $nicknames, $comment=NULL)
 /**
 * the last comment, if somebody else wrote it and probably waits for an answer
 */
-function getOpenQuestion($task)
+function getOpenQuestion(Task $task): ?Comment
 {
     global $auth;
     $last= NULL;
@@ -393,7 +393,7 @@ function getOpenQuestion($task)
 /**
 * the next date in all projects of the user, NULL if nothing is planned
 */
-function getNextPlannedMilestone()
+function getNextPlannedMilestone(): ?Task
 {
     $next= NULL;
     $today= gmdate('Y-m-d', strToClientTime(getGMTString()));

@@ -316,7 +316,7 @@ function homeListEfforts()
         $page->type=__("Person");
 
         #$page->crumbs = build_person_crumbs($person);
-        $page->options= build_home_options($person);
+        $page->options= build_home_options();
 
         echo(new PageHeader);
     }

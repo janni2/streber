@@ -16,7 +16,37 @@ $g_cache_tasks=array();
 /**
 * Task
 * - items holding tasks, bug-reports, folders, milestones or documentation topics
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $name
+ * @property string $short
+ * @property string $date_start
+ * @property string $date_closed
+ * @property int|string $status
+ * @property int|string $prio
+ * @property int|string $for_milestone
+ * @property int|string $resolved_version
+ * @property int|string $resolve_reason
+ * @property string $description
+ * @property int|string $is_folder
+ * @property int|string $is_milestone
+ * @property int|string $is_released
+ * @property string $time_released
+ * @property int|string $completion
+ * @property int|string $parent_task
+ * @property int|string $estimated
+ * @property int|string $estimated_max
+ * @property int|string $issue_report
+ * @property int|string $label
+ * @property string $planned_start
+ * @property string $planned_end
+ * @property int|string $view_collapsed
+ * @property int|string $category
+ * @property int|string $order_id
+ * @property string $calculation
+ * @property int|string $is_news
+ * @property int|string $show_folder_as_documentation
+ */
 class Task extends DbProjectItem
 {
 
@@ -255,7 +285,7 @@ foreach($filters_str as $fs=>$value) {
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?Task
     {
         if($id) {
             $t= new Task(intval($id));
@@ -275,7 +305,7 @@ foreach($filters_str as $fs=>$value) {
     *
     * - returns NULL if failed
     */
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?Task
     {
         if($id && $t= Task::getById(intval($id))) {
             if($p= Project::getById($t->project, true)) {
@@ -290,7 +320,7 @@ foreach($filters_str as $fs=>$value) {
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?Task
     {
         if($t= Task::getById($id)) {
             if($p= Project::getById($t->project)) {
@@ -760,7 +790,7 @@ foreach($filters_str as $fs=>$value) {
     *   alive_only=true,
     *   parent_task=NULL)  # if NULL parent-task is ignored
     */
-    static function getAll( $args=NULL)
+    static function getAll(?array $args=NULL): array
     {
         global $auth;
         $prefix = confGet('DB_TABLE_PREFIX');
@@ -1163,7 +1193,7 @@ foreach($filters_str as $fs=>$value) {
     /**
     * getAssignments
     */
-    function getAssignments() {
+    function getAssignments(): array {
         return Task::getAssignmentsOfTasks(array($this))[$this->id];
     }
 
@@ -1171,7 +1201,7 @@ foreach($filters_str as $fs=>$value) {
     /**
     * get the assignments of several tasks at once, as list for each task-id
     */
-    static function getAssignmentsOfTasks($tasks) {
+    static function getAssignmentsOfTasks(array $tasks): array {
         $assignments= array();
         foreach($tasks as $t) {
             $assignments[$t->id]= array();
@@ -1215,7 +1245,7 @@ foreach($filters_str as $fs=>$value) {
     /**
     * getAssignments
     */
-    function isAssignedToPerson($person)
+    function isAssignedToPerson(Person|int|string $person): bool
     {
 
         if($person instanceof Person) {
@@ -1242,7 +1272,7 @@ foreach($filters_str as $fs=>$value) {
         $sth->execute();
 
         $tmp=$sth->fetchall_assoc();
-        return $tmp[0]['cnt'];
+        return $tmp[0]['cnt'] > 0;
     }
 
 
@@ -1250,7 +1280,7 @@ foreach($filters_str as $fs=>$value) {
     /**
     * getAssignedPeople
     */
-    function getAssignedPeople($visible_only=true) {
+    function getAssignedPeople(bool $visible_only=true): array {
         return Task::getAssignedPeopleOfTasks(array($this), $visible_only)[$this->id];
     }
 
@@ -1258,7 +1288,7 @@ foreach($filters_str as $fs=>$value) {
     /**
     * get the assigned people of several tasks at once, as list for each task-id
     */
-    static function getAssignedPeopleOfTasks($tasks, $visible_only=true) {
+    static function getAssignedPeopleOfTasks(array $tasks, bool $visible_only=true): array {
         global $auth;
 
         $people= array();
@@ -1370,7 +1400,7 @@ foreach($filters_str as $fs=>$value) {
         return $type;
     }
 
-    public function getLabel()
+    public function getLabel(): string
     {
         if($this->is_folder) {
             return __('Folder');
@@ -1394,8 +1424,7 @@ foreach($filters_str as $fs=>$value) {
                 trigger_error("task without project?", E_USER_WARNING);
             }
             $labels=preg_split("/,/",$project->labels);
-            $value= $labels[$this->label-1];
-            return $value;
+            return $labels[$this->label-1] ?? '';
         }
         else {
             return __('Task');

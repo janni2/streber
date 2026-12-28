@@ -299,6 +299,7 @@ class _DiffEngine
 				$matches = $ymatches[$line];
 				$matches_keys = array_keys($matches);
 				$matches_index = 0;
+				$k = 0;
 				while ($matches_index < count($matches_keys))
 				{
 					$y = $matches[$matches_keys[$matches_index++]];

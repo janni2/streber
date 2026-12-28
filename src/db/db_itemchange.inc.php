@@ -31,7 +31,7 @@ class ItemVersion extends BaseObject
     public $values_next=array();                         # hash with changed fields in this version
 
 
-    static function getFromItem($item)
+    static function getFromItem(DbProjectItem $item): array
     {
 
         ### get changes ###
@@ -56,9 +56,6 @@ class ItemVersion extends BaseObject
 
             if($cf->modified != $modified_last) {
                 $flag_new = true;
-            }
-            if(isset($last_version) && $last_version->author != $cf->modified_by) {
-                $flag_new;
             }
 
             if($flag_new) {
@@ -111,6 +108,14 @@ class ItemVersion extends BaseObject
 
 
 
+/**
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property int|string $item
+ * @property int|string $modified_by
+ * @property string $modified
+ * @property int|string $field
+ * @property int|string $value_old
+ */
 class ItemChange extends DbItem
 {
     public static $itemchange_fields_static=array();
@@ -172,7 +177,7 @@ class ItemChange extends DbItem
     * NOTE: This is called twice, because it might be translated AFTER a
     *       the current user has been created.
     */
-    public static function initFields()
+    public static function initFields(): void
     {
 
         foreach(array(
@@ -217,7 +222,7 @@ class ItemChange extends DbItem
     }
 
 
-    static function getItemChanges( $args=NULL)
+    static function getItemChanges(?array $args=NULL): array
     {
         global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
@@ -303,7 +308,7 @@ class ItemChange extends DbItem
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?ItemChange
     {
         $i= new ItemChange(intval($id));
         if($i->id) {

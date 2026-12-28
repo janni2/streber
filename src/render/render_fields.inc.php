@@ -226,7 +226,7 @@ function getDateTimeFieldValue($field_id) {
             preg_match("/(\d\d)\.\s*(\d\d)\.\s*(\d\d\d\d)\s+(\d\d)[^\d](\d\d)[^\d](\d\d)/i", $value, $matches)
             && count($matches)==7
         ) {
-            $value=$matches[3].'-'.$mon.'-'.$matches[1] .' '. $matches[4] .':'. $matches[5] .':'. $matches[6];
+            $value=$matches[3].'-'.$matches[2].'-'.$matches[1] .' '. $matches[4] .':'. $matches[5] .':'. $matches[6];
         }
 
         # Tue, 31.12.2001 12:12
@@ -256,7 +256,7 @@ function getDateTimeFieldValue($field_id) {
 function FieldDate_getFormElement(&$field,&$obj) {
     $name= $field->name;
     $field_id= $obj->_type.'_'.$name;
-    return new Form_Date($field_id, $field->title, $obj->$name, $field->tooltip);
+    return new Form_Date($field_id, $field->title, $obj->$name);
 }
 
 function FieldDate_parseForm(&$field,&$obj) {
@@ -323,7 +323,7 @@ function FieldDate_parseForm(&$field,&$obj) {
 function FieldHidden_getFormElement(&$field,&$obj) {
     $name= $field->name;
     $field_id= $obj->_type.'_'.$name;
-    return new Form_HiddenField($field_id, $field->title, $obj->$name, $field->tooltip);
+    return new Form_HiddenField($field_id, $field->title, $obj->$name);
 }
 
 function FieldHidden_parseForm(&$field,&$obj) {

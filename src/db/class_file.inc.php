@@ -13,7 +13,22 @@
 
 /**
 * class for handling project - files
-*/
+ *
+ * The members are created from the definitions of the fields. Numbers from the database are strings.
+ * @property string $name
+ * @property string $org_filename
+ * @property string $tmp_dir
+ * @property string $mimetype
+ * @property int|string $status
+ * @property int|string $filesize
+ * @property int|string $version
+ * @property int|string $is_image
+ * @property int|string $is_latest
+ * @property string $thumbnail
+ * @property int|string $parent_item
+ * @property int|string $org_file
+ * @property string $description
+ */
 class File extends DbProjectItem
 {
     public $tmp_filename="";                               #  filename relative to index.php to which file is moved unti insert()
@@ -33,7 +48,7 @@ class File extends DbProjectItem
     /**
     *  setup the database fields for file-object as global assoc-array
     */
-    static function initFields() 
+    static function initFields(): void 
     {
         global $g_file_fields;
         $g_file_fields= array();
@@ -138,7 +153,7 @@ class File extends DbProjectItem
     *
     * - returns NULL if failed
     */
-    static function getById($id)
+    static function getById(int|string|null $id): ?File
     {
         $c= new File(intval($id));
         if($c->id) {
@@ -148,7 +163,7 @@ class File extends DbProjectItem
     }
 
 
-    static function getVisibleById($id)
+    static function getVisibleById(int|string|null $id): ?File
     {
         if($c= File::getById(intval($id))) {
             if($c->id) {
@@ -166,7 +181,7 @@ class File extends DbProjectItem
     /**
     * query if editable for current user
     */
-    static function getEditableById($id)
+    static function getEditableById(int|string|null $id): ?File
     {
         if($c= File::getById(intval($id))) {
             if($p= Project::getById($c->project)) {
@@ -184,7 +199,7 @@ class File extends DbProjectItem
     * - refacture status_min/max evaluation only if !is_null
     *
     */
-    static function getAll( $args=NULL)
+    static function getAll(?array $args=NULL): array
         {
         global $auth;
 		$prefix = confGet('DB_TABLE_PREFIX');
@@ -343,7 +358,7 @@ class File extends DbProjectItem
     /**
     * returns the original version of a file (could be itself)
     */
-    public function getOriginal()
+    public function getOriginal(): ?File
     {
         if($this->org_file == 0) {
             return $this;
@@ -360,7 +375,7 @@ class File extends DbProjectItem
     /**
     * returns the latest version of a file (could be itself)
     */
-    public function getLatest()
+    public function getLatest(): ?File
     {
         if($this->is_latest) {
             return $this;
@@ -382,13 +397,8 @@ class File extends DbProjectItem
             'project'     => $project->id,
         ));
         if(count($files) > 1) {
-
-            foreach($files as $f) {
-                $list[]=$f->id;
-            }
-
+            $list= array_map(function($f) { return $f->id; }, $files);
             trigger_error("unexpected number (". join(",",$list) .") of latest files for file id $this->id", E_USER_WARNING);
-            $files[0];
         }
         return $files[0];
     }
@@ -512,18 +522,18 @@ class File extends DbProjectItem
     * overwrites original insert function of DbProjectItem
     *
     */
-    public function insert()
+    public function insert(): bool
     {
         $this->tmp_filename= asFilename($this->tmp_filename);
         $this->project= intval($this->project);
         $upload_filepath= confGet('DIR_TEMP') . 'uploads/' . $this->tmp_filename;
         if(!file_exists($upload_filepath)) {
             trigger_error("Uploaded field no longer exists in $upload_filepath",  E_USER_WARNING);
-            return NULL;
+            return false;
         }
         if(!file_exists(confGet('DIR_FILES'))) {
             trigger_error("Directory for files '" . confGet('DIR_FILES') .  "' does not exists",  E_USER_WARNING);
-            return NULL;
+            return false;
         }
 
         ### create project directory ###
@@ -531,7 +541,7 @@ class File extends DbProjectItem
         if(! file_exists(confGet('DIR_FILES') . $this->tmp_dir)) {
             if(  !mkdir(confGet('DIR_FILES') . $this->tmp_dir, 0777)) {
                 trigger_error("could not create target directory for uploaded file '" .confGet('DIR_FILES') . $this->tmp_dir. "/'", E_USER_WARNING);
-                return NULL;
+                return false;
             }
         }
 
@@ -543,7 +553,7 @@ class File extends DbProjectItem
         */        
         if(! parent::insert() || !$this->id ) {
             trigger_error("inserting file object failed");
-            return NULL;
+            return false;
         }
         $this->tmp_filename= $this->id . "_" .$this->tmp_filename;
 
@@ -556,7 +566,7 @@ class File extends DbProjectItem
 
             ### remove invalid database entry ###
             $this->DeleteFromDb();
-            return NULL;
+            return false;
         }
 
         return true;
