@@ -529,17 +529,22 @@ function step_02_proceed()
                           )
                           VALUES(
                           1,
-                          '" . $sql_obj->secure($f_user_admin_name) . "',
-                          '" . $sql_obj->secure($f_user_admin_name) . "',
-                          '$password_hash',
+                          :name,
+                          :name,
+                          :password,
                           268435455, /* all rights */
                           1,
                           1,
-                          '".confGet('DEFAULT_LANGUAGE')."',
+                          :language,
                           '',
-                          '" . $sql_obj->secure($g_form_fields["site_email"]["value"]) . "'
+                          :email
                           )";
-        if(!$sql_obj->execute($str_query)) {
+        if(!$sql_obj->execute($str_query, array(
+            'name'      => $f_user_admin_name,
+            'password'  => $password_hash,
+            'language'  => confGet('DEFAULT_LANGUAGE'),
+            'email'     => $g_form_fields["site_email"]["value"],
+        ))) {
             print_testResult(RESULT_FAILED,"SQL-Error[" . __LINE__ . "]:<br><pre>".$sql_obj->error."</pre>");
             return false;
         }

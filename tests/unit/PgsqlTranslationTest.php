@@ -69,10 +69,63 @@ final class PgsqlTranslationTest extends TestCase
     }
 
     #[DataProvider('values')]
-    public function testSecuredValuesStayInsideOfTheirString(string $value): void
+    public function testValuesNeverBecomePartOfTheQuery(string $value): void
     {
-        $sql = $this->db->translate("SELECT a FROM t WHERE a = '" . $this->db->secure($value) . "'");
-        self::assertSame("SELECT a FROM t WHERE a = '" . str_replace("'", "''", $value) . "'", $sql);
+        $sql = $this->db->translate('SELECT a FROM t WHERE a = :a AND b = 1', ['a' => $value]);
+        self::assertSame('SELECT a FROM t WHERE a = $1 AND b = 1', $sql);
+        self::assertSame([$value], $this->db->getParams());
+    }
+
+    #[DataProvider('placeholders')]
+    public function testPlaceholders(string $mysql, array $values, string $expected, array $params): void
+    {
+        self::assertSame($expected, trim(preg_replace('/\s+/', ' ', $this->db->translate($mysql, $values))));
+        self::assertSame($params, $this->db->getParams());
+    }
+
+    public static function placeholders(): array
+    {
+        return [
+            'same name twice'   => ['SELECT a FROM t WHERE a = :x OR b = :x', ['x' => 'y'], 'SELECT a FROM t WHERE a = $1 OR b = $2', ['y', 'y']],
+            'not in strings'    => ["SELECT a FROM t WHERE a = '10:30' AND b = ':x'", [], "SELECT a FROM t WHERE a = '10:30' AND b = ':x'", []],
+            'unused values'     => ['SELECT a FROM t', ['x' => 'y'], 'SELECT a FROM t', []],
+            'zero date'         => ['SELECT a FROM t WHERE d > :d', ['d' => '0000-00-00 00:00:00'], 'SELECT a FROM t WHERE d > $1', ['-infinity']],
+            'broken characters' => ['SELECT a FROM t WHERE a = :a', ['a' => "x\0y\xc3"], 'SELECT a FROM t WHERE a = $1', ['xy?']],
+            'fulltext'          => ['SELECT a FROM t WHERE MATCH (t.a,t.b) AGAINST (:s IN BOOLEAN MODE)', ['s' => 'foo*'], 'SELECT a FROM t WHERE streber_match($1,t.a,t.b)', ['foo*']],
+            'update converts'   => [
+                'UPDATE task SET name = :name, prio = :prio, closed = :closed WHERE id=7', ['name' => '0000-00-00', 'prio' => '', 'closed' => NULL],
+                'UPDATE task SET name = $1, prio = $2, closed = $3 WHERE id=7', ['0000-00-00', '0', '-infinity'],
+            ],
+            'insert generates id' => [
+                'INSERT INTO item (id, name) VALUES(:id, :name)', ['id' => 0, 'name' => "it's"],
+                'INSERT INTO "item" ("id", "name") VALUES (DEFAULT, $1) RETURNING id', ["it's"],
+            ],
+        ];
+    }
+
+    public function testMissingValue(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->db->translate('SELECT a FROM t WHERE a = :a', ['b' => 1]);
+    }
+
+    /**
+     * Text belongs into a placeholder. Constants and numbers with intval() don't need quotes.
+     */
+    public function testQueriesContainNoQuotedVariables(): void
+    {
+        $found = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../src', FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (!str_ends_with($file->getPathname(), '.php') || str_contains(strtr($file->getPathname(), '\\', '/'), '/src/lib/')) {
+                continue;
+            }
+            foreach (file($file->getPathname()) as $number => $line) {
+                if (preg_match('/\b(SELECT|WHERE|AND|OR|SET|VALUES|AGAINST)\b[^"]*[=<>(,]\s*\'\s*(\{?\$|"\s*\.\s*+(?![A-Z]+_))/', $line)) {
+                    $found[] = basename($file->getPathname()) . ':' . ($number + 1) . ' ' . trim($line);
+                }
+            }
+        }
+        self::assertSame([], $found);
     }
 
     public static function values(): array

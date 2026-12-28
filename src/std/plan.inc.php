@@ -119,7 +119,7 @@ function getProjectsWithDecisions()
             AND i.id = pp.id
             AND i.state = " . ITEM_STATE_OK
     );
-    $sth->execute("",1);
+    $sth->execute();
     return array_column($sth->fetchall_assoc(), 'project');
 }
 
@@ -285,7 +285,7 @@ function getRejectedSuggestions()
             AND t.status = " . STATUS_CLOSED . "
             AND t.resolve_reason = " . RESOLVED_REJECTED
     );
-    $sth->execute("",1);
+    $sth->execute();
 
     $tasks= array();
     foreach($sth->fetchall_assoc() as $row) {
@@ -314,7 +314,7 @@ function getSuggestionsForProjects($project_ids, $person_id= NULL)
             AND i.type IN (" . join(',', array(ITEM_TASK, ITEM_COMMENT, ITEM_FILE, ITEM_EFFORT)) . ")
         ORDER BY i.created"
     );
-    $sth->execute("",1);
+    $sth->execute();
 
     return array_values(DbProjectItem::getVisibleObjects(array_column($sth->fetchall_assoc(), 'type', 'id')));
 }

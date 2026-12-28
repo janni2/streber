@@ -41,6 +41,11 @@ def main():
     admin_password, password, tag = os.environ['STREBER_PASSWORD'], uuid.uuid4().hex, uuid.uuid4().hex[:6]
     name = 'pat' + tag
 
+    # special characters in values of queries
+    for attack in ("admin' OR '1'='1", "admin'--", 'ad!min', 'admin\\'):
+        jar.clear(); submit('index.php?go=loginForm', login_name=attack, login_password=admin_password)
+        check('no login as %s' % attack, user() is None)
+
     # login and cookie
     login('admin', admin_password)
     check('login', user() == 'admin')

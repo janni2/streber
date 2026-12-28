@@ -37,11 +37,11 @@ class MysqlException extends Exception {
 
 interface DB_Connection {
   public function prepare($query);
-  public function execute($query);
+  public function execute($query, array $values= array());
 }
 
 interface DB_Statement {
-  public function execute();
+  public function execute(array $values= array());
   public function fetch_row();
   public function fetch_assoc();
   public function fetchall_assoc();
@@ -123,7 +123,7 @@ class DB_Mysql implements DB_Connection
 	}
 
 
-    public function execute($query)
+    public function execute($query, array $values= array())
     {
         global $sql_obj;
         if(!is_object($sql_obj)){
@@ -132,7 +132,7 @@ class DB_Mysql implements DB_Connection
         if(!$sql_obj->connect()) {
           throw new MysqlException;
         }
-        $ret = $sql_obj->execute($query);
+        $ret = $sql_obj->execute($query, $values);
         if(!$ret) {
             throw new MysqlException;
         }
@@ -215,13 +215,16 @@ class DB_MysqlStatement implements DB_Statement
 	}
 	
   /**
-  * execute the prepared query. Values have to be escaped with asSecureString() by the caller
+  * execute the prepared query
+  *
+  * Never put text into a query. Use a placeholder like :name and pass the value here: execute(array('name' => $name)).
+  * Values without a placeholder are ignored, because many conditions are optional.
   */
-  public function execute() {
+  public function execute(array $values= array()) {
         global $sql_obj;
         $query = $this->query;
 
-        if(!$sql_obj->execute($query)) {
+        if(!$sql_obj->execute($query, $values)) {
             throw new MysqlException("Querry=".$query."\n");
         }
 

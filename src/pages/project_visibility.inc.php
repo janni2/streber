@@ -207,7 +207,7 @@ function isItemShownToMember($project_person, $item)
                 AND ipp.id = pp.id
                 AND (ipp.pub_level >= upp.level_view OR ipp.created_by = " . intval($viewer->id) . ")"
         );
-        $sth->execute("",1);
+        $sth->execute();
         $authors[$viewer->id]= array_column($sth->fetchall_assoc(), 'person');
     }
     return in_array($item->created_by, $authors[$viewer->id]);

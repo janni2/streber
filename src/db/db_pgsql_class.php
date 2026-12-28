@@ -15,6 +15,7 @@
 *   way a non-strict MySQL does it (e.g. '' becomes 0 for an integer column)
 * - the "zero date" 0000-00-00, which is not valid in PostgreSQL, is stored as -infinity
 *   and converted back when fetching. This keeps comparing and sorting intact.
+* - placeholders like :name. Their values are sent separately and never become part of the query
 */
 class sql_class
 {
@@ -23,6 +24,7 @@ class sql_class
     const TOKEN_PATTERN = '~
           (?<str>\'(?:[^\'\\\\]|\\\\.|\'\')*\'|"(?:[^"\\\\]|\\\\.|"")*")
         | (?<ident>`[^`]*`)
+        | (?<param>:[A-Za-z_][A-Za-z0-9_]*)
         | (?<space>\s+|/\*.*?\*/|--[ \t][^\n]*)
         | (?<word>[A-Za-z_][A-Za-z0-9_]*)
         | (?<num>\d+(?:\.\d+)?)
@@ -42,6 +44,7 @@ class sql_class
     private $result = false;
     private $last_id = 0;
     private $columns = array();             # cached column types by table
+    private $params = array();              # values of the last translated query for $1, $2...
 
     public function __construct($server='', $user='', $pwd='', $database='')
     {
@@ -121,8 +124,10 @@ class sql_class
 
     /**
     * execute a query written in MySQL dialect
+    *
+    * $values are the values of its placeholders by name, e.g. array('name' => "it's") for :name
     */
-    public function execute($query)
+    public function execute($query, array $values = array())
     {
         global $g_count_db_statements;
         $g_count_db_statements++;
@@ -131,8 +136,8 @@ class sql_class
         if(preg_match('/^\s*SET\s+(NAMES|CHARACTER\s+SET|(SESSION\s+)?sql_mode)\b/i', $query)) {
             return true;
         }
-        $sql = $this->translate($query);
-        return $this->run($sql, preg_match('/^\s*INSERT\b/i', $query) === 1);
+        $sql = $this->translate($query, $values);
+        return $this->run($sql, preg_match('/^\s*INSERT\b/i', $query) === 1, $this->params);
     }
 
     /**
@@ -144,12 +149,14 @@ class sql_class
         return $this->run($sql, false);
     }
 
-    private function run($sql, $is_insert)
+    private function run($sql, $is_insert, $params = array())
     {
         if(!$this->connect && !$this->connect()) {
             return false;
         }
-        $this->result = @pg_query($this->connect, $sql);
+        $this->result = $params
+            ? @pg_query_params($this->connect, $sql, $params)
+            : @pg_query($this->connect, $sql);
         if($this->result === false) {
             $this->error = pg_last_error($this->connect) . "\nQuery: " . $sql;
             $this->errno = 1;
@@ -203,16 +210,6 @@ class sql_class
         return $row;
     }
 
-    /**
-    * escape a value to be used inside of a quoted string
-    *
-    * This is the escaping expected by translate(), which converts it for PostgreSQL.
-    */
-    public function secure($value)
-    {
-        return addcslashes(str_replace("\0", '', (string)$value), "'\"\\");
-    }
-
     public function lastId()
     {
         return $this->last_id;
@@ -220,9 +217,13 @@ class sql_class
 
     #--- translation ------------------------------------------------------------
 
-    public function translate($query)
+    /**
+    * returns the query for PostgreSQL, getParams() returns the values for its $1, $2...
+    */
+    public function translate($query, array $values = array())
     {
-        $tokens = $this->tokenize($query);
+        $this->params = array();
+        $tokens = $this->tokenize($query, $values);
         $words = array();
         foreach($tokens as $token) {
             if($token['type'] == 'word') {
@@ -247,16 +248,28 @@ class sql_class
         return $this->render($tokens);
     }
 
+    public function getParams()
+    {
+        return $this->params;
+    }
+
+    private function bind($value)
+    {
+        $this->params[] = $this->clean($value);
+        return '$' . count($this->params);
+    }
+
     /**
-    * split query into tokens. Strings are decoded, white space and comments are reduced to a blank
+    * split query into tokens. Strings are decoded, white space and comments are reduced to a blank.
+    * The text of a placeholder is its value.
     */
-    private function tokenize($query)
+    private function tokenize($query, $values)
     {
         ### /s without /u works on bytes, which is fine because all delimiters are ascii
         preg_match_all(self::TOKEN_PATTERN, $query, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
         $tokens = array();
         foreach($matches as $match) {
-            foreach(array('str','ident','space','word','num','op') as $type) {
+            foreach(array('str','ident','param','space','word','num','op') as $type) {
                 if($match[$type] !== NULL) {
                     break;
                 }
@@ -273,6 +286,13 @@ class sql_class
             }
             else if($type == 'ident') {
                 $text = trim($text, '`');
+            }
+            else if($type == 'param') {
+                $name = substr($text, 1);
+                if(!array_key_exists($name, $values)) {
+                    throw new InvalidArgumentException("No value for :$name in the query");
+                }
+                $text = (string)$values[$name];
             }
             $tokens[] = array('type' => $type, 'text' => $text, 'space' => false);
         }
@@ -298,11 +318,17 @@ class sql_class
         );
     }
 
+    /**
+    * cutting long values bytewise can leave incomplete characters, which PostgreSQL refuses
+    */
+    private function clean($value)
+    {
+        return str_replace("\0", '', mb_scrub((string)$value, 'UTF-8'));
+    }
+
     private function quote($value)
     {
-        ### cutting long values bytewise can leave incomplete characters, which PostgreSQL refuses ###
-        $value = str_replace("\0", '', mb_scrub((string)$value, 'UTF-8'));
-        return "'" . str_replace("'", "''", $value) . "'";
+        return "'" . str_replace("'", "''", $this->clean($value)) . "'";
     }
 
     private function quoteIdentifier($name)
@@ -315,11 +341,12 @@ class sql_class
         switch($token['type']) {
             case 'raw':
                 return $token['text'];
+            case 'bound':                           # a value which has already been converted
+                return $this->bind($token['text']);
             case 'str':
-                if(preg_match('/^0000-00-00( 00[:-]00[:-]00)?$/', $token['text'])) {
-                    return "'-infinity'";
-                }
-                return $this->quote($token['text']);
+            case 'param':
+                $value = preg_match('/^0000-00-00( 00[:-]00[:-]00)?$/', $token['text']) ? '-infinity' : $token['text'];
+                return $token['type'] == 'param' ? $this->bind($value) : $this->quote($value);
             case 'ident':
                 return $this->quoteIdentifier($token['text']);
         }
@@ -348,7 +375,7 @@ class sql_class
 
             ### LIMIT offset,count ###
             if($this->isWord($token, 'LIMIT') && $this->isOp($next2, ',') && $next3) {
-                $sql .= " LIMIT {$next3['text']} OFFSET {$next['text']} ";
+                $sql .= ' LIMIT ' . $this->renderToken($next3) . ' OFFSET ' . $this->renderToken($next) . ' ';
                 $i += 3;
                 continue;
             }
@@ -368,13 +395,13 @@ class sql_class
                 for($i += 2; $i < $count && !$this->isOp($tokens[$i], ')'); $i++) {
                     $columns .= $this->renderToken($tokens[$i]);
                 }
-                $search = '';
+                $search = "''";
                 for($i++; $i < $count && !$this->isOp($tokens[$i], ')'); $i++) {
-                    if($tokens[$i]['type'] == 'str') {
-                        $search = $tokens[$i]['text'];
+                    if(in_array($tokens[$i]['type'], array('str', 'param'))) {
+                        $search = $this->renderToken($tokens[$i]);
                     }
                 }
-                $sql .= ' streber_match(' . $this->quote($search) . ',' . $columns . ') ';
+                $sql .= ' streber_match(' . $search . ',' . $columns . ') ';
                 continue;
             }
 
@@ -431,7 +458,7 @@ class sql_class
                     $name = isset($names[count($values)]) ? $names[count($values)] : '';
                     $column = isset($types[$name]) ? $types[$name] : NULL;
                     if(count($value) == 1 && $column) {
-                        if($column['serial'] && in_array($value[0]['type'], array('str','num'))) {
+                        if($column['serial'] && in_array($value[0]['type'], array('str','num','param'))) {
                             if(intval($value[0]['text']) == 0) {
                                 $value = array(array('type' => 'raw', 'text' => 'DEFAULT', 'space' => false));
                             }
@@ -489,14 +516,15 @@ class sql_class
     }
 
     /**
-    * convert a literal to the type of its column, like mysql does without strict mode
+    * convert a value to the type of its column, like mysql does without strict mode
     */
     private function convertValue($token, $column)
     {
-        if($token['type'] != 'str' && $token['type'] != 'num') {
+        if(!in_array($token['type'], array('str', 'num', 'param'))) {
             return $token;
         }
         $value = $token['text'];
+        $is_number = false;
         switch($column['type']) {
             case 'smallint':
             case 'integer':
@@ -504,12 +532,13 @@ class sql_class
                 $limits = array('smallint' => 32767, 'integer' => 2147483647, 'bigint' => PHP_INT_MAX);
                 $limit = $limits[$column['type']];
                 $number = is_numeric($value) ? round((float)$value) : intval($value);
-                $raw = (string)(int)max(-$limit, min($limit, $number));
+                $value = (string)(int)max(-$limit, min($limit, $number));
+                $is_number = true;
                 break;
 
             case 'real':
             case 'double precision':
-                $raw = $this->quote((string)floatval($value));
+                $value = (string)floatval($value);
                 break;
 
             case 'date':
@@ -518,17 +547,13 @@ class sql_class
                     || strncmp($value, self::ZERO_DATE, 10) == 0
                     || strtotime($value) === false
                 ) {
-                    $raw = "'-infinity'";
-                }
-                else {
-                    $raw = $this->quote($value);
+                    $value = '-infinity';
                 }
                 break;
-
-            default:
-                $raw = $this->quote($value);
         }
-        return array('type' => 'raw', 'text' => $raw, 'space' => $token['space']);
+        return $token['type'] == 'param'
+            ? array('type' => 'bound', 'text' => $value, 'space' => $token['space'])
+            : array('type' => 'raw', 'text' => $is_number ? $value : $this->quote($value), 'space' => $token['space']);
     }
 
     private function getColumns($table)

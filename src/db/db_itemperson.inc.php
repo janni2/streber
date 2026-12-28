@@ -248,7 +248,7 @@ class ItemPerson extends DbItem
                           . getOrderByString($order_by);
 
             $sth = $dbh->prepare($str_query);
-            $sth->execute("",1);
+            $sth->execute();
             $tmp = $sth->fetchall_assoc();
             $itempeople = array();
             foreach($tmp as $t){
@@ -278,7 +278,7 @@ class ItemPerson extends DbItem
                           AND ip.notify_on_change = " . intval($notify_on_change) . "
                           AND ip.person = p.id;";
             $sth = $dbh->prepare($str_query);
-            $sth->execute("",1);
+            $sth->execute();
             $tmp = $sth->fetchall_assoc();
             if($tmp){
                 return $tmp;
@@ -316,6 +316,7 @@ class ItemPerson extends DbItem
         }
 
         $t_pairs=array();          # the 'id' field is skipped later, because it's defined as project-item-field. so we have to add it here
+        $values=array();
         foreach($this->fields as $f) {
             $name= $f->name;
 
@@ -339,17 +340,17 @@ class ItemPerson extends DbItem
                         $log_changed_fields[]=$name;
                     }
                 }
-                global $sql_obj;
-                $t_pairs[]= $name.'='."'". asSecureString($this->$name)."'";
+                $t_pairs[]= "$name = :$name";
+                $values[$name]= $this->$name;
             }
         }
         if(count($t_pairs)) {
             $str_query= 'UPDATE '
                         .$prefix.$this->_type
                         .' SET ' . join(', ', $t_pairs)
-                        .' WHERE id='.$this->id ;
+                        .' WHERE id='.intval($this->id);
             $sth= $dbh->prepare($str_query);
-            $sth->execute("",1);
+            $sth->execute($values);
         }
     }
 }

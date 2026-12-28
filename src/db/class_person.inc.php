@@ -518,14 +518,14 @@ class Person extends DbProjectItem {
     /**
     * get Objects from db-query
     */
-    static function queryFromDb($query_string)
+    static function queryFromDb($query_string, array $values= array())
     {
 
         $dbh = new DB_Mysql;
 
         $sth= $dbh->prepare($query_string);
 
-        $sth->execute("",1);
+        $sth->execute($values);
         $tmp=$sth->fetchall_assoc();
         $people=array();
         foreach($tmp as $t) {
@@ -598,7 +598,7 @@ class Person extends DbProjectItem {
 
 
         $AND_match= $search
-        ? "AND MATCH (pers.name,pers.nickname,pers.tagline,pers.description) AGAINST ('". asMatchString($search) ."*' IN BOOLEAN MODE)"
+        ? "AND MATCH (pers.name,pers.nickname,pers.tagline,pers.description) AGAINST (:search IN BOOLEAN MODE)"
         : "";
 
         if($visible_only == 'auto') {
@@ -627,7 +627,7 @@ class Person extends DbProjectItem {
 
         
         if(!is_null($pcategory_min) && !is_null($pcategory_max)){
-            $str_pcategory = "AND (pers.category BETWEEN " . $pcategory_min . " AND " . $pcategory_max . ")";
+            $str_pcategory = "AND (pers.category BETWEEN " . intval($pcategory_min) . " AND " . intval($pcategory_max) . ")";
         }
         else{
             $str_pcategory = '';
@@ -680,7 +680,7 @@ class Person extends DbProjectItem {
                ". getOrderByString($order_by);
         }
 
-        $people = self::queryFromDb($str);                 # store in variable to pass by reference
+        $people = self::queryFromDb($str, array('search' => asMatchString($search) . '*'));                 # store in variable to pass by reference
         
         /**
         * be sure that the current user is listed
@@ -718,7 +718,7 @@ class Person extends DbProjectItem {
     public static function getByNickname($nickname)
     {
         $prefix= confGet('DB_TABLE_PREFIX');
-        $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE nickname='" . asCleanString($nickname) . "'");
+        $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE nickname = :nickname", array('nickname' => $nickname));
         if(!$tmp || count($tmp)!=1) {
             return false;
         }
@@ -735,7 +735,7 @@ class Person extends DbProjectItem {
         }
         $prefix= confGet('DB_TABLE_PREFIX');
 
-        $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE cookie_string='".asAlphaNumeric($f_cookie_string)."'");
+        $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE cookie_string = :cookie", array('cookie' => $f_cookie_string));
         if(!$tmp || count($tmp)!=1) {
             return false;
         }
@@ -752,7 +752,7 @@ class Person extends DbProjectItem {
         }
         $prefix= confGet('DB_TABLE_PREFIX');
 
-        $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE identifier='".asAlphaNumeric($f_identifier_string)."'");
+        $tmp=self::queryFromDb("SELECT * FROM {$prefix}person WHERE identifier = :identifier", array('identifier' => $f_identifier_string));
         if(!$tmp || count($tmp)!=1) {
             return false;
         }
@@ -774,7 +774,7 @@ class Person extends DbProjectItem {
             AND     i.id = em.id
             AND     em.person = \"$this->id\"
             " );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $es=array();
         foreach($tmp as $t) {
@@ -858,7 +858,7 @@ class Person extends DbProjectItem {
                 ". getOrderByString($order_by, "name desc")
             );
         }
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $ppeople=array();
         foreach($tmp as $n) {
@@ -903,7 +903,7 @@ class Person extends DbProjectItem {
                     AND p.id = pp.project
                     AND p.state = 1"
             );
-            $sth->execute("",1);
+            $sth->execute();
             $this->_team_settings= array_column($sth->fetchall_assoc(), 'settings');
         }
         foreach($this->_team_settings as $settings) {
@@ -960,7 +960,7 @@ class Person extends DbProjectItem {
 
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare($str);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
 
         $projects=array();
@@ -1008,7 +1008,7 @@ class Person extends DbProjectItem {
                     AND p.id= i.project
                 ". getOrderByString($f_order_by, 'time_end DESC')
         );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $efforts=array();
         foreach($tmp as $t) {

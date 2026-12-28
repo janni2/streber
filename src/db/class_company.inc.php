@@ -191,13 +191,13 @@ class Company extends DbProjectItem
     }
 
 
-    static function queryFromDb($query_string)
+    static function queryFromDb($query_string, array $values= array())
     {
         $dbh = new DB_Mysql;
 
         $sth= $dbh->prepare($query_string);
 
-        $sth->execute("",1);
+        $sth->execute($values);
         $tmp=$sth->fetchall_assoc();
         $companies=array();
         foreach($tmp as $t) {
@@ -242,8 +242,7 @@ class Company extends DbProjectItem
                 : '';
 
         if($search) {
-            $search= asMatchString($search);
-            $AND_match= "AND (MATCH (c.name) AGAINST ('".asMatchString($search). "*') or MATCH (c.comments) AGAINST ('".asMatchString($search)."*'  IN BOOLEAN MODE))";
+            $AND_match= "AND (MATCH (c.name) AGAINST (:search) or MATCH (c.comments) AGAINST (:search IN BOOLEAN MODE))";
         }
         else {
             $AND_match= '';
@@ -259,7 +258,7 @@ class Company extends DbProjectItem
         }*/
         
         if(!is_null($ccategory_min) && !is_null($ccategory_max)){
-            $str_ccategory = "AND (c.category BETWEEN " . $ccategory_min . " AND " . $ccategory_max . ")";
+            $str_ccategory = "AND (c.category BETWEEN " . intval($ccategory_min) . " AND " . intval($ccategory_max) . ")";
         }
         else{
             $str_ccategory = '';
@@ -298,7 +297,7 @@ class Company extends DbProjectItem
         }
 
 
-        $companies = self::queryFromDb($str);               # store in variable to return by reference
+        $companies = self::queryFromDb($str, array('search' => asMatchString($search) . '*'));               # store in variable to return by reference
        
         return $companies;
     }
@@ -324,7 +323,7 @@ class Company extends DbProjectItem
               "
 
               );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['cnt'];
     }
@@ -377,7 +376,7 @@ class Company extends DbProjectItem
         $sth= $dbh->prepare($str);
 
 
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $projects=array();
         foreach($tmp as $t) {
@@ -401,7 +400,7 @@ class Company extends DbProjectItem
             AND   c.id = em.company
             AND   ic.id = c.id
             ORDER BY em.id");
-        $sth->execute("",1);
+        $sth->execute();
         $companies= array();
         foreach($sth->fetchall_assoc() as $row) {
             $person= $row['employee'];
@@ -428,7 +427,7 @@ class Company extends DbProjectItem
               AND   em.company = $this->id
               "
         );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $es=array();
         foreach($tmp as $t) {
@@ -458,7 +457,7 @@ class Company extends DbProjectItem
                         AND     p.state=1"
         );
         
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $es=array();
 
@@ -525,7 +524,7 @@ class Company extends DbProjectItem
 
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare($str);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
 
         $count= $tmp[0]['cnt'];

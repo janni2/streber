@@ -255,15 +255,15 @@ class ItemChange extends DbItem
 
 
         $str_date_min= $date_min
-            ? "AND c.modified >= '" . asCleanString($date_min) . "'"
+            ? "AND c.modified >= :date_min"
             : '';
 
         $str_date_max= $date_max
-            ? "AND c.modified <= '" . asCleanString($date_max) . "'"
+            ? "AND c.modified <= :date_max"
             : '';
 
         $str_field= $field
-            ? "AND c.field ='" . asCleanString($field) . "'"
+            ? "AND c.field = :field"
             : '';
 
         $str_person= $person
@@ -287,7 +287,7 @@ class ItemChange extends DbItem
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare($str_query);
 
-    	$sth->execute("",1);
+    	$sth->execute(array('date_min' => $date_min, 'date_max' => $date_max, 'field' => $field));
     	$tmp=$sth->fetchall_assoc();
     	$item_changes=array();
         foreach($tmp as $t) {

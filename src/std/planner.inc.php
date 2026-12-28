@@ -79,12 +79,12 @@ function countChangesOfToday($project)
     $count= 0;
     foreach(array(
         "SELECT COUNT(*) from {$prefix}item i
-            WHERE i.project = $project_id AND i.created_by = $me AND i.created >= '$since'",
+            WHERE i.project = $project_id AND i.created_by = $me AND i.created >= :since",
         "SELECT COUNT(DISTINCT c.item) from {$prefix}itemchange c, {$prefix}item i
-            WHERE i.id = c.item AND i.project = $project_id AND i.created_by != $me AND c.modified_by = $me AND c.modified >= '$since'",
+            WHERE i.id = c.item AND i.project = $project_id AND i.created_by != $me AND c.modified_by = $me AND c.modified >= :since",
     ) as $query) {
         $sth= $dbh->prepare($query);
-        $sth->execute("",1);
+        $sth->execute(array('since' => $since));
         $row= $sth->fetch_row();
         $count+= intval($row[0]);
     }

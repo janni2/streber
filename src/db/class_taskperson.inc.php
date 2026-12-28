@@ -156,11 +156,11 @@ class TaskPerson extends DbProjectItem {
             : '';
 
         $str_date_min= $date_min
-            ? "AND i.modified >= '".asCleanString($date_min)."'"
+            ? "AND i.modified >= :date_min"
             : '';
 
         $str_date_max= $date_max
-            ? "AND i.modified <= '" . asCleanString($date_max) ."'"
+            ? "AND i.modified <= :date_max"
             : '';
 
         $str_task= $task
@@ -198,7 +198,7 @@ class TaskPerson extends DbProjectItem {
 		$dbh = new DB_Mysql;
 		$sth= $dbh->prepare($str_query);
 
-		$sth->execute("",1);
+		$sth->execute(array('date_min' => $date_min, 'date_max' => $date_max));
 		$tmp=$sth->fetchall_assoc();
 		$tps=array();
 		foreach($tmp as $t) {

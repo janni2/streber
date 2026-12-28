@@ -48,10 +48,18 @@ function createAccessTokenForPerson($person_id, $name, $days)
     $id= substr(createSecretToken(), 0, 12);
     $secret= createSecretToken();
     $dbh= new DB_Mysql;
-    $dbh->prepare(sprintf(
-        "INSERT INTO `$table` (id, person, name, hash, created_by, created, expires, last_used) VALUES ('%s', %d, '%s', '%s', %d, %d, %d, 0)",
-        $id, $person_id, asCleanString(mb_substr($name, 0, 100)), hash('sha256', $secret), $auth->cur_user->id, time(), $days ? time() + $days * 86400 : 0
-    ))->execute();
+    $dbh->prepare(
+        "INSERT INTO `$table` (id, person, name, hash, created_by, created, expires, last_used)
+            VALUES (:id, :person, :name, :hash, :created_by, :created, :expires, 0)"
+    )->execute(array(
+        'id'            => $id,
+        'person'        => $person_id,
+        'name'          => mb_substr($name, 0, 100),
+        'hash'          => hash('sha256', $secret),
+        'created_by'    => $auth->cur_user->id,
+        'created'       => time(),
+        'expires'       => $days ? time() + $days * 86400 : 0,
+    ));
     return 'streber_' . $id . $secret;
 }
 
@@ -60,8 +68,8 @@ function getAccessTokensOfPerson($person_id)
 {
     $table= getAccessTokenTable();
     $dbh= new DB_Mysql;
-    $sth= $dbh->prepare(sprintf("SELECT * from `$table` WHERE person = %d ORDER BY created DESC, id", $person_id));
-    $sth->execute("",1);
+    $sth= $dbh->prepare("SELECT * from `$table` WHERE person = :person ORDER BY created DESC, id");
+    $sth->execute(array('person' => intval($person_id)));
     return $sth->fetchall_assoc();
 }
 
@@ -70,7 +78,7 @@ function revokeAccessToken($person_id, $id)
 {
     $table= getAccessTokenTable();
     $dbh= new DB_Mysql;
-    $dbh->prepare(sprintf("DELETE FROM `$table` WHERE person = %d AND id = '%s'", $person_id, preg_replace('/[^0-9a-f]/', '', (string)$id)))->execute();
+    $dbh->prepare("DELETE FROM `$table` WHERE person = :person AND id = :id")->execute(array('person' => intval($person_id), 'id' => $id));
 }
 
 
@@ -84,8 +92,8 @@ function getPersonByAccessToken($token)
     }
     $table= getAccessTokenTable();
     $dbh= new DB_Mysql;
-    $sth= $dbh->prepare("SELECT * from `$table` WHERE id = '{$matches[1]}'");
-    $sth->execute("",1);
+    $sth= $dbh->prepare("SELECT * from `$table` WHERE id = :id");
+    $sth->execute(array('id' => $matches[1]));
     $rows= $sth->fetchall_assoc();
     if(!$rows || !hash_equals($rows[0]['hash'], hash('sha256', $matches[2])) || ($rows[0]['expires'] && $rows[0]['expires'] < time())) {
         return NULL;
@@ -94,7 +102,7 @@ function getPersonByAccessToken($token)
     if(!$person || !$person->can_login || $person->state != ITEM_STATE_OK) {
         return NULL;
     }
-    $dbh->prepare(sprintf("UPDATE `$table` SET last_used = %d WHERE id = '%s'", time(), $matches[1]))->execute();
+    $dbh->prepare("UPDATE `$table` SET last_used = :now WHERE id = :id")->execute(array('now' => time(), 'id' => $matches[1]));
     return $person;
 }
 

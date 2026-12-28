@@ -55,7 +55,7 @@ function getSqlForAssigned($person_id)
         $prefix= confGet('DB_TABLE_PREFIX');
         $dbh= new DB_Mysql;
         $sth= $dbh->prepare("SELECT id from {$prefix}projectperson WHERE person = $id AND level_view = " . PUB_LEVEL_ASSIGNED);
-        $sth->execute("",1);
+        $sth->execute();
         $conditions[$id]= $sth->fetchall_assoc()
             ? "OR (upp.level_view = " . PUB_LEVEL_ASSIGNED . " AND " . buildAssignedCondition($id) . ")"
             : '';
@@ -75,6 +75,6 @@ function isVisibleAsAssigned($project_person, $item)
     $prefix= confGet('DB_TABLE_PREFIX');
     $dbh= new DB_Mysql;
     $sth= $dbh->prepare("SELECT i.id from {$prefix}item i WHERE i.id = " . intval($item->id) . " AND " . buildAssignedCondition($project_person->person));
-    $sth->execute("",1);
+    $sth->execute();
     return (bool)$sth->fetchall_assoc();
 }

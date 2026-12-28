@@ -84,7 +84,7 @@ abstract class DbItem {
         $prefix= confGet('DB_TABLE_PREFIX');
         $query = "SELECT $download_fields from {$prefix}$this->_type WHERE id = " . intval($id);
 
-        $data = $dbh->prepare($query)->execute($id)->fetch_assoc();
+        $data = $dbh->prepare($query)->execute()->fetch_assoc();
         if($data) {
             foreach( $data as $attr => $value ) {
                 $this->$attr = $value;
@@ -106,7 +106,7 @@ abstract class DbItem {
         $prefix= confGet('DB_TABLE_PREFIX');
         $query = "DELETE FROM {$prefix}{$this->_type} WHERE id = {$this->id}";
         $dbh = new DB_Mysql;
-        $dbh->prepare($query)->execute($this->id);
+        $dbh->prepare($query)->execute();
 
         #--- deleting yourself? ----
         return true;
@@ -147,25 +147,27 @@ abstract class DbItem {
             trigger_error("need members to update to database. e.g. 'firstname,lastname,data'", E_USER_ERROR);
         }
 
-        #--- build query-string like "update users SET firstname=:1, lastname=:2 where id=:3" --
+        #--- build query-string like "update users SET firstname = :firstname, lastname = :lastname where id = 3" --
         #--- build value-array ----
         $prefix= confGet('DB_TABLE_PREFIX');
         $query = "UPDATE {$prefix}{$this->_type} SET  ";
         $delimiter="";
+        $values= array();
 
         # TODO: filter changed fields before saving to db!
         foreach($this->field_states as $m_key => $m_state) {
             if(!isset($this->$m_key) && $this->$m_key!=NULL) {
                 trigger_error("$m_key is not a member of '".get_class($this)."' and can't be passed to db", E_USER_ERROR);
             }
-            $query.=    $delimiter.$m_key ."='". asSecureString($this->$m_key) ."'";
+            $query.=    "$delimiter$m_key = :$m_key";
+            $values[$m_key]= $this->$m_key;
             $delimiter=", ";
         }
         $query.= " WHERE id=" . intval($this->id);
 
         $dbh = new DB_Mysql;
         $statement=$dbh->prepare($query);
-        $statement->execute();
+        $statement->execute($values);
         return true;
     }
 
@@ -183,10 +185,10 @@ abstract class DbItem {
             trigger_error("need members to update to database. e.g. 'firstname,lastname,data'",E_USER_ERROR);
         }
 
-        #--- build query-string like "INSERT INTO users (firstname, lastname) VALUES(:1, :2)" --
+        #--- build query-string like "INSERT INTO users (firstname, lastname) VALUES(:firstname, :lastname)" --
         #--- build value-array ----
         $prefix= confGet('DB_TABLE_PREFIX');
-        $t_values= array();
+        $values= array();
         $t_fields= array();
         foreach($this->field_states as $m_key => $m_state) {
             if(!isset($this->$m_key) && $this->$m_key!=NULL) {
@@ -194,22 +196,18 @@ abstract class DbItem {
             }
 
             $t_fields[]= $m_key;
-            $t_values[]="'".asSecureString($this->$m_key)."'";
+            $values[$m_key]= $this->$m_key;
         }
 
         $dbh = new DB_Mysql;
-        #$statement=$dbh->prepare($query);
-        #call_user_func_array(array($statement,'execute'),$values);
-
         $str_query = "INSERT INTO {$prefix}$this->_type "
                           . '(' . join(', ', $t_fields )   .')'
-                    .' VALUES(' . join(', ', $t_values) .')';
+                    .' VALUES(:' . join(', :', $t_fields) .')';
 
         $sth= $dbh->prepare($str_query);
 
-        $sth->execute("",1);
+        $sth->execute($values);
 
-         #$statement->execute($values);
         $this->id =  $dbh->lastId();
         return true;
 
@@ -280,7 +278,7 @@ abstract class DbItem {
             WHERE
                   i.id = $id
             " );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['type'];
     }
@@ -804,29 +802,29 @@ class DbProjectItem extends DbItem {
 
         #--- first write item-fields ---
         #
-        # build query-string like "INSERT INTO users (firstname, lastname) VALUES(tom, mann)"
+        # build query-string like "INSERT INTO users (firstname, lastname) VALUES(:firstname, :lastname)"
         #
         {
             $dbh = new DB_Mysql;
 
             $t_fields=array();
-            $t_values=array();
+            $values=array();
             foreach($g_item_fields as $f) {
                 $name= $f->name;
                 if(!isset($this->$name) && $this->$name!=NULL) {
                     trigger_error("$name is not a member of $this and can't be passed to db",E_USER_WARNING);
                 }
                 $t_fields[]=$name;
-                $t_values[]="'".asSecureString($this->$name)."'";
+                $values[$name]= $this->$name;
             }
             $prefix= confGet('DB_TABLE_PREFIX');
             $str_query= 'INSERT INTO '
                         .$prefix.'item '
                               . '(' . join(', ', $t_fields )   .')'
-                        .' VALUES(' . join(', ', $t_values) .')';
+                        .' VALUES(:' . join(', :', $t_fields) .')';
 
             $sth= $dbh->prepare($str_query);
-            $sth->execute("",1);
+            $sth->execute($values);
         }
 
         #--- extract the id of last inserted item ---
@@ -834,12 +832,12 @@ class DbProjectItem extends DbItem {
 
         #--- now write non item-fields ---
         #
-        # build query-string like "INSERT INTO users (firstname, lastname) VALUES(tom, mann)"
+        # build query-string like "INSERT INTO users (firstname, lastname) VALUES(:firstname, :lastname)"
         #
         {
             $dbh = new DB_Mysql;
             $t_fields=array();
-            $t_values=array();
+            $values=array();
 
             foreach($this->fields as $f) {
                 $name= $f->name;
@@ -850,17 +848,17 @@ class DbProjectItem extends DbItem {
                         trigger_error("$name is not a member of $this and can't be passed to db", E_USER_WARNING);
                     }
                     $t_fields[]=$name;
-                    $t_values[]="'".asSecureString($this->$name)."'";
+                    $values[$name]= $this->$name;
                 }
             }
             $str_query= 'INSERT INTO '
                         .$prefix.$this->_type
                               . '(' . join(',', $t_fields  ) .')'
-                        .' VALUES(' . join(',', $t_values) .')';
+                        .' VALUES(:' . join(', :', $t_fields) .')';
 
 
             $sth= $dbh->prepare($str_query);
-            $sth->execute("",1);
+            $sth->execute($values);
         }
         return true;
     }
@@ -908,9 +906,10 @@ class DbProjectItem extends DbItem {
 
         #--- first write item-fields ---
         #
-        #--- build query-string like "update users SET firstname=:1, lastname=:2 where id=:3" --
+        #--- build query-string like "update users SET firstname = :firstname, lastname = :lastname where id = 3" --
         {
             $t_pairs=array();
+            $values=array();
             foreach($g_item_fields as $f) {
                 $name= $f->name;
                 if($update_fields && !isset($update_fields[$name])) {
@@ -930,29 +929,31 @@ class DbProjectItem extends DbItem {
                     }
                 }
 
-                $t_pairs[]= $name."='".asSecureString($this->$name)."'";
+                $t_pairs[]= "$name = :$name";
+                $values[$name]= $this->$name;
             }
             $prefix= confGet('DB_TABLE_PREFIX');
             if(count($t_pairs)) {
                 $str_query= 'UPDATE '
                             .$prefix.'item '
                             .'SET ' . join(', ', $t_pairs)
-                            .' WHERE id='.$this->id ;
+                            .' WHERE id='.intval($this->id);
 
                 $dbh = new DB_Mysql;
 
                 $sth= $dbh->prepare($str_query);
-                $sth->execute("",1);
+                $sth->execute($values);
             }
         }
 
         #--- now write non item-fields ---
         #
-        #--- build query-string like "update users SET firstname=:1, lastname=:2 where id=:3" --
+        #--- build query-string like "update users SET firstname = :firstname, lastname = :lastname where id = 3" --
         #
         if($this->_type && $this->_type != 'dbprojectitem') {
 
             $t_pairs=array();          # the 'id' field is skipped later, because it's defined as project-item-field. so we have to add it here
+            $values=array();
             foreach($this->fields as $f) {
                 $name= $f->name;
 
@@ -980,18 +981,18 @@ class DbProjectItem extends DbItem {
                             $log_changed_fields[]=$name;
                         }
                     }
-                    global $sql_obj;
-                    $t_pairs[]= $name.'='."'". asSecureString($this->$name)."'";
+                    $t_pairs[]= "$name = :$name";
+                    $values[$name]= $this->$name;
                 }
             }
             if(count($t_pairs)) {
                 $str_query= 'UPDATE '
                             .$prefix.$this->_type
                             .' SET ' . join(', ', $t_pairs)
-                            .' WHERE id='.$this->id ;
+                            .' WHERE id='.intval($this->id);
 
                 $sth= $dbh->prepare($str_query);
-                $sth->execute("",1);
+                $sth->execute($values);
             }
 
             if($log_changes && $log_changed_fields) {
@@ -1091,12 +1092,12 @@ class DbProjectItem extends DbItem {
 
         $query = "DELETE FROM {$prefix}{$this->_type} WHERE id = {$this->id}";
         $dbh = new DB_Mysql;
-        $dbh->prepare($query)->execute($this->id);
+        $dbh->prepare($query)->execute();
 
 
         $query = "DELETE FROM {$prefix}item WHERE id = {$this->id}";
         $dbh = new DB_Mysql;
-        $dbh->prepare($query)->execute($this->id);
+        $dbh->prepare($query)->execute();
 
         #--- deleting yourself? ----
         return true;
@@ -1127,7 +1128,7 @@ class DbProjectItem extends DbItem {
                     AND i.type = '".ITEM_PROJECTPERSON."'
                     AND i.id = upp.id
                 ");
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
 
         ### return nothing if no rights ###
@@ -1403,11 +1404,11 @@ class DbProjectItem extends DbItem {
             : '';
 
         $str_date_min= $date_min
-            ? "AND i.modified >= '" . asCleanString($date_min) . "'"
+            ? "AND i.modified >= :date_min"
             : '';
 
         $str_date_max= $date_max
-            ? "AND i.modified <= '" . asCleanString($date_max) . "'"
+            ? "AND i.modified <= :date_max"
             : '';
 
         $str_modified_by= $modified_by
@@ -1499,7 +1500,7 @@ class DbProjectItem extends DbItem {
         $dbh = new DB_Mysql;
 
         $sth= $dbh->prepare($s_query);
-        $sth->execute("",1);
+        $sth->execute(array('date_min' => $date_min, 'date_max' => $date_max));
         $tmp=$sth->fetchall_assoc();
 
         $items= array();
@@ -1569,7 +1570,7 @@ class DbProjectItem extends DbItem {
             require_once(confGet('DIR_STREBER') . "db/class_$table.inc.php");
             $sth= $dbh->prepare("SELECT i.*, t.* from {$prefix}item i, {$prefix}$table t
                 WHERE t.id = i.id AND i.type = $type AND i.id IN (" . join(',', $ids) . ")");
-            $sth->execute("",1);
+            $sth->execute();
             foreach($sth->fetchall_assoc() as $row) {
                 $items[$row['id']]= new $class($row);
             }

@@ -618,7 +618,7 @@ function asSearchQuery($str) {
 
 function asMatchString($str) {
     #return preg_replace("/[^0-9A-Z_]/i",' ', $str);
-    return preg_replace("/[\/\<\>\`\´_%&?\"\'()\[\]%]/",' ', $str);
+    return preg_replace("/[\/\<\>\`\´_%&?\"\'()\[\]%]/",' ', (string)$str);
 }
 
 function asIdentifier($str) {
@@ -626,24 +626,13 @@ function asIdentifier($str) {
 }
 
 /**
-* this function is used for cleaning strings that might be passed as parameters
-* to the database. With 0.093 we switched from stripping dangerous characters to
+* this function is used for cleaning strings. Queries don't need it, they have placeholders for values,
+* see DB_MysqlStatement::execute(). With 0.093 we switched from stripping dangerous characters to
 * whitelisting only basic alpha-numeric chars.
 */
 function asCleanString($str)
 {
     return preg_replace("/[^\w ,.\/:-]/","",$str);
-}
-
-
-function asSecureString($str)
-{
-    global $sql_obj;
-    if(!is_object($sql_obj)) {
-        trigger_error("sql_obj not defined", E_USER_ERROR);
-    }
-    return $sql_obj->secure($str);
-
 }
 
 

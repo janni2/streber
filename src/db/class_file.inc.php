@@ -231,11 +231,11 @@ class File extends DbProjectItem
 
 
         $str_date_min= $date_min
-            ? "AND i.modified >= '" . asCleanString($date_min) . "'"
+            ? "AND i.modified >= :date_min"
             : '';
 
         $str_date_max= $date_max
-            ? "AND i.modified <= ' ". asCleanString($date_max) . "'"
+            ? "AND i.modified <= :date_max"
             : '';
 
         $str_is_image= $images_only
@@ -255,7 +255,7 @@ class File extends DbProjectItem
             : '';
 
         $str_org_file= $org_file
-            ? "AND f.org_file = '" . intval($org_file) . "'"
+            ? "AND f.org_file = " . intval($org_file)
             : "";
 
 		$str_id = $id
@@ -329,7 +329,7 @@ class File extends DbProjectItem
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare($str_query);
 
-    	$sth->execute("",1);
+    	$sth->execute(array('date_min' => $date_min, 'date_max' => $date_max));
     	$tmp=$sth->fetchall_assoc();
     	$files=array();
         require_once(confGet('DIR_STREBER') . 'db/class_file.inc.php');

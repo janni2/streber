@@ -70,6 +70,8 @@ with a copy of your data. These changes affect existing installations:
 - Old passwords are replaced at the next login
 - Own pages that change data need a token, see [Security](../README.md#security). Own inline scripts are blocked by the
   Content-Security-Policy
+- Own pages with queries: `execute("",1)` is `execute()` now, and `asSecureString()` is gone. Use placeholders like `:name`
+  and `execute(array('name' => $name))`
 - People keep their rights in existing projects, even if these were wrong. Check them in the team of the project
 - What clients write is a suggestion until the project manager accepts it
 
@@ -82,7 +84,7 @@ changed almost every file without a visible benefit. The original plan is in the
 These proposals were **not** implemented:
 
 - Namespaces, autoloading, and a container instead of `global` variables. There are still about 900 `global` lines
-- A query builder or PDO. SQL is still built from strings, with casts and escaping
+- A query builder or PDO. Queries are still readable SQL, but text and dates are sent separately with placeholders
 - Type hints and a common code style for existing code
 - Another router instead of the `PageHandler`
 

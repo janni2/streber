@@ -576,7 +576,7 @@ foreach($filters_str as $fs=>$value) {
                 AND c.task=$this->id    /* only  task-comments*/
              "
         );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['cnt'];
     }
@@ -619,7 +619,7 @@ foreach($filters_str as $fs=>$value) {
             ";
 
         $sth= $dbh->prepare($query_str);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp= $sth->fetch_row();
         if($tmp) {
             $sum+= $tmp[0];
@@ -654,7 +654,7 @@ foreach($filters_str as $fs=>$value) {
             ";
 
         $sth= $dbh->prepare($query_str);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp= $sth->fetch_row();
         if($tmp) {
             $sum+= $tmp[0];
@@ -912,7 +912,7 @@ foreach($filters_str as $fs=>$value) {
             : '';
 
         $str_has_name= $name
-            ? "AND (t.name='".asSecureString($name)."' or t.short='".asSecureString($name)."')"
+            ? "AND (t.name = :name or t.short = :name)"
             : "";
 
         if(!is_null($for_milestone)) {
@@ -939,7 +939,7 @@ foreach($filters_str as $fs=>$value) {
             : '';
 
         $str_match= $search
-            ? "AND MATCH (t.name,t.short,t.description) AGAINST ('". asMatchString($search) ."*' IN BOOLEAN MODE)"
+            ? "AND MATCH (t.name,t.short,t.description) AGAINST (:search IN BOOLEAN MODE)"
         : '';
 		
 		$str_person = $person
@@ -1125,7 +1125,7 @@ foreach($filters_str as $fs=>$value) {
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare($str_query);
 
-        $sth->execute("",1);
+        $sth->execute(array('name' => $name, 'search' => asMatchString($search) . '*'));
         $tmp=$sth->fetchall_assoc();
 		
         $tasks=array();
@@ -1204,7 +1204,7 @@ foreach($filters_str as $fs=>$value) {
             ORDER BY $order_by";
 
         $sth= $dbh->prepare($query_str);
-        $sth->execute("",1);
+        $sth->execute();
         foreach($sth->fetchall_assoc() as $tp) {
             $assignments[$tp['task']][]= new TaskPerson($tp);
         }
@@ -1239,7 +1239,7 @@ foreach($filters_str as $fs=>$value) {
 
 
         $sth= $dbh->prepare($query_str);
-        $sth->execute("",1);
+        $sth->execute();
 
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['cnt'];
@@ -1291,7 +1291,7 @@ foreach($filters_str as $fs=>$value) {
             ORDER BY $order_by";
 
         $sth= $dbh->prepare($query_str);
-        $sth->execute("",1);
+        $sth->execute();
 
         $shows_all= !$visible_only || $auth->cur_user->user_rights & RIGHT_PROJECT_ASSIGN;
         $projects= array();

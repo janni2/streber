@@ -215,7 +215,7 @@ class Comment extends DbProjectItem
         : '';
 
         $AND_match= $search
-        ? "AND (MATCH (c.name,c.description) AGAINST ('". asMatchString($search)."*'  IN BOOLEAN MODE))"
+        ? "AND (MATCH (c.name,c.description) AGAINST (:search IN BOOLEAN MODE))"
         : '';
 
         $AND_project1= $project
@@ -227,11 +227,11 @@ class Comment extends DbProjectItem
         : "";
 
         $AND_date_min= $date_min
-            ? "AND i.modified >= '". asCleanString($date_min)."'"
+            ? "AND i.modified >= :date_min"
             : '';
 
         $AND_date_max= $date_max
-            ? "AND i.modified <= '". asCleanString($date_max)."'"
+            ? "AND i.modified <= :date_max"
             : '';
 
         if(!is_null($parent_comment)) {
@@ -289,7 +289,7 @@ class Comment extends DbProjectItem
         }
 
         $sth= $dbh->prepare($str_query);
-    	$sth->execute("",1);
+    	$sth->execute(array('date_min' => $date_min, 'date_max' => $date_max, 'search' => asMatchString($search) . '*'));
     	$tmp=$sth->fetchall_assoc();
     	$comments=array();
         foreach($tmp as $n) {

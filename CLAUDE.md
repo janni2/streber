@@ -170,7 +170,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - All GET/POST parameters filtered via `filterGlobalArrays()`
 - Use `get('param')` function to retrieve parameters safely
 - HTML entities escaped via `asHtml()`
-- SQL is built from strings: cast ids with `intval()`, escape text with `asCleanString()` etc., sort with `asOrderBy()`
+- SQL: text and dates only as placeholder, `$dbh->prepare("... WHERE name = :name")->execute(array('name' => $name))`. Cast ids with `intval()`, sort with `asOrderBy()`
 - Passwords, tokens and CSRF helpers are in `src/std/security.inc.php`. Pages that change data need `requires_token` (default for `PageHandleFunc` and `PageHandleSubm`)
 - Cross-site scripting prevention configured via `CLEAN_REFERRED_VARS`
 

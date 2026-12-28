@@ -263,27 +263,27 @@ class Effort extends DbProjectItem
 
 
         $str_date_min= $date_min
-            ? "AND i.modified >= '" . asCleanString($date_min) . "'"
+            ? "AND i.modified >= :date_min"
             : '';
 
         $str_date_max= $date_max
-            ? "AND i.modified <= ' ". asCleanString($date_max) . "'"
+            ? "AND i.modified <= :date_max"
             : '';
             
         $str_status_min = $effort_status_min
-            ? "AND e.status >= '" . asCleanString($effort_status_min) . "'"
+            ? "AND e.status >= " . intval($effort_status_min)
             : '';
 
         $str_status_max = $effort_status_max
-            ? "AND e.status <= ' ". asCleanString($effort_status_max) . "'"
+            ? "AND e.status <= " . intval($effort_status_max)
             : '';
 
         $str_effort_time_min= $effort_time_min
-            ? "AND e.time_start >= ' ". asCleanString($effort_time_min) . "'"
+            ? "AND e.time_start >= :effort_time_min"
             : '';
 
         $str_effort_time_max= $effort_time_max
-            ? "AND e.time_end <= ' ". asCleanString($effort_time_max) . "'"
+            ? "AND e.time_end <= :effort_time_max"
             : '';
 
         $str_task= !is_null($task)
@@ -304,7 +304,7 @@ class Effort extends DbProjectItem
         }
 
         $str_match= $search
-            ? "AND MATCH (e.description) AGAINST ('". asMatchString($search) ."*' IN BOOLEAN MODE)"
+            ? "AND MATCH (e.description) AGAINST (:search IN BOOLEAN MODE)"
         : '';
                 
         /**
@@ -365,7 +365,7 @@ class Effort extends DbProjectItem
         $dbh = new DB_Mysql;
         $sth= $dbh->prepare($str_query);
 
-        $sth->execute("",1);
+        $sth->execute(array('date_min' => $date_min, 'date_max' => $date_max, 'effort_time_min' => $effort_time_min, 'effort_time_max' => $effort_time_max, 'search' => asMatchString($search) . '*'));
         $tmp=$sth->fetchall_assoc();
         
         $efforts=array();
@@ -414,7 +414,7 @@ class Effort extends DbProjectItem
         }
         
         $str_status = $status
-                    ? "AND e.status = ' ". asCleanString($status) . "'"
+                    ? "AND e.status = " . intval($status)
                     : "";
                                                   
         if(!is_null($project))
@@ -429,7 +429,7 @@ class Effort extends DbProjectItem
                            AND e.id = i.id
                            AND i.state = '". ITEM_STATE_OK ."'"; 
             $sth = $dbh->prepare($query_str);
-            $sth->execute("",1);
+            $sth->execute();
             $tmp = $sth->fetch_row();
             if($tmp) {
                 $sum += $tmp[0];
@@ -465,15 +465,15 @@ class Effort extends DbProjectItem
         }
         
         $str_status_min = $effort_status_min
-            ? "AND e.status >= '" . asCleanString($effort_status_min) . "'"
+            ? "AND e.status >= " . intval($effort_status_min)
             : '';
 
         $str_status_max = $effort_status_max
-            ? "AND e.status <= ' ". asCleanString($effort_status_max) . "'"
+            ? "AND e.status <= " . intval($effort_status_max)
             : '';
         
         $str_task = $task
-            ? "AND e.task = '" . intval($task) ."'"
+            ? "AND e.task = " . intval($task)
             : '';
             
         if($effort_status_min != $effort_status_max){
@@ -495,7 +495,7 @@ class Effort extends DbProjectItem
                            $str_task
                            AND i.state = '". ITEM_STATE_OK ."';"; 
             $sth = $dbh->prepare($query_str);
-            $sth->execute("",1);
+            $sth->execute();
             $tmp=$sth->fetchall_assoc();
             $efforts=array();
             foreach($tmp as $t) {
@@ -533,15 +533,15 @@ class Effort extends DbProjectItem
         }
         
         $str_status_min = $effort_status_min
-            ? "AND e.status >= '" . asCleanString($effort_status_min) . "'"
+            ? "AND e.status >= " . intval($effort_status_min)
             : '';
 
         $str_status_max = $effort_status_max
-            ? "AND e.status <= ' ". asCleanString($effort_status_max) . "'"
+            ? "AND e.status <= " . intval($effort_status_max)
             : '';
         
         $str_person = $person
-            ? "AND e.person = '" . intval($person) ."'"
+            ? "AND e.person = " . intval($person)
             : '';
             
         if($effort_status_min != $effort_status_max){
@@ -563,7 +563,7 @@ class Effort extends DbProjectItem
                            $str_person
                            AND i.state = '". ITEM_STATE_OK ."';"; 
             $sth = $dbh->prepare($query_str);
-            $sth->execute("",1);
+            $sth->execute();
             $tmp=$sth->fetchall_assoc();
             $efforts=array();
             foreach($tmp as $t) {
@@ -663,7 +663,7 @@ class Effort extends DbProjectItem
             $str .= ";";
 
             $sth= $dbh->prepare($str);
-            $sth->execute("",1);
+            $sth->execute();
             $tmp=$sth->fetch_row();
 
             return $tmp;

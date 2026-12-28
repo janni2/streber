@@ -281,7 +281,7 @@ class Project extends DbProjectItem
         }
 
         $sth= $dbh->prepare($str_query);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $taskpeople=array();
         foreach($tmp as $t) {
@@ -350,7 +350,7 @@ class Project extends DbProjectItem
             AND t.is_folder = 0
             AND t.id= i.id
             AND t.status < ". STATUS_CLOSED );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         return $tmp[0]['cnt'];
     }
@@ -448,7 +448,7 @@ class Project extends DbProjectItem
         }
 
         $sth= $dbh->prepare($str_query);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $comments=array();
         foreach($tmp as $n) {
@@ -556,7 +556,7 @@ class Project extends DbProjectItem
 
 
         $sth= $dbh->prepare($str_query);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $issues=array();
         foreach($tmp as $n) {
@@ -697,7 +697,7 @@ class Project extends DbProjectItem
         $dbh = new DB_Mysql;
 
         $sth= $dbh->prepare($s_query);
-        $sth->execute("",1);
+        $sth->execute();
         
         $tmp=$sth->fetchall_assoc();
         $ppeople=array();
@@ -766,7 +766,7 @@ class Project extends DbProjectItem
         }
 
         $sth= $dbh->prepare($str_query);
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         
         $names= array();
@@ -831,13 +831,13 @@ class Project extends DbProjectItem
     /**
     * query project-objects from database
     */
-    static function queryFromDb($query_string)
+    static function queryFromDb($query_string, array $values= array())
     {
         $dbh = new DB_Mysql;
 
         $sth= $dbh->prepare($query_string);
 
-        $sth->execute("",1);
+        $sth->execute($values);
         $tmp=$sth->fetchall_assoc();
         $projects=array();
         foreach($tmp as $t) {
@@ -894,7 +894,7 @@ class Project extends DbProjectItem
          : '';
 
         $AND_match= $search
-        ? "AND (MATCH (p.name,p.status_summary,p.description) AGAINST ('" . asMatchString($search) . "*' IN BOOLEAN MODE))"
+        ? "AND (MATCH (p.name,p.status_summary,p.description) AGAINST (:search IN BOOLEAN MODE))"
         : '';
 
         if(!is_null($company)) {
@@ -906,12 +906,12 @@ class Project extends DbProjectItem
         
         if(!is_null($person)){
             $AND_person_all_part1 = " {$prefix}projectperson upp, ";
-            $AND_person_all_part2 = "AND upp.person = '" . intval($person) . "' 
+            $AND_person_all_part2 = "AND upp.person = " . intval($person) . " 
                                      AND upp.state = 1
                                      AND upp.project = p.id";
             $AND_person_visible_part1 = " {$prefix}projectperson upp2, ";
             $AND_person_visible_part2 = "AND upp.project = upp2.project
-                                         AND upp2.person = '" . intval($person) . "'" ;
+                                         AND upp2.person = " . intval($person);
         }
         else{
             $AND_person_all_part1 = "";
@@ -933,7 +933,7 @@ class Project extends DbProjectItem
             $str=
                 "SELECT  i.*, p.* from {$prefix}item i, {$prefix}projectperson upp, $AND_person_visible_part1 {$prefix}project p left join {$prefix}company c on p.company = c.id
                 WHERE
-                    upp.person = '{$auth->cur_user->id}'
+                    upp.person = {$auth->cur_user->id}
                     AND upp.state = 1
                     AND upp.project = p.id
                     $AND_person_visible_part2
@@ -968,7 +968,7 @@ class Project extends DbProjectItem
                 
         }
 
-        $projects = self::queryFromDb($str);
+        $projects = self::queryFromDb($str, array('search' => asMatchString($search) . '*'));
         
         return $projects;
     }
@@ -1000,7 +1000,7 @@ class Project extends DbProjectItem
             AND t.id= i.id
             AND t.status < ". STATUS_CLOSED . "
             GROUP BY i.project");
-        $sth->execute("",1);
+        $sth->execute();
         return array_column($sth->fetchall_assoc(), 'cnt', 'project');
     }
 
@@ -1028,7 +1028,7 @@ class Project extends DbProjectItem
                 AND i.type = '".ITEM_PROJECTPERSON."'"
 
         );
-        $sth->execute("",1);
+        $sth->execute();
         $tmp=$sth->fetchall_assoc();
         $ppeople=array();
         foreach($tmp as $n) {

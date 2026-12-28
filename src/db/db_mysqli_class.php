@@ -22,13 +22,11 @@ interface sql_interface{
     // Select Database
     function selectdb();
     // Execute query
-    function execute($tmp_query);
+    function execute($tmp_query, array $values = array());
     // Fetch Array
     function fetchArray($type = "MYSQLI_ASSOC");
     // Fetch row
     function fetchRow();
-    // Secure variable
-    function secure($var);
     // Get last ID
     function lastId();
 }
@@ -130,11 +128,30 @@ class sql_class implements sql_interface{
 
 
     /**
-    * method execute: execute query
+    * method execute: execute query. $values are the values of its placeholders by name, e.g. array('name' => "it's") for :name
     */
-    public function execute($tmp_query){
+    public function execute($tmp_query, array $values = array()){
 
-        if($this->result = @mysqli_query($this->connect, $tmp_query)){
+        ### mysqli only knows ? instead of names. Strings and comments stay as they are ###
+        $params = array();
+        $tmp_query = preg_replace_callback(
+            '~(?:\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"|/\*.*?\*/)|:([A-Za-z_][A-Za-z0-9_]*)~s',
+            function($match) use ($values, &$params) {
+                if(!isset($match[1])) {
+                    return $match[0];
+                }
+                if(!array_key_exists($match[1], $values)) {
+                    throw new InvalidArgumentException("No value for :{$match[1]} in the query");
+                }
+                $params[] = (string)$values[$match[1]];
+                return '?';
+            },
+            $tmp_query
+        );
+        $this->result = $params
+            ? @mysqli_execute_query($this->connect, $tmp_query, $params)
+            : @mysqli_query($this->connect, $tmp_query);
+        if($this->result){
             $this->error('Query successful: '.$tmp_query);
             if(DEBUG_SQL_DISPLAY == 1){echo $tmp_query.'<br /><br />';}
             return true;
@@ -171,13 +188,6 @@ class sql_class implements sql_interface{
         return $tmp;
     }
 
-
-    /**
-    * method secure: secure variable
-    */
-    public function secure($var){
-        return mysqli_real_escape_string($this->connect, $var);
-    }
 
     /**
     * method lastId: get last ID
