@@ -409,7 +409,7 @@ class Person extends DbProjectItem {
                 'default'       =>0,
                 'log_changes'   =>true,
             )),
-            new FieldString(array(     'name'=>'salary_per_hour',
+            new FieldCosts(array(      'name'=>'salary_per_hour',
                 'title'     =>__('Salary per hour') . " " . __('in Euro'),
                 'default'   =>0.0,
                 'export'    =>false,

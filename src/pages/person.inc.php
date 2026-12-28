@@ -1560,7 +1560,7 @@ function personEdit($person=NULL)
         
         ## internal area ##
         {
-            if((confGet('INTERNAL_COST_FEATURE')) && (Auth::user()->user_rights & RIGHT_VIEWALL) && (Auth::user()->user_rights & RIGHT_EDITALL)){
+            if(Auth::canSeeCosts()) {
                 $tab_group->add($tab=new Page_Tab("internal",__("Internal")));
                 $tab->add($person->fields['salary_per_hour']->getFormElement($person));
             }

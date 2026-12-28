@@ -11,6 +11,7 @@
 confChange('LOG_LEVEL', LOG_MESSAGE_ALL);
 ### details of errors are only for developers, see docker-compose.yml ###
 confChange('DISPLAY_ERROR_LIST', getenv('STREBER_DEBUG') ? 'DETAILS' : 'NONE');
+confChange('INTERNAL_COST_FEATURE', (bool)getenv('STREBER_COSTS'));
 confChange('USE_MOD_REWRITE', true);
 confChange('STOP_IF_INSTALL_DIRECTORY_EXISTS', false);
 confChange('HIDE_OTHER_PEOPLES_DETAILS', true);

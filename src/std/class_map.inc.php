@@ -35,6 +35,7 @@ return [
     'FeedbackWarning'                          => 'std/class_pagehandler.inc.php',
     'Field'                                    => 'db/class_fields.inc.php',
     'FieldBool'                                => 'db/class_fields.inc.php',
+    'FieldCosts'                               => 'db/class_fields.inc.php',
     'FieldDate'                                => 'db/class_fields.inc.php',
     'FieldDatetime'                            => 'db/class_fields.inc.php',
     'FieldHidden'                              => 'db/class_fields.inc.php',

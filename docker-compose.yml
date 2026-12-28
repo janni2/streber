@@ -15,6 +15,8 @@ services:
       DB_TYPE: pgsql
       # show details of errors, never use this in production
       STREBER_DEBUG: ${STREBER_DEBUG:-1}
+      # salaries and costs of projects, only shown to people who may see and edit everything
+      STREBER_COSTS: ${STREBER_COSTS:-0}
       DB_HOST: db
       DB_NAME: streber
       DB_USER: streber

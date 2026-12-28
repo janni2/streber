@@ -168,38 +168,9 @@ class ListBlockCol_EffortPersonAmountSalary extends ListBlockCol
    			return;
 		}
 		
-		$sum = 0.0;
-		$sum_sal = 0.0;
-		$sum_all = 0.0;
-		
-		if($person = Person::getVisibleById($obj->person)){
-			/*if($obj->getStatus()){
-				$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'person'=>$person->id, 'status'=>$obj->status));
-			}
-			else{*/
-				$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'person'=>$person->id));
-			#}
-			if($sum_sal)
-			{
-				$sum = (round($sum_sal/60/60, 1) * 1.0);
-				if($project = Project::getVisibleById($obj->project)){
-					if($pp = $project->getProjectPeople(array('person_id'=>$person->id))){
-						if($pp[0]->salary_per_hour){
-							$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
-						}
-						else{
-							$sum_all = ($sum * (float)$person->salary_per_hour);
-						}
-					}
-					else{
-						$sum_all = ($sum * (float)$person->salary_per_hour);
-					}
-				}
-				//$sum_all = ($sum * (float)$person->salary_per_hour);
-			}
-		}
-			
-		print "<td><nobr>$sum_all</nobr></td>";
+		$project= Project::getVisibleById($obj->project);
+		$costs= $project ? Effort::getCosts($project, NULL, $obj->person) : 0.0;
+		print "<td><nobr>" . round($costs, 2) . "</nobr></td>";
 	}
 }
 
@@ -248,85 +219,18 @@ class ListBlockCol_EffortPersonCalcGraph extends ListBlockCol
    			return;
 		}
 		
-		$sum = 0.0;
-		$sum_sal = 0.0;
-		$sum_all = 0.0;
-		$sum_calc = 0.0;
-		$diff_value = false;
-		
-		if($obj->as_duration) {
-		    echo "<td>-</td>";
+		$project= Project::getVisibleById($obj->project);
+		if(!$project) {
+			echo '<td>-</td>';
+			return;
 		}
-		else {
-			if($person = Person::getVisibleById($obj->person)){
-				/*if($obj->getStatus()){
-					$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'person'=>$person->id, 'status'=>$obj->status));
-				}
-				else{*/
-					$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'person'=>$person->id));
-				#}
-				if($sum_sal)
-				{
-					$sum = (round($sum_sal/60/60, 1) * 1.0);
-					if($project = Project::getVisibleById($obj->project)){
-						if($pp = $project->getProjectPeople(array('person_id'=>$person->id))){
-							if($pp[0]->salary_per_hour){
-								$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
-							}
-							else{
-								$sum_all = ($sum * (float)$person->salary_per_hour);
-							}
-						}
-						else{
-							$sum_all = ($sum * (float)$person->salary_per_hour);
-						}
-					}
-					//$sum_all = ($sum * (float)$person->salary_per_hour);
-				}
-			}
-			
-			if($effort_tasks = Effort::getEffortTasks(array('project'=>$obj->project, 'person'=>$obj->person))){
-				foreach($effort_tasks as $et){
-					if($task = Task::getVisibleById($et->task)){
-					   if($task->calculation){
-							$sum_calc += $task->calculation;
-					   }
-					}
-				}
-			}
-			
-			if($sum_all && $sum_calc){
-				$max_length_value = 3;
-				$get_percentage = ($sum_all / $sum_calc) * 100;
-				
-				if($get_percentage > 100){
-					$diff = $get_percentage - 100;
-					$get_percentage = 100;
-					$diff_value = true;
-				}
-				
-				$show_rate = $get_percentage * $max_length_value;
-				
-				echo "<td>";
-				echo "<nobr>";
-				echo "<img src='".getThemeFile("img/pixel.gif") . "' style='width:{$show_rate}px;height:12px;background-color:#f00;'>";
-				
-				if($diff_value){
-					$show_rate = $diff * $max_length_value;
-					echo "<img src='".getThemeFile("img/pixel.gif") . "' style='width:{$show_rate}px;height:12px;background-color:#ff9900;'>";
-					echo " " . round($get_percentage,1) . "% / " . round($diff,1) ." %";
-				}
-				else{
-					echo " " . round($get_percentage,1) . "%";
-				}
-				
-				echo "</nobr>";
-				echo "</td>";
-			}
-			else{
-				 echo "<td>-</td>";
+		$calculation= 0.0;
+		foreach(Effort::getEffortTasks(array('project'=>$obj->project, 'person'=>$obj->person)) as $et) {
+			if($task= Task::getVisibleById($et->task)) {
+				$calculation+= (float)$task->calculation;
 			}
 		}
+		echo '<td>' . buildCostGraph(Effort::getCosts($project, NULL, $obj->person), $calculation) . '</td>';
 	}
 }
 ?>

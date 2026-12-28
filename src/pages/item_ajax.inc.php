@@ -60,7 +60,8 @@ function isInlineEditable($object, $field_name)
         return $field_name == 'description';
     }
     $field= $object->fields[$field_name];
-    return $field->view_in_forms && ($field instanceof FieldString || $field instanceof FieldText);
+    return $field->view_in_forms && ($field instanceof FieldString || $field instanceof FieldText)
+        && !($field instanceof FieldCosts);
 }
 
 

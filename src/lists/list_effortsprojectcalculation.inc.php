@@ -142,42 +142,8 @@ class ListBlockCol_EffortProjectAmountSalary extends ListBlockCol
    			return;
 		}
 		
-		$sum = 0.0;
-		$sum_sal = 0.0;
-		$sum_all = 0.0;
-		
-		if($effort_people = Effort::getEffortPeople(array('project'=>$obj->id))){
-			foreach($effort_people as $ep){
-				if($person = Person::getVisibleById($ep->person)){
-					/*if($obj->getStatus()){
-						$sum_sal = Effort::getSumEfforts(array('project'=>$obj->id, 'person'=>$person->id, 'status'=>$obj->status));
-					}
-					else{*/
-						$sum_sal = Effort::getSumEfforts(array('project'=>$obj->id, 'person'=>$person->id));
-					#}
-					if($sum_sal)
-					{
-						$sum = (round($sum_sal/60/60, 1) * 1.0);
-						
-						if($pp = $obj->getProjectPeople(array('person_id'=>$person->id))){
-							if($pp[0]->salary_per_hour){
-								$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
-							}
-							else{
-								$sum_all = ($sum * (float)$person->salary_per_hour);
-							}
-						}
-						else{
-							$sum_all = ($sum * (float)$person->salary_per_hour);
-						}
-						
-						//$sum_all += ($sum * (float)$person->salary_per_hour);
-					}
-				}
-			}
-		}
-		
-		print "<td><nobr>$sum_all</nobr></td>";
+		$costs= Effort::getCosts($obj);
+		print "<td><nobr>" . round($costs, 2) . "</nobr></td>";
 	}
 }
 
@@ -227,82 +193,13 @@ class ListBlockCol_EffortProjectCalcGraph extends ListBlockCol
    			return;
 		}
 		
-		$sum = 0.0;
-		$sum_sal = 0.0;
-		$sum_all = 0.0;
-		$sum_cal = 0.0;
-		$diff_value = false;
-		
-		
-		if($effort_people = Effort::getEffortPeople(array('project'=>$obj->id))){
-			foreach($effort_people as $ep){
-				if($person = Person::getVisibleById($ep->person)){
-					/*if($obj->getStatus()){
-						$sum_sal = Effort::getSumEfforts(array('project'=>$obj->id, 'person'=>$person->id, 'status'=>$obj->status));
-					}
-					else{*/
-						$sum_sal = Effort::getSumEfforts(array('project'=>$obj->id, 'person'=>$person->id));
-					#}
-					if($sum_sal)
-					{
-						$sum = (round($sum_sal/60/60, 1) * 1.0);
-						if($pp = $obj->getProjectPeople(array('person_id'=>$person->id))){
-							if($pp[0]->salary_per_hour){
-								$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
-							}
-							else{
-								$sum_all = ($sum * (float)$person->salary_per_hour);
-							}
-						}
-						else{
-							$sum_all = ($sum * (float)$person->salary_per_hour);
-						}
-						//$sum_all += ($sum * (float)$person->salary_per_hour);
-					}
-				}
+		$calculation= 0.0;
+		foreach(Effort::getEffortTasks(array('project'=>$obj->id)) as $et) {
+			if($task= Task::getById($et->task)) {
+				$calculation+= (float)$task->calculation;
 			}
 		}
-		if($effort_tasks = Effort::getEffortTasks(array('project'=>$obj->id))){
-			foreach($effort_tasks as $et){
-				if($task = Task::getById($et->task)) {
-				   if($task->calculation){
-						$sum_cal += $task->calculation;
-				   }
-				}
-			}
-		}
-		if($sum_all && $sum_cal){
-			$max_length_value = 3;
-			$get_percentage = ($sum_all / $sum_cal) * 100;
-			
-			if($get_percentage > 100){
-				$diff = $get_percentage - 100;
-				$get_percentage = 100;
-				$diff_value = true;
-			}
-			
-			$show_rate = $get_percentage * $max_length_value;
-			
-			echo "<td>";
-			echo "<nobr>";
-			echo "<img src='".getThemeFile("img/pixel.gif") . "' style='width:{$show_rate}px;height:12px;background-color:#f00;'>";
-			
-			if($diff_value){
-				$show_rate = $diff * $max_length_value;
-				echo "<img src='".getThemeFile("img/pixel.gif") . "' style='width:{$show_rate}px;height:12px;background-color:#ff9900;'>";
-				echo " " . round($get_percentage,1) . "% / " . round($diff,1) ." %";
-			}
-			else{
-				echo " " . round($get_percentage,1) . "%";
-			}
-			
-			echo "</nobr>";
-			echo "</td>";
-		}
-		else{
-			 echo "<td>-</td>";
-		}
-    	
+		echo '<td>' . buildCostGraph(Effort::getCosts($obj), $calculation) . '</td>';
 	}
 }
 ?>

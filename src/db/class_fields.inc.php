@@ -178,6 +178,23 @@ class FieldString extends Field {
     }
 }
 
+/**
+* salaries and calculations, nobody else can read or change them, not even in own items
+*/
+class FieldCosts extends FieldString {
+    public $export = false;
+
+    public function parseForm(&$obj)
+    {
+        $value= get($obj->_type . '_' . $this->name);
+        if(is_null($value) || !Auth::canSeeCosts()) {
+            return false;
+        }
+        $obj->{$this->name}= (float)str_replace(',', '.', $value);
+        return true;
+    }
+}
+
 #================================================================================================================
 class FieldPassword extends Field {
     public function __construct($args=NULL) {

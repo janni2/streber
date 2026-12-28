@@ -448,6 +448,46 @@ class Effort extends DbProjectItem
         return $sum;
     }
     
+    /**
+    * costs in Euro of the efforts booked for a project, or for one of its tasks or people
+    *
+    * The salary of a team member can differ from project to project. Hours are rounded as in the lists.
+    */
+    static function getCosts(Project $project, int|string|null $task_id= NULL, int|string|null $person_id= NULL): float
+    {
+        $prefix= confGet('DB_TABLE_PREFIX');
+        $str_task= is_null($task_id) ? '' : 'AND e.task = ' . intval($task_id);
+        $str_person= is_null($person_id) ? '' : 'AND e.person = ' . intval($person_id);
+
+        $dbh= new DB_Mysql;
+        $sth= $dbh->prepare("SELECT e.person, SUM(unix_timestamp(e.time_end) - unix_timestamp(e.time_start)) as seconds
+                           FROM {$prefix}item i, {$prefix}effort e
+                           WHERE e.project = " . intval($project->id) . "
+                           $str_task
+                           $str_person
+                           AND i.type = '".ITEM_EFFORT."'
+                           AND e.id = i.id
+                           AND i.state = '". ITEM_STATE_OK ."'
+                           GROUP BY e.person");
+        $sth->execute();
+        $seconds= array_column($sth->fetchall_assoc(), 'seconds', 'person');
+
+        $salaries= array();
+        foreach($project->getProjectPeople() as $pp) {
+            $salaries[$pp->person]= (float)$pp->salary_per_hour;
+        }
+
+        $costs= 0.0;
+        foreach($seconds as $id => $sum) {
+            if($person= Person::getVisibleById($id)) {
+                $salary= ($salaries[$id] ?? 0.0) ?: (float)$person->salary_per_hour;
+                $costs+= round($sum/60/60, 1) * $salary;
+            }
+        }
+        return $costs;
+    }
+
+
     static function getEffortPeople($args=NULL)
     {
         $prefix= confGet('DB_TABLE_PREFIX');

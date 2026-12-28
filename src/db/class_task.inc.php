@@ -207,7 +207,7 @@ class Task extends DbProjectItem
                 'log_changes'   => true,
             )),
 
-			new FieldString(array('name'=>'calculation',
+			new FieldCosts(array('name'=>'calculation',
 			    'title'=>__('Calculation') . " " . __('in Euro'),
 				'default'=>0.0,
 			)),

@@ -1292,6 +1292,34 @@ function render_changes($text_org,$text_new)
 }
 
 /**
+* bar with the costs in percent of what has been calculated, a second bar shows what is above
+*/
+function buildCostGraph(float $costs, float $calculation): string
+{
+    if(!$costs || !$calculation) {
+        return '-';
+    }
+    $pixel_per_percent= 3;
+    $percent= $costs / $calculation * 100;
+    $within= min($percent, 100);
+    $above= $percent - $within;
+
+    $bar= fn(float $value, string $color): string => "<img src='" . getThemeFile("img/pixel.gif")
+        . "' style='width:" . round($value * $pixel_per_percent) . "px;height:12px;background-color:$color;'>";
+
+    $html= $bar($within, '#f00');
+    if($above) {
+        $html.= $bar($above, '#ff9900');
+    }
+    $html.= ' ' . round($within, 1) . '%';
+    if($above) {
+        $html.= ' / ' . round($above, 1) . ' %';
+    }
+    return "<nobr>$html</nobr>";
+}
+
+
+/**
 * implodes an array of strings into save html output
 *
 * - used for rendering differences

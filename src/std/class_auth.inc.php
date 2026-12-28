@@ -445,6 +445,16 @@ class Auth
     }
 
 
+    /**
+    * salaries and costs of projects are only shown to people who may see and edit everything
+    */
+    public static function canSeeCosts(): bool
+    {
+        return confGet('INTERNAL_COST_FEATURE') && self::$user
+            && self::$user->user_rights & RIGHT_VIEWALL && self::$user->user_rights & RIGHT_EDITALL;
+    }
+
+
     public static function isAnonymousUser(): bool
     {
         return !self::$user || confGet('ANONYMOUS_USER') == self::$user->id;

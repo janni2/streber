@@ -554,6 +554,9 @@ function itemViewDiff()
             }
 
             foreach($new_field_values as $field_name=>$value) {
+                if($item->fields[$field_name] instanceof FieldCosts && !Auth::canSeeCosts()) {
+                    continue;
+                }
 
                 echo "<h2>$field_name</h2>";
 

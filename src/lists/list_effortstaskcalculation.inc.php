@@ -170,42 +170,9 @@ class ListBlockCol_EffortTaskAmountSalary extends ListBlockCol
    			return;
 		}
 		
-		$sum = 0.0;
-		$sum_sal = 0.0;
-		$sum_all = 0.0;
-		
-		if($effort_people = Effort::getEffortPeople(array('project'=>$obj->project, 'task'=>$obj->task))){
-			foreach($effort_people as $ep){
-				if($person = Person::getVisibleById($ep->person)){
-					/*if($obj->getStatus()){
-						$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'task'=>$obj->task, 'person'=>$person->id, 'status'=>$obj->status));
-					}
-					else{*/
-						$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'task'=>$obj->task, 'person'=>$person->id));
-					#}
-					if($sum_sal)
-					{
-						$sum = (round($sum_sal/60/60, 1) * 1.0);
-						if($project = Project::getVisibleById($obj->project)){
-							if($pp = $project->getProjectPeople(array('person_id'=>$person->id))){
-								if($pp[0]->salary_per_hour){
-									$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
-								}
-								else{
-									$sum_all = ($sum * (float)$person->salary_per_hour);
-								}
-							}
-							else{
-								$sum_all = ($sum * (float)$person->salary_per_hour);
-							}
-						}
-						//$sum_all += ($sum * (float)$person->salary_per_hour);
-					}
-				}
-			}
-		}
-		
-		print "<td><nobr>$sum_all</nobr></td>";
+		$project= Project::getVisibleById($obj->project);
+		$costs= $project ? Effort::getCosts($project, $obj->task) : 0.0;
+		print "<td><nobr>" . round($costs, 2) . "</nobr></td>";
 	}
 }
 
@@ -254,82 +221,14 @@ class ListBlockCol_EffortTaskCalcGraph extends ListBlockCol
    			return;
 		}
 		
-		$sum = 0.0;
-		$sum_sal = 0.0;
-		$sum_all = 0.0;
-		$diff_value = false;
-		
-		if($obj->as_duration) {
-		    echo "<td>-</td>";
+		$project= Project::getVisibleById($obj->project);
+		$task= Task::getVisibleById($obj->task);
+		if($project && $task) {
+			echo '<td>' . buildCostGraph(Effort::getCosts($project, $task->id), (float)$task->calculation) . '</td>';
 		}
 		else {
-			if($effort_people = Effort::getEffortPeople(array('project'=>$obj->project, 'task'=>$obj->task))){
-				foreach($effort_people as $ep){
-					if($person = Person::getVisibleById($ep->person)){
-						/*if($obj->getStatus()){
-							$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'task'=>$obj->task, 'person'=>$person->id, 'status'=>$obj->status));
-						}
-						else{*/
-							$sum_sal = Effort::getSumEfforts(array('project'=>$obj->project, 'task'=>$obj->task, 'person'=>$person->id));
-						#}
-						if($sum_sal)
-						{
-							$sum = (round($sum_sal/60/60, 1) * 1.0);
-							if($project = Project::getVisibleById($obj->project)){
-								if($pp = $project->getProjectPeople(array('person_id'=>$person->id))){
-									if($pp[0]->salary_per_hour){
-										$sum_all = ($sum * (float)$pp[0]->salary_per_hour);
-									}
-									else{
-										$sum_all = ($sum * (float)$person->salary_per_hour);
-									}
-								}
-								else{
-									$sum_all = ($sum * (float)$person->salary_per_hour);
-								}
-							}
-							//$sum_all += ($sum * (float)$person->salary_per_hour);
-						}
-					}
-				}
-			}
-			if($task = Task::getVisibleById($obj->task)){
-				if($sum_all && $task->calculation){
-					$max_length_value = 3;
-					$get_percentage = ($sum_all / (float)$task->calculation) * 100;
-					
-					if($get_percentage > 100){
-						$diff = $get_percentage - 100;
-						$get_percentage = 100;
-						$diff_value = true;
-					}
-					
-					$show_rate = $get_percentage * $max_length_value;
-					
-					echo "<td>";
-					echo "<nobr>";
-					echo "<img src='".getThemeFile("img/pixel.gif") . "' style='width:{$show_rate}px;height:12px;background-color:#f00;'>";
-					
-					if($diff_value){
-						$show_rate = $diff * $max_length_value;
-						echo "<img src='".getThemeFile("img/pixel.gif") . "' style='width:{$show_rate}px;height:12px;background-color:#ff9900;'>";
-						echo " " . round($get_percentage,1) . "% / " . round($diff,1) ." %";
-					}
-					else{
-						echo " " . round($get_percentage,1) . "%";
-					}
-					
-					echo "</nobr>";
-					echo "</td>";
-				}
-				else{
-					 echo "<td>-</td>";
-				}
-			}
-			else{
-				 echo "<td>-</td>";
-			}
-    	}
+			echo '<td>-</td>';
+		}
 	}
 }
 

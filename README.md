@@ -56,6 +56,7 @@ MySQL data to PostgreSQL yet.
 - Only `public/` should be the document root. If that can't be changed, the `.htaccess` in the main directory redirects
   all requests to it. This needs Apache with `mod_rewrite` and `AllowOverride All`.
 - Set `STREBER_DEBUG=0` in production to hide details of errors.
+- Set `STREBER_COSTS=1` to calculate costs from booked efforts and salaries. Only people who may see and edit everything see them.
 
 ## Directories
 
@@ -99,7 +100,7 @@ moves an item to a publication level their profile does not allow.
 `tests/plan_test.py` checks "Your plan" at home, and which tabs and buttons each profile gets. `tests/visibility_test.py`
 compares "Who sees what" with the pages people really get. `tests/decision_test.py` accepts and rejects suggestions and
 completed tasks. `tests/token_test.py` checks access tokens and the profile *Agent*, `tests/mcp_test.py`
-the MCP server for AI agents. `tests/assigned_test.py` opens all pages as somebody who sees only assigned tasks, `tests/planner_test.py` checks what the *Agent: Planner* may do. `tests/queries_test.py` checks that pages don't need more database queries with more data.
+the MCP server for AI agents. `tests/assigned_test.py` opens all pages as somebody who sees only assigned tasks, `tests/planner_test.py` checks what the *Agent: Planner* may do. `tests/costs_test.py` checks the costs of projects and needs `STREBER_COSTS=1`. `tests/queries_test.py` checks that pages don't need more database queries with more data.
 
 `tests/demo_data.py` fills an empty installation with the example project of the quick start.
 

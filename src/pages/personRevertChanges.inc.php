@@ -72,6 +72,10 @@ function personRevertChanges()
         if(!$project_item = DbProjectItem::getObjectById($c->item)) {
             #print "unable to get item %s" % $c->item;
         }
+        else if(($project_item->fields[$c->field] ?? NULL) instanceof FieldCosts && !Auth::canSeeCosts()) {
+            ### stays as it is, and in the history
+            continue;
+        }
         else if($project_item->isEditable() && ($c->field != 'pub_level' || $project_item->canSetPubLevel($c->value_old))) {
             ### Only revert changes, if item has not be editted by other person
             if( $project_item->modified_by == $person_id) {
