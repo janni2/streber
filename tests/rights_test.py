@@ -111,7 +111,28 @@ def main():
     login('pm' + tag, password); post(csrf_token=token(), go='personRevertChanges', person=me)
     check('pm reverts the changes', listed('Eigene'))
 
+    # roles in a team can only be changed by managers of this project
+    login('admin', admin_password)
+    member = {}
+    for key, name in (('Offen', 'dev'), ('Geheim', 'stranger')):
+        body = request('index.php?go=projView&prj=' + projects[key])[1]
+        for row in re.findall(r'<tr.*?(?=<tr|</table>)', body, re.S):
+            box = re.search(r'projectpeople_(\d+)', row)
+            if box and '%s %s' % (name, tag) in row: member[name] = box.group(1)
+    role = lambda name: visible('index.php?go=projectPersonEdit&projectperson=' + member[name], '%s %s' % (name, tag)) and \
+        re.search(r'name=.?person_profile.*?selected[^>]*>([^<]*)', request('index.php?go=projectPersonEdit&projectperson=' + member[name])[1], re.S).group(1).strip()
+    before = role('stranger')
+    login('pm' + tag, password)
+    form = smoke.Forms(); form.feed(request('index.php?go=projectPersonEdit&projectperson=' + member['dev'])[1])
+    fields = [f['fields'] for f in form.forms if 'person_profile' in f['fields']][0]
+    for name, profile in (('dev', CUSTOMER), ('stranger', PM)):
+        post(**dict({k: v or '' for k, v in fields.items()}, projectperson=member[name], person_profile=profile))
+    login('admin', admin_password)
+    check('pm changes roles in the own project', role('dev') != before)
+    check('pm can not change roles in other projects', role('stranger') == before)
+
     # own settings
+    login('pm' + tag, password)
     page = 'index.php?go=personEdit&person=' + re.search(r"class='name' href=\"(\d+)\"", request('index.php?go=home')[1]).group(1)
     submit(page, person_password1='one' + password, person_password2='two' + password)
     check('different passwords are not saved', login('pm' + tag, 'one' + password) is None and login('pm' + tag, password) is not None)

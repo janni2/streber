@@ -192,7 +192,7 @@ function commentNew() {
 
     ### try comment on comment ###
     if($id=getOnePassedId('comment','comments_*',false)) { #no not abort if not found
-        if($comment= Comment::getById($id)) {
+        if($comment= Comment::getVisibleById($id)) {
             $newComment->comment= $comment->id;
             switch (confGet('REPLY_ON_COMMENT_PREFIX')) {
                 case 0: 
@@ -256,7 +256,6 @@ function commentEdit($comment=NULL)
         $comment= Comment::getVisibleById($id);
         if(!$comment) {
             PageHandler::abortWarning("could not get Comment", ERROR_FATAL);
-            return;
         }
     }
 
@@ -359,11 +358,9 @@ function commentEditSubmit(){
         $comment= Comment::getVisibleById($id);
         if(!$comment) {
             PageHandler::abortWarning("Could not get comment");
-            return;
         }
         if(!$comment->isEditable()) {
             PageHandler::abortWarning(__("insufficient rights"), ERROR_RIGHTS);
-            return;
         }
         $comment->validateEditRequestTime();
     }
@@ -459,7 +456,6 @@ function commentsDelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some comments to delete"));
-        return;
     }
 
     $counter=0;
@@ -514,7 +510,6 @@ function commentsUndelete()
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some comments to restore"));
-        return;
     }
 
     $counter=0;
@@ -673,7 +668,6 @@ function commentsMoveToFolder()
 
     if(!$comment_ids) {
         PageHandler::abortWarning(__("Select some comments to move"));
-        return;
     }
 
     /**

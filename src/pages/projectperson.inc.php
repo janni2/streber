@@ -17,7 +17,6 @@ function projectPersonEdit($pp= NULL)
         $id= getOnePassedId('projectperson','projectpeople_*', true, 'No team member selected?');   # WARNS if multiple; ABORTS if no id found
         if(!$pp= ProjectPerson::getEditableById($id)) {
             PageHandler::abortWarning("ERROR: could not get Project Person");
-            return;
         }
     }
 
@@ -141,13 +140,13 @@ function projectPersonEdit($pp= NULL)
 			}
 		}
 
+        $form->add(new Form_HiddenField('projectperson', '', $pp->id));
         echo ($form);
 
         PageHandler::$go_submit='projectPersonEditSubmit';
-        echo "<input type=hidden name='projectperson' value='$pp->id'>";
-        echo "<input type=hidden name='projectperson_project' value='$pp->project'>";
     }
     echo (new PageContentClose);
+    echo (new PageHtmlEnd);
 }
 
 
@@ -162,17 +161,9 @@ function projectPersonEditSubmit()
     }
 
     ### get projectperson ####
-    $id= getOnePassedId('projectperson',true,'invalid id');
-
-    if($id == 0) {
-        $pp= new ProjectPerson(array('id'=>0));
-    }
-    else {
-        $pp= new ProjectPerson($id);
-        if(!$pp) {
-            PageHandler::abortWarning("Could not get project person");
-            return;
-        }
+    $id= getOnePassedId('projectperson');
+    if(!$pp= ProjectPerson::getEditableById($id)) {
+        PageHandler::abortWarning("Could not get project person", ERROR_RIGHTS);
     }
 
     ### cancel ###
@@ -184,13 +175,13 @@ function projectPersonEditSubmit()
     }
 
     ### get project ###
-    if(!$project= new Project($pp->project)) {
+    if(!$project= Project::getVisibleById($pp->project)) {
         PageHandler::abortWarning("ERROR: could not get project",ERROR_FATAL);
     }
 
     ### get person ###
-    if(!$person= new Person($pp->person)) {
-        PageHandler::abortWarning("ERROR: could not get project",ERROR_FATAL);
+    if(!$person= Person::getVisibleById($pp->person)) {
+        PageHandler::abortWarning("ERROR: could not get person",ERROR_FATAL);
     }
 
     # retrieve all possible values from post-data
@@ -245,12 +236,7 @@ function projectPersonEditSubmit()
 
 
     ### write to db ###
-    if($pp->id == 0) {
-        $pp->insert();
-    }
-    else {
-        $pp->update();
-    }
+    $pp->update();
 
     ### return to from-page ###
     if(!PageHandler::showFromPage()) {
@@ -269,7 +255,6 @@ function projectPersonDelete()
 
     if(!$ids) {
         PageHandler::abortWarning("No team-member(s) selected?",ERROR_NOTE);
-        return;
     }
 
     $counter=0;
