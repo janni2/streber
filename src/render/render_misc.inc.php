@@ -21,8 +21,7 @@
 */
 function setWelcomeToProjectMessage($project) 
 {
-    global $PH;
-    $PH->messages[]= sprintf( __("Hello %s. Welcome to project %s"), 
+    PageHandler::$messages[]= sprintf( __("Hello %s. Welcome to project %s"), 
                             "<b>". asHtml(Auth::user()->name) . "</b>",
                             "<b>". asHtml($project->name) . "</b>"
                     );
@@ -36,7 +35,6 @@ function setWelcomeToProjectMessage($project)
 */
 function getCurTheme()
 {
-    global $PH;
     global $g_theme_names;
 
     ### make sure theme is define ###
@@ -179,7 +177,6 @@ function url2linkMail($url,$show=false, $maxlen=32) {
 */
 function initPageForTask($page, $task, $project=NULL) 
 {
-    global $PH;
     $crumbs=array();
 
     if(!$project) {
@@ -205,7 +202,7 @@ function initPageForTask($page, $task, $project=NULL)
 	$page->cur_tab='projects';
 	$page->title = $task->name;
 	if($task->id) {
-        $page->title_minor_html= $PH->getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
+        $page->title_minor_html= PageHandler::getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
 	}
             
     $page->type = $task->buildTypeText();;    
@@ -227,7 +224,6 @@ function initPageForTask($page, $task, $project=NULL)
 */
 function initPageForComment($page, $comment, $project=NULL) 
 {
-    global $PH;
     $crumbs=array();
 
     if(!$project) {
@@ -260,7 +256,7 @@ function initPageForComment($page, $comment, $project=NULL)
 	else {
 	    $page->title = __('Comment');
 	}
-    $page->title_minor_html= $PH->getLink('commentView', sprintf('#%d', $comment->id), array('comment'=>$comment->id));
+    $page->title_minor_html= PageHandler::getLink('commentView', sprintf('#%d', $comment->id), array('comment'=>$comment->id));
 
 
     /**
@@ -300,7 +296,6 @@ function initPageForComment($page, $comment, $project=NULL)
 */
 function initPageForFile($page, $file, $project=NULL) 
 {
-    global $PH;
     $crumbs=array();
 
     if(!$project) {
@@ -320,7 +315,7 @@ function initPageForFile($page, $file, $project=NULL)
 	else {
 	    $page->title = __('File');
 	}
-    $page->title_minor_html= $PH->getLink('fileView', sprintf('#%d', $file->id), array('file'=>$file->id));
+    $page->title_minor_html= PageHandler::getLink('fileView', sprintf('#%d', $file->id), array('file'=>$file->id));
 
 
     /**
@@ -359,7 +354,6 @@ function initPageForFile($page, $file, $project=NULL)
 */
 function initPageForEffort($page, $effort, $project=NULL) 
 {
-    global $PH;
     $crumbs=array();
 
     if(!$project) {
@@ -378,7 +372,7 @@ function initPageForEffort($page, $effort, $project=NULL)
 	else {
 	    $page->title = __('Effort');
 	}
-    $page->title_minor_html= $PH->getLink('effortView', sprintf('#%d', $effort->id), array('effort'=>$effort->id));
+    $page->title_minor_html= PageHandler::getLink('effortView', sprintf('#%d', $effort->id), array('effort'=>$effort->id));
 
 
     /**
@@ -495,7 +489,6 @@ function buildProjectSelector()
     }
     $buffer= "";
 
-    global $PH;
 
     $buffer.="<span id=projectselector class=selector>&nbsp;</span>";
     $buffer.= "<span style='display:none;' id='projectselectorlist' class=selectorlist><span class=selectorlist_content>";
@@ -506,7 +499,7 @@ function buildProjectSelector()
 	        $buffer .= "<div class='companies'><span style='float:left;margin-right:3px;'>" . __("for","short for client") . "</span>" . $c->getLink() . "</div>";
 	        $buffer .= "<div class='projects'><ul>";
 	        foreach($projects as $p) {
-	            $buffer.= "<li>" . $PH->getLink('projView',$p->name, array('prj' => $p->id)) . "</li>";
+	            $buffer.= "<li>" . PageHandler::getLink('projView',$p->name, array('prj' => $p->id)) . "</li>";
 	        }
 	        $buffer .= "</ul></div>";
 	    }
@@ -516,7 +509,7 @@ function buildProjectSelector()
         $buffer .= "<div class='companies'><span style='float:left;margin-right:3px;'>" . __("without client","short for client") . "</span>&nbsp;</div>";
 		$buffer .= "<div class='projects'><ul>";
         foreach($projects as $p){
-			$buffer.= "<li>" . $PH->getLink('projView',$p->name, array('prj' => $p->id)) . "</li>";
+			$buffer.= "<li>" . PageHandler::getLink('projView',$p->name, array('prj' => $p->id)) . "</li>";
         } 
         $buffer .= "</ul></div>";
     }
@@ -539,7 +532,6 @@ function buildProjectSelector()
 */
 function buildHomeSelector()
 {
-    global $PH;
     if(!Auth::userOrNull() || !Auth::user()->id) {
         return "";
     }
@@ -548,24 +540,24 @@ function buildHomeSelector()
     $buffer.="<span id=homeselector class=selector>&nbsp;</span>";
     $buffer.= "<span style='display:none;' id='homeselectorlist' class=selectorlist><span class=selectorlist_content>";
 
-    $buffer.= $PH->getLink('home',NULL, array());
+    $buffer.= PageHandler::getLink('home',NULL, array());
 
-    $buffer.= $PH->getLink('homeTasks',NULL, array());
+    $buffer.= PageHandler::getLink('homeTasks',NULL, array());
 
     if(Auth::user()->canBookEfforts()) {
-        $buffer.= $PH->getLink('homeListEfforts',NULL, array());
-        $buffer.= $PH->getLink('homeTimetracking',NULL, array());
+        $buffer.= PageHandler::getLink('homeListEfforts',NULL, array());
+        $buffer.= PageHandler::getLink('homeTimetracking',NULL, array());
     }
     
     if(Auth::user()->settings & USER_SETTING_ENABLE_BOOKMARKS) {
-        $buffer.= $PH->getLink('homeBookmarks',NULL, array());
+        $buffer.= PageHandler::getLink('homeBookmarks',NULL, array());
     }
 
     if(Auth::user()->user_rights & RIGHT_VIEWALL) {
-        $buffer.= $PH->getLink('homeMonthlyReport',NULL, array());
+        $buffer.= PageHandler::getLink('homeMonthlyReport',NULL, array());
     }
 
-    $buffer.= $PH->getLink('homeAllChanges',NULL, array());
+    $buffer.= PageHandler::getLink('homeAllChanges',NULL, array());
 
     $buffer.="</span></span>";
     return $buffer;

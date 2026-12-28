@@ -20,7 +20,6 @@ class ListBlock_effortsProjectCalculation extends ListBlock
     {
 		parent::__construct($args);
 
-        global $PH;
         $this->id = 'effortsprojectcalc';
         $this->no_items_html = __('no efforts booked yet');
 		$this->title =  __("Calculation for project");
@@ -34,8 +33,7 @@ class ListBlock_effortsProjectCalculation extends ListBlock
 	
 	public function print_automatic(&$project)
     {
-        #global $PH;
-		
+        #		
 		/*$project_status = false;
 		if($this->query_options['effort_status_min'] == $this->query_options['effort_status_max']){
 			$project_status = true;
@@ -90,10 +88,9 @@ class ListBlockCol_EffortProjectName extends ListBlockCol
     }
 	
 	function render_tr(&$obj, $style=""){
-		global $PH;
 	    $str="";
 
-        $str= $PH->getLink('projView',$obj->name,array('prj'=>$obj->id));
+        $str= PageHandler::getLink('projView',$obj->name,array('prj'=>$obj->id));
     	
 	    print "<td><nobr>$str</nobr></td>";
 	}

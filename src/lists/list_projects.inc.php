@@ -114,24 +114,23 @@ class ListBlock_projects extends ListBlock
         )));
 
         #---- functions ------------------------
-        global $PH;
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projEdit')->id,
+            'target'=>PageHandler::getPage('projEdit')->id,
             'name'  =>__('Edit project'),
             'id'    =>'projEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projDelete')->id,
+            'target'=>PageHandler::getPage('projDelete')->id,
             'name'  =>__('Delete project'),
             'id'    =>'projDelete',
             'icon'  =>'delete'
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortNew')->id,
+            'target'=>PageHandler::getPage('effortNew')->id,
             'name'  =>__('Log hours for a project'),
             'id'    =>'effortNew',
             'context_menu'=>'submit',
@@ -139,14 +138,14 @@ class ListBlock_projects extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projChangeStatus')->id,
+            'target'=>PageHandler::getPage('projChangeStatus')->id,
             'name'  =>__('Open / Close'),
             'id'    =>'projOpenClose',
             'context_menu'=>'submit',
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projNew')->id,
+            'target'=>PageHandler::getPage('projNew')->id,
             'name'  =>__('Create new project'),
             'id'    =>'projNew',
             'icon'  =>'new',
@@ -154,7 +153,7 @@ class ListBlock_projects extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projCreateTemplate')->id,
+            'target'=>PageHandler::getPage('projCreateTemplate')->id,
             'name'  =>__('Create Template'),
             'id'    =>'projCreateTemplate',
             'dropdown_menu'=>true,
@@ -162,14 +161,14 @@ class ListBlock_projects extends ListBlock
 
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projNewFromTemplate')->id,
+            'target'=>PageHandler::getPage('projNewFromTemplate')->id,
             'name'  =>__('Project from Template'),
             'id'    =>'projNewFromTemplate',
             'dropdown_menu'=>true,
 
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -183,7 +182,7 @@ class ListBlock_projects extends ListBlock
             'params'=>array(
                 'style'=>'list',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
 #                'use_collapsed'=>true, @@@ this parameter seems useless
              ),
             'default'=>true,
@@ -195,7 +194,7 @@ class ListBlock_projects extends ListBlock
             'params'=>array(
                 'style'=>'grouped',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
             ),
         ));
 
@@ -223,13 +222,11 @@ class ListBlock_projects extends ListBlock
     */
     public function print_automatic()
     {
-        global $PH;
-
         if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
         }
 
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 
         $this->initOrderQueryOption();
 
@@ -296,8 +293,6 @@ class ListBlockCol_ProjectPeople extends ListBlockCol
 
     function render_tr(&$project, $style="")
     {
-        global $PH;
-
         if(!$this->has_loaded_people) {
             Person::loadVisible();
             $this->has_loaded_people= true;
@@ -310,7 +305,7 @@ class ListBlockCol_ProjectPeople extends ListBlockCol
             foreach($pps as $pp){
                 ### ###
                 if( $person= Person::getVisibleById($pp->person)) {
-                    $link= $PH->getLink('personView',$person->getShort(),array('person'=>$person->id));
+                    $link= PageHandler::getLink('personView',$person->getShort(),array('person'=>$person->id));
                     print  $str_delimiter . $link;
 
                     $str_delimiter=", ";
@@ -340,9 +335,8 @@ class ListBlockCol_ProjectName extends ListBlockCol
 
     function render_tr(&$project, $style="")
     {
-        global $PH;
         print "<td><b><nobr>"
-             . $PH->getLink('projView', $project->name, array('prj' => $project->id)) 
+             . PageHandler::getLink('projView', $project->name, array('prj' => $project->id)) 
              ."</nobr></b></td>";
     }
 }
@@ -413,8 +407,6 @@ class ListBlockCol_ProjectEffortSum extends ListBlockCol{
         parent::__construct($args);
     }
     function render_tr(&$project, $style="") {
-        global $PH;
-
         if(!isset($project) || !$project instanceof Project) {
             trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
             return;
@@ -427,7 +419,7 @@ class ListBlockCol_ProjectEffortSum extends ListBlockCol{
         $value = round(($this->sums[$project->id] ?? 0)/60/60,1);
         if($value) {
             print "<td>"
-                . $PH->getLink('projViewEfforts', $value ."h", array('prj'=> $project->id, 'preset' => 'open_efforts' ))
+                . PageHandler::getLink('projViewEfforts', $value ."h", array('prj'=> $project->id, 'preset' => 'open_efforts' ))
                 . "</td>";
         }
         else {

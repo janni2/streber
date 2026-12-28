@@ -13,9 +13,6 @@
 */
 function TaskView()
 {
-    global $PH;
-
-
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get task ####
@@ -26,7 +23,7 @@ function TaskView()
         $editable= true;
     }
     else if(!$task=Task::getVisibleById($tsk)) {
-        $PH->abortWarning("invalid task-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid task-id",ERROR_FATAL);
     }
 
     if($task->category == TCATEGORY_DOCU || ($task->category == TCATEGORY_FOLDER && $task->show_folder_as_documentation)) {
@@ -35,11 +32,11 @@ function TaskView()
     }
 
     if(!$project= Project::getVisibleById($task->project)) {
-        $PH->abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
+        PageHandler::abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
     }
 
     ### create from handle ###
-    $from_handle= $PH->defineFromHandle(array('tsk'=>$task->id));
+    $from_handle= PageHandler::defineFromHandle(array('tsk'=>$task->id));
 
 
     global $g_wiki_task;
@@ -51,7 +48,7 @@ function TaskView()
 
         initPageForTask($page, $task, $project);
 
-        $page->title_minor_html=$PH->getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
+        $page->title_minor_html=PageHandler::getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
         if($task->state== -1) {
             $page->title_minor_html .= ' ' . sprintf(__('(deleted %s)','page title add on with date of deletion'),renderTimestamp($task->deleted));
         }
@@ -306,7 +303,7 @@ function TaskView()
         {
             $versions= ItemVersion::getFromItem($task);
             if(count($versions) > 1) {
-                $str_version=     $PH->getLink('itemViewDiff',
+                $str_version=     PageHandler::getLink('itemViewDiff',
                                     sprintf(__("View previous %s versions"), count($versions)),
                                     array('item' => $task->id)
                                 );
@@ -320,7 +317,7 @@ function TaskView()
         $sum_efforts= $task->getSumEfforts();
         if($sum_efforts) {
             echo "<div class=labeled><label>".__("Open effort","Label in task-summary")."</label>".
-            $PH->getLink('taskViewEfforts',round($sum_efforts/60/60,1), array('task'=>$task->id))
+            PageHandler::getLink('taskViewEfforts',round($sum_efforts/60/60,1), array('task'=>$task->id))
             ."</div>" ;
         }
 
@@ -392,7 +389,7 @@ function TaskView()
         }
 
         $list->print_automatic($project);
-        $PH->go_submit= $PH->getValidPage('filesUpload')->id;
+        PageHandler::$go_submit= PageHandler::getValidPage('filesUpload')->id;
     }
 
     echo(new PageContentNextCol);
@@ -602,8 +599,6 @@ function TaskView()
 */
 function taskViewAsDocu()
 {
-    global $PH;
-
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get task ####
@@ -616,15 +611,15 @@ function taskViewAsDocu()
         $editable= true;
     }
     else if(!$task=Task::getVisibleById($tsk)) {
-        $PH->abortWarning("invalid task-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid task-id",ERROR_FATAL);
     }
 
     if(!$project= Project::getVisibleById($task->project)) {
-        $PH->abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
+        PageHandler::abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
     }
 
     ### create from handle ###
-    $from_handle= $PH->defineFromHandle(array('tsk'=>$task->id));
+    $from_handle= PageHandler::defineFromHandle(array('tsk'=>$task->id));
 
     global $g_wiki_task;
     $g_wiki_task= $task;
@@ -637,7 +632,7 @@ function taskViewAsDocu()
         initPageForTask($page, $task, $project);
 
 
-        $page->title_minor_html=$PH->getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
+        $page->title_minor_html=PageHandler::getLink('taskView', sprintf('#%d', $task->id), array('tsk'=>$task->id));
         if($task->state == -1) {
             $page->title_minor_html .= ' ' . sprintf(__('(deleted %s)','page title add on with date of deletion'),renderTimestamp($task->deleted));
         }
@@ -794,7 +789,7 @@ function taskViewAsDocu()
         {
             $versions= ItemVersion::getFromItem($task);
             if(count($versions) > 1) {
-                $str_version=     $PH->getLink('itemViewDiff',
+                $str_version=     PageHandler::getLink('itemViewDiff',
                                     sprintf(__("View previous %s versions"), count($versions)),
                                     array('item' => $task->id)
                                 );

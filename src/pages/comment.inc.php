@@ -11,17 +11,15 @@
 * @ingroup pages
 */
 function commentView(){
-    global $PH;
-    
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get task ####
     if(!$comment=Comment::getVisibleById(get('comment'))) {
-        $PH->abortWarning("invalid comment-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid comment-id",ERROR_FATAL);
     }
 
     if(!$project= Project::getVisibleById($comment->project)) {
-        $PH->abortWarning("invalid project-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid project-id",ERROR_FATAL);
     }
 
     $task = $comment->task
@@ -29,7 +27,7 @@ function commentView(){
     : NULL;
 
     ### create from handle ###
-    $from_handle= $PH->defineFromHandle(array('comment'=>$comment->id));
+    $from_handle= PageHandler::defineFromHandle(array('comment'=>$comment->id));
 
     ## is viewed by user ##
     $comment->nowViewedByUser();
@@ -136,7 +134,6 @@ function commentView(){
 *  - requires comment, task or comments_* - param
 */
 function commentNew() {
-    global $PH;
     global $COMMENTTYPE_VALUES;
 
     $project=NULL;
@@ -222,15 +219,15 @@ function commentNew() {
     if(!$project) {
         if($task) {
             if(!$project= Project::getVisibleById($task->project)) {
-                $PH->abortWarning('invalid project id',ERROR_FATAL);
+                PageHandler::abortWarning('invalid project id',ERROR_FATAL);
             }
         }
         else {
-            $PH->abortWarning('can´t access project',ERROR_BUG);
+            PageHandler::abortWarning('can´t access project',ERROR_BUG);
         }
     }
     if(!$task && !$comment) {
-        $PH->abortWarning('need at least comment or task',ERROR_WARNING);
+        PageHandler::abortWarning('need at least comment or task',ERROR_WARNING);
     }
 
 
@@ -239,12 +236,12 @@ function commentNew() {
     if($newComment->pub_level < 1) {
 
         ### abort, if not enough rights ###
-        $PH->abortWarning(__('insufficient rights'),ERROR_RIGHTS);
+        PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
 
     }
 
     ### render form ###
-    $PH->show('commentEdit',array('comment'=>$newComment->id), $newComment);
+    PageHandler::show('commentEdit',array('comment'=>$newComment->id), $newComment);
 }
 
 
@@ -255,14 +252,12 @@ function commentNew() {
 */
 function commentEdit($comment=NULL)
 {
-    global $PH;
-
     ### edit existing object or get from database ? ###
     if(!$comment) {
         $id= getOnePassedId('comment','comments*');   # WARNS if multiple; ABORTS if no id found
         $comment= Comment::getVisibleById($id);
         if(!$comment) {
-            $PH->abortWarning("could not get Comment", ERROR_FATAL);
+            PageHandler::abortWarning("could not get Comment", ERROR_FATAL);
             return;
         }
     }
@@ -270,7 +265,7 @@ function commentEdit($comment=NULL)
 
     ### check user-rights ###
     if(!$project= Project::getVisibleById($comment->project)) {
-        $PH->abortWarning("comment without project?", ERROR_BUG);
+        PageHandler::abortWarning("comment without project?", ERROR_BUG);
     }
     $project->validateEditItem($comment);   # aborts if not enough rights to edit
     $task= Task::getVisibleById($comment->task);
@@ -332,7 +327,7 @@ function commentEdit($comment=NULL)
 
         $block->render_blockEnd();
 
-        $PH->go_submit= 'commentEditSubmit';
+        PageHandler::$go_submit= 'commentEditSubmit';
         echo "<input type=hidden name='comment' value='$comment->id'>";
     }
     echo (new PageContentClose);
@@ -344,19 +339,17 @@ function commentEdit($comment=NULL)
 * Submit changes to a comment @ingroup pages
 */
 function commentEditSubmit(){
-    global $PH;
-
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
 
     ### Validate integrety ###
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     ### get comment ####
@@ -370,11 +363,11 @@ function commentEditSubmit(){
     else {
         $comment= Comment::getVisibleById($id);
         if(!$comment) {
-            $PH->abortWarning("Could not get comment");
+            PageHandler::abortWarning("Could not get comment");
             return;
         }
         if(!$comment->isEditable()) {
-            $PH->abortWarning(__("insufficient rights"), ERROR_RIGHTS);
+            PageHandler::abortWarning(__("insufficient rights"), ERROR_RIGHTS);
             return;
         }
         $comment->validateEditRequestTime();
@@ -410,7 +403,7 @@ function commentEditSubmit(){
     #
     # Comments to comments are deprecated
     if(!$comment->project || !$comment->task) {
-        $PH->abortWarning("ERROR:Comment not connected anywhere. This is an internal error and should be reported");
+        PageHandler::abortWarning("ERROR:Comment not connected anywhere. This is an internal error and should be reported");
     }
 
     ### change task update modification date ###
@@ -433,7 +426,7 @@ function commentEditSubmit(){
     # new comments are restricted to the rights of the user by insert()
     if($pub_level= intval(get('comment_pub_level'))) {
         if($comment->id && !$comment->canSetPubLevel($pub_level)) {
-            $PH->abortWarning('invalid data',ERROR_RIGHTS);
+            PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
         }
         $comment->pub_level= $pub_level;
     }
@@ -453,8 +446,8 @@ function commentEditSubmit(){
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 
 
@@ -466,13 +459,11 @@ function commentEditSubmit(){
 */
 function commentsDelete()
 {
-    global $PH;
-
     ### get comment ####
     $ids= getPassedIds('comment','comments_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some comments to delete"));
+        PageHandler::abortWarning(__("Select some comments to delete"));
         return;
     }
 
@@ -481,7 +472,7 @@ function commentsDelete()
     foreach($ids as $id) {
         $c= Comment::getEditableById($id);
         if(!$c) {
-            $PH->abortWarning("Not enought rights");
+            PageHandler::abortWarning("Not enought rights");
         }
 
         /**
@@ -511,8 +502,8 @@ function commentsDelete()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -523,13 +514,11 @@ function commentsDelete()
 */
 function commentsUndelete()
 {
-    global $PH;
-
     ### get comment ####
     $ids= getPassedIds('comment','comments_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some comments to restore"));
+        PageHandler::abortWarning(__("Select some comments to restore"));
         return;
     }
 
@@ -538,7 +527,7 @@ function commentsUndelete()
     foreach($ids as $id) {
         $c= Comment::getEditableById($id);
         if(!$c) {
-            $PH->abortWarning("Not enought rights");
+            PageHandler::abortWarning("Not enought rights");
         }
 
         if($c->state == ITEMSTATE_DELETED) {
@@ -562,8 +551,8 @@ function commentsUndelete()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -573,13 +562,11 @@ function commentsUndelete()
 */
 function commentToggleViewCollapsed()
 {
-    global $PH;
-
     ### get comment ####
     $id= getOnePassedId('comment','comments_*');
 
     if(!$comment=Comment::getEditableById($id)) {
-        $PH->abortWarning("undefined comment");
+        PageHandler::abortWarning("undefined comment");
     }
     if($comment->view_collapsed) {
         $comment->view_collapsed=0;
@@ -590,8 +577,8 @@ function commentToggleViewCollapsed()
     $comment->update();
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -603,8 +590,6 @@ function commentToggleViewCollapsed()
 */
 function commentsCollapseView()
 {
-    global $PH;
-
     ### get comment ####
     #$ids= getPassedIds('comment','comments_*');
 
@@ -618,7 +603,7 @@ function commentsCollapseView()
 
         foreach($ids as $obj) {
             if(!$comment=Comment::getEditableById($obj->id)) {
-                $PH->abortWarning('undefined comment','warning');
+                PageHandler::abortWarning('undefined comment','warning');
             }
             if(! $comment->view_collapsed) {
                 $comment->view_collapsed=1;
@@ -632,19 +617,17 @@ function commentsCollapseView()
         * if user has not enough rights
         **/
         ### abort, if not enough rights ###
-        $PH->abortWarning(__('insufficient rights'),ERROR_RIGHTS);
+        PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
 function commentsExpandView()
 {
-    global $PH;
-
     /**
     * because there are no checkboxes left anymore, we have to get the comment-ids
     * directly from the task with the getComments-function
@@ -655,7 +638,7 @@ function commentsExpandView()
 
         foreach($ids as $obj) {
             if(!$comment=Comment::getEditableById($obj->id)) {
-                $PH->abortWarning('undefined comment','warning');
+                PageHandler::abortWarning('undefined comment','warning');
             }
             $list= $comment->getSubComments();
             $list[]= $comment;
@@ -674,12 +657,12 @@ function commentsExpandView()
         * if user has not enough rights
         **/
         ### abort, if not enough rights ###
-        $PH->abortWarning(__('insufficient rights'),ERROR_RIGHTS);
+        PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -691,12 +674,10 @@ function commentsExpandView()
 */
 function commentsMoveToFolder()
 {
-    global $PH;
-
     $comment_ids= getPassedIds('comment','comments_*');
 
     if(!$comment_ids) {
-        $PH->abortWarning(__("Select some comments to move"));
+        PageHandler::abortWarning(__("Select some comments to move"));
         return;
     }
 
@@ -718,7 +699,7 @@ function commentsMoveToFolder()
 
         if($target_id != 0){
             if(!$target_task= Task::getEditableById($target_id)) {
-                $PH->abortWarning(__("insufficient rights"));
+                PageHandler::abortWarning(__("insufficient rights"));
             }
         }
 
@@ -742,8 +723,8 @@ function commentsMoveToFolder()
         }
 
         ### return to from-page? ###
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
@@ -755,11 +736,11 @@ function commentsMoveToFolder()
 
     ### get project ####
     if(!$comment= Comment::getVisibleById($comment_ids[0])) {
-        $PH->abortWarning("could not get comment", ERROR_BUG);
+        PageHandler::abortWarning("could not get comment", ERROR_BUG);
     }
 
     if(!$project= Project::getVisibleById($comment->project)) {
-        $PH->abortWarning("task without project?", ERROR_BUG);
+        PageHandler::abortWarning("task without project?", ERROR_BUG);
     }
 
 
@@ -825,7 +806,7 @@ function commentsMoveToFolder()
         $button_name=__("Move items");
         echo "<input class=button2 type=submit value='$button_name'>";
 
-        $PH->go_submit='commentsMoveToFolder';
+        PageHandler::$go_submit='commentsMoveToFolder';
 
     }
     echo (new PageContentClose);

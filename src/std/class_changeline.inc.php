@@ -75,7 +75,6 @@ class ChangeLine extends BaseObject
 
     static function getChangeLinesForPerson(&$person, $project=NULL, $date_compare=NULL)
     {
-        global $PH;
         $query_options= array();
 
         if(!$date_compare) {
@@ -98,8 +97,6 @@ class ChangeLine extends BaseObject
 
     static function getChangeLines($query_options)
     {
-        global $PH;
-
         fillMissingValues($query_options, array(
             'alive_only' => false,
         ));
@@ -294,7 +291,7 @@ class ChangeLine extends BaseObject
                                 $status_old= $changed_fields_hash['status']->value_old;
                                 if($task->status == STATUS_COMPLETED && $task->status > $status_old) {
                                     $txt_what= $html_what= __('completed') .' '. $task->getLabel();
-                                    $html_functions= $PH->getLink('tasksApproved', __('Approve Task'),array('tsk' => $task->id));
+                                    $html_functions= PageHandler::getLink('tasksApproved', __('Approve Task'),array('tsk' => $task->id));
                                     unset($changed_fields_hash['status']);
                                 }
                                 else if ($task->status == STATUS_APPROVED && $task->status > $status_old) {
@@ -406,7 +403,7 @@ class ChangeLine extends BaseObject
                             if($task->modified_by == $f->modified_by) {
                                 $t_timestamp= $f->created;
                                 $count_attached_files++;
-                                $html_attached.= $separator . $PH->getLink('fileView', $f->name, array('file'=>$f->id));
+                                $html_attached.= $separator . PageHandler::getLink('fileView', $f->name, array('file'=>$f->id));
                                 $separator= ', ';
                             }
                         }
@@ -421,7 +418,7 @@ class ChangeLine extends BaseObject
                     }
 
                     if(count($changed_fields_hash)){
-                        $html_details.=" / ". $PH->getLink('itemViewDiff',NULL, array('item'=>$task->id, 'date1' => $date_compare, 'date2' => gmdate("Y-m-d H:i:s")));
+                        $html_details.=" / ". PageHandler::getLink('itemViewDiff',NULL, array('item'=>$task->id, 'date1' => $date_compare, 'date2' => gmdate("Y-m-d H:i:s")));
                     }
 
                     if($html_functions) {
@@ -493,7 +490,7 @@ class ChangeLine extends BaseObject
                         $html_details .=__('in', 'very short for IN folder...'). ' '. $tmp;
                     }
 
-                    $html_details.= '|' .  $PH->getLink('itemsRestore',__('restore'),array('item'=>$task->id));
+                    $html_details.= '|' .  PageHandler::getLink('itemsRestore',__('restore'),array('item'=>$task->id));
 
                     $txt_what= $html_what= __('deleted');
 

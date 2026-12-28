@@ -20,10 +20,9 @@ function canEditAccessTokens($person)
 
 function getPersonForAccessTokens()
 {
-    global $PH;
     $person= Person::getVisibleById(intval(getOnePassedId('person', 'people_*')));
     if(!$person || !canEditAccessTokens($person)) {
-        $PH->abortWarning(__('insufficient rights'), ERROR_RIGHTS);
+        PageHandler::abortWarning(__('insufficient rights'), ERROR_RIGHTS);
         exit();
     }
     return $person;
@@ -37,8 +36,6 @@ function getPersonForAccessTokens()
 */
 function personAccessTokens($new_token= NULL)
 {
-    global $PH;
-
     $person= getPersonForAccessTokens();
 
     $page= new Page(array('autofocus_field' => 'token_name'));
@@ -70,7 +67,7 @@ function personAccessTokens($new_token= NULL)
                 . '<td>' . renderDate(gmdate('Y-m-d', $t['created']), false) . '</td>'
                 . '<td>' . ($t['last_used'] ? renderDate(gmdate('Y-m-d', $t['last_used']), false) : __('never', 'access token')) . '</td>'
                 . '<td>' . ($t['expires'] ? renderDate(gmdate('Y-m-d', $t['expires']), false) : __('unlimited', 'access token')) . ($expired ? ' (' . __('expired', 'access token') . ')' : '') . '</td>'
-                . '<td>' . $PH->getLink('accessTokenRevoke', __('Revoke'), array('person' => $person->id, 'token' => $t['id'])) . '</td></tr>';
+                . '<td>' . PageHandler::getLink('accessTokenRevoke', __('Revoke'), array('person' => $person->id, 'token' => $t['id'])) . '</td></tr>';
         }
         echo '</tbody></table>';
     }
@@ -91,7 +88,7 @@ function personAccessTokens($new_token= NULL)
     echo ($form);
     $block->render_blockEnd();
 
-    $PH->go_submit= 'accessTokenCreateSubmit';
+    PageHandler::$go_submit= 'accessTokenCreateSubmit';
     echo (new PageContentClose);
     echo (new PageHtmlEnd);
 }
@@ -102,16 +99,14 @@ function personAccessTokens($new_token= NULL)
 */
 function accessTokenCreateSubmit()
 {
-    global $PH;
-
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
         exit();
     }
 
@@ -120,7 +115,7 @@ function accessTokenCreateSubmit()
     $days= intval(get('token_days'));
     if($name === '' || !in_array($days, array(0, 30, 90, 365))) {
         new FeedbackWarning(__('Please enter a name, so you know later which token to revoke.'));
-        $PH->show('personAccessTokens', array('person' => $person->id));
+        PageHandler::show('personAccessTokens', array('person' => $person->id));
         exit();
     }
     if(!$person->can_login) {
@@ -128,7 +123,7 @@ function accessTokenCreateSubmit()
     }
     $token= createAccessTokenForPerson($person->id, $name, $days);
     header('Cache-Control: no-store');
-    $PH->show('personAccessTokens', array('person' => $person->id), $token);
+    PageHandler::show('personAccessTokens', array('person' => $person->id), $token);
 }
 
 
@@ -137,9 +132,8 @@ function accessTokenCreateSubmit()
 */
 function accessTokenRevoke()
 {
-    global $PH;
     $person= getPersonForAccessTokens();
     revokeAccessToken($person->id, get('token'));
     new FeedbackMessage(__('The token has been revoked.'));
-    $PH->show('personAccessTokens', array('person' => $person->id));
+    PageHandler::show('personAccessTokens', array('person' => $person->id));
 }

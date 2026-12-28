@@ -1098,7 +1098,6 @@ class FormatBlockLink extends FormatBlock
     {
 
         measure_start("blockLink::__construct");
-        global $PH;
         global $g_wiki_project;
 
         $this->str='';      # prevent from further processing
@@ -1203,15 +1202,15 @@ class FormatBlockLink extends FormatBlock
                         }
                         if($framed) {
                             $this->html = "<div class='frame $align'>"
-                                        . "<a href='" . $PH->getUrl('fileDownloadAsImage',array('file'=>$file->id))."'>"
+                                        . "<a href='" . PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id))."'>"
                                         . "<img class=uploaded title='".asHtml($file->name)."'"
                                         .     " alt='".asHtml($file->name)."'"
-                                        .     " src='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>$max_size))."'"
+                                        .     " src='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>$max_size))."'"
                                         .     " height=" .intval( $dimensions['new_height'])
                                         .     " width=" .intval( $dimensions['new_width'])    
                                         . "></a>"
                                         . '<span>'.asHtml($this->name)
-                                        . " (". "<a href='".$PH->getUrl('fileView',array('file'=>$file->id))."'>" .  __('Image details').   ")</a>"
+                                        . " (". "<a href='".PageHandler::getUrl('fileView',array('file'=>$file->id))."'>" .  __('Image details').   ")</a>"
                                         . '</span>'
                                         . "</div>";
                             if(!$align) {
@@ -1219,11 +1218,11 @@ class FormatBlockLink extends FormatBlock
                             }
                         }
                         else {
-                            $this->html= "<a href='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id))."'>"
+                            $this->html= "<a href='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id))."'>"
                                        . "<img class='$align uploaded'"
                                        .     " title='" . asHtml($file->name) ."'"
                                        .     " alt='" . asHtml($file->name) ."'"
-                                       #.     " src='" . $PH->getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>$max_size))."'"
+                                       #.     " src='" . PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>$max_size))."'"
                                        .    " src='" . $file->getCachedUrl($max_size)."'"
                                        .     " height=" .intval( $dimensions['new_height'])    
                                        .     " width=" .intval( $dimensions['new_width'])    
@@ -1250,7 +1249,7 @@ class FormatBlockLink extends FormatBlock
                     * nobody will read this hint...
                     */
                     new FeedbackHint(sprintf(__('Wiki-format: <b>%s</b> is not a valid link-type'), $type)
-                        . " " . sprintf(__("Read more about %s."), $PH->getWikiLink('WikiSyntax')));
+                        . " " . sprintf(__("Read more about %s."), PageHandler::getWikiLink('WikiSyntax')));
             }
         }
         /**
@@ -1311,7 +1310,6 @@ class FormatBlockLink extends FormatBlock
     */
     static function renderLinkFromItemId($target_id, $name="")
     {
-        global $PH;
         $target_id = intval($target_id);
         $html= "";
         
@@ -1324,7 +1322,7 @@ class FormatBlockLink extends FormatBlock
                     if($task= Task::getVisibleById($item->id)) {
                         $style_isdone= $task->status >= STATUS_COMPLETED ? 'isDone' : '';
                         if($name) {
-                            $html= $PH->getLink('taskView',$name,array('tsk'=>$task->id), $style_isdone, true);
+                            $html= PageHandler::getLink('taskView',$name,array('tsk'=>$task->id), $style_isdone, true);
                         }
                         else {
                             $html= $task->getLink(false);
@@ -1335,10 +1333,10 @@ class FormatBlockLink extends FormatBlock
                 case ITEM_FILE:
                     if($file= File::getVisibleById($item->id)) {
                         if($name) {
-                            $html= $PH->getLink('fileDownloadAsImage',$name,array('file'=>$file->id), NULL, true);
+                            $html= PageHandler::getLink('fileDownloadAsImage',$name,array('file'=>$file->id), NULL, true);
                         }
                         else {
-                            $html= $PH->getLink('fileDownloadAsImage',$file->name,array('file'=>$file->id));
+                            $html= PageHandler::getLink('fileDownloadAsImage',$file->name,array('file'=>$file->id));
                         }
                     }
                     break;
@@ -1346,10 +1344,10 @@ class FormatBlockLink extends FormatBlock
                 case ITEM_COMMENT:
                     if($comment= Comment::getVisibleById($item->id)) {
                         if($name) {
-                            $html= $PH->getLink('commentView',$name,array('comment'=>$comment->id), NULL, true);
+                            $html= PageHandler::getLink('commentView',$name,array('comment'=>$comment->id), NULL, true);
                         }
                         else {
-                            $html= $PH->getLink('commentView',$comment->name,array('comment'=>$comment->id));
+                            $html= PageHandler::getLink('commentView',$comment->name,array('comment'=>$comment->id));
                         }
                     }
                     break;
@@ -1357,10 +1355,10 @@ class FormatBlockLink extends FormatBlock
                 case ITEM_PERSON:
                     if($person= Person::getVisibleById($item->id)) {
                         if($name) {
-                            $html= $PH->getLink('personView',$name,array('person'=>$person->id), NULL, true);
+                            $html= PageHandler::getLink('personView',$name,array('person'=>$person->id), NULL, true);
                         }
                         else {
-                            $html= $PH->getLink('personView',$person->name,array('person'=>$person->id));
+                            $html= PageHandler::getLink('personView',$person->name,array('person'=>$person->id));
                         }
                     }
                     break;
@@ -1370,7 +1368,7 @@ class FormatBlockLink extends FormatBlock
                         if($name == "") {
                             $name = asHtml($project->name);
                         }
-                        $html= $PH->getLink('projView', $name, array('prj'=>$project->id), NULL, true);
+                        $html= PageHandler::getLink('projView', $name, array('prj'=>$project->id), NULL, true);
                     }
                     break;                
 
@@ -1385,7 +1383,6 @@ class FormatBlockLink extends FormatBlock
     static function renderLinkFromTargetName($target, $name)
     {
         measure_start("BlockLink::renderLinkFromTargetName");
-        global $PH;
         global $g_replace_list;
         global $g_wiki_project;
         $html= "";
@@ -1424,12 +1421,12 @@ class FormatBlockLink extends FormatBlock
                             : '';
 
                 if($name) {
-                    $html= "<a  class='item task $style_isdone' href='".$PH->getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>". asHtml($name)."</a>";
+                    $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>". asHtml($name)."</a>";
                     global $g_replace_list;
                     $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$name;
                 }
                 else {
-                    $html= "<a  class='item task $style_isdone' href='".$PH->getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>".asHtml($tasks[0]->name)."</a>";
+                    $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>".asHtml($tasks[0]->name)."</a>";
                     global $g_replace_list;
                     $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$tasks[0]->name;
                 }
@@ -1441,12 +1438,12 @@ class FormatBlockLink extends FormatBlock
                             : '';
 
                 if($name) {
-                    $html= "<a  class='item task $style_isdone' href='".$PH->getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>". asHtml($name)."</a>";
+                    $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>". asHtml($name)."</a>";
                     global $g_replace_list;
                     $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$name;
                 }
                 else {
-                    $html= "<a  class='item task $style_isdone' href='".$PH->getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>".asHtml($tasks[0]->name)."</a>";
+                    $html= "<a  class='item task $style_isdone' href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."'>".asHtml($tasks[0]->name)."</a>";
                     global $g_replace_list;
                     $g_replace_list[$target]='#'. $tasks[0]->id.'|'.$tasks[0]->short;
                 }
@@ -1455,7 +1452,7 @@ class FormatBlockLink extends FormatBlock
                 $title= __('No task matches this name exactly');
                 $title2= __('This task seems to be related');
                 $html= "<span title='$title' class=not_found>$name</span>"
-                           . "<a href='".$PH->getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."' title='$title2'>?</a>";
+                           . "<a href='".PageHandler::getUrl('taskView',array('tsk'=>intval($tasks[0]->id)))."' title='$title2'>?</a>";
             }
         }
         else if(count($tasks) > 1) {
@@ -1467,7 +1464,7 @@ class FormatBlockLink extends FormatBlock
 
             foreach($tasks as $t) {
 
-                if(!strcasecmp($t->name, $target) && $g_wiki_project && $t->project == $g_wiki_project->id) {
+                if(!strcasecmp(asHtml($t->name), $target) && $g_wiki_project && $t->project == $g_wiki_project->id) {
                     $matches[]= $t;
                 }
                 else if(!strcasecmp($t->short, $target)) {
@@ -1476,8 +1473,8 @@ class FormatBlockLink extends FormatBlock
             }
             if(count($matches) == 1) {
                 $html= "<a href='"
-                           . $PH->getUrl('taskView',array('tsk'=>intval($matches[0]->id)))
-                           . "'>".$matches[0]->name
+                           . PageHandler::getUrl('taskView',array('tsk'=>intval($matches[0]->id)))
+                           . "'>".asHtml($matches[0]->name)
                            ."</a>";
             }
             else if(count($matches) > 1) {
@@ -1486,7 +1483,7 @@ class FormatBlockLink extends FormatBlock
                 $title2= sprintf(__('List %s related tasks'), count($tasks));
                 $html=
                            "<a class=not_found title= '$title2' href='"
-                           .$PH->getUrl('search',array('search_query'=>$target))
+                           .PageHandler::getUrl('search',array('search_query'=>$target))
 
                            ."'> "
                            . $target
@@ -1496,7 +1493,7 @@ class FormatBlockLink extends FormatBlock
             else {
                 if($g_wiki_project) {
                     $title= __('No item matches this name. Create new task with this name?');
-                    $url= $PH->getUrl('taskNew', asHtml($target), array('prj'=>$g_wiki_project->id));
+                    $url= PageHandler::getUrl('taskNew', array('prj'=>$g_wiki_project->id, 'new_name'=>urlencode($target)));
                     $html= "<a href='$url' title='$title' class=not_found>$target</a>";
                 }
                 else {
@@ -1519,7 +1516,7 @@ class FormatBlockLink extends FormatBlock
                                 'search'=> $target,
                             ));
                 if(count($people) == 1) {
-                    return  "<a class='item person' title= '" .asHtml( $people[0]->name) . "' href='".$PH->getUrl('personView',array('person'=>$people[0]->id))."'>" . asHtml($target) . "</a>";
+                    return  "<a class='item person' title= '" .asHtml( $people[0]->name) . "' href='".PageHandler::getUrl('personView',array('person'=>$people[0]->id))."'>" . $target . "</a>";
                 }                
                 measure_stop("BlockLink::renderLinkFromTargetName::getPeople");
             }
@@ -1541,7 +1538,7 @@ class FormatBlockLink extends FormatBlock
                     $parent_task= 0;
                 }
 
-                $url= $PH->getUrl('taskNew',  array(
+                $url= PageHandler::getUrl('taskNew',  array(
                                             'prj'=>$g_wiki_project->id,
                                             'new_name'=>urlencode($target),
                                             'parent_task'=>$parent_task,

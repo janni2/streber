@@ -18,13 +18,12 @@ require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 */
 function fileView()
 {
-    global $PH;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get object ####
     $file_id= getOnePassedId('file');
     if(!$file= File::getVisibleById($file_id)) {
-        $PH->abortWarning("invalid file-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid file-id",ERROR_FATAL);
     }
 
     $file_org= $file->getOriginal();
@@ -37,7 +36,7 @@ function fileView()
     }
 
     if(!$project= Project::getVisibleById($file->project)) {
-        $PH->abortWarning("invalid project-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid project-id",ERROR_FATAL);
     }
 
     /**
@@ -48,12 +47,12 @@ function fileView()
         #trigger_error('@@@not implemented yet', E_USER_ERROR);
 
         if(!$parent_task = Task::getVisibleById(intval($file->parent_item))) {
-            $PH->messages[]=sprintf(__("Could not access parent task Id:%s"), $file->parent_item);
+            PageHandler::$messages[]=sprintf(__("Could not access parent task Id:%s"), $file->parent_item);
         }
     }
 
     ### create from handle ###
-    $from_handle= $PH->defineFromHandle(array('file'=>$file->id));
+    $from_handle= PageHandler::defineFromHandle(array('file'=>$file->id));
 
     ## is viewed by user ##
     $file->nowViewedByUser();
@@ -159,7 +158,7 @@ function fileView()
         }
         require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
         echo buildLayerSummary($file, $project);
-        echo "<div class=labeled><label>". __('Download'). "</label><span>". $PH->getLink('fileDownload', $file_latest->org_filename ,array('file'=>$file_latest->id))."</span></div>";
+        echo "<div class=labeled><label>". __('Download'). "</label><span>". PageHandler::getLink('fileDownload', $file_latest->org_filename ,array('file'=>$file_latest->id))."</span></div>";
 
         $str= wikifieldAsHtml($file_latest, 'description');
         echo "<br>";
@@ -214,7 +213,7 @@ function fileView()
                 echo "<div class=labeled><label>" . __('Uploaded') .  "</label><span>". renderDateHtml($of->created) ."</span></div>";
 
                 #echo "<div class=labeled><label>" . __('Version') .  "</label><span>". intval($of->version) ."</span></div>";
-                echo "<div class=labeled>". $PH->getLink('fileDownload','',array('file'=>$of->id))."</div>";
+                echo "<div class=labeled>". PageHandler::getLink('fileDownload','',array('file'=>$of->id))."</div>";
 
                 echo "</div>";
 
@@ -225,7 +224,7 @@ function fileView()
 
 
 
-    $PH->go_submit='fileUpdate';
+    PageHandler::$go_submit='fileUpdate';
 
 
     /**
@@ -237,7 +236,7 @@ function fileView()
     {
         $comments= $file->getComments();
         $list=new ListBlock_comments();
-        $list->no_items_html=$PH->getLink('commentNew','',array('parent_task'=>$task->id));
+        $list->no_items_html=PageHandler::getLink('commentNew','',array('parent_task'=>$task->id));
         $list->render_list($comments);
     }
     */
@@ -262,13 +261,11 @@ function fileView()
 */
 function fileUpdate()
 {
-    global $PH;
-
     ### first try single project-id ###
     $project=NULL;
     if($ids=getPassedIds('prj','projects_*')) {
         if(!$project= Project::getVisibleById($ids[0])) {
-            $PH->abortWarning("ERROR: could not get Project", E_USER_WARNING);
+            PageHandler::abortWarning("ERROR: could not get Project", E_USER_WARNING);
             return;
         }
     }
@@ -276,24 +273,24 @@ function fileUpdate()
 
     ### get original file ###
     if(!$updated_file= File::getEditableById(get('org_file'))) {
-        $PH->abortWarning("ERROR: Can not find old file", E_USER_WARNING);
+        PageHandler::abortWarning("ERROR: Can not find old file", E_USER_WARNING);
     }
     if(!$file_org= $updated_file->getOriginal()) {
-        $PH->abortWarning("ERROR: Can not find old file", E_USER_WARNING);
+        PageHandler::abortWarning("ERROR: Can not find old file", E_USER_WARNING);
     }
     if(!$file_latest= $updated_file->getLatest()) {
-        $PH->abortWarning("ERROR: Can not find old file", E_USER_WARNING);
+        PageHandler::abortWarning("ERROR: Can not find old file", E_USER_WARNING);
     }
 
     if(!$project) {
         if(!$project= Project::getVisibleById($file_org->project)) {
-            $PH->abortWarning("Invalid project for task?", ERROR_BUG);
+            PageHandler::abortWarning("Invalid project for task?", ERROR_BUG);
         }
     }
 
     $new_file= File::getUploaded();
     if(!$new_file) {
-        $PH->abortWarning("Nothing uploaded");
+        PageHandler::abortWarning("Nothing uploaded");
     }
 
     ### build new object ###
@@ -302,7 +299,7 @@ function fileUpdate()
     $new_file->org_file     = $file_org->id;
     $new_file->version      = $file_latest->version + 1;
 
-    $PH->show('fileEdit',array('file'=>$new_file->id),$new_file);
+    PageHandler::show('fileEdit',array('file'=>$new_file->id),$new_file);
 
 }
 
@@ -314,18 +311,16 @@ function fileUpdate()
 */
 function filesUpload()
 {
-    global $PH;
-
     $new_file= File::getUploaded();
     if(!$new_file) {
-        $PH->abortWarning("Nothing uploaded");
+        PageHandler::abortWarning("Nothing uploaded");
     }
 
     ### first try single project-id ###
     $project=NULL;
     if($ids=getPassedIds('prj','projects_*')) {
         if(!$project= Project::getVisibleById($ids[0])) {
-            $PH->abortWarning("ERROR: could not get Project");
+            PageHandler::abortWarning("ERROR: could not get Project");
             return;
         }
     }
@@ -335,7 +330,7 @@ function filesUpload()
     $task_id=0;
     if($task_ids= getPassedIds('parent_task','tasks_*')) {
         if(count($task_ids) > 1) {
-            $PH->messages[] = __("only expected one task. Used the first one.");
+            PageHandler::$messages[] = __("only expected one task. Used the first one.");
         }
         $task_id= $task_ids[0];
     }
@@ -344,7 +339,7 @@ function filesUpload()
     ### try to get folder ###
     else if($task_ids= getPassedIds('','folders_*')) {
         if(count($task_ids) > 1) {
-            $PH->messages[] = __("only expected one task. Used the first one.");
+            PageHandler::$messages[] = __("only expected one task. Used the first one.");
         }
         $task_id= $task_ids[0];
     }
@@ -353,25 +348,25 @@ function filesUpload()
             $new_file->parent_item= $task->id;
         }
         else {
-            $PH->abortWarning(__('Could not edit task'), ERROR_RIGHTS);
+            PageHandler::abortWarning(__('Could not edit task'), ERROR_RIGHTS);
         }
     }
 
     if(!$project) {
         if( !$task_id) {
-            $PH->abortWarning("Could not get project",ERROR_NOTE);
+            PageHandler::abortWarning("Could not get project",ERROR_NOTE);
         }
         if(!$task= Task::getVisibleById($task_id)) {
-            $PH->abortWarning("Invalid task id?", ERROR_BUG);
+            PageHandler::abortWarning("Invalid task id?", ERROR_BUG);
         }
         if(!$project= Project::getVisibleById($task->project)) {
-            $PH->abortWarning("Invalid project for task?", ERROR_BUG);
+            PageHandler::abortWarning("Invalid project for task?", ERROR_BUG);
         }
     }
 
     ### build new object ###
     $new_file->project = $project->id;
-    $PH->show('fileEdit',array('file'=>$new_file->id),$new_file);
+    PageHandler::show('fileEdit',array('file'=>$new_file->id),$new_file);
 }
 
 
@@ -383,18 +378,16 @@ function filesUpload()
 */
 function fileEdit($file=NULL)
 {
-    global $PH;
-
     if(!$file) {
         $id= getOnePassedId('file','files_*');   # WARNS if multiple; ABORTS if no id found
         if(!$file= File::getEditableById($id)) {
-            $PH->abortWarning("ERROR: could not get File");
+            PageHandler::abortWarning("ERROR: could not get File");
             return;
         }
     }
 
     if(!$project=Project::getVisibleById($file->project)) {
-        $PH->abortWarning("ERROR: could not get Project",ERROR_BUG);
+        PageHandler::abortWarning("ERROR: could not get Project",ERROR_BUG);
     }
 
     ### set up page and write header ####
@@ -471,7 +464,7 @@ function fileEdit($file=NULL)
 
         echo ($form);
 
-        $PH->go_submit='fileEditSubmit';
+        PageHandler::$go_submit='fileEditSubmit';
     }
     $block->render_blockEnd();
 
@@ -487,11 +480,9 @@ function fileEdit($file=NULL)
 */
 function fileEditSubmit()
 {
-    global $PH;
-
     ### Validate form crc
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     $id=getOnePassedId('file');
@@ -517,7 +508,7 @@ function fileEditSubmit()
 
         ### make sure file is not already uploaded ###
         #if(!file_exists("_uploads/". $file->tmp_dir)) {
-        #    $PH->abortWarning("Not again");
+        #    PageHandler::abortWarning("Not again");
         #}
 
 
@@ -532,15 +523,15 @@ function fileEditSubmit()
     else {
         $file= File::getEditableById($id);
         if(!$file) {
-            $PH->abortWarning(__("Could not get file"));
+            PageHandler::abortWarning(__("Could not get file"));
             return;
         }
     }
 
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$file->project));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$file->project));
         }
         exit();
     }
@@ -549,7 +540,7 @@ function fileEditSubmit()
 
     $file->project= intval(get('file_project'));
     if(!$project = Project::getVisibleById($file->project)) {
-        $PH->abortWarning(__("Could not get project of file"));
+        PageHandler::abortWarning(__("Could not get project of file"));
     }
 
 
@@ -568,7 +559,7 @@ function fileEditSubmit()
     ### pub level ###
     if($pub_level=get('file_pub_level')) {
         if($file->id && !$file->canSetPubLevel($pub_level)) {
-            $PH->abortWarning('invalid data',ERROR_RIGHTS);
+            PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
         }
         $file->pub_level = $pub_level;
     }
@@ -578,11 +569,11 @@ function fileEditSubmit()
     $failure= false;
     if($file->name == "") {
         $failure= true;
-        $PH->messages[]=__("Please enter a proper filename");
+        PageHandler::$messages[]=__("Please enter a proper filename");
     }
 
     if($failure) {
-        $PH->show('fileEdit',NULL,$file);
+        PageHandler::show('fileEdit',NULL,$file);
         exit();
     }
 
@@ -592,23 +583,23 @@ function fileEditSubmit()
         $latest_file= NULL;
         if($file->org_file) {
             if(!$org_file= File::getEditableById($file->org_file)) {                
-                $PH->abortWarning("unable to write parent file", ERROR_RIGHTS);
+                PageHandler::abortWarning("unable to write parent file", ERROR_RIGHTS);
             }
             if(!$latest_file= $org_file->getLatest()) {
-                $PH->abortWarning("unable to get latest file", ERROR_RIGHTS);
+                PageHandler::abortWarning("unable to get latest file", ERROR_RIGHTS);
             }            
             $file->parent_item= $org_file->parent_item;
         }
         else if($file->parent_item) {
             $parent= Task::getVisibleById($file->parent_item);
             if(!$parent || $parent->project != $file->project || !canAttachFiles($parent)) {
-                $PH->abortWarning(__('Could not edit task'), ERROR_RIGHTS);
+                PageHandler::abortWarning(__('Could not edit task'), ERROR_RIGHTS);
                 exit();
             }
         }
 
         if(!$file->insert()) {
-            $PH->abortWarning("Could not insert file to db");
+            PageHandler::abortWarning("Could not insert file to db");
         }
 
         ### updated former latest file? ###
@@ -632,8 +623,8 @@ function fileEditSubmit()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$file->project));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$file->project));
     }
 }
 
@@ -643,13 +634,11 @@ function fileEditSubmit()
 */
 function filesDelete()
 {
-    global $PH;
-
     ### get file ####
     $ids= getPassedIds('file','files_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some files to delete"));
+        PageHandler::abortWarning(__("Select some files to delete"));
         return;
     }
 
@@ -659,7 +648,7 @@ function filesDelete()
     foreach($ids as $id) {
         $f= File::getEditableById($id);
         if(!$f) {
-            $PH->abortWarning("Invalid file-id!");
+            PageHandler::abortWarning("Invalid file-id!");
         }
         $project_id= $f->project;
         if($f->delete()) {
@@ -670,14 +659,14 @@ function filesDelete()
         }
     }
     if($errors) {
-        $PH->messages[]=sprintf(__("Failed to delete %s files"), $errors);
+        PageHandler::$messages[]=sprintf(__("Failed to delete %s files"), $errors);
     }
     else {
-        $PH->messages[]=sprintf(__("Moved %s files to trash"),$counter);
+        PageHandler::$messages[]=sprintf(__("Moved %s files to trash"),$counter);
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$project_id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$project_id));
     }
 }
 
@@ -693,8 +682,7 @@ function fileDownload()
     $id= getOnePassedId('file','files_*');
 
     if(!$file= File::getVisibleById($id)) {
-        global $PH;
-        $PH->abortWarning(__("Select some file to display"));
+        PageHandler::abortWarning(__("Select some file to display"));
         return;
     }
     $file->download();
@@ -706,13 +694,11 @@ function fileDownload()
 */
 function fileDownloadAsImage()
 {
-    global $PH;
-
     ### get file ####
     $id= getOnePassedId('file','files_*');
 
     if(!$file= File::getVisibleById($id)) {
-        $PH->abortWarning(__("Select some file to display"));
+        PageHandler::abortWarning(__("Select some file to display"));
         return;
     }
 
@@ -752,12 +738,10 @@ function fileDownloadAsImage()
 */
 function FilesMoveToFolder()
 {
-    global $PH;
-
     $file_ids= getPassedIds('file','files_*');
 
     if(!$file_ids) {
-        $PH->abortWarning(__("Select some files to move"));
+        PageHandler::abortWarning(__("Select some files to move"));
         exit();
     }
 
@@ -791,7 +775,7 @@ function FilesMoveToFolder()
 
         if($target_id != 0){
             if(!$target_task= Task::getEditableById($target_id)) {
-                $PH->abortWarning(__("insufficient rights"));
+                PageHandler::abortWarning(__("insufficient rights"));
 
             }
             ### get path of target to check for cycles ###
@@ -816,13 +800,13 @@ function FilesMoveToFolder()
         }
 
         ### return to from-page? ###
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
     #else if($target_id != -1) {
-    #    $PH->abortWarning(__("insufficient rights to edit any of the selected items"));
+    #    PageHandler::abortWarning(__("insufficient rights to edit any of the selected items"));
     #}
 
 
@@ -834,11 +818,11 @@ function FilesMoveToFolder()
 
     ### get project ####
     if(!$file= File::getVisibleById($file_ids[0])) {
-        $PH->abortWarning("could not get file", ERROR_BUG);
+        PageHandler::abortWarning("could not get file", ERROR_BUG);
     }
 
     if(!$project= Project::getVisibleById($file->project)) {
-        $PH->abortWarning("file without project?", ERROR_BUG);
+        PageHandler::abortWarning("file without project?", ERROR_BUG);
     }
 
 
@@ -903,7 +887,7 @@ function FilesMoveToFolder()
         $button_name=__("Move items");
         echo "<input class=button2 type=submit value='$button_name'>";
 
-        $PH->go_submit='filesMoveToFolder';
+        PageHandler::$go_submit='filesMoveToFolder';
 
     }
     echo (new PageContentClose);

@@ -16,16 +16,14 @@
 */
 function projViewTasks()
 {
-    global $PH;
-
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
 
-    $fromHandle = $PH->defineFromHandle(array('prj'=>$project->id));
+    $fromHandle = PageHandler::defineFromHandle(array('prj'=>$project->id));
 
     $page= new Page();
     $page->extra_header_html = '<script type="text/javascript" src="js/tasklist.js?v=' . confGet('STREBER_VERSION') . '"></script>';

@@ -13,10 +13,8 @@
 * render home view @ingroup pages
 */
 function home() {
-    global $PH;
-
     ### create from handle ###
-    $PH->defineFromHandle(array());
+    PageHandler::defineFromHandle(array());
 
     ### set up page ####
     {
@@ -72,7 +70,7 @@ function home() {
                 echo "<span class=sub>" . __("for","short for client")  . '</span> <b>' . $c->getLink() . "</b>:";
                 echo '<ul>';
                 foreach($projects as $project){
-                    echo '<li>' . $PH->getLink('projView', $project->name, array('prj'=>$project->id)) . '</li>';
+                    echo '<li>' . PageHandler::getLink('projView', $project->name, array('prj'=>$project->id)) . '</li>';
                 }
                 echo '</ul>';                
             }                                   
@@ -81,7 +79,7 @@ function home() {
             echo __("without client");
             echo '<ul>';
             foreach($projects as $project){
-                echo '<li>' . $PH->getLink('projView', $project->name, array('prj'=>$project->id)) . '</li>';
+                echo '<li>' . PageHandler::getLink('projView', $project->name, array('prj'=>$project->id)) . '</li>';
             }
             echo '</ul>';                
         }    
@@ -129,10 +127,8 @@ function home() {
 */
 function homeBookmarks() 
 {
-    global $PH;
-
     ### create from handle ###
-    $PH->defineFromHandle(array());
+    PageHandler::defineFromHandle(array());
 
     ### set up page ####
     {
@@ -166,9 +162,6 @@ function homeBookmarks()
 */
 function homeAllChanges()
 {
-    global $PH;
-
-
     ### sets the presets ###
     $presets= array(
         ## last logout ##
@@ -294,7 +287,7 @@ function homeAllChanges()
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('preset_id'=>$preset_id));
+    PageHandler::defineFromHandle(array('preset_id'=>$preset_id));
 
     ### set up page ####
 
@@ -413,8 +406,6 @@ function homeAllChanges()
 */
 function homeTasks()
 {
-    global $PH;
-
     ### set up page ####
     $presets= array(
         ### all ###
@@ -745,7 +736,7 @@ function homeTasks()
 
 
     ### create from handle ###
-    $PH->defineFromHandle(array('preset_id'=>$preset_id));
+    PageHandler::defineFromHandle(array('preset_id'=>$preset_id));
 
 
     ### setup page details ###

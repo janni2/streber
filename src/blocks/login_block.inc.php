@@ -14,8 +14,6 @@ class LoginBlock extends PageBlock
 
     public function __toString()
     {
-        global $PH;
-        
         $this->title = sprintf( __("Please login"));
         $this->id = 'login';
 
@@ -28,17 +26,16 @@ class LoginBlock extends PageBlock
 
     function render_blockFooter() 
     {
-        global $PH;
         global $g_valid_login_params;
         
         $form=new PageForm();
         $form->add(new Form_Input('login_name',         __('Nickname',    'label in login form'),'') );
         $form->add(new Form_Password('login_password',  __('Password','label in login form'),'') );
         #$form->form_options[]="<span class=option><input name='login_forgot_password' class='checker' type=checkbox>".__("I forgot my password")."</span>";
-        $form->form_options[]=$PH->getLink('loginForgotPassword');
+        $form->form_options[]=PageHandler::getLink('loginForgotPassword');
 
         if(confGet('ANONYMOUS_USER')) {
-            $form->form_options[]= $PH->getLink('home',__("Continue anonymously"));
+            $form->form_options[]= PageHandler::getLink('home',__("Continue anonymously"));
         }
 
         ### add probably go-values as hidden fields ###
@@ -75,7 +72,7 @@ class LoginBlock extends PageBlock
         echo ($form);
         #$this->render_blockEnd();
 
-        $PH->go_submit='loginFormSubmit';
+        PageHandler::$go_submit='loginFormSubmit';
     }
 }
 

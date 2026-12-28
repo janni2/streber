@@ -23,7 +23,6 @@ class ListBlock_changes extends ListBlock
     {
         parent::__construct($args);
 
-        global $PH;
 
         $this->id='changes';
 
@@ -42,8 +41,6 @@ class ListBlock_changes extends ListBlock
 
     public function print_automatic()
     {
-        global $PH;
-                
         ### add filter options ###
         foreach($this->filters as $f) {
             foreach($f->getQuerryAttributes() as $k=>$v) {
@@ -70,10 +67,6 @@ class ListBlock_changes extends ListBlock
     */
     public function render_list(&$changes=NULL)
     {
-        global $PH;
-
-
-
         $this->render_header();
 
         if(!$changes && $this->no_items_html) {
@@ -189,7 +182,6 @@ class ListBlockCol_ChangesDetails extends ListBlockCol
 
     function render_tr(&$change_line, $style="")
     {
-        global $PH;
         if(!$change_line instanceof ChangeLine) {
             trigger_error('ListBlockCol_ChangesDetails() requires instance of ChangeLine',E_USER_WARNING);
             print "<td></td>";
@@ -217,7 +209,7 @@ class ListBlockCol_ChangesDetails extends ListBlockCol
                          : "";                
             }
             else if($change_line->item->type == ITEM_FILE) {
-                $str_item= $PH->getLink('fileView', $change_line->item->name, array('file' => $change_line->item->id)); 
+                $str_item= PageHandler::getLink('fileView', $change_line->item->name, array('file' => $change_line->item->id)); 
                 
                 $str_details= $change_line->item->renderLocation();
                 

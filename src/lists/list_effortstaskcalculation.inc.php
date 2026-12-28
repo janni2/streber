@@ -20,7 +20,6 @@ class ListBlock_effortsTaskCalculation extends ListBlock
     {
 		parent::__construct($args);
 
-        global $PH;
         $this->id = 'effortstaskcalc';
         $this->no_items_html = __('no efforts booked yet');
 		$this->title =  __("Calculation on task");
@@ -36,8 +35,6 @@ class ListBlock_effortsTaskCalculation extends ListBlock
 	
 	public function print_automatic()
     {
-        global $PH;
-		
 		/*$effort_status = false;
 		if($this->query_options['effort_status_min'] == $this->query_options['effort_status_max']){
 			$effort_status = true;
@@ -116,12 +113,11 @@ class ListBlockCol_EffortTaskCalcName extends ListBlockCol
     }
 	
 	function render_tr(&$obj, $style=""){
-		global $PH;
 	    $str="";
 
         if(isset($obj->task)) {
             if($task= Task::getById($obj->task)) {
-                $str= $PH->getLink('taskView',$task->name,array('tsk'=>$task->id));
+                $str= PageHandler::getLink('taskView',$task->name,array('tsk'=>$task->id));
     		}
 		}
 	    print "<td><nobr>$str</nobr></td>";
@@ -349,8 +345,6 @@ class ListBlockCol_EffortTaskRelation extends ListBlockCol
 
 	function render_tr(&$obj, $style="")
 	{
-	    global $PH;
-		
 		if(!isset($obj) || !$obj instanceof Effort) {
 			trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
    			return;

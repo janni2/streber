@@ -211,15 +211,14 @@ function getDecision(DbProjectItem $item): ?int
 */
 function buildDecisionLinks(DbProjectItem $item): array
 {
-    global $PH;
     $params= array('item' => $item->id);
     switch(getDecision($item)) {
         case PLAN_APPROVAL:
-            return array($PH->getLink('decisionAccept', __('Approve','What to do in the plan'), $params), $PH->getLink('decisionReject', __('Send back'), $params));
+            return array(PageHandler::getLink('decisionAccept', __('Approve','What to do in the plan'), $params), PageHandler::getLink('decisionReject', __('Send back'), $params));
         case PLAN_SUGGESTION:
-            return array($PH->getLink('decisionAccept', __('Accept'), $params), $item->type == ITEM_TASK
-                ? $PH->getLink('decisionReject', __('Reject'), $params)
-                : $PH->getLink('decisionKeepInternal', __('Keep internal'), $params));
+            return array(PageHandler::getLink('decisionAccept', __('Accept'), $params), $item->type == ITEM_TASK
+                ? PageHandler::getLink('decisionReject', __('Reject'), $params)
+                : PageHandler::getLink('decisionKeepInternal', __('Keep internal'), $params));
     }
     return array();
 }

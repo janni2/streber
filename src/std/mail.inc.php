@@ -15,7 +15,6 @@ class Notifier
     */
     public static function sendNotifications()
     {
-        global $PH;
         $people=Person::getPeople(array('visible_only'=>false, 'can_login'=>true));
 
         $num_notifications_sent = 0;

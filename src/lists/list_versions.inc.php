@@ -59,18 +59,17 @@ class ListBlock_versions extends ListBlock
 
 
         #---- functions ------------------------
-        global $PH;
 
         ### functions ###
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskEdit')->id,
+            'target'=>PageHandler::getPage('taskEdit')->id,
             'name'  =>__('Edit'),
             'id'    =>'taskEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -97,7 +96,6 @@ class ListBlock_versions extends ListBlock
     public function print_automatic()
     {
 
-        global $PH;
 
         if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
@@ -108,7 +106,7 @@ class ListBlock_versions extends ListBlock
 
         ### grouped view ###
         if($this->active_block_function == 'grouped') {
-            $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+            $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 
             /**
             * @@@ later use only once...
@@ -151,7 +149,6 @@ class ListBlockCol_VersionName extends ListBlockCol
     function render_tr(&$task, $style="")
     {
 
-        global $PH;
         global $g_resolve_reason_names;
         if(!isset($task) || !is_object($task)) {
             trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
@@ -162,12 +159,12 @@ class ListBlockCol_VersionName extends ListBlockCol
         ### collapsed view ###
         $html_link= '<b>'. $task->getLink(false, false) .'</b>';
         if($task->view_collapsed) {
-            $buffer.= $PH->getLink('taskToggleViewCollapsed',"<img src=\"". getThemeFile("img/toggle_folder_closed.gif") ."\">",array('tsk'=>$task->id),NULL, true)
+            $buffer.= PageHandler::getLink('taskToggleViewCollapsed',"<img src=\"". getThemeFile("img/toggle_folder_closed.gif") ."\">",array('tsk'=>$task->id),NULL, true)
                     . $html_link;
         }
         ### detailed view with change log ###
         else {
-            $buffer.= $PH->getLink('taskToggleViewCollapsed',"<img src=\"".getThemeFile("img/toggle_folder_open.gif") ."\">",array('tsk'=>$task->id),NULL, true)
+            $buffer.= PageHandler::getLink('taskToggleViewCollapsed',"<img src=\"".getThemeFile("img/toggle_folder_open.gif") ."\">",array('tsk'=>$task->id),NULL, true)
             . $html_link
             . '<br>';
 
@@ -204,7 +201,6 @@ class ListBlockCol_TimeReleased extends ListBlockCol
     function render_tr(&$task, $style="")
     {
 
-        global $PH;
         if(!isset($task) || !is_object($task)) {
             trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
             return;

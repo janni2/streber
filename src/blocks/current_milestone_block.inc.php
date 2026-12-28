@@ -35,7 +35,6 @@ class CurrentMilestoneBlock extends PageBlock
         if(!$this->current_milestone) {
             return '';
         }
-        global $PH;
 
         $this->render_blockStart();
         echo "<div class='post_list_entry'>";
@@ -58,7 +57,6 @@ class CurrentMilestoneBlock extends PageBlock
     */
     private function render_milestoneGraph( $milestone_task_summary )
     {
-        global $PH;
         $width= 220;
         if($milestone_task_summary['num_open'] + $milestone_task_summary['num_closed']) {
             $width_closed   = floor($width * ($milestone_task_summary['num_closed'])    / ($milestone_task_summary['num_open'] + $milestone_task_summary['num_closed']));
@@ -83,13 +81,13 @@ class CurrentMilestoneBlock extends PageBlock
 
         echo "</div>";
 
-        echo $PH->getLink('projViewTasks',  sprintf(__("%s completed task"), $milestone_task_summary['num_closed']),
+        echo PageHandler::getLink('projViewTasks',  sprintf(__("%s completed task"), $milestone_task_summary['num_closed']),
                     array(
                         'prj'          => $this->project->id,
                         'for_milestone'=> $this->current_milestone->id,
                         'preset'       =>'closed_tasks',
                     ))
-             . $PH->getLink('projViewTasks',  sprintf(__("%s open"), $milestone_task_summary['num_open'] - $milestone_task_summary['num_need_approval']),
+             . PageHandler::getLink('projViewTasks',  sprintf(__("%s open"), $milestone_task_summary['num_open'] - $milestone_task_summary['num_need_approval']),
                     array(
                         'prj'          => $this->project->id,
                         'for_milestone'=> $this->current_milestone->id,
@@ -98,7 +96,7 @@ class CurrentMilestoneBlock extends PageBlock
              . '<br>';
 
         if($milestone_task_summary['num_need_approval']) {
-            echo $PH->getLink('projViewTasks',  $milestone_task_summary['num_need_approval'] < 2
+            echo PageHandler::getLink('projViewTasks',  $milestone_task_summary['num_need_approval'] < 2
                                                 ? sprintf(__("%s needs approval"), $milestone_task_summary['num_need_approval']) 
                                                 : sprintf(__("%s need approval"), $milestone_task_summary['num_need_approval']) ,
                     array(

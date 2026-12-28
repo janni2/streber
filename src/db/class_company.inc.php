@@ -144,12 +144,11 @@ class Company extends DbProjectItem
     #------------------------------------------------------------
     public function getLink($show_long=false)
     {
-        global $PH;
         if($show_long) {
-            $out= '<span class="item company">'. $PH->getLink('companyView',$this->name, array('company'=>$this->id)).'</span>';
+            $out= '<span class="item company">'. PageHandler::getLink('companyView',$this->name, array('company'=>$this->id)).'</span>';
         }
         else {
-            $out= '<span class="item company">'. $PH->getLink('companyView',$this->getShortWithTitle(),array('company'=>$this->id),'item company',true).'</span>';
+            $out= '<span class="item company">'. PageHandler::getLink('companyView',$this->getShortWithTitle(),array('company'=>$this->id),'item company',true).'</span>';
         }
         return $out;
     }
@@ -505,7 +504,6 @@ class Company extends DbProjectItem
     #---------------------------
     function validateView(): bool
     {
-        global $PH;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         ### all ###
@@ -538,7 +536,7 @@ class Company extends DbProjectItem
         $count= $tmp[0]['cnt'];
 
         if($count != 1) {
-            $PH->abortWarning(__("not available"),ERROR_RIGHTS);
+            PageHandler::abortWarning(__("not available"),ERROR_RIGHTS);
         }
         return true;
     }

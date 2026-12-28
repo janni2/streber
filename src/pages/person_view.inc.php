@@ -18,17 +18,15 @@ require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 */
 function personView()
 {
-    global $PH;
-
     ### get current person ###
     $id=getOnePassedId('person','people_*');
     if(!$person= Person::getVisibleById($id)) {
-        $PH->abortWarning("invalid person-id");
+        PageHandler::abortWarning("invalid person-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id));
+    PageHandler::defineFromHandle(array('person'=>$person->id));
 
     ## is viewed by user ##
     $person->nowViewedByUser();
@@ -214,13 +212,13 @@ function personView()
         * pass the company's id, which is not possible right now...
         */
         $list->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personLinkCompanies')->id,
+            'target'=>PageHandler::getPage('personLinkCompanies')->id,
             'name'  =>__('Link Companies'),
             'id'    =>'personLinkCompanies',
             'icon'  =>'add',
         )));
         $list->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personCompaniesDelete')->id,
+            'target'=>PageHandler::getPage('personCompaniesDelete')->id,
             'name'  =>__('Remove companies from person'),
             'id'    =>'personCompaniesDelete',
             'icon'  =>'sub',
@@ -229,9 +227,9 @@ function personView()
 
         if(Auth::user()->user_rights & RIGHT_PERSON_EDIT) {
             $list->no_items_html=
-                $PH->getLink('personLinkCompanies',__('link existing Company'),array('person'=>$person->id))
+                PageHandler::getLink('personLinkCompanies',__('link existing Company'),array('person'=>$person->id))
                 ." ". __("or")." "
-                .$PH->getLink('companyNew',__('create new'),array('person'=>$person->id));
+                .PageHandler::getLink('companyNew',__('create new'),array('person'=>$person->id));
         }
         else {
             $list->no_items_html=__("no companies related");
@@ -272,7 +270,7 @@ function personView()
         *   - rewrite the querry-string
         *   - rewrite all order-keys to something like company.name
         */
-        $order_by= get('sort_'.$PH->cur_page->id."_projects");
+        $order_by= get('sort_'.PageHandler::$cur_page->id."_projects");
 
         $projects= $person->getProjects($order_by);
         if($projects || $person->can_login) {
@@ -290,7 +288,7 @@ function personView()
             unset($list->functions['projDelete']);
             unset($list->functions['projNew']);
             if(Auth::user()->user_rights & RIGHT_PROJECT_CREATE) {
-                $list->no_items_html=$PH->getLink('projNew','',array());
+                $list->no_items_html=PageHandler::getLink('projNew','',array());
             }
             else {
                 $list->no_items_html=__("no active projects");

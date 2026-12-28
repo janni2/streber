@@ -20,8 +20,6 @@ require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 */
 function taskRenderDetailsViewResponse()
 {
-    global $PH;
-
     if($task_id=intval(get('tsk'))) {
 
         ### headline ###
@@ -39,8 +37,8 @@ function taskRenderDetailsViewResponse()
 
         echo "<div class='page-functions'>";
         if($editable) {
-            echo $PH->getLink('taskEdit',  __("Edit"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
-            echo $PH->getLink('tasksDelete',  __("Delete"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
+            echo PageHandler::getLink('taskEdit',  __("Edit"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
+            echo PageHandler::getLink('tasksDelete',  __("Delete"), array('tsk'=>$task->id, 'from'=> get('from_handle')) );
         }
         echo "</div>";
 
@@ -83,8 +81,6 @@ function taskRenderDetailsViewResponse()
 
 function _renderStatusInfo($task)
 {
-    global $PH;
-
     $changedFields = $task->getFieldsChangedForCurrentUser();
 
     echo "<div class='status-options'>";
@@ -271,8 +267,6 @@ function taskAssignToPerson()
 
 function _renderComments($task)
 {
-    global $PH;
-    
     $comments = $task->getComments(array('order_by'=>'created'  ));
     echo "<div class='content-section discussion'>";
     echo "<h3>";
@@ -317,7 +311,7 @@ function _renderComments($task)
         else {
             echo renderTimeAgo($c->created); 
             
-            echo "<span class='additional'> (" . $PH->getLink('itemViewDiff', 
+            echo "<span class='additional'> (" . PageHandler::getLink('itemViewDiff', 
                 __("editted"), 
                 array('item' => $c->id)
             ); 
@@ -335,7 +329,7 @@ function _renderComments($task)
 
         ### delete
         if( $is_comment_editable) {
-            echo "<span class='additional'> - " .  $PH->getLink('commentsDelete', __('Delete'), array('comment'=>$c->id)) . "</span>";
+            echo "<span class='additional'> - " .  PageHandler::getLink('commentsDelete', __('Delete'), array('comment'=>$c->id)) . "</span>";
         }
         //echo "</p>";
         echo "</h4>";

@@ -12,8 +12,6 @@
 * - requires prj or task or tsk_*
 */
 function companyList() {
-    global $PH;
-
     $presets= array(
         ### all ###
         'all_companies' => array(
@@ -140,7 +138,7 @@ function companyList() {
     }
     
     ### create from handle ###
-    $PH->defineFromHandle(array('preset_id'=>$preset_id));
+    PageHandler::defineFromHandle(array('preset_id'=>$preset_id));
 
     ### set up page and write header ####
     {
@@ -207,14 +205,14 @@ function companyList() {
         
         ### may user create companies? ###
         if(Auth::user()->user_rights & RIGHT_COMPANY_CREATE) {
-            $list->no_items_html=$PH->getLink('companyNew','',array('person'=>Auth::user()->id));
+            $list->no_items_html=PageHandler::getLink('companyNew','',array('person'=>Auth::user()->id));
         }
         else {
             $list->no_items_html=__("no companies");
         }
 
 
-        $order_str= get("sort_".$PH->cur_page->id."_".$list->id);
+        $order_str= get("sort_".PageHandler::$cur_page->id."_".$list->id);
         $order_str= str_replace(",",", ", $order_str);
         
         $list->query_options['order_str'] = $order_str;
@@ -233,7 +231,7 @@ function companyList() {
         ### Link to start cvs export ###
         $format = get('format');
         if($format == FORMAT_HTML || $format == ''){
-            echo $PH->getCSVLink();
+            echo PageHandler::getCSVLink();
         }
     }
 
@@ -251,14 +249,13 @@ function companyList() {
 function companyView()
 {
 
-    global $PH;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get current company ###
     $id=getOnePassedId('company','companies_*');
     $company= Company::getVisibleById($id);
     if(!$company) {
-        $PH->abortWarning("invalid company-id");
+        PageHandler::abortWarning("invalid company-id");
         return;
     }
 
@@ -268,7 +265,7 @@ function companyView()
     $company->validateView();
 
     ### create from handle ###
-    $PH->defineFromHandle(array('company'=>$company->id));
+    PageHandler::defineFromHandle(array('company'=>$company->id));
 
 
 
@@ -441,14 +438,14 @@ function companyView()
         * pass the company's id, which is not possible right now...
         */
         $list->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('companyLinkPeople')->id,
+            'target'=>PageHandler::getPage('companyLinkPeople')->id,
             #'params'    =>array('company'=>$company->id),
             'name'  =>__('Link People'),
             'id'    =>'companyLinkPeople',
             'icon'  =>'add',
         )));
         $list->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('companyPeopleDelete')->id,
+            'target'=>PageHandler::getPage('companyPeopleDelete')->id,
             'name'  =>__('Remove person from company'),
             'id'    =>'companyPeopleDelete',
             'icon'  =>'sub',
@@ -457,9 +454,9 @@ function companyView()
 
         if(Auth::user()->user_rights & RIGHT_COMPANY_EDIT) {
             $list->no_items_html=
-                $PH->getLink('companyLinkPeople',__('link existing Person'),array('company'=>$company->id))
+                PageHandler::getLink('companyLinkPeople',__('link existing Person'),array('company'=>$company->id))
                 ." ". __("or")." "
-                .$PH->getLink('personNew',__('create new'),array('company'=>$company->id));
+                .PageHandler::getLink('personNew',__('create new'),array('company'=>$company->id));
         }
         else {
             $list->no_items_html=__("no people related");
@@ -476,7 +473,7 @@ function companyView()
     #--- list open projects------------------------------------------------------------
 
     {
-        $order_by= get('sort_'.$PH->cur_page->id."_projects");
+        $order_by= get('sort_'.PageHandler::$cur_page->id."_projects");
 
         $list= new ListBlock_projects();
 
@@ -496,7 +493,7 @@ function companyView()
 
 
         if(Auth::user()->user_rights & RIGHT_PROJECT_CREATE) {
-            $list->no_items_html=$PH->getLink('projNew',__('Create new project'),array('company'=>$company->id))." ".
+            $list->no_items_html=PageHandler::getLink('projNew',__('Create new project'),array('company'=>$company->id))." ".
             __(" Hint: for already existing projects please edit those and adjust company-setting.");
         }
         else {
@@ -544,8 +541,6 @@ function companyView()
 * - requires prj or task or tsk_*
 */
 function companyNew() {
-    global $PH;
-
     $name=get('new_name')
         ? get('new_name')
         :__('New company');
@@ -565,7 +560,7 @@ function companyNew() {
         'category'=>$category,
         )
     );
-    $PH->show('companyEdit',array('company'=>$newCompany->id),$newCompany);
+    PageHandler::show('companyEdit',array('company'=>$newCompany->id),$newCompany);
 }
 
 
@@ -575,14 +570,12 @@ function companyNew() {
 */
 function companyEdit($company=NULL)
 {
-    global $PH;
-
     ### use object or get from database ###
     if(!$company) {
         $id= getOnePassedId('company','companies_*');   # WARNS if multiple; ABORTS if no id found
         $company= Company::getEditableById($id);
         if(!$company) {
-            $PH->abortWarning("ERROR: could not get Company");
+            PageHandler::abortWarning("ERROR: could not get Company");
             return;
         }
     }
@@ -644,7 +637,7 @@ function companyEdit($company=NULL)
 
         echo ($form);
 
-        $PH->go_submit='companyEditSubmit';
+        PageHandler::$go_submit='companyEditSubmit';
 
         ### pass person-id? ###
         if($p = get('person')) {
@@ -667,19 +660,17 @@ function companyEdit($company=NULL)
 */
 function companyEditSubmit()
 {
-    global $PH;
-
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
 
     ### Validate integrety ###
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     ### get company ####
@@ -693,7 +684,7 @@ function companyEditSubmit()
     else {
         $company= Company::getEditableById($id);
         if(!$company) {
-            $PH->abortWarning("Could not get company");
+            PageHandler::abortWarning("Could not get company");
             return;
         }
 
@@ -737,7 +728,7 @@ function companyEditSubmit()
 
         ### show 'create another' -form
         if(get('create_another')) {
-            $PH->show('companyNew',array());
+            PageHandler::show('companyNew',array());
             exit();
         }
     }
@@ -749,8 +740,8 @@ function companyEditSubmit()
     $company->nowChangedByUser();
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home',array());
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home',array());
     }
 }
 
@@ -760,12 +751,10 @@ function companyEditSubmit()
 * @ingroup pages
 */
 function companyLinkPeople() {
-    global $PH;
-
     $id= getOnePassedId('company','companies_*');   # WARNS if multiple; ABORTS if no id found
     $company= Company::getEditableById($id);
     if(!$company) {
-        $PH->abortWarning("ERROR: could not get Company");
+        PageHandler::abortWarning("ERROR: could not get Company");
         return;
     }
 
@@ -798,7 +787,7 @@ function companyLinkPeople() {
 
         $list->render_list($people);
 
-        $PH->go_submit='companyLinkPeopleSubmit';
+        PageHandler::$go_submit='companyLinkPeopleSubmit';
         echo "<input type=hidden name='company' value='$company->id'>";
         echo "<input class=button2 type=submit>";
 
@@ -818,24 +807,22 @@ function companyLinkPeople() {
 */
 function companyLinkPeopleSubmit()
 {
-    global $PH;
-
     $id= getOnePassedId('company','companies_*');
     $company= Company::getEditableById($id);
     if(!$company) {
-        $PH->abortWarning("Could not get object...");
+        PageHandler::abortWarning("Could not get object...");
     }
 
     $person_ids= getPassedIds('person','people*');
     if(!$person_ids) {
-        $PH->abortWarning(__("No people selected..."));
+        PageHandler::abortWarning(__("No people selected..."));
     }
 
     $employments= $company->getEmployments();
 
     foreach($person_ids as $pid) {
         if(!$person= Person::getEditableById($pid)) {
-            $PH->abortWarning("Could not access person by id");
+            PageHandler::abortWarning("Could not access person by id");
         }
 
         #### person already employed? ###
@@ -859,8 +846,8 @@ function companyLinkPeopleSubmit()
         }
     }
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('companyView',array('company'=>$company->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('companyView',array('company'=>$company->id));
     }
 }
 
@@ -871,17 +858,15 @@ function companyLinkPeopleSubmit()
 */
 function companyPeopleDelete()
 {
-    global $PH;
-
     $id= getOnePassedId('company','companies_*');
     $company= Company::getEditableById($id);
     if(!$company) {
-        $PH->abortWarning("Could not get object...");
+        PageHandler::abortWarning("Could not get object...");
     }
 
     $person_ids= getPassedIds('person','people*');
     if(!$person_ids) {
-        $PH->abortWarning(__("No people selected..."));
+        PageHandler::abortWarning(__("No people selected..."));
     }
 
     $employments= $company->getEmployments();
@@ -890,7 +875,7 @@ function companyPeopleDelete()
     $errors = 0;
     foreach($person_ids as $pid) {
         if(!$person= Person::getEditableById($pid)) {
-            $PH->abortWarning("Could not access person by id");
+            PageHandler::abortWarning("Could not access person by id");
         }
 
         $assigned_to=false;
@@ -902,7 +887,7 @@ function companyPeopleDelete()
                 if($assigned_to){
                     $e_remove = Employment::getEditableById($e_id);
                     if(!$e_remove) {
-                         $PH->abortWarning("Could not access employment by id");
+                         PageHandler::abortWarning("Could not access employment by id");
                     }
                     else {
                         if($e_remove->delete()) {
@@ -914,7 +899,7 @@ function companyPeopleDelete()
                     }
                 }
                 else {
-                    $PH->abortWarning("Contact person isn't related to this company");
+                    PageHandler::abortWarning("Contact person isn't related to this company");
                 }
             }
         }
@@ -927,8 +912,8 @@ function companyPeopleDelete()
         new FeedbackMessage(sprintf(__("Removed %s contact person(s)"), $counter));
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('companyView',array('company'=>$company->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('companyView',array('company'=>$company->id));
     }
 }
 
@@ -939,13 +924,11 @@ function companyPeopleDelete()
 */
 function companyDelete()
 {
-    global $PH;
-
     ### get company ####
     $ids= getPassedIds('company','companies_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some companies to delete"));
+        PageHandler::abortWarning(__("Select some companies to delete"));
         return;
     }
 
@@ -954,7 +937,7 @@ function companyDelete()
     foreach($ids as $id) {
         $c= Company::getEditableById($id);
         if(!$c) {
-            $PH->abortWarning("Invalid company-id!");
+            PageHandler::abortWarning("Invalid company-id!");
             continue;
         }
         if($c->delete()) {
@@ -972,7 +955,7 @@ function companyDelete()
     }
 
     ### display companyList ####
-    $PH->show('companyList');
+    PageHandler::show('companyList');
 }
 
 /** @} */

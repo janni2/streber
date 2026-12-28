@@ -14,8 +14,6 @@
 */
 function error()
 {
-    global $PH;
-
     ### set up page ####
     {
         $page= new Page();

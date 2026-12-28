@@ -11,14 +11,12 @@ require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 */
 function projViewVisibility()
 {
-    global $PH;
-
     if(!$project= Project::getVisibleById(getOnePassedId('prj', 'projects_*'))) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
     if(!$project->isCurrentUserManager()) {
-        $PH->abortWarning(__("insufficient rights"), ERROR_RIGHTS);
+        PageHandler::abortWarning(__("insufficient rights"), ERROR_RIGHTS);
         return;
     }
 
@@ -30,7 +28,7 @@ function projViewVisibility()
     }
     $viewer= $team[intval(get('person'))] ?? NULL;
 
-    $PH->defineFromHandle(array('prj' => $project->id, 'person' => $viewer ? $viewer->person : ''));
+    PageHandler::defineFromHandle(array('prj' => $project->id, 'person' => $viewer ? $viewer->person : ''));
 
     ### set up page ####
     {
@@ -49,12 +47,12 @@ function projViewVisibility()
 
     ### choose a person ###
     $links= array($viewer
-        ? $PH->getLink('projViewVisibility', __('Everybody'), array('prj' => $project->id))
+        ? PageHandler::getLink('projViewVisibility', __('Everybody'), array('prj' => $project->id))
         : '<b>' . __('Everybody') . '</b>');
     foreach($team as $person_id => $pp) {
         $links[]= $viewer && $viewer->person == $person_id
             ? '<b>' . asHtml($pp->getPerson()->name) . '</b>'
-            : $PH->getLink('projViewVisibility', $pp->getPerson()->name, array('prj' => $project->id, 'person' => $person_id));
+            : PageHandler::getLink('projViewVisibility', $pp->getPerson()->name, array('prj' => $project->id, 'person' => $person_id));
     }
     echo "<div class=layer_people>" . __('View as') . ": " . join(' ', $links) . "</div>";
 
@@ -120,15 +118,14 @@ function projViewVisibility()
 */
 function buildVisibilityChild($item)
 {
-    global $PH;
     if($item->type == ITEM_FILE) {
-        return __('File') . ': ' . $PH->getLink('fileView', $item->name, array('file' => $item->id));
+        return __('File') . ': ' . PageHandler::getLink('fileView', $item->name, array('file' => $item->id));
     }
     $text= trim($item->name) !== '' ? $item->name : preg_replace('/\s+/', ' ', trim($item->description));
     if(mb_strlen($text, 'UTF-8') > 60) {
         $text= mb_substr($text, 0, 60, 'UTF-8') . '…';
     }
-    return __('Comment') . ': ' . $PH->getLink('commentView', $text === '' ? '#' . $item->id : $text, array('comment' => $item->id));
+    return __('Comment') . ': ' . PageHandler::getLink('commentView', $text === '' ? '#' . $item->id : $text, array('comment' => $item->id));
 }
 
 

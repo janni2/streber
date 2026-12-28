@@ -44,11 +44,9 @@ function taskNewDocu()
 */
 function TaskNewMilestone()
 {
-    global $PH;
-
     $prj_id=getOnePassedId('prj','',true,__('No project selected?')); # aborts with error if not found
     if(!$project= Project::getVisibleById($prj_id)) {
-        $PH->abortWarning("invalid project-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid project-id",ERROR_FATAL);
     }
 
 
@@ -61,7 +59,7 @@ function TaskNewMilestone()
         'status'    =>STATUS_OPEN,
         )
     );
-    $PH->show('taskEdit',array('tsk'=>$newtask->id),$newtask);
+    PageHandler::show('taskEdit',array('tsk'=>$newtask->id),$newtask);
 
 }
 
@@ -73,11 +71,9 @@ function TaskNewMilestone()
 */
 function TaskNewVersion()
 {
-    global $PH;
-
     $prj_id=getOnePassedId('prj','',true,__('No project selected?')); # aborts with error if not found
     if(!$project= Project::getVisibleById($prj_id)) {
-        $PH->abortWarning("invalid project-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid project-id",ERROR_FATAL);
     }
 
     ### build dummy form ###
@@ -92,7 +88,7 @@ function TaskNewVersion()
         'time_released' => getGMTString(),
         )
     );
-    $PH->show('taskEdit',array('tsk'=>$newtask->id),$newtask);
+    PageHandler::show('taskEdit',array('tsk'=>$newtask->id),$newtask);
 }
 
 
@@ -106,11 +102,9 @@ function TaskNewVersion()
 */
 function TaskNewFolder()
 {
-    global $PH;
-
     $prj_id=getOnePassedId('prj','',true,__('No project selected?')); # aborts with error if not found
     if(!$project= Project::getVisibleById($prj_id)) {
-        $PH->abortWarning("invalid project-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid project-id",ERROR_FATAL);
     }
 
     ### for milestone ###
@@ -142,7 +136,7 @@ function TaskNewFolder()
         'for_milestone'=>$for_milestone,
         )
     );
-    $PH->show('taskEdit',array('tsk'=>$newtask->id),$newtask);
+    PageHandler::show('taskEdit',array('tsk'=>$newtask->id),$newtask);
 }
 
 
@@ -154,8 +148,6 @@ function TaskNewFolder()
 */
 function TaskNew()
 {
-    global $PH;
-
     $parent_task = NULL;
     $parent_task_id =0;
 
@@ -163,11 +155,11 @@ function TaskNew()
     if($task_ids=getPassedIds('parent_task','tasks_*|folders_*')) {
 
         if(count($task_ids) != 1) {
-            $PH->abortWarning(__("Please select only one item as parent"),ERROR_NOTE);
+            PageHandler::abortWarning(__("Please select only one item as parent"),ERROR_NOTE);
         }
         if($task_ids[0] != 0) {
             if(!$parent_task = Task::getVisibleById($task_ids[0])) {
-                $PH->abortWarning(__("Insufficient rights for parent item."),ERROR_NOTE);
+                PageHandler::abortWarning(__("Insufficient rights for parent item."),ERROR_NOTE);
             }
             $parent_task_id= $parent_task->id;
         }
@@ -183,18 +175,18 @@ function TaskNew()
     $prj_id= getOnePassedId('prj','projects_*',false);          # NOT aborts with error if not found
     if(!$prj_id) {
         if(!$parent_task) {
-            $PH->abortWarning(__("could not find project"),ERROR_NOTE);
+            PageHandler::abortWarning(__("could not find project"),ERROR_NOTE);
         }
         $prj_id= $parent_task->project;
 
     }
     if(!$project= Project::getVisibleById($prj_id)) {
-        $PH->abortWarning(__("could not find project"),ERROR_NOTE);
+        PageHandler::abortWarning(__("could not find project"),ERROR_NOTE);
     }
 
     ### make sure parent_task is valid ###
     if($parent_task_id && !$parent_task = Task::getVisibleById($parent_task_id)) {
-        $PH->abortWarning(__("Parent task not found."), ERROR_NOTE);
+        PageHandler::abortWarning(__("Parent task not found."), ERROR_NOTE);
     }
 
 
@@ -251,14 +243,14 @@ function TaskNew()
     if((get('noedit'))) {
 
         $newtask->insert();
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$prj_id));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$prj_id));
         }
     }
 
     ### pass newobject to edit-page ###
     else {
-        $PH->show('taskEdit',array('tsk'=>$newtask->id),$newtask);
+        PageHandler::show('taskEdit',array('tsk'=>$newtask->id),$newtask);
     }
 }
 
@@ -272,7 +264,6 @@ function TaskNew()
 */
 function TasksDelete()
 {
-    global $PH;
     $tsk=get('tsk');
     $tasks_selected=get('tasks_*');
     $ids=getPassedIds('tsk','tasks_*');
@@ -282,8 +273,8 @@ function TasksDelete()
     if(count($ids)==1) {
         $tsk=$ids[0];
         if(!$task= Task::getEditableById($tsk)) {
-            $PH->abortWarning(__('insufficient rights'),ERROR_RIGHTS);
-            $PH->show('home');
+            PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
+            PageHandler::show('home');
             return;
         }
         $tasks[]= $task;
@@ -294,7 +285,7 @@ function TasksDelete()
         $num_tasks=count($tasks);
         foreach($ids as $id) {
             if(!$task= Task::getEditableById($id)) {
-                $PH->abortWarning("invalid task-id");
+                PageHandler::abortWarning("invalid task-id");
             }
             $tasks[]= $task;
         }
@@ -323,14 +314,14 @@ function TasksDelete()
         }
 
         ### return to from-page? ###
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
     }
     else {
         new FeedbackHint(__("No task(s) selected for deletion..."));
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
     }
 }
@@ -342,7 +333,6 @@ function TasksDelete()
 */
 function TasksUndelete()
 {
-    global $PH;
     $tsk=get('tsk');
     $tasks_selected=get('tasks_*');
     $ids=getPassedIds('tsk','tasks_*');
@@ -353,13 +343,13 @@ function TasksUndelete()
         $task= Task::getEditableById($tsk);
         if(!$task) {
             new FeedbackWarning(__("Could not find task"));
-            $PH->show('home');
+            PageHandler::show('home');
             return;
         }
 
         ### check user-rights ###
         if(!$project= Project::getVisibleById($task->project)) {
-            $PH->abortWarning("task without project?", ERROR_BUG);
+            PageHandler::abortWarning("task without project?", ERROR_BUG);
         }
 
         ### delete task ###
@@ -379,8 +369,8 @@ function TasksUndelete()
 
         ### go to project view ###
         ### return to from-page? ###
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$project->id));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$project->id));
         }
     }
     else if($ids) {
@@ -393,7 +383,7 @@ function TasksUndelete()
 
             if(!$task = Task::getEditableById($id)) {
                 new FeedbackWarning("Could not find task");
-                $PH->show('home');
+                PageHandler::show('home');
                 return;
             }
 
@@ -413,14 +403,14 @@ function TasksUndelete()
         }
 
         ### return to from-page? ###
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
     }
     else {
         new FeedbackHint(__("No task(s) selected for restoring..."));
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
     }
 }
@@ -433,12 +423,10 @@ function TasksUndelete()
 */
 function TasksComplete()
 {
-    global $PH;
-
     $ids= getPassedIds('tsk','tasks_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some task(s) to mark as completed"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some task(s) to mark as completed"), ERROR_NOTE);
         return;
     }
 
@@ -488,8 +476,8 @@ function TasksComplete()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -500,12 +488,10 @@ function TasksComplete()
 */
 function TasksApproved()
 {
-    global $PH;
-
     $ids= getPassedIds('tsk','tasks_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some task(s) to mark as approved"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some task(s) to mark as approved"), ERROR_NOTE);
         return;
     }
 
@@ -532,8 +518,8 @@ function TasksApproved()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -545,12 +531,10 @@ function TasksApproved()
 */
 function TasksClosed()
 {
-    global $PH;
-
     $ids= getPassedIds('tsk','tasks_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some task(s) to mark as closed"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some task(s) to mark as closed"), ERROR_NOTE);
         return;
     }
 
@@ -577,8 +561,8 @@ function TasksClosed()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -589,12 +573,10 @@ function TasksClosed()
 */
 function TasksReopen()
 {
-    global $PH;
-
     $ids= getPassedIds('tsk','tasks_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some task(s) to reopen"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some task(s) to reopen"), ERROR_NOTE);
         return;
     }
 
@@ -619,8 +601,8 @@ function TasksReopen()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -634,12 +616,10 @@ function TasksReopen()
 */
 function TaskToggleViewCollapsed()
 {
-    global $PH;
-
     $ids= getPassedIds('tsk','tasks_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some task(s)"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some task(s)"), ERROR_NOTE);
         return;
     }
 
@@ -671,8 +651,8 @@ function TaskToggleViewCollapsed()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -685,25 +665,22 @@ function TaskToggleViewCollapsed()
 */
 function TaskAddIssueReport()
 {
-    global $PH;
-
-
     $id= getOnePassedId('tsk','tasks_*',true,__('No task selected to add issue-report?'));
 
     if($task= Task::getEditableById($id)) {
         if($task->issue_report) {
-            $PH->abortWarning(__("Task already has an issue-report"));
+            PageHandler::abortWarning(__("Task already has an issue-report"));
             exit();
         }
 
         ### check user-rights ###
         if(!$project= Project::getVisibleById($task->project)) {
-            $PH->abortWarning(__("task without project?"), ERROR_BUG);
+            PageHandler::abortWarning(__("task without project?"), ERROR_BUG);
         }
 
         $task->issue_report= -1;
         new FeedbackHint(__("Adding issue-report to task"));
-        $PH->show('taskEdit',array('tsk'=>$task->id),$task);
+        PageHandler::show('taskEdit',array('tsk'=>$task->id),$task);
         exit();
 
     }
@@ -712,8 +689,8 @@ function TaskAddIssueReport()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -725,15 +702,13 @@ function TaskAddIssueReport()
 */
 function taskEditDescription($task=NULL)
 {
-    global $PH;
-
     ### object or from database? ###
     if(!$task) {
 
         $id= getOnePassedId('tsk','tasks_*');
 
         if(!$task = Task::getEditableById($id)) {
-            $PH->abortWarning(__("Select a task to edit description"), ERROR_NOTE);
+            PageHandler::abortWarning(__("Select a task to edit description"), ERROR_NOTE);
             return;
         }
     }
@@ -772,7 +747,7 @@ function taskEditDescription($task=NULL)
 
         $block->render_blockEnd();
 
-        $PH->go_submit= 'taskEditDescriptionSubmit';
+        PageHandler::$go_submit= 'taskEditDescriptionSubmit';
     }
     echo (new PageContentClose);
     echo (new PageHtmlEnd);
@@ -787,18 +762,16 @@ function taskEditDescription($task=NULL)
 */
 function taskEditDescriptionSubmit()
 {
-    global $PH;
-
     ### cancel? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('taskView',array('tsk'=>intval(get('task_id'))));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('taskView',array('tsk'=>intval(get('task_id'))));
         }
         exit();
     }
 
     if(!$task = Task::getEditableById(intval(get('task_id')))) {
-        $PH->abortWarning("unknown task-id");
+        PageHandler::abortWarning("unknown task-id");
     }
 
     $name= get('task_name');
@@ -819,7 +792,7 @@ function taskEditDescriptionSubmit()
 
     ### repeat form if invalid data ###
     if(!$task->name) {
-        $PH->show('taskEditDescription',NULL,$task);
+        PageHandler::show('taskEditDescription',NULL,$task);
 
         exit();
     }
@@ -829,8 +802,8 @@ function taskEditDescriptionSubmit()
     $task->update(array('name','description'));
 
     ### return to from-page? ###
-    if(!$PH->showFromPage()) {
-        $PH->show('taskView',array('tsk'=>$task->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('taskView',array('tsk'=>$task->id));
     }
 }
 
@@ -844,20 +817,18 @@ function taskEditDescriptionSubmit()
 */
 function TaskViewEfforts()
 {
-    global $PH;
-
     ### get current project ###
     $id=getOnePassedId('task','tasks_*');
     if(!$task=Task::getVisibleById($id)) {
-        $PH->abortWarning("invalid task-id");
+        PageHandler::abortWarning("invalid task-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('task'=>$task->id));
+    PageHandler::defineFromHandle(array('task'=>$task->id));
 
     if(!$project= Project::getVisibleById($task->project)) {
-        $PH->abortWarning("not enough rights");
+        PageHandler::abortWarning("not enough rights");
     }
 
     ### set up page ####
@@ -885,7 +856,7 @@ function TaskViewEfforts()
 
     #--- list efforts --------------------------------------------------------------------------
     {
-        $order_by=get('sort_'.$PH->cur_page->id."_efforts");
+        $order_by=get('sort_'.PageHandler::$cur_page->id."_efforts");
 
         $efforts= Effort::getAll(array(
             'task'      => $task->id,
@@ -897,7 +868,7 @@ function TaskViewEfforts()
     }
 
     ### 'add new task'-field ###
-    $PH->go_submit='effortNew';
+    PageHandler::$go_submit='effortNew';
     echo '<input type="hidden" name="task" value="'.$id.'">';
 
     echo (new PageContentClose);
@@ -912,12 +883,10 @@ function TaskViewEfforts()
 */
 function TaskEditMultiple()
 {
-    global $PH;
-
     $task_ids= getPassedIds('tsk','tasks_*');
 
     if(!$task_ids) {
-        $PH->abortWarning(__("Select some tasks to move"));
+        PageHandler::abortWarning(__("Select some tasks to move"));
         exit();
     }
 
@@ -978,12 +947,12 @@ function TaskEditMultiple()
 
                 ### make sure all are of same project ###
                 if(!$project = Project::getVisibleById($task->project)) {
-                    $PH->abortWarning('could not get project');
+                    PageHandler::abortWarning('could not get project');
                 }
             }
             else {
                 if($task->project != $tasks[0]->project) {
-                    $PH->abortWarning(__("For editing all tasks must be of same project."));
+                    PageHandler::abortWarning(__("For editing all tasks must be of same project."));
                 }
 
                 foreach($edit_fields as $field_name) {
@@ -1226,7 +1195,7 @@ function TaskEditMultiple()
 
         echo($form);
 
-        $PH->go_submit= 'taskEditMultipleSubmit';
+        PageHandler::$go_submit= 'taskEditMultipleSubmit';
         if($return=get('return')) {
             echo "<input type=hidden name='return' value='$return'>";
         }
@@ -1247,12 +1216,10 @@ function TaskEditMultiple()
 */
 function taskEditMultipleSubmit()
 {
-    global $PH;
-
     $ids= getPassedIds('tsk','tasks_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some task(s) to mark as approved"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some task(s) to mark as approved"), ERROR_NOTE);
         return;
     }
 
@@ -1264,8 +1231,8 @@ function taskEditMultipleSubmit()
 
     ### cancel? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
@@ -1281,7 +1248,7 @@ function taskEditMultipleSubmit()
             ### status ###
             if(!$project || $project->id != $task->project) {
                 if(!$project = Project::getVisibleById($task->project)) {
-                    $PH->abortWarning('could not get project');
+                    PageHandler::abortWarning('could not get project');
                 }
 
                 $team= array();
@@ -1401,7 +1368,7 @@ function taskEditMultipleSubmit()
 
 
                if(!$task->canSetPubLevel($pub_level)) {
-                   $PH->abortWarning('invalid data',ERROR_RIGHTS);
+                   PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
                }
                $task->pub_level= $pub_level;
                $change= true;
@@ -1523,8 +1490,8 @@ function taskEditMultipleSubmit()
     }
 
     ### return to from-page? ###
-    if(!$PH->showFromPage()) {
-        $PH->show('taskView',array('tsk'=>$ids[0]));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('taskView',array('tsk'=>$ids[0]));
     }
 
 }
@@ -1541,9 +1508,6 @@ function taskEditMultipleSubmit()
 */
 function taskCollapseAllComments()
 {
-    global $PH;
-
-
     /**
     * because there are no checkboxes left anymore, we have to get the comment-ids
     * directly from the task with the getComments-function
@@ -1557,7 +1521,7 @@ function taskCollapseAllComments()
 
         foreach($ids as $obj) {
             if(!$comment=Comment::getEditableById($obj->id)) {
-                $PH->abortWarning('undefined comment','warning');
+                PageHandler::abortWarning('undefined comment','warning');
             }
             if(! $comment->view_collapsed) {
                 $comment->view_collapsed=1;
@@ -1571,12 +1535,12 @@ function taskCollapseAllComments()
         * if user has not enough rights
         **/
         ### abort, if not enough rights ###
-        $PH->abortWarning(__('insufficient rights'),ERROR_RIGHTS);
+        PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -1587,8 +1551,6 @@ function taskCollapseAllComments()
 */
 function taskExpandAllComments()
 {
-    global $PH;
-
     /**
     * because there are no checkboxes left anymore, we have to get the comment-ids
     * directly from the task with the getComments-function
@@ -1602,7 +1564,7 @@ function taskExpandAllComments()
 
         foreach($ids as $obj) {
             if(!$comment=Comment::getEditableById($obj->id)) {
-                $PH->abortWarning('undefined comment','warning');
+                PageHandler::abortWarning('undefined comment','warning');
             }
 
             ### get all comments including all sub-comments
@@ -1623,12 +1585,12 @@ function taskExpandAllComments()
         * if user has not enough rights
         **/
         ### abort, if not enough rights ###
-        $PH->abortWarning(__('insufficient rights'),ERROR_RIGHTS);
+        PageHandler::abortWarning(__('insufficient rights'),ERROR_RIGHTS);
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 

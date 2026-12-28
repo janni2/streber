@@ -93,36 +93,35 @@ class ListBlock_projectTeam extends ListBlock
         */
 
         #---- functions ----
-        global $PH;
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projectPersonEdit')->id,
+            'target'=>PageHandler::getPage('projectPersonEdit')->id,
             'name'  =>__('Edit team member'),
             'id'    =>'projectPersonEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projAddPerson')->id,
+            'target'=>PageHandler::getPage('projAddPerson')->id,
             'name'  =>__('Add team member'),
             'id'    =>'projectPersonAdd',
             'icon'  =>'add',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('projectPersonDelete')->id,
+            'target'=>PageHandler::getPage('projectPersonDelete')->id,
             'name'  =>__('Remove person from team'),
             'id'    =>'projectPersonDelete',
             'icon'  =>'sub',
             'context_menu'=>'submit',
         )));
         /*$this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personDelete')->id,
+            'target'=>PageHandler::getPage('personDelete')->id,
             'name'  =>'Delete person',
             'id'    =>'personDelete',
             'icon'  =>'delete'
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personNew')->id,
+            'target'=>PageHandler::getPage('personNew')->id,
             'name'  =>'Create new person',
             'id'    =>'personNew',
             'icon'  =>'new',
@@ -133,15 +132,13 @@ class ListBlock_projectTeam extends ListBlock
 
 	public function print_automatic(&$project)
     {
-        global $PH;
-
         if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
         }
 
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 
-        $s_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $s_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($s_cookie)) {
             $this->query_options['order_by']= $sort;
         }

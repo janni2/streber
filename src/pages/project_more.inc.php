@@ -16,11 +16,8 @@
 */
 function projList()
 {
-    global $PH;
-
-
     ### create from handle ###
-    $PH->defineFromHandle();
+    PageHandler::defineFromHandle();
 
     ### set up page and write header ####
     {
@@ -72,7 +69,7 @@ function projList()
 
         $format = get('format');
         if($format == FORMAT_HTML|| $format == ''){
-            $list->footer_links[]= $PH->getCSVLink();
+            $list->footer_links[]= PageHandler::getCSVLink();
         }
 
 
@@ -89,7 +86,7 @@ function projList()
                 $warning=__("<b>NOTE</b>: Some projects are hidden from your view. Please ask an administrator to adjust you rights to avoid double-creation of projects");
             }
 
-            $list->no_items_html= $PH->getLink('projNew',__('create new project'),array()). $warning;
+            $list->no_items_html= PageHandler::getLink('projNew',__('create new project'),array()). $warning;
         }
         else {
             $list->no_items_html= __("not assigned to a project");
@@ -109,11 +106,8 @@ function projList()
 */
 function ProjListClosed()
 {
-    global $PH;
-
-
     ### create from handle ###
-    $PH->defineFromHandle();
+    PageHandler::defineFromHandle();
 
     ### set up page and write header ####
     {
@@ -142,7 +136,7 @@ function ProjListClosed()
         ## Link to start cvs export ##
         $format = get('format');
         if($format == FORMAT_HTML || $format == ''){
-            $list->footer_links[]= $PH->getCSVLink();
+            $list->footer_links[]= PageHandler::getCSVLink();
         }
 
 
@@ -171,10 +165,8 @@ function ProjListClosed()
 */
 function ProjListTemplates()
 {
-    global $PH;
-
     ### create from handle ###
-    $PH->defineFromHandle();
+    PageHandler::defineFromHandle();
 
     ### set up page and write header ####
     {
@@ -203,7 +195,7 @@ function ProjListTemplates()
         ## Link to start cvs export ##
         $format = get('format');
         if($format == FORMAT_HTML|| $format == ''){
-            $list->footer_links[]= $PH->getCSVLink();
+            $list->footer_links[]= PageHandler::getCSVLink();
         }
 
         unset($list->functions['effortNew']);
@@ -234,12 +226,10 @@ function ProjListTemplates()
 */
 function ProjViewChanges()
 {
-    global $PH;
-
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project= Project::getVisibleById($id)) {
-        $PH->abortWarning(__("invalid project-id"));
+        PageHandler::abortWarning(__("invalid project-id"));
         return;
     }
 
@@ -400,7 +390,7 @@ function ProjViewChanges()
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('prj'=>$project->id, 'preset_id'=>$preset_id));
+    PageHandler::defineFromHandle(array('prj'=>$project->id, 'preset_id'=>$preset_id));
 
     ## init known filters for preset ##
     $page= new Page();
@@ -504,7 +494,7 @@ function ProjViewChanges()
 
 
     ### HACKING: 'add new task'-field ###
-    $PH->go_submit='taskNew';
+    PageHandler::$go_submit='taskNew';
     echo '<input type="hidden" name="prj" value="'.$id.'">';
 
     #echo "<a href=\"javascript:document.my_form.go.value='tasksMoveToFolder';document.my_form.submit();\">move to task-folder</a>";
@@ -519,17 +509,15 @@ function ProjViewChanges()
 */
 function ProjViewDocu()
 {
-    global $PH;
-
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array(
+    PageHandler::defineFromHandle(array(
         'prj'      =>$project->id,
     ));
 
@@ -612,7 +600,7 @@ function ProjViewDocu()
         $list->print_automatic($project, NULL, false);
     }
 
-    $PH->go_submit='taskNew';
+    PageHandler::$go_submit='taskNew';
     echo '<input type="hidden" name="prj" value="'.$id.'">';
 
 
@@ -629,17 +617,15 @@ function ProjViewDocu()
 */
 function ProjViewFiles()
 {
-    global $PH;
-
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('prj'=>$project->id));
+    PageHandler::defineFromHandle(array('prj'=>$project->id));
 
     ### set up page ####
     {
@@ -652,7 +638,7 @@ function ProjViewFiles()
         $page->title_minor= __("Uploaded Files");
         $page->title=$project->name;
         $page->type= $project->getStatusType();
-        $PH->go_submit= $PH->getValidPage('filesUpload')->id;
+        PageHandler::$go_submit= PageHandler::getValidPage('filesUpload')->id;
 
 
         ### page functions ###
@@ -714,17 +700,15 @@ function ProjViewFiles()
 */
 function ProjViewMilestones()
 {
-    global $PH;
-
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array(
+    PageHandler::defineFromHandle(array(
         'prj'=>$project->id,
         'preset'=> get('preset'),
     ));
@@ -770,13 +754,13 @@ function ProjViewMilestones()
             $list->query_options['status_min']= STATUS_COMPLETED;
             $list->query_options['status_max']= STATUS_CLOSED;
 
-            echo $PH->getLink(
+            echo PageHandler::getLink(
                         'projViewMilestones',
                         __('View open milestones'),
                         array('prj'=>$project->id));
         }
         else {
-            echo $PH->getLink(
+            echo PageHandler::getLink(
                         'projViewMilestones',
                         __('View closed milestones'),
                         array('prj'=>$project->id, 'preset'=>'completed'));
@@ -799,12 +783,10 @@ function ProjViewMilestones()
 */
 function ProjViewEfforts()
 {
-    global $PH;
-    
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
     
@@ -1077,7 +1059,7 @@ function ProjViewEfforts()
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array(
+    PageHandler::defineFromHandle(array(
         'prj'      =>$project->id,
         'preset_id' =>$preset_id
     ));
@@ -1127,7 +1109,7 @@ function ProjViewEfforts()
 
     #--- list efforts --------------------------------------------------------------------------
     {
-        $order_by=get('sort_'.$PH->cur_page->id."_efforts");
+        $order_by=get('sort_'.PageHandler::$cur_page->id."_efforts");
 
         $efforts= Effort::getAll(array(
             'project'=> $project->id,
@@ -1180,7 +1162,7 @@ function ProjViewEfforts()
         ### Link to start cvs export ###
         $format = get('format');
         if($format == FORMAT_HTML || $format == ''){
-            $list->footer_links[]=  $PH->getCSVLink();
+            $list->footer_links[]=  PageHandler::getCSVLink();
         }
 
 
@@ -1201,7 +1183,7 @@ function ProjViewEfforts()
     
     
     ### 'add new task'-field ###
-    $PH->go_submit='taskNew';
+    PageHandler::$go_submit='taskNew';
     echo '<input type="hidden" name="prj" value="'.$id.'">';
 
     echo (new PageContentClose);
@@ -1213,17 +1195,15 @@ function ProjViewEfforts()
 */
 function projViewEffortCalculations()
 {
-    global $PH;
-    
     ### get current project ###
     $id=getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array(
+    PageHandler::defineFromHandle(array(
         'prj'      =>$project->id,
     ));
     
@@ -1296,7 +1276,7 @@ function projViewEffortCalculations()
     }
     
     ### 'add new task'-field ###
-    $PH->go_submit='taskNew';
+    PageHandler::$go_submit='taskNew';
     echo '<input type="hidden" name="prj" value="'.$id.'">';
 
     echo (new PageContentClose);
@@ -1308,17 +1288,15 @@ function projViewEffortCalculations()
 */
 function ProjViewVersions()
 {
-    global $PH;
-
     ### get current project ###
     $id =getOnePassedId('prj','projects_*');
     if(!$project=Project::getVisibleById($id)) {
-        $PH->abortWarning("invalid project-id");
+        PageHandler::abortWarning("invalid project-id");
         return;
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('prj'=>$project->id));
+    PageHandler::defineFromHandle(array('prj'=>$project->id));
 
     ### set up page ####
     {
@@ -1416,8 +1394,6 @@ function ProjViewVersions()
 * Create a new project @ingroup pages
 */
 function projNew() {
-    global $PH;
-
     $company=get('company');
 
     ### build dummy form ###
@@ -1430,7 +1406,7 @@ function projNew() {
         )
     );
 
-    $PH->show('projEdit',array('prj'=>$newproject->id),$newproject);
+    PageHandler::show('projEdit',array('prj'=>$newproject->id),$newproject);
 }
 
 
@@ -1439,15 +1415,13 @@ function projNew() {
 */
 function projEdit($project=NULL)
 {
-    global $PH;
-
     if(!$project) {
 
         $prj=getOnePassedId('prj','projects_*');
 
         ### get project ####
         if(!$project= Project::getEditableById($prj)) {
-            $PH->abortWarning("could not get Project");
+            PageHandler::abortWarning("could not get Project");
             return;
         }
     }
@@ -1555,7 +1529,7 @@ function projEdit($project=NULL)
 
         $block->render_blockEnd();
 
-        $PH->go_submit='projEditSubmit';
+        PageHandler::$go_submit='projEditSubmit';
 
         if($return=get('return')) {
             echo "<input type=hidden name='return' value='$return'>";
@@ -1574,14 +1548,11 @@ function projEdit($project=NULL)
 */
 function projEditSubmit()
 {
-    global $PH;
-
-
     log_message("projEditSubmit()", LOG_MESSAGE_DEBUG);
 
     ### Validate form integrity ###
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
 
@@ -1592,7 +1563,7 @@ function projEditSubmit()
     }
     else {
         if(!$project= Project::getEditableById($project_id)) {
-            $PH->abortWarning("Could not get project");
+            PageHandler::abortWarning("Could not get project");
             return;
         }
     }
@@ -1600,8 +1571,8 @@ function projEditSubmit()
 
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$project->id));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$project->id));
         }
         exit();
     }
@@ -1701,19 +1672,19 @@ function projEditSubmit()
     if($project_id == 0) {
         ### create another person ###
         if(get('create_another')) {
-            $PH->show('projNew');
+            PageHandler::show('projNew');
             exit();
         }
         else {
-            $PH->show('projView',array('prj'=>$project->id));
+            PageHandler::show('projView',array('prj'=>$project->id));
             exit();
         }
     }
     ### otherwise return to from-page
     else {
         ### display taskView ####
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$project->id));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$project->id));
         }
     }
 }
@@ -1724,12 +1695,10 @@ function projEditSubmit()
 */
 function projDelete()
 {
-    global $PH;
-
     $ids= getPassedIds('prj','projects_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some projects to delete"));
+        PageHandler::abortWarning(__("Select some projects to delete"));
         return;
     }
 
@@ -1756,7 +1725,7 @@ function projDelete()
     }
 
     ### display projList ####
-    $PH->show('projList');
+    PageHandler::show('projList');
 
 }
 
@@ -1767,12 +1736,10 @@ function projDelete()
 */
 function projChangeStatus()
 {
-    global $PH;
-
     $ids= getPassedIds('prj','projects_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some projects..."));
+        PageHandler::abortWarning(__("Select some projects..."));
         return;
     }
 
@@ -1782,7 +1749,7 @@ function projChangeStatus()
     foreach($ids as $id) {
         $e= Project::getEditableById($id);
         if(!$e || $e->state ==-1) {
-            $PH->abortWarning(__("Invalid project-id!"));
+            PageHandler::abortWarning(__("Invalid project-id!"));
         }
 
         if($e->status <= STATUS_OPEN) {
@@ -1809,8 +1776,8 @@ function projChangeStatus()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('projList');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projList');
     }
 }
 
@@ -1823,11 +1790,9 @@ function projChangeStatus()
 */
 function projAddPerson()
 {
-    global $PH;
-
     $id= getOnePassedId('prj','');   # WARNS if multiple; ABORTS if no id found
     if(!$project= Project::getEditableById($id)) {
-        $PH->abortWarning("ERROR: could not get Project");
+        PageHandler::abortWarning("ERROR: could not get Project");
     }
 
 
@@ -1896,7 +1861,7 @@ function projAddPerson()
 
         #@@@ probably add dropdown-list with new project-role here
 
-        $PH->go_submit='projAddPersonSubmit';
+        PageHandler::$go_submit='projAddPersonSubmit';
         echo "<input type=hidden name='project' value='$project->id'>";
         echo "<div class=formbuttons>";
         $name=__('Add');
@@ -1913,17 +1878,15 @@ function projAddPerson()
 */
 function projAddPersonSubmit()
 {
-    global $PH;
-
     $id= getOnePassedId('project','');
     if(!$project= Project::getEditableById($id)) {
-        $PH->abortWarning("Could not get object...",ERROR_FATAL);
+        PageHandler::abortWarning("Could not get object...",ERROR_FATAL);
     }
 
     ### get people ###
     $person_ids= getPassedIds('person','people*');
     if(!$person_ids) {
-        $PH->abortWarning(__("No people selected..."),ERROR_NOTE);
+        PageHandler::abortWarning(__("No people selected..."),ERROR_NOTE);
     }
 
     ### get team (including inactive members)  ###
@@ -1937,7 +1900,7 @@ function projAddPersonSubmit()
     ### go through selected people ###
     foreach($person_ids as $pid) {
         if(!$person= Person::getVisibleById($pid)) {
-            $PH->abortWarning(__("Could not access person by id"));
+            PageHandler::abortWarning(__("Could not access person by id"));
             return;
         }
 
@@ -1992,8 +1955,8 @@ function projAddPersonSubmit()
         }
     }
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$project->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$project->id));
     }
 }
 
@@ -2008,7 +1971,6 @@ function projAddPersonSubmit()
 */
 function projCreateTemplate() {
 
-    global $PH;
 
     $count_items=0;
 
@@ -2018,19 +1980,19 @@ function projCreateTemplate() {
     * get project, just to be sure rights are ok
     */
     if(!$org_project= Project::getVisibleById($project_id)) {
-        $PH->abortWarning("could not get Project");
+        PageHandler::abortWarning("could not get Project");
         return;
     }
 
     if(!$new_project = projDuplicate($project_id)) {
-        $PH->abortWarning("duplicating project failed.", ERROR_DATASTRUCTURE);
+        PageHandler::abortWarning("duplicating project failed.", ERROR_DATASTRUCTURE);
         return;
     }
     $new_project->status= STATUS_TEMPLATE;
     $new_project->name= "- ".$new_project->name." - ". __("Template","as addon to project-templates");
     $new_project->update(array('status','name'),false);
 
-    $PH->show('projEdit',array('prj'=>$new_project->id),$new_project);
+    PageHandler::show('projEdit',array('prj'=>$new_project->id),$new_project);
 }
 
 
@@ -2045,7 +2007,6 @@ function projCreateTemplate() {
 */
 function projNewFromTemplate() {
 
-    global $PH;
 
     $count_items=0;
 
@@ -2056,12 +2017,12 @@ function projNewFromTemplate() {
     */
     if(!$org_project= Project::getVisibleById($project_id)) {
 
-        $PH->abortWarning("could not get Project");
+        PageHandler::abortWarning("could not get Project");
         return;
     }
 
     if(!$new_project = projDuplicate($project_id)) {
-        $PH->abbortWarning("duplicating project failed.", ERROR_DATASTRUCTURE);
+        PageHandler::abortWarning("duplicating project failed.", ERROR_DATASTRUCTURE);
         return;
     }
     $new_project->status= STATUS_NEW;
@@ -2075,7 +2036,7 @@ function projNewFromTemplate() {
         }
     }
 
-    $PH->show('projEdit',array('prj'=>$new_project->id),$new_project);
+    PageHandler::show('projEdit',array('prj'=>$new_project->id),$new_project);
 }
 
 
@@ -2097,8 +2058,6 @@ function projNewFromTemplate() {
 */
 function projDuplicate($org_project_id=NULL)
 {
-    global $PH;
-
     $count_items=0;
 
     if(!$org_project_id) {
@@ -2370,7 +2329,7 @@ function projDuplicate($org_project_id=NULL)
     #    return;
     #}
     return $new_project;
-    #$PH->show('projEdit',array('prj'=>$new_project->id),$new_project);
+    #PageHandler::show('projEdit',array('prj'=>$new_project->id),$new_project);
 }
 
 
@@ -2380,8 +2339,6 @@ function projDuplicate($org_project_id=NULL)
 */
 function projViewAsRSS()
 {
-    global $PH;
-
     $project_id= getOnePassedId('prj','projects_*'); # aborts on failure
 
     if(!$project= Project::getVisibleById($project_id)) {

@@ -16,12 +16,10 @@
 */
 function itemsRemoveManySubmit()
 {
-    global $PH;
-
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
@@ -50,8 +48,8 @@ function itemsRemoveManySubmit()
     new FeedbackMessage(sprintf(__("Removed %s items"), $count_removed_items));
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 

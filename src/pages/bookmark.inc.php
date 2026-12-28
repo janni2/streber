@@ -11,8 +11,6 @@
 */
 function itemsAsBookmark()
 {
-    global $PH;
-    
     $count = 0;
     $valid = false;
 
@@ -41,12 +39,12 @@ function itemsAsBookmark()
         $valid = true;
     }
     else{
-        $PH->abortWarning(__("No item(s) selected."), ERROR_NOTE);
+        PageHandler::abortWarning(__("No item(s) selected."), ERROR_NOTE);
     }
         
     ## not a nice solution with 'bookmark'=>$ids[0], but the more important value is the '$ids' value ##
     if($valid){
-        $PH->show('itemBookmarkEdit', array('bookmark'=>$ids[0]), $ids);
+        PageHandler::show('itemBookmarkEdit', array('bookmark'=>$ids[0]), $ids);
     }
 }
 
@@ -55,8 +53,6 @@ function itemsAsBookmark()
 */
 function itemsRemoveBookmark()
 {
-    global $PH;
-
     $count = 0;
     $error = 0;
     $valid = false;
@@ -91,7 +87,7 @@ function itemsRemoveBookmark()
     }
     
     if(!$ids){
-        $PH->abortWarning(__("Select one or more bookmark(s)"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select one or more bookmark(s)"), ERROR_NOTE);
         return;
     }
     else{
@@ -118,8 +114,8 @@ function itemsRemoveBookmark()
         }
     }
 
-    if(!$PH->showFromPage()){
-        $PH->show('home');
+    if(!PageHandler::showFromPage()){
+        PageHandler::show('home');
     }
 }
 
@@ -128,8 +124,6 @@ function itemsRemoveBookmark()
 */
 function itemBookmarkEdit($bookmark=NULL)
 {
-    /** @var PageHandler $PH */
-    global $PH;
     global $g_notitychange_period;
     
     $is_already_bookmark = FALSE;
@@ -138,22 +132,22 @@ function itemBookmarkEdit($bookmark=NULL)
     if(!$bookmark){
         $ids = getPassedIds('bookmark', 'bookmarks_*');
         if(!$ids){
-            $PH->abortWarning(__("Select one or more bookmark(s)"), ERROR_NOTE);
+            PageHandler::abortWarning(__("Select one or more bookmark(s)"), ERROR_NOTE);
             return;
         }
         elseif(count($ids) > 1) {
-            $PH->show('itemBookmarkEditMultiple');
+            PageHandler::show('itemBookmarkEditMultiple');
             exit();
         }
         
         if(!$bookmark = ItemPerson::getAll(array('item'=>$ids[0], 'person'=>Auth::user()->id, 'is_bookmark'=>1))) {
-            $PH->abortWarning(__("An error occured"), ERROR_NOTE);
+            PageHandler::abortWarning(__("An error occured"), ERROR_NOTE);
         }
         else{
             $editbookmark = $bookmark[0];
         
             if(!$item = DbProjectItem::getById($editbookmark->item)) {
-                $PH->abortWarning("FATAL error! Related information cannot be opened.");
+                PageHandler::abortWarning("FATAL error! Related information cannot be opened.");
             }
             
             $is_already_bookmark = TRUE;
@@ -162,13 +156,13 @@ function itemBookmarkEdit($bookmark=NULL)
     ### if you add new bookmarks ###
     else{
         if(!$bookmark){
-            $PH->abortWarning(__("An error occured"), ERROR_NOTE);
+            PageHandler::abortWarning(__("An error occured"), ERROR_NOTE);
             return;
         }
         elseif(count($bookmark) > 1)
         {
             ## not a nice solution with 'bookmark'=>$ids[0], but the more important value is the '$ids' value ##
-            $PH->show('itemBookmarkEditMultiple', array('bookmark'=>$bookmark[0]), $bookmark);
+            PageHandler::show('itemBookmarkEditMultiple', array('bookmark'=>$bookmark[0]), $bookmark);
             exit();
         }
                 
@@ -176,7 +170,7 @@ function itemBookmarkEdit($bookmark=NULL)
             $editbookmark = $bookmarkitem[0];
             
             if(!$item = DbProjectItem::getById($editbookmark->item)){
-                $PH->abortWarning("FATAL error! Related information cannot be opened.");
+                PageHandler::abortWarning("FATAL error! Related information cannot be opened.");
             }
             $is_already_bookmark = FALSE;
         }
@@ -184,7 +178,7 @@ function itemBookmarkEdit($bookmark=NULL)
             $editbookmark = $bookmarkitem[0];
             
             if(!$item = DbProjectItem::getById($editbookmark->item)){
-                $PH->abortWarning("FATAL error! Related information cannot be opened.");
+                PageHandler::abortWarning("FATAL error! Related information cannot be opened.");
             }
             $is_already_bookmark = TRUE;
         }
@@ -200,7 +194,7 @@ function itemBookmarkEdit($bookmark=NULL)
             'created'=>$date));
             
             if(!$item = DbProjectItem::getById($bookmark[0])){
-                $PH->abortWarning("FATAL error! Related information cannot be opened.");
+                PageHandler::abortWarning("FATAL error! Related information cannot be opened.");
             }
             $is_already_bookmark = FALSE;
         }
@@ -302,7 +296,7 @@ function itemBookmarkEdit($bookmark=NULL)
             
             echo($form);
             
-            $PH->go_submit = 'itemBookmarkEditSubmit';
+            PageHandler::$go_submit = 'itemBookmarkEditSubmit';
             
             $block->render_blockEnd();
         }
@@ -318,20 +312,17 @@ function itemBookmarkEdit($bookmark=NULL)
 */
 function itemBookmarkEditSubmit()
 {
-    /** @var PageHandler $PH */
-    global $PH;
-
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
 
     ### Validate form crc
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     ### get bookmark ####
@@ -341,13 +332,13 @@ function itemBookmarkEditSubmit()
     $count = 0;
     if(($bm_id != 0) && ($is_already_bookmark)){
         if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>Auth::user()->id, 'is_bookmark'=>1))) {
-            $PH->abortWarning(__('Could not get bookmark'));
+            PageHandler::abortWarning(__('Could not get bookmark'));
             return;
         }
     }
     elseif(($bm_id != 0) && (!$is_already_bookmark)){
         if(!$bookmark = ItemPerson::getAll(array('item'=>$id, 'person'=>Auth::user()->id))) {
-            $PH->abortWarning(__('Could not get bookmark'));
+            PageHandler::abortWarning(__('Could not get bookmark'));
             return;
         }
     }
@@ -408,8 +399,8 @@ function itemBookmarkEditSubmit()
     }
     
     ### display fromPage ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home',array());
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home',array());
     }
 }
 
@@ -418,7 +409,6 @@ function itemBookmarkEditSubmit()
 */
 function itemBookmarkEditMultiple($thebookmarks=NULL)
 {
-    global $PH;
     global $g_notitychange_period;
     
     $is_already_bookmark = array();
@@ -484,7 +474,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
     }
     
     if(!$items) {
-        $PH->abortWarning(__("Please select some items"));
+        PageHandler::abortWarning(__("Please select some items"));
     }
     
     ## edit form ##
@@ -538,7 +528,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
         
                     case ITEM_FILE:
                         if($f = File::getVisibleById($item->id)) {
-                            $str_link = $PH->getLink('fileView', $f->org_filename, array('file'=>$f->id));
+                            $str_link = PageHandler::getLink('fileView', $f->org_filename, array('file'=>$f->id));
                         }
                         break;
         
@@ -627,7 +617,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
         
         $block->render_blockEnd();
         
-        $PH->go_submit = 'itemBookmarkEditMultipleSubmit';
+        PageHandler::$go_submit = 'itemBookmarkEditMultipleSubmit';
         
         echo (new PageContentClose);
         echo (new PageHtmlEnd);
@@ -639,12 +629,10 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
 */
 function itemBookmarkEditMultipleSubmit()
 {
-    global $PH;
-    
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
@@ -739,8 +727,8 @@ function itemBookmarkEditMultipleSubmit()
         new FeedbackWarning(sprintf(__('%s bookmark(s) could not be added.'), $error));
     }
     ### display fromPage ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home',array());
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home',array());
     }
 }
 ?>

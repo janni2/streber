@@ -8,7 +8,6 @@
 
 function projViewFiles() 
 {
-    global $PH;
     require_once(confGet('DIR_STREBER') . "render/render_wiki.inc.php");
 
 
@@ -16,12 +15,12 @@ function projViewFiles()
     $id=getOnePassedId('prj','projects_*');
     $project= Project::getVisibleById($id);
 	if(!$project || !$project->id) {
-        $PH->abortWarning(__("invalid project-id"));
+        PageHandler::abortWarning(__("invalid project-id"));
 		return;
 	}
 
     ### define from-handle ###
-    $PH->defineFromHandle(array('prj'=>$project->id));
+    PageHandler::defineFromHandle(array('prj'=>$project->id));
 
 	## is viewed by user ##
 	$project->nowViewedByUser();

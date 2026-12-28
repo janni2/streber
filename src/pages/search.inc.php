@@ -58,7 +58,7 @@ class SearchResult extends BaseObject
     public $extract;
     public $is_done;
     public $jump_id;
-    public $jump_params;                                    # parameter-list for $PH->show()
+    public $jump_params;                                    # parameter-list for PageHandler::show()
 
     public function __construct($args)
     {
@@ -179,7 +179,6 @@ class SearchResult extends BaseObject
     {
         $count_overall=0;
         $results=array();
-        global $PH;
 
 
         /**
@@ -300,7 +299,7 @@ class SearchResult extends BaseObject
         * search tasks
         */
         {
-            $order_str=get('sort_'.$PH->cur_page->id."_tasks");
+            $order_str=get('sort_'.PageHandler::$cur_page->id."_tasks");
             $tasks= Task::getAll(array(
                                 'order_by'=>$order_str,     #$order_by=NULL,
                                 'search'=>$search_query,   #$search=NULL
@@ -499,8 +498,6 @@ class SearchResult extends BaseObject
 */
 function search()
 {
-    global $PH;
-
     /**
     * note: Default search uses boolean mode. This leads to the problem that a lot of search requests
     * fail, because they include stop words.
@@ -565,7 +562,7 @@ function search()
 
     $search_query=get('search_query');
     if(!$search_query) {
-        $PH->abortWarning("Nothing entered...");
+        PageHandler::abortWarning("Nothing entered...");
     }
 
     /**
@@ -584,22 +581,22 @@ function search()
 
             switch($item->type) {
                 case ITEM_TASK:
-                    $PH->show('taskView',array('tsk'=>$id));
+                    PageHandler::show('taskView',array('tsk'=>$id));
                     exit();
                 case ITEM_PROJECT:
-                    $PH->show('projView', array('prj'=>$id));
+                    PageHandler::show('projView', array('prj'=>$id));
                     exit();
                 case ITEM_COMPANY:
-                    $PH->show('companyView', array('company'=>$id));
+                    PageHandler::show('companyView', array('company'=>$id));
                     exit();
                 case ITEM_COMMENT:
-                    $PH->show('commentView', array('comment'=>$id));
+                    PageHandler::show('commentView', array('comment'=>$id));
                     exit();
                 case ITEM_FILE:
-                    $PH->show('fileView', array('file'=>$id));
+                    PageHandler::show('fileView', array('file'=>$id));
                     exit();
                 case ITEM_COMPANY:
-                    $PH->show('companyView', array('company'=>$id));
+                    PageHandler::show('companyView', array('company'=>$id));
                     exit();
                 default:
                     new FeedbackMessage(__('cannot jump to this item type'));
@@ -678,7 +675,7 @@ function search()
     if($flag_jump){
         if(count($results) && isset($results[0]->jump_params)) {
             new FeedbackMessage(sprintf(__('jumped to best of %s search results'), count($results)));
-            $PH->show($results[0]->jump_id, $results[0]->jump_params);
+            PageHandler::show($results[0]->jump_id, $results[0]->jump_params);
 
             exit();
         }
@@ -695,7 +692,7 @@ function search()
         $page= new Page();
 
         #$page->tabs['search']=  array('target'=>"index.php?go=error",     'title'=>"Error", 'bg'=>"error");
-        $PH->defineFromHandle(array('search_query'=>$search_query));
+        PageHandler::defineFromHandle(array('search_query'=>$search_query));
 
     	$page->cur_tab='search';
     	$page->options[]= new NaviOption(array(

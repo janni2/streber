@@ -30,11 +30,9 @@
 */
 function personRevertChanges()
 {
-    global $PH;
-    
     ### check rights ###
     if(!(Auth::user()->user_rights & RIGHT_PROJECT_EDIT)) {
-        $PH->abortWarning("You require the right to edit projects.");
+        PageHandler::abortWarning("You require the right to edit projects.");
         return;
     }
     
@@ -42,7 +40,7 @@ function personRevertChanges()
     $person_id = getOnePassedId('person','people_*');
     
     if(!$person = Person::getVisibleById($person_id)) {
-        $PH->abortWarning( sprintf(__("invalid Person #%s"), $person_id) );
+        PageHandler::abortWarning( sprintf(__("invalid Person #%s"), $person_id) );
         return;
     }
 

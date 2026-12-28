@@ -549,12 +549,11 @@ class Person extends DbProjectItem {
 
     public function getLink()
     {
-        global $PH;
         if($this->nickname) {
-            $out='<span title="'. asHtml($this->name) . '" class="item person">'.$PH->getLink('personView',$this->nickname,array('person'=>$this->id)).'</span>';
+            $out='<span title="'. asHtml($this->name) . '" class="item person">'.PageHandler::getLink('personView',$this->nickname,array('person'=>$this->id)).'</span>';
         }
         else {
-            $out='<span  title="'. asHtml( $this->name) . '" class="item person">'.$PH->getLink('personView',$this->getShort(),array('person'=>$this->id)).'</span>';
+            $out='<span  title="'. asHtml( $this->name) . '" class="item person">'.PageHandler::getLink('personView',$this->getShort(),array('person'=>$this->id)).'</span>';
         }
         return $out;
     }

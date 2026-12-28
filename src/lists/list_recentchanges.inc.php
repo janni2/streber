@@ -46,7 +46,6 @@ function getChangesOfProjects($projects, $limit)
 
 function printRecentChanges($projects, $print_project_headlines= true)
 {
-    global $PH;
     /**
     * With many projects only a few lines of each are shown, and one more tells if there is a link to more.
     * With less than that, there is space for more lines of each.
@@ -70,7 +69,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
         $block=new PageBlock(array(
             'title' =>__('Recent changes'),
             'id'    =>'recentchanges',
-            'headline_links' => array($PH->getLink('personToggleFilterOwnChanges', $link_name , array('person'=> Auth::user()->id))),
+            'headline_links' => array(PageHandler::getLink('personToggleFilterOwnChanges', $link_name , array('person'=> Auth::user()->id))),
         ));
         $block->render_blockStart();
     }
@@ -84,7 +83,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
 
         ### more options ###
         echo "<p class=more>";
-        echo $PH->getLink('personToggleFilterOwnChanges', $link_name , array('person'=> Auth::user()->id));
+        echo PageHandler::getLink('personToggleFilterOwnChanges', $link_name , array('person'=> Auth::user()->id));
         echo "</p>";
         $block->render_blockEnd();
     } 
@@ -104,7 +103,7 @@ function printRecentChanges($projects, $print_project_headlines= true)
             $changes= $project_changes[$project->id];
 
             if($print_project_headlines) {
-                echo '<h3>'. sprintf( __("%s project", "links to project in recent changes list"), $PH->getLink('projView', $project->name, array('prj'=>$project->id))) . "</h3>";
+                echo '<h3>'. sprintf( __("%s project", "links to project in recent changes list"), PageHandler::getLink('projView', $project->name, array('prj'=>$project->id))) . "</h3>";
             }
 
             echo "<ul id='changesOnProject_$project->id'>";
@@ -162,9 +161,6 @@ function printRecentChanges($projects, $print_project_headlines= true)
 */
 function printChangeLine($c)
 {
-    global $PH;
-
-    
     if($c->person_by == Auth::user()->id) {
         $changed_by_current_user= true;
     }
@@ -182,7 +178,7 @@ function printChangeLine($c)
         echo $c->item->getLink(false);
     }
     elseif($c->item->type == ITEM_FILE) {
-        echo '<li>' . $PH->getLink('fileView', $c->item->name, array('file' => $c->item->id));        
+        echo '<li>' . PageHandler::getLink('fileView', $c->item->name, array('file' => $c->item->id));        
     }
     else {
         trigger_error('printChangeLine() for unknown item item', E_USER_WARNING);

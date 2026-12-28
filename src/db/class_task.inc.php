@@ -360,10 +360,8 @@ foreach($filters_str as $fs=>$value) {
     */
     function getSubtasks($order_by=NULL)
     {
-        global $PH;
-
         if(!$project = Project::getById($this->project)) {
-            $PH->abortWarning(__("task without project?"), ERROR_BUG);
+            PageHandler::abortWarning(__("task without project?"), ERROR_BUG);
         }
 
 
@@ -379,9 +377,8 @@ foreach($filters_str as $fs=>$value) {
 
     function getSubtasksRecursive()
     {
-        global $PH;
         if(!$project = Project::getById($this->project)) {
-            $PH->abortWarning(__("task without project?"), ERROR_BUG);
+            PageHandler::abortWarning(__("task without project?"), ERROR_BUG);
         }
 
         $tasks= array();
@@ -428,10 +425,8 @@ foreach($filters_str as $fs=>$value) {
 
     function getMilestoneTasks($order_by=NULL)
     {
-        global $PH;
-
         if(!$project = Project::getById($this->project)) {
-            $PH->abortWarning(__("task without project?"), ERROR_BUG);
+            PageHandler::abortWarning(__("task without project?"), ERROR_BUG);
         }
 
         return $project->getTasks(array(
@@ -450,10 +445,8 @@ foreach($filters_str as $fs=>$value) {
     */
     function getNumSubtasks()
     {
-        global $PH;
-
         if(!$project= Project::getById($this->project)) {
-            $PH->abortWarning(__("task without project?"), ERROR_BUG);
+            PageHandler::abortWarning(__("task without project?"), ERROR_BUG);
         }
         $subtasks = Task::getAll(array(
             'folders_only'      =>false,
@@ -505,7 +498,6 @@ foreach($filters_str as $fs=>$value) {
     function getFolderLinks($shortnames=true, $project= NULL)
     {
         measure_start('col_TaskFolderlinks');
-        global $PH;
         $link_list= array();
 
         if($project) {
@@ -514,10 +506,10 @@ foreach($filters_str as $fs=>$value) {
 
         foreach($this->getFolder() as $f) {
             if($shortnames) {
-                $link_list[]= $PH->getLink('taskView',$f->getShort(),array('tsk'=>$f->id));
+                $link_list[]= PageHandler::getLink('taskView',$f->getShort(),array('tsk'=>$f->id));
             }
             else {
-                $link_list[]= $PH->getLink('taskView',$f->name,array('tsk'=>$f->id));
+                $link_list[]= PageHandler::getLink('taskView',$f->name,array('tsk'=>$f->id));
             }
         }
         measure_stop('col_TaskFolderlinks');
@@ -1336,12 +1328,11 @@ foreach($filters_str as $fs=>$value) {
     {        
         $style_isdone=   ($strikeDone && $this->isDone()) ? 'isDone' : '';
 
-        global $PH;
         if($short_name) {
-            return '<span  title="'.asHtml($this->name).'" class="item task">'.$PH->getLink('taskView',$this->getShort(),array('tsk'=>$this->id),$style_isdone).'</span>';
+            return '<span  title="'.asHtml($this->name).'" class="item task">'.PageHandler::getLink('taskView',$this->getShort(),array('tsk'=>$this->id),$style_isdone).'</span>';
         }
         else {
-            return $PH->getLink('taskView',$this->name,array('tsk'=>$this->id),$style_isdone);
+            return PageHandler::getLink('taskView',$this->name,array('tsk'=>$this->id),$style_isdone);
         }
     }
 
@@ -1352,8 +1343,7 @@ foreach($filters_str as $fs=>$value) {
 
     public function getUrl()
     {
-        global $PH;
-        return $PH->getUrl('taskView', array('tsk'=>$this->id));        
+        return PageHandler::getUrl('taskView', array('tsk'=>$this->id));        
     }
 
     /**

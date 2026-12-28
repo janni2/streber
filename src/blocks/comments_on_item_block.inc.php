@@ -39,8 +39,6 @@ class CommentsOnItemBlock extends PageBlock
 
     public function __toString()
     {
-        global $PH;
-        
         #--- news -----------------------------------------------------------
             
         $comments= $this->item_with_comments->getComments(array('order_by'=>'created'  ));
@@ -101,7 +99,7 @@ class CommentsOnItemBlock extends PageBlock
             {
                 $versions= ItemVersion::getFromItem($c);
                 if(count($versions) > 1) {
-                                    echo " (" . $PH->getLink('itemViewDiff', 
+                                    echo " (" . PageHandler::getLink('itemViewDiff', 
                                         sprintf(__("%s. update", "like in... Nth update"), count($versions)), 
                                         array('item' => $c->id)
                                     ); 
@@ -121,7 +119,7 @@ class CommentsOnItemBlock extends PageBlock
 
             ### delete
             if( $is_comment_editable) {
-                echo " - " .  $PH->getLink('commentsDelete', __('Delete'), array('comment'=>$c->id));
+                echo " - " .  PageHandler::getLink('commentsDelete', __('Delete'), array('comment'=>$c->id));
             }
 
 
@@ -151,7 +149,6 @@ class CommentsOnItemBlock extends PageBlock
 
     protected function _render_commentField()
     {
-        global $PH;
         echo "<div class=footer_form>";
 
         $project= new Project($this->item_with_comments->project);
@@ -202,7 +199,7 @@ class CommentsOnItemBlock extends PageBlock
             $form->add(new Form_HiddenField('return','', asHtml($return)));
         }
 
-        $PH->go_submit= 'commentEditSubmit';
+        PageHandler::$go_submit= 'commentEditSubmit';
         echo($form);
         echo "</div>";
     }

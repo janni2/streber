@@ -17,8 +17,7 @@ confChange('HIDE_OTHER_PEOPLES_DETAILS', true);
 
 function postInitCustomize() 
 {
-	global $PH;
-	$PH->hash['projView']->req= 'pages/custom_projView.inc.php';
+	PageHandler::$hash['projView']->req= 'pages/custom_projView.inc.php';
 
 	require_once(confGet('DIR_STREBER') . './std/class_email_notification.inc.php');
 }

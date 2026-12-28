@@ -16,18 +16,16 @@
 */
 function personRegisterSubmit()
 {
-    global $PH;
-
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
 
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
 
@@ -235,7 +233,7 @@ function personRegisterSubmit()
 
     ### repeat form if invalid data ###
     if(!$flag_ok) {
-        $PH->show('personRegister',NULL,$person);
+        PageHandler::show('personRegister',NULL,$person);
         exit();
     }
     
@@ -248,7 +246,7 @@ function personRegisterSubmit()
 
     if(($person->settings & USER_SETTING_NOTIFICATIONS) && $person->can_login) {
         $person->settings |= USER_SETTING_SEND_ACTIVATION;
-        new FeedbackHint(sprintf(__("A notification / activation  will be mailed to <b>%s</b> when you log out."), $person->name). " " . sprintf(__("Read more about %s."), $PH->getWikiLink('notifications')));
+        new FeedbackHint(sprintf(__("A notification / activation  will be mailed to <b>%s</b> when you log out."), $person->name). " " . sprintf(__("Read more about %s."), PageHandler::getWikiLink('notifications')));
     }
 
     $person->notification_last = getGMTString(time() - $person->notification_period * 60*60*24 - 1);
@@ -295,7 +293,7 @@ function personRegisterSubmit()
             'login_password' => $t_password1,
         );
         addRequestVars($foo);
-        $PH->show('loginFormSubmit',array());
+        PageHandler::show('loginFormSubmit',array());
         exit();
     }
     else {
@@ -303,8 +301,8 @@ function personRegisterSubmit()
     }
 
     ### display fromPage ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home',array());
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home',array());
     }
 }
 

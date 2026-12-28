@@ -680,12 +680,11 @@ class Effort extends DbProjectItem
                     ? 'isDone'
                     : '';
 
-        global $PH;
         if($short_name) {
-            return '<span  title="'.asHtml($this->name).'" class="item task">'.$PH->getLink('effortView',$this->getShort(),array('effort'=>$this->id),$style_isdone).'</span>';
+            return '<span  title="'.asHtml($this->name).'" class="item task">'.PageHandler::getLink('effortView',$this->getShort(),array('effort'=>$this->id),$style_isdone).'</span>';
         }
         else {
-            return '<span  class="item task">'.$PH->getLink('effortView',$this->name,array('effort'=>$this->id),$style_isdone).'</span>';
+            return '<span  class="item task">'.PageHandler::getLink('effortView',$this->name,array('effort'=>$this->id),$style_isdone).'</span>';
         }
     }
     

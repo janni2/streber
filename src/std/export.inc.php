@@ -14,8 +14,7 @@
 
 function exportToCSV($header, $content)
 {
-    global $PH;
-    $pagename= $PH->cur_page_id;
+    $pagename= PageHandler::$cur_page_id;
 
     #header('Content-Type: text/plain');
 	header('Content-Type: text/csv; charset=utf-8');

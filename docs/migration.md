@@ -85,7 +85,8 @@ changed almost every file at once. The original plan is in the history: `git sho
 
 These proposals were **not** implemented:
 
-- Namespaces, and a container instead of `global` variables. There are still about 640 `global` lines, `$auth` has been replaced by `Auth::user()`
+- Namespaces, and a container instead of `global` variables. There are still about 290 `global` lines, `$auth` and `$PH` have been replaced by static methods of `Auth` and `PageHandler`.
+  Own pages and `customize.inc.php` have to use them, too
 - A query builder or PDO. Queries are still readable SQL, but text and dates are sent separately with placeholders
 - Type hints for all existing code. The rights and the database layer have them, other code gets them when somebody works on it. There is also no common code style
 - Another router instead of the `PageHandler`

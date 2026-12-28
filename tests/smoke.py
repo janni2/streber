@@ -109,6 +109,14 @@ def create_items(tag, password):
     submit('index.php?go=commentNew&parent_task=%s&prj=%s' % (tid, pid), comment_name='Kommentar ' + tag + ' <x>', comment_description=text + ' <x>')
     submit('index.php?go=effortNew&parent_task=%s&prj=%s' % (tid, pid), effort_name='Aufwand ' + tag + ' <x>')
     submit('index.php?go=taskEdit&tsk=' + tid, task_description=text + ' <x>\n\nchanged')
+    # links to names of tasks: two match, and one that does not exist
+    submit('index.php?go=taskNew&prj=' + pid, task_name='Doppelt' + tag)
+    submit('index.php?go=taskNew&prj=' + pid, task_name='Zweite ' + tag, task_short='Doppelt' + tag)
+    submit('index.php?go=taskEdit&tsk=' + tid, task_description=text + ' <x>\n\nchanged [[Doppelt%s]] [[Fehlt & nirgends]]' % tag)
+    _, body = request('index.php?go=taskView&tsk=' + tid)
+    if '(2 identical)' not in body: problems['link to two matching tasks is wrong'] = 'taskView'
+    link = re.search(r"href='([^']*new_name=Fehlt[^']*)'", body)
+    if not link or 'value="Fehlt &amp; nirgends' not in request(html.unescape(link.group(1)))[1].replace("'", '"'): problems['link does not create a task with this name'] = 'taskView'
     # date fields send yyyy-mm-dd, dd.mm.yyyy has been used before
     for sent, day in (('2027-02-03', '2027-02-03'), ('Thu, 04.02.2027', '2027-02-04'), ('', '')):
         submit('index.php?go=taskEdit&tsk=' + tid, task_planned_end_date=sent, task_planned_end_time='08:05' if sent else '')

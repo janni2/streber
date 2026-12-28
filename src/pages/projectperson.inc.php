@@ -13,24 +13,22 @@
 */
 function projectPersonEdit($pp= NULL)
 {
-    global $PH;
-	
     if(!$pp) {
         $id= getOnePassedId('projectperson','projectpeople_*', true, 'No team member selected?');   # WARNS if multiple; ABORTS if no id found
         if(!$pp= ProjectPerson::getEditableById($id)) {
-            $PH->abortWarning("ERROR: could not get Project Person");
+            PageHandler::abortWarning("ERROR: could not get Project Person");
             return;
         }
     }
 
     ### get project ###
     if(!$project= Project::getVisibleById($pp->project)) {
-        $PH->abortWarning("ERROR: could not get project");
+        PageHandler::abortWarning("ERROR: could not get project");
     }
 
     ### get person ###
     if(!$person= Person::getVisibleById($pp->person)) {
-        $PH->abortWarning("ERROR: could not get person");
+        PageHandler::abortWarning("ERROR: could not get person");
     }
 
     ### set up page and write header ####
@@ -148,7 +146,7 @@ function projectPersonEdit($pp= NULL)
 
         echo ($form);
 
-        $PH->go_submit='projectPersonEditSubmit';
+        PageHandler::$go_submit='projectPersonEditSubmit';
         echo "<input type=hidden name='projectperson' value='$pp->id'>";
         echo "<input type=hidden name='projectperson_project' value='$pp->project'>";
     }
@@ -161,11 +159,9 @@ function projectPersonEdit($pp= NULL)
 */
 function projectPersonEditSubmit()
 {
-    global $PH;
-
     ### Validate form integrity ###
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     ### get projectperson ####
@@ -177,27 +173,27 @@ function projectPersonEditSubmit()
     else {
         $pp= new ProjectPerson($id);
         if(!$pp) {
-            $PH->abortWarning("Could not get project person");
+            PageHandler::abortWarning("Could not get project person");
             return;
         }
     }
 
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$pp->project));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$pp->project));
         }
         exit();
     }
 
     ### get project ###
     if(!$project= new Project($pp->project)) {
-        $PH->abortWarning("ERROR: could not get project",ERROR_FATAL);
+        PageHandler::abortWarning("ERROR: could not get project",ERROR_FATAL);
     }
 
     ### get person ###
     if(!$person= new Person($pp->person)) {
-        $PH->abortWarning("ERROR: could not get project",ERROR_FATAL);
+        PageHandler::abortWarning("ERROR: could not get project",ERROR_FATAL);
     }
 
     # retrieve all possible values from post-data
@@ -242,7 +238,7 @@ function projectPersonEditSubmit()
     ### pub level ###
     if($pub_level=get('projectperson_pub_level')) {
         if(!$pp->canSetPubLevel($pub_level)) {
-            $PH->abortWarning('invalid data',ERROR_RIGHTS);
+            PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
         }
         $pp->pub_level = $pub_level;
     }
@@ -262,8 +258,8 @@ function projectPersonEditSubmit()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$pp->project));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$pp->project));
     }
 }
 
@@ -273,13 +269,11 @@ function projectPersonEditSubmit()
 */
 function projectPersonDelete()
 {
-    global $PH;
-
     ### get project person ####
     $ids= getPassedIds('projectperson','projectpeople_*');
 
     if(!$ids) {
-        $PH->abortWarning("No team-member(s) selected?",ERROR_NOTE);
+        PageHandler::abortWarning("No team-member(s) selected?",ERROR_NOTE);
         return;
     }
 
@@ -290,7 +284,7 @@ function projectPersonDelete()
         $pp= ProjectPerson::getEditableById($id);
 
         if(!$pp) {
-            $PH->abortWarning("Invalid project person-id!");
+            PageHandler::abortWarning("Invalid project person-id!");
         }
         $project_id= $pp->project;
         if($pp->delete()) {
@@ -310,8 +304,8 @@ function projectPersonDelete()
         trigger_error('this should never happen');
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$project_id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$project_id));
     }
 }
 

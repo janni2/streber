@@ -64,8 +64,6 @@ abstract class NaviLink
 
     public function __construct( $args)
     {
-        global $PH;
-
         #--- set parameters ---
         foreach($args as $key=>$value) {
             is_null($this->$key);   # cause E_NOTICE if member not defined
@@ -73,12 +71,12 @@ abstract class NaviLink
         }
 
         #--- hilight active option ---
-        if($this->target_id == $PH->cur_page_id) {
+        if($this->target_id == PageHandler::$cur_page_id) {
             $this->active= true;
         }
 
         #--- check for valid page ids ----
-        #if(!$PH->getValidPage($this->target_id)) {
+        #if(!PageHandler::getValidPage($this->target_id)) {
         #    trigger_error(" could not get page_id of '$this->target_id'<br>", E_USER_WARNING);
         #}
 
@@ -87,13 +85,13 @@ abstract class NaviLink
             if(!isset($this->target_id)) {
                 trigger_error("NaviOption::__construct() needs either target_id or target_url", E_USER_ERROR);
             }
-            $this->target_url= $PH->getUrl($this->target_id, $this->target_params);
+            $this->target_url= PageHandler::getUrl($this->target_id, $this->target_params);
         }
 
         #--- get name, if not already defined ----
         if(!$this->name && $this->target_id) {
-            if(isset($PH->hash[$this->target_id])) {
-                $this->name = $PH->hash[$this->target_id]->title;
+            if(isset(PageHandler::$hash[$this->target_id])) {
+                $this->name = PageHandler::$hash[$this->target_id]->title;
             }
         }
     }
@@ -109,14 +107,13 @@ class NaviCrumb extends NaviLink
 
     public function render()
     {
-        global $PH;
         $str_tooltip= $this->tooltip
             ? "title=\"" . asHtml($this->tooltip) . "\""
             : '';
 
         #--- hide if not a valid link ----
         if(isset($this->target_id) && $this->target_id != "") {
-            if($PH->getValidPage($this->target_id)) {
+            if(PageHandler::getValidPage($this->target_id)) {
 
                 $classes= array($this->type);   # add type as additional class
 
@@ -154,7 +151,6 @@ class NaviOption extends NaviLink
 
     public function render()
     {
-        global $PH;
         $str_tooltip= $this->tooltip
             ? "title=\"". asHtml($this->tooltip)."\""
             : '';
@@ -162,7 +158,7 @@ class NaviOption extends NaviLink
         #--- hide if not a valid link ----
         if(isset($this->target_id) && $this->target_id != "") {
 
-            if($PH->getValidPage($this->target_id)) {
+            if(PageHandler::getValidPage($this->target_id)) {
                 $classes= array();
                 if($this->active) {
                     $classes[]="current";
@@ -222,7 +218,6 @@ class Page
         
         ### set global page-var
         global $_PAGE;
-        global $PH;
         if(isset($_PAGE) && is_object($_PAGE)) {
             trigger_error("'page' global var already defined!", E_USER_NOTICE);
         }
@@ -251,7 +246,7 @@ class Page
 
         $this->tabs=array(
             "home"      =>array(
-                'target'=>$PH->getUrl('home'),
+                'target'=>PageHandler::getUrl('home'),
                 'title'=>__('Home', 'section'),
 
                 #'title'=>__("<span class=accesskey>H</span>ome"),
@@ -261,7 +256,7 @@ class Page
                 'tooltip'=>__('Go to your home. Alt-h / Option-h')
             ),
             "projects"  =>array(
-                'target'    => $PH->getUrl('projList',array()),
+                'target'    => PageHandler::getUrl('projList',array()),
                 'title'     =>__("<span class=accesskey>P</span>rojects"),
                 'html'=>   buildProjectSelector(),
                 'tooltip'   =>__('Your projects. Alt-P / Option-P'),
@@ -269,14 +264,14 @@ class Page
                 'accesskey' =>'p'
             ),
             "people"    =>array(
-                'target'    =>$PH->getUrl('personList',array()),
+                'target'    =>PageHandler::getUrl('personList',array()),
                 'title'     =>__("People"),
                 'tooltip'   =>__('Your related People'),
                 'hidden'    =>!$has_people,
                 'bg'        =>"people"
             ),
             "companies"  =>array(
-                'target'    =>$PH->getUrl('companyList',array()),
+                'target'    =>PageHandler::getUrl('companyList',array()),
                 'title'     =>__("Companies"),
                 'tooltip'   =>__('Your related Companies'),
                 'hidden'    =>!$has_companies,
@@ -339,16 +334,13 @@ class Page
     */
     function add_function(PageFunction $fn)
     {
-        global $PH;
-
-
         if($fn instanceof PageFunctionGroup) {
             $this->functions[$fn->name]=$fn;
             $fn->parent_block= $this;
             return;
         }
         ### cancel, if not enough rights ###
-        if(!$PH->getValidPageId($fn->target)) {
+        if(!PageHandler::getValidPageId($fn->target)) {
 
             /**
             * it's quiet common that the above statement returns NULL. Do not warn here
@@ -359,7 +351,7 @@ class Page
 
 
         ### build url ###
-        if(!$fn->url= $PH->getUrl($fn->target, $fn->params)) {
+        if(!$fn->url= PageHandler::getUrl($fn->target, $fn->params)) {
 
             /**
             * it's quiet common that the above statement returns NULL. Do not warn here
@@ -387,7 +379,7 @@ class Page
 
         ### if not given, get title for page-handle ###
         if(!isset($fn->name)) {
-            $phandle=$PH->getValidPage($fn->target);
+            $phandle=PageHandler::getValidPage($fn->target);
             $fn->name= $phandle->title;
 
         }
@@ -401,7 +393,6 @@ class Page
         if(get('format') == FORMAT_CSV) {
             return;
         }
-        global $PH;
         
         $pvalue = '';
         
@@ -416,10 +407,10 @@ class Page
             #echo __("Filter-Preset:");
             foreach($presets as $p_id=>$p_settings) {
                 if($p_id == $preset_id) {
-                    echo $PH->getLink($preset_location, $p_settings['name'], array('prj'=>$project_id,'preset'=>$p_id, 'person'=>$person_id),'current');
+                    echo PageHandler::getLink($preset_location, $p_settings['name'], array('prj'=>$project_id,'preset'=>$p_id, 'person'=>$person_id),'current');
                 }
                 else {
-                    echo $PH->getLink($preset_location, $p_settings['name'], array('prj'=>$project_id,'preset'=>$p_id, 'person'=>$person_id));
+                    echo PageHandler::getLink($preset_location, $p_settings['name'], array('prj'=>$project_id,'preset'=>$p_id, 'person'=>$person_id));
                 }
             }
             echo "</div>";
@@ -571,9 +562,8 @@ class PageHtmlStart extends PageElement {
         $buffer.= "
         </head>";
         $buffer.='<body data-page="' . asHtml(json_encode($page_settings, JSON_INVALID_UTF8_SUBSTITUTE)) . '" ';
-        global $PH;
-        if(isset($PH->cur_page_id)) {
-            $buffer.= "class=\"$PH->cur_page_id\"";
+        if(isset(PageHandler::$cur_page_id)) {
+            $buffer.= "class=\"" . PageHandler::$cur_page_id . "\"";
         }
 
 
@@ -645,12 +635,9 @@ class PageHeader extends PageElement
     }
 
     private function PageHeaderAsHTML(){
-        global $PH;
-
-
         echo(new PageHtmlStart);
 
-        $logout_url=$PH->getUrl('logout');
+        $logout_url=PageHandler::getUrl('logout');
         $app_url= confGet('APP_PAGE_URL');
 
         $submit_url= confGet('USE_MOD_REWRITE')
@@ -677,10 +664,10 @@ class PageHeader extends PageElement
             if(Auth::user()->id == confGet('ANONYMOUS_USER')) {
                 $buffer.="<div id=\"user_functions\">"
                        ."<span class=\"features\">"
-                       . "<b>".$PH->getLink('loginForm',__('Login'),array()). "</b>";
+                       . "<b>".PageHandler::getLink('loginForm',__('Login'),array()). "</b>";
                 if(confGet('REGISTER_NEW_USERS')) {
                    $buffer  .= "<em>|</em>"
-                            .  $PH->getLink('personRegister',__('Register'),array());
+                            .  PageHandler::getLink('personRegister',__('Register'),array());
                 }
                 $buffer.= "</span>"
                        .  "</div>";
@@ -689,14 +676,14 @@ class PageHeader extends PageElement
 
             ### account / logout ###
             else {
-                $link_home= $PH->getLink('personView',Auth::user()->name,array('person'=>Auth::user()->id),'name');;
+                $link_home= PageHandler::getLink('personView',Auth::user()->name,array('person'=>Auth::user()->id),'name');;
 
                 $buffer.="<div id=\"user_functions\">"
                        . "<span class=\"user\">". __("you are"). " </span>"
                        . $link_home
                        ."<em>|</em>"
                        ."<span class=\"features\">"
-                      #. $PH->getLink('personEdit',__('Profile'),array('person'=>Auth::user()->id))
+                      #. PageHandler::getLink('personEdit',__('Profile'),array('person'=>Auth::user()->id))
                       #. "<em> | </em>"
                       . "<a href=\"$logout_url\">" . __("Logout") ."</a>"
                       . "</span>"
@@ -706,7 +693,7 @@ class PageHeader extends PageElement
         else if(confGet('REGISTER_NEW_USERS')) {
                 $buffer.="<div id=\"user_functions\">"
                        ."<span class=\"features\">"
-                       ."<b>". $PH->getLink('personRegister',__('Register'),array()) . "</b>"
+                       ."<b>". PageHandler::getLink('personRegister',__('Register'),array()) . "</b>"
                       . "</span>"
                       . "</div>";
 
@@ -725,10 +712,9 @@ class PageHeader extends PageElement
 
 
         #--- write message ---
-        global $PH;
-        if($PH->messages) {
+        if(PageHandler::$messages) {
             $buffer.='<div class="messages">';
-            foreach($PH->messages as $m) {
+            foreach(PageHandler::$messages as $m) {
                 if(is_object($m)) {
                     $buffer.= $m->render();
                 }
@@ -840,8 +826,6 @@ class PageHeaderSections extends PageElement {
 class PageHeaderNavigation extends PageElement
 {
     public function __toString() {
-        global $PH;
-
         $scheme=$this->page->section_scheme;
         $buffer="<div id=\"nav_sub\" class=\"bg_$scheme\">";
 
@@ -864,7 +848,7 @@ class PageHeaderNavigation extends PageElement
                 }
                 break;                
             }
-            else if($l->target_id == $PH->cur_page_id) {
+            else if($l->target_id == PageHandler::$cur_page_id) {
                 $l->active = true;
                 if($active_navi_link) {
                     $active_navi_link->active=false;
@@ -883,7 +867,7 @@ class PageHeaderNavigation extends PageElement
                 $active_navi_link= $l;
                 break;
             }
-            else if($l->target_id == $PH->cur_page_id) {
+            else if($l->target_id == PageHandler::$cur_page_id) {
                 $l->active = true;
                 if($active_navi_link) {
                     $active_navi_link->active=false;
@@ -953,7 +937,7 @@ class PageHeaderNavigation extends PageElement
         ### wiki link ###
         $buffer .='<span class="help">'
                 .'<a href="'
-                .confGet('STREBER_WIKI_URL') . $PH->cur_page_id
+                .confGet('STREBER_WIKI_URL') . PageHandler::$cur_page_id
                 .'" title="' .__('Documentation and Discussion about this page')
                 .'">'
                 .__('Help')
@@ -1071,8 +1055,6 @@ class PageContentOpen extends PageElement
 
     private function PageContentOpenAsHTML()
     {
-        global $PH;
-
         if($this->page->content_open) {
             trigger_error("Content-table has already been opened. Wrong HTML-Structure? ", E_USER_WARNING);
         }
@@ -1081,14 +1063,14 @@ class PageContentOpen extends PageElement
         $buffer="";
 
         ### pass from-handle? ###
-        if(!$PH->cur_page_md5) {
-            if(!($PH->cur_page_md5= get('from')) && !$PH->cur_page->ignore_from_handles) {
+        if(!PageHandler::$cur_page_md5) {
+            if(!(PageHandler::$cur_page_md5= get('from')) && !PageHandler::$cur_page->ignore_from_handles) {
                 #trigger_error("this page doesn't have a from-handle", E_USER_WARNING);       # this drops too many warnings in unit-tests
                 $foo= true;
             }
         }
         else {
-            $buffer.='<input type="hidden" id="fromHandle" name="from" value="'.$PH->cur_page_md5.'">';
+            $buffer.='<input type="hidden" id="fromHandle" name="from" value="'.PageHandler::$cur_page_md5.'">';
         }
 
         $buffer.= '<div id="layout">';
@@ -1107,7 +1089,6 @@ class PageContentOpen_Columns extends PageElement
     public function __toString()
     {
 
-        global $PH;
         if($this->page->content_open) {
             trigger_error("Content-table has already been opened. Wrong HTML-Structure? ", E_USER_WARNING);
         }
@@ -1117,14 +1098,14 @@ class PageContentOpen_Columns extends PageElement
         $buffer="";
 
         ### pass from-handle? ###
-        if(!$PH->cur_page_md5) {
-            if(!$PH->cur_page_md5= get('from')) {
+        if(!PageHandler::$cur_page_md5) {
+            if(!PageHandler::$cur_page_md5= get('from')) {
                 trigger_error("this page doesn't have a from-handle", E_USER_NOTICE);
             }
-            $buffer.='<input type="hidden" name="from" value="'.$PH->cur_page_md5.'">';
+            $buffer.='<input type="hidden" name="from" value="'.PageHandler::$cur_page_md5.'">';
         }
         else {
-            $buffer.='<input type="hidden" name="from" value="'.$PH->cur_page_md5.'">';
+            $buffer.='<input type="hidden" name="from" value="'.PageHandler::$cur_page_md5.'">';
         }
 
         $buffer.= '<div id="layout">';
@@ -1157,7 +1138,6 @@ class PageContentClose extends PageElement
     }
 
     private function PageContentCloseAsHTML(){
-        global $PH;
         if(!$this->page->content_open) {
             trigger_error("No content-table to close. Wrong HTML-structure?", E_USER_NOTICE);
         }
@@ -1170,8 +1150,8 @@ class PageContentClose extends PageElement
             $buffer.= "</div>";
         }
 
-        $go= $PH->go_submit
-             ? $PH->go_submit
+        $go= PageHandler::$go_submit
+             ? PageHandler::$go_submit
              : 'home';
 
         $buffer.= '<input type="hidden" name="go" value="'.$go.'">';
@@ -1210,7 +1190,6 @@ class PageFooter extends PageElement
         global $DB_ITEMS_LOADED;
         global $g_count_db_statements;
         global $time_total;
-        global $PH;
 
         $view= 'NORMAL';
         if(Auth::userOrNull() && (Auth::user()->user_rights & RIGHT_VIEWALL)) {
@@ -1243,7 +1222,7 @@ class PageFooter extends PageElement
             $buffer .= ' ('. sprintf(__('%s queries / %s fields '), $g_count_db_statements, $DB_ITEMS_LOADED ) . ') ';
 
             if($view == 'ALL') {
-                $buffer .= $PH->getLink('systemInfo','system info');
+                $buffer .= PageHandler::getLink('systemInfo','system info');
             }
 
 

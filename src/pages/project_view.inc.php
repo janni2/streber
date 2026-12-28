@@ -18,7 +18,6 @@
 #---------------------------------------------------------------------------
 function ProjView()
 {
-    global $PH;
     require_once(confGet('DIR_STREBER') . "render/render_wiki.inc.php");
 
 
@@ -31,12 +30,12 @@ function ProjView()
         $editable= false;        
     }
     else {
-        $PH->abortWarning(__("invalid project-id"));
+        PageHandler::abortWarning(__("invalid project-id"));
         return;
     }
 
     ### define from-handle ###
-    $PH->defineFromHandle(array('prj'=>$project->id));
+    PageHandler::defineFromHandle(array('prj'=>$project->id));
 
     ## is viewed by user ##
     $project->nowViewedByUser();
@@ -166,7 +165,7 @@ function ProjView()
             }
         }
 
-        $url= $PH->getUrl("projViewAsRSS", array('prj' => $project->id));
+        $url= PageHandler::getUrl("projViewAsRSS", array('prj' => $project->id));
         $page->extra_header_html.=
                 '<link rel="alternate" type="application/rss+xml" title="' .asHtml($project->name) .' '. __("News")  . '"'
                 .' href="' . $url . '" />';
@@ -253,7 +252,7 @@ function ProjView()
 
     echo "<br><br>";                                        # @@@ hack for firefox overflow problems
     ### HACKING: 'add new task'-field ###
-    $PH->go_submit='taskNew';
+    PageHandler::$go_submit='taskNew';
     echo '<input type="hidden" name="prj" value="'.$project->id.'">';
 
 
@@ -262,7 +261,7 @@ function ProjView()
         #$rss_url = confGet('SELF_PROTOCOL').'://'.confGet('SELF_URL');
         #$rss_url = str_replace("index.php", "rss/", $rss_url);
         #$prj_id  = $this->page->options[0]->target_params['prj'];
-        $url= $PH->getUrl('projViewAsRSS',array('prj'=> $project->id));
+        $url= PageHandler::getUrl('projViewAsRSS',array('prj'=> $project->id));
         echo  "<a style='margin:0px; border-width:0px;' href='{$url}' target='_blank'>"
                 ."<img style='margin:0px; border-width:0px;' src='" . getThemeFile("icons/rss_icon.gif") ."'>"
                 ."</a>";

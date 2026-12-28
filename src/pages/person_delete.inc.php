@@ -16,13 +16,11 @@
 */
 function personDelete()
 {
-    global $PH;
-
     ### get person ####
     $ids= getPassedIds('person','people_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some people to delete"));
+        PageHandler::abortWarning(__("Select some people to delete"));
         return;
     }
 
@@ -30,7 +28,7 @@ function personDelete()
     $errors=0;
     foreach($ids as $id) {
         if(!$person= Person::getEditableById($id)) {
-            $PH->abortWarning("Invalid person-id!");
+            PageHandler::abortWarning("Invalid person-id!");
         }
 
         ### people in project can't be deleted ###
@@ -68,7 +66,7 @@ function personDelete()
     }
 
     ### display personList ####
-    $PH->show('personList');
+    PageHandler::show('personList');
 
 }
 

@@ -19,8 +19,6 @@
 */
 function homeListEfforts()
 {
-    global $PH;
-
     ### get current project ###
     $person= Auth::user();
         
@@ -293,7 +291,7 @@ function homeListEfforts()
         }
     }
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
+    PageHandler::defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
 
     ### set up page ####
     {
@@ -314,7 +312,7 @@ function homeListEfforts()
 
     #--- list efforts --------------------------------------------------------------------------
     {
-        $order_by=get('sort_'.$PH->cur_page->id."_efforts");
+        $order_by=get('sort_'.PageHandler::$cur_page->id."_efforts");
 
         /*$efforts= Effort::getAll(array(
             'person'    => $person->id,

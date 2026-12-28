@@ -212,7 +212,6 @@ class Block_DocuNavigation extends PageBlock
     */
     private function printLink($t)
     {
-        global $PH;
         $style= NULL;
         $page= 'taskView';
         if($t->category == TCATEGORY_FOLDER) {
@@ -226,7 +225,7 @@ class Block_DocuNavigation extends PageBlock
             $style= 'current';
         }
 
-        return $PH->getLink($page, $t->name, array('tsk' => $t->id), $style );
+        return PageHandler::getLink($page, $t->name, array('tsk' => $t->id), $style );
     }
 }
 

@@ -31,8 +31,6 @@ class ProjectSummaryBlock extends PageBlock
 
     public function render($args=NULL)
     {
-        global $PH;
-        
         $this->render_blockStart();
         //echo "<div class='post_list_entry'>";
 
@@ -57,7 +55,7 @@ class ProjectSummaryBlock extends PageBlock
             ### efforts ###
             if($openEfforts = $this->project->getOpenEffortsSum() > 0) {
                 echo "<div class=labeled><label>".__("Open efforts","Label in Task summary")."</label>"
-                    . $PH->getLink('projViewEfforts', round($this->project->getOpenEffortsSum()/60/60,1) . "h", array('prj'=> $this->project->id, 'preset' => 'open_efforts' ))
+                    . PageHandler::getLink('projViewEfforts', round($this->project->getOpenEffortsSum()/60/60,1) . "h", array('prj'=> $this->project->id, 'preset' => 'open_efforts' ))
                     . "</div>";            
             }
             
@@ -120,7 +118,7 @@ class ProjectSummaryBlock extends PageBlock
                 require_once(confGet('DIR_STREBER') . "db/db_itemchange.inc.php");
                 $versions= ItemVersion::getFromItem($task);
                 if(count($versions) > 1) {
-                    $str_version=     $PH->getLink('itemViewDiff',
+                    $str_version=     PageHandler::getLink('itemViewDiff',
                                         sprintf(__("View previous %s versions"), count($versions)),
                                         array('item' => $task->id)
                                     );
@@ -134,7 +132,7 @@ class ProjectSummaryBlock extends PageBlock
             $sum_efforts= $task->getSumEfforts();
             if($sum_efforts) {
                 echo "<div class=labeled><label>".__("Logged effort","Label in task-summary")."</label>".
-                $PH->getLink('taskViewEfforts',round($sum_efforts/60/60,1), array('task'=>$task->id))
+                PageHandler::getLink('taskViewEfforts',round($sum_efforts/60/60,1), array('task'=>$task->id))
                 ."</div>" ;
             }
 
@@ -157,7 +155,7 @@ class ProjectSummaryBlock extends PageBlock
                 echo "<div class=labeled><label>".__("Publish to","Label in Task summary")."</label>".$g_pub_level_names[$task->pub_level] ;
                 if($editable && $task->canSetPubLevel(PUB_LEVEL_OPEN)) {
                     echo '<br>('
-                        . $PH->getLink('itemsSetPubLevel',__('Set to Open'), array('item' => $task->id,'item_pub_level' => PUB_LEVEL_OPEN))
+                        . PageHandler::getLink('itemsSetPubLevel',__('Set to Open'), array('item' => $task->id,'item_pub_level' => PUB_LEVEL_OPEN))
                         . ')';
                 }
                 echo "</div>";

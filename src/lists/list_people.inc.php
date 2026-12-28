@@ -99,35 +99,34 @@ class ListBlock_people extends ListBlock
         */
 
         #---- functions ----
-        global $PH;
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personEdit')->id,
+            'target'=>PageHandler::getPage('personEdit')->id,
             'name'  =>__('Edit person'),
             'id'    =>'personEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personEditRights')->id,
+            'target'=>PageHandler::getPage('personEditRights')->id,
             'name'  =>__('Edit user rights'),
             'id'    =>'personEditRights',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personDelete')->id,
+            'target'=>PageHandler::getPage('personDelete')->id,
             'name'  =>__('Delete person'),
             'id'    =>'personDelete',
             'icon'  =>'delete'
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('personNew')->id,
+            'target'=>PageHandler::getPage('personNew')->id,
             'name'  =>__('Create new person'),
             'id'    =>'personNew',
             'icon'  =>'new',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -147,16 +146,14 @@ class ListBlock_people extends ListBlock
     */
     public function print_automatic()
     {
-        global $PH;
-
         #if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
         #}
 
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 
 
-        $s_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $s_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($s_cookie)) {
             $this->query_options['order_by']= $sort;
         }
@@ -236,8 +233,7 @@ class ListBlockCol_PersonNickname extends ListBlockCol
 
     function render_tr(&$person, $style="")
     {
-        global $PH;
-        print "<td>". $PH->getLink('personView',asHtml($person->nickname), array('person' => $person->id)) ."</td>";
+        print "<td>". PageHandler::getLink('personView',asHtml($person->nickname), array('person' => $person->id)) ."</td>";
     }
 }
 
@@ -258,10 +254,8 @@ class ListBlockCol_PersonName extends ListBlockCol
 
     function render_tr(&$person, $style="")
     {
-        global $PH;
-
         print "<td><b><nobr>"
-            . $PH->getLink('personView', $person->name, array('person' => $person->id)) 
+            . PageHandler::getLink('personView', $person->name, array('person' => $person->id)) 
             . "</nobr></b></td>";
     }
 }
@@ -325,7 +319,6 @@ class ListBlockCol_PersonProjects extends ListBlockCol
 
     function render_tr(&$person, $style="")
     {
-        global $PH;
         global $g_prio_names;
 
         $projects= $person->getProjects();
@@ -340,7 +333,7 @@ class ListBlockCol_PersonProjects extends ListBlockCol
                     $tooltip= 'title="' . sprintf(__('Priority is %s'), $g_prio_names[$p->prio]) . '"';
                 }
                 $img_prio= "<img $tooltip src=\"" . getThemeFile("img/prio_{$p->prio}.png") ."\">";
-                $link= $PH->getLink('projView',$p->getShort(),array('prj'=>$p->id));
+                $link= PageHandler::getLink('projView',$p->getShort(),array('prj'=>$p->id));
 
                 print  $str_delimiter .  $img_prio.$link;
 
@@ -371,7 +364,6 @@ class ListBlockCol_PersonChanges extends ListBlockCol
 
     function render_tr(&$person, $style="", $format="html")
     {
-        global $PH;
         global $g_prio_names;
         global $csv_args;
         global $csv_count;

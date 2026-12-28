@@ -14,7 +14,6 @@
 */
 function effortView()
 {
-    global $PH;
     global $g_effort_billing_names;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
@@ -22,20 +21,20 @@ function effortView()
     $ids= getPassedIds('effort','efforts_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select one or more efforts"));
+        PageHandler::abortWarning(__("Select one or more efforts"));
         return;
     }
     else if(count($ids) > 1) {
-        $PH->show('effortViewMultiple');
+        PageHandler::show('effortViewMultiple');
         exit();
     }
     else if(!$effort= Effort::getEditableById($ids[0])) {
-        $PH->abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
+        PageHandler::abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
     }
 
     ## get project ##
     if(!$project= Project::getVisibleById($effort->project)) {
-        $PH->abortWarning("invalid project-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid project-id",ERROR_FATAL);
     }
 
     ## get task #
@@ -44,7 +43,7 @@ function effortView()
           : NULL;
 
     ### create from handle ###
-    $from_handle= $PH->defineFromHandle(array('effort'=>$effort->id));
+    $from_handle= PageHandler::defineFromHandle(array('effort'=>$effort->id));
 
     ## is viewed by user ##
     $effort->nowViewedByUser();
@@ -167,7 +166,7 @@ function effortView()
         }
         else {
             if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
-                echo '<div class="empty">' . $PH->getLink('effortEdit','',array('effort'=>$effort->id)) . "</div>";
+                echo '<div class="empty">' . PageHandler::getLink('effortEdit','',array('effort'=>$effort->id)) . "</div>";
             }
             else {
                 echo '<div class="text">' . __('No description available') . "</div>";
@@ -184,14 +183,13 @@ function effortView()
 */
 function effortViewMultiple()
 {
-    global $PH;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get effort ####
     $ids= getPassedIds('effort','efforts_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select one or more efforts"));
+        PageHandler::abortWarning(__("Select one or more efforts"));
         return;
     }
 
@@ -220,7 +218,7 @@ function effortViewMultiple()
             ### check project of first effort
             if(count($e_array) == 1) {
                 if(!$project = Project::getVisibleById($e->project)) {
-                    $PH->abortWarning('could not get project');
+                    PageHandler::abortWarning('could not get project');
                 }
             }
             else {
@@ -232,7 +230,7 @@ function effortViewMultiple()
             }
         }
         else {
-            $PH->abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
+            PageHandler::abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
         }
     }
 
@@ -401,7 +399,7 @@ function effortViewMultiple()
             }
             else {
                 if(Auth::user()->user_rights & RIGHT_PROJECT_ASSIGN) {
-                    echo '<div class="empty">' . $PH->getLink('effortEdit','',array('effort'=>$effort->id)) . "</div>";
+                    echo '<div class="empty">' . PageHandler::getLink('effortEdit','',array('effort'=>$effort->id)) . "</div>";
                 }
                 else {
                     echo '<div class="text">' . __('No description available') . "</div>";
@@ -421,8 +419,6 @@ function effortViewMultiple()
 */
 function effortNew()
 {
-    global $PH;
-
     $name=get('new_name')
         ? get('new_name')
         :__("New Effort");
@@ -431,7 +427,7 @@ function effortNew()
     $project=NULL;
     if($ids=getPassedIds('prj','projects_*')) {
         if(!$project= Project::getVisibleById($ids[0])) {
-            $PH->abortWarning("ERROR: could not get Project");
+            PageHandler::abortWarning("ERROR: could not get Project");
             return;
         }
     }
@@ -458,18 +454,18 @@ function effortNew()
 
     if(!$project) {
         if( !$task_id) {
-            $PH->abortWarning("Could not get project",ERROR_NOTE);
+            PageHandler::abortWarning("Could not get project",ERROR_NOTE);
         }
         if(!$task= Task::getVisibleById($task_id)) {
-            $PH->abortWarning("Invalid task id?", ERROR_BUG);
+            PageHandler::abortWarning("Invalid task id?", ERROR_BUG);
         }
         if(!$project= Project::getVisibleById($task->project)) {
-            $PH->abortWarning("Invalid project for task?", ERROR_BUG);
+            PageHandler::abortWarning("Invalid project for task?", ERROR_BUG);
         }
     }
 
     if(!$project->isPersonVisibleTeamMember(Auth::user())) {
-        $PH->abortWarning("ERROR: Insufficient rights");        
+        PageHandler::abortWarning("ERROR: Insufficient rights");        
     }
 
     $now= getGMTString();
@@ -529,7 +525,7 @@ function effortNew()
         'person' =>Auth::user()->id,
         )
     );
-    $PH->show('effortEdit',array('effort'=>$newEffort->id),$newEffort);
+    PageHandler::show('effortEdit',array('effort'=>$newEffort->id),$newEffort);
 }
 
 
@@ -538,7 +534,6 @@ function effortNew()
 */
 function effortEdit($effort=NULL) 
 {
-    global $PH;
     global $g_effort_status_names;
     global $g_effort_billing_names;
 
@@ -546,21 +541,21 @@ function effortEdit($effort=NULL)
         $ids = getPassedIds('effort','efforts_*');  
         
         if(!$ids) {
-            $PH->abortWarning(__("Select some efforts(s) to edit"), ERROR_NOTE);
+            PageHandler::abortWarning(__("Select some efforts(s) to edit"), ERROR_NOTE);
             return;
         }
         else if(count($ids) > 1) {
-            $PH->show('effortEditMultiple');
+            PageHandler::show('effortEditMultiple');
             exit();
         }
         else if(!$effort = Effort::getEditableById($ids[0])) {
-            $PH->abortWarning("ERROR: could not get Effort");
+            PageHandler::abortWarning("ERROR: could not get Effort");
             return;
         }
     }
 
     if(!$project=Project::getVisibleById($effort->project)) {
-            $PH->abortWarning("ERROR: could not get Project",ERROR_BUG);
+            PageHandler::abortWarning("ERROR: could not get Project",ERROR_BUG);
     }
 
     $task= Task::getVisibleById($effort->task);
@@ -689,7 +684,7 @@ function effortEdit($effort=NULL)
         echo ($form);
         $block->render_blockEnd();
 
-        $PH->go_submit='effortEditSubmit';
+        PageHandler::$go_submit='effortEditSubmit';
         echo "<input type=hidden name='effort_as_duration' value='$effort->as_duration'>";
         echo "<input type=hidden name='effort' value='$effort->id'>";
         echo "<input type=hidden name='effort_project' value='$effort->project'>";
@@ -704,11 +699,9 @@ function effortEdit($effort=NULL)
 */
 function effortEditSubmit()
 {
-    global $PH;
-
     ### Validate form crc        
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     ### get effort ####
@@ -720,7 +713,7 @@ function effortEditSubmit()
     else {
         $effort= Effort::getEditableById($id);
         if(!$effort) {
-            $PH->abortWarning(__("Could not get effort"));
+            PageHandler::abortWarning(__("Could not get effort"));
             return;
         }
         $effort->validateEditRequestTime();
@@ -729,8 +722,8 @@ function effortEditSubmit()
 
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('projView',array('prj'=>$effort->project));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('projView',array('prj'=>$effort->project));
         }
         exit();
     }
@@ -740,17 +733,17 @@ function effortEditSubmit()
     ### get project ###
     $effort->project=get('effort_project');
     if(!$project = Project::getVisibleById($effort->project)) {
-        $PH->abortWarning(__("Could not get project of effort"));
+        PageHandler::abortWarning(__("Could not get project of effort"));
     }
 
     if(!$project->isPersonVisibleTeamMember(Auth::user())) {
-        $PH->abortWarning("ERROR: Insufficient rights");        
+        PageHandler::abortWarning("ERROR: Insufficient rights");        
     }
 
     ### get person ###
     if($effort->person=get('effort_person')) {
         if(!$person = Person::getVisibleById($effort->person)) {
-            $PH->abortWarning(__("Could not get person of effort"));
+            PageHandler::abortWarning(__("Could not get person of effort"));
         }
     }
 
@@ -790,7 +783,7 @@ function effortEditSubmit()
     ### pub level ###
     if($pub_level=get('effort_pub_level')) {
         if($effort->id && !$effort->canSetPubLevel($pub_level)) {
-            $PH->abortWarning('invalid data',ERROR_RIGHTS);
+            PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
         }
         $effort->pub_level = $pub_level;
     }
@@ -865,7 +858,7 @@ function effortEditSubmit()
     
 
     if($failure) {
-        $PH->show('effortEdit',NULL,$effort);
+        PageHandler::show('effortEdit',NULL,$effort);
         exit();
     }
 
@@ -879,8 +872,8 @@ function effortEditSubmit()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$effort->project));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$effort->project));
     }
 }
 
@@ -889,13 +882,12 @@ function effortEditSubmit()
 */
 function effortEditMultiple()
 {
-    global $PH;
     global $g_effort_status_names;
 
     $effort_ids = getPassedIds('effort','efforts_*');
 
     if(!$effort_ids) {
-        $PH->abortWarning(__("Select some efforts(s) to edit"));
+        PageHandler::abortWarning(__("Select some efforts(s) to edit"));
         exit();
     }
     
@@ -919,12 +911,12 @@ function effortEditMultiple()
 
                 ### make sure all are of same project ###
                 if(!$project = Project::getVisibleById($effort->project)) {
-                    $PH->abortWarning('could not get project');
+                    PageHandler::abortWarning('could not get project');
                 }
             }
             else {
                 if($effort->project != $efforts[0]->project) {
-                    $PH->abortWarning(__("For editing all efforts must be of same project."));
+                    PageHandler::abortWarning(__("For editing all efforts must be of same project."));
                 }
                 
                 foreach($edit_fields as $field_name) {
@@ -936,7 +928,7 @@ function effortEditMultiple()
         }
     }
     if(!$project) {
-        $PH->abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
+        PageHandler::abortWarning(__("You do not have enough rights"), ERROR_RIGHTS);
     }
     $effort = $efforts[0];
     
@@ -1054,7 +1046,7 @@ function effortEditMultiple()
         
         $block->render_blockEnd();
         
-        $PH->go_submit = 'effortEditMultipleSubmit';
+        PageHandler::$go_submit = 'effortEditMultipleSubmit';
         if($return = get('return')) {
             echo "<input type=hidden name='return' value='$return'>";
         }
@@ -1072,8 +1064,6 @@ function effortEditMultiple()
 */
 function effortEditMultipleSubmit()
 {
-    global $PH;
-    
     $ids = array();
     $count = 0;
     $error = 0;
@@ -1081,8 +1071,8 @@ function effortEditMultipleSubmit()
     
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
@@ -1095,7 +1085,7 @@ function effortEditMultipleSubmit()
     }
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some efforts(s) to edit"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some efforts(s) to edit"), ERROR_NOTE);
         return;
     }
     
@@ -1119,7 +1109,7 @@ function effortEditMultipleSubmit()
             $pub_level = get('effort_pub_level');
             if(!is_null($pub_level) && $pub_level != -1 && $pub_level != $effort->pub_level){
                 if(!$effort->canSetPubLevel($pub_level)) {
-                     $PH->abortWarning('invalid data',ERROR_RIGHTS);
+                     PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
                 }
                 $effort->pub_level = $pub_level;
                 $changes = true;
@@ -1145,8 +1135,8 @@ function effortEditMultipleSubmit()
     }
     
     ### return to from-page? ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -1155,13 +1145,11 @@ function effortEditMultipleSubmit()
 */
 function effortsDelete()
 {
-    global $PH;
-
     ### get effort ####
     $ids= getPassedIds('effort','efforts_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some efforts to delete"));
+        PageHandler::abortWarning(__("Select some efforts to delete"));
         return;
     }
 
@@ -1170,7 +1158,7 @@ function effortsDelete()
     foreach($ids as $id) {
         $e= Effort::getEditableById($id);
         if(!$e) {
-            $PH->abortWarning("Invalid effort-id!");
+            PageHandler::abortWarning("Invalid effort-id!");
         }
         if($e->delete()) {
             $counter++;
@@ -1186,8 +1174,8 @@ function effortsDelete()
         new FeedbackMessage(sprintf(__("Moved %s efforts to trash"),$counter));
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 

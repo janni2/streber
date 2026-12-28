@@ -84,9 +84,7 @@ class Form_Captcha extends PageFormElement
 
     PUBLIC function __toString()
     {
-        global $PH;
-
-        $url= $PH->getUrl('imageRenderCaptcha',array('key' => $this->value));
+        $url= PageHandler::getUrl('imageRenderCaptcha',array('key' => $this->value));
 
         $buffer= "<p title='$this->tooltip' $this->id $this->display>
             <label>$this->title</label>
@@ -345,8 +343,7 @@ class Form_Edit extends PageFormElement {
 
     PUBLIC function __toString()
     {
-        global $PH;
-        $hint= "<span class=hint_wiki_syntax><br>(". $PH->getWikiLink('WikiSyntax', __('Wiki format')).")</span>";
+        $hint= "<span class=hint_wiki_syntax><br>(". PageHandler::getWikiLink('WikiSyntax', __('Wiki format')).")</span>";
 
         $buffer= "<p ". $this->renderCssClasses() ."><label>$this->title $hint</label><textarea rows=$this->rows name='$this->name'>".htmlspecialchars($this->value, ENT_QUOTES)."</textarea></p>"
 
@@ -596,7 +593,6 @@ class PageForm extends PageElement
 
     PUBLIC function __construct()
     {
-        global $PH;
         $this->children=array();
 
         /**
@@ -629,8 +625,7 @@ class PageForm extends PageElement
 
         ### if logged in, add crc-checksum for hidden fields ###
         if(Auth::userOrNull()) {
-            global $PH;
-            $handle_for_hidden_values= $PH->defineFromHandle( $hidden_fields );
+            $handle_for_hidden_values= PageHandler::defineFromHandle( $hidden_fields );
             echo "<input type=hidden name=hidden_crc value='$handle_for_hidden_values'>";
         }
         $buffer.="<div class=formbuttons>";

@@ -84,29 +84,28 @@ class ListBlock_companies extends ListBlock
         */
 
         #---- functions ----
-        global $PH;
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('companyEdit')->id,
+            'target'=>PageHandler::getPage('companyEdit')->id,
             'name'  =>__('Edit company'),
             'id'    =>'companyEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('companyDelete')->id,
+            'target'=>PageHandler::getPage('companyDelete')->id,
             'name'  =>__('Delete company'),
             'id'    =>'companyDelete',
             'icon'  =>'delete'
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('companyNew')->id,
+            'target'=>PageHandler::getPage('companyNew')->id,
             'name'  =>__('Create new company'),
             'id'    =>'companyNew',
             'icon'  =>'new',
             'context_menu'=>'submit',
         )));
 		$this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -116,8 +115,6 @@ class ListBlock_companies extends ListBlock
 	
 	public function print_automatic()
     {
-        global $PH;
-
         $this->active_block_function = 'list';
       
         $pass= true;
@@ -150,13 +147,11 @@ class ListBlockCol_CompanyName extends ListBlockCol
 
 	public function render_tr(&$obj, $style="")
 	{
-        global $PH;
-
 		if(!isset($obj) || !$obj instanceof Company) {
    			return;
 		}
 				
-		$str= $PH->getLink('companyView',asHtml($obj->name), array('company'=>$obj->id),'item company',true);
+		$str= PageHandler::getLink('companyView',asHtml($obj->name), array('company'=>$obj->id),'item company',true);
 		print "<td>{$str}</td>";
 	}
 }

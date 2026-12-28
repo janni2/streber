@@ -26,9 +26,6 @@ class ProjectNewsBlock extends PageBlock
 
     public function __toString()
     {
-        global $PH;
-
-
 		$news= $this->project->getTasks(array(  # NOTE: get all items with show news option (not just DOCU)
             'is_news'  => 1,
             'order_by'  => 'created DESC',
@@ -61,10 +58,10 @@ class ProjectNewsBlock extends PageBlock
 
             if($comments= $n->getComments()) {
                 echo " / ";
-                echo  $PH->getLink('taskViewAsDocu', sprintf(__("%s comments"),count($comments)), array('tsk'=> $n->id));
+                echo  PageHandler::getLink('taskViewAsDocu', sprintf(__("%s comments"),count($comments)), array('tsk'=> $n->id));
             }
             echo " / ";
-            echo $PH->getLink("commentNew", __("Add comment"), array('parent_task' => $n->id) );
+            echo PageHandler::getLink("commentNew", __("Add comment"), array('parent_task' => $n->id) );
 
             echo "</p>";
             echo  wikifieldAsHtml($n, 'description');   

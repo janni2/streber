@@ -17,10 +17,8 @@
 */
 function personRegister($person=NULL)
 {
-    global $PH;
-
     if(!confGet('REGISTER_NEW_USERS')) {
-        $PH->abortWarning(__("Registering is not enabled"));
+        PageHandler::abortWarning(__("Registering is not enabled"));
     }
     $person=new Person(array(
         'id'=>0,
@@ -127,7 +125,7 @@ function personRegister($person=NULL)
 
         echo ($form);
 
-        $PH->go_submit= 'personRegisterSubmit';
+        PageHandler::$go_submit= 'personRegisterSubmit';
 
 
         ### pass company-id? ###

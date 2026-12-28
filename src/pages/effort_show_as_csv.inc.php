@@ -15,13 +15,12 @@
 */
 function effortShowAsCSV()
 {
-    global $PH;
     global $g_effort_status_names;
 
     $effort_ids = getPassedIds('effort','efforts_*');
 
     if(!$effort_ids) {
-        $PH->abortWarning(__("Select some efforts(s) to show"));
+        PageHandler::abortWarning(__("Select some efforts(s) to show"));
         exit();
     }
     
@@ -44,12 +43,12 @@ function effortShowAsCSV()
 
                 ### make sure all are of same project ###
                 if(!$project = Project::getVisibleById($effort->project)) {
-                    $PH->abortWarning('could not get project');
+                    PageHandler::abortWarning('could not get project');
                 }
             }
             else {
                 if($effort->project != $efforts[0]->project) {
-                    $PH->abortWarning(__("For editing all efforts must be of same project."));
+                    PageHandler::abortWarning(__("For editing all efforts must be of same project."));
                 }
                 
                 foreach($edit_fields as $field_name) {

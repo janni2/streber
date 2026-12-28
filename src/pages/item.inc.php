@@ -15,7 +15,6 @@
 */
 function itemView()
 {
-    global $PH;
     if(!$id= intval(get('item'))) {
         $id= intval(get('id'));        
     }
@@ -23,33 +22,33 @@ function itemView()
     if($item= DbProjectItem::getVisibleById($id)) {
         switch($item->type) {
             case ITEM_TASK:
-                $PH->show('taskView',array('tsk'=>$id));
+                PageHandler::show('taskView',array('tsk'=>$id));
                 return;
             case ITEM_FILE:
-                $PH->show('fileView',array('file'=>$id));
+                PageHandler::show('fileView',array('file'=>$id));
                 return;
             case ITEM_COMMENT:
-                $PH->show('commentView',array('comment'=>$id));
+                PageHandler::show('commentView',array('comment'=>$id));
                 return;
             case ITEM_EFFORT:
-                $PH->show('effortView',array('effort'=>$id));
+                PageHandler::show('effortView',array('effort'=>$id));
                 return;
             case ITEM_PERSON:
-                $PH->show('personView',array('person'=>$id));
+                PageHandler::show('personView',array('person'=>$id));
                 return;
             case ITEM_PROJECT:
-                $PH->show('projView',array('prj'=>$id));
+                PageHandler::show('projView',array('prj'=>$id));
                 return;
             case ITEM_COMPANY:
-                $PH->show('companyView',array('company'=>$id));
+                PageHandler::show('companyView',array('company'=>$id));
                 return;
             default:
-                $PH->abortWarning("Unknown item");
+                PageHandler::abortWarning("Unknown item");
                 return;
         }
     }
     else {
-        $PH->abortWarning("Unknown item");
+        PageHandler::abortWarning("Unknown item");
     }
 }
 
@@ -57,20 +56,18 @@ function itemView()
 
 function itemsSetPubLevel()
 {
-    global $PH;
-
     $ids= getPassedIds('item','items_*');
     global $g_pub_level_names;
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
         return;
     }
     if(!($new_pub_level= get('item_pub_level'))
         ||
         !isset($g_pub_level_names[$new_pub_level])
     ) {
-        $PH->abortWarning("itemsSetPubLevel requires item_pub_level", ERROR_NOTE);
+        PageHandler::abortWarning("itemsSetPubLevel requires item_pub_level", ERROR_NOTE);
         return;
     }
 
@@ -97,8 +94,8 @@ function itemsSetPubLevel()
     }
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -127,12 +124,11 @@ function itemsMoveBack()
 */
 function moveItemsToNextLayer($direction)
 {
-    global $PH;
     require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 
     $ids= getPassedIds('item', 'items_*') ?: getPassedIds('', 'tasks_*') ?: getPassedIds('', 'files_*');
     if(!$ids) {
-        $PH->abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
+        PageHandler::abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
         return;
     }
 
@@ -156,8 +152,8 @@ function moveItemsToNextLayer($direction)
         new FeedbackWarning(sprintf(__('%s could not be moved any further by you.'), $num_refused));
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -167,7 +163,6 @@ function moveItemsToNextLayer($direction)
 */
 function itemsSendNotification()
 {
-    global $PH;
     $valid = false;
     
     if($ids = getPassedIds('task', 'tasks_*')){
@@ -195,7 +190,7 @@ function itemsSendNotification()
         $valid = true;
     }
     else{
-        $PH->abortWarning(__("No item(s) selected."), ERROR_NOTE);
+        PageHandler::abortWarning(__("No item(s) selected."), ERROR_NOTE);
     }
     
     if($valid){
@@ -215,8 +210,8 @@ function itemsSendNotification()
         }
     }
     
-    if(!$PH->showFromPage()){
-        $PH->show('home');
+    if(!PageHandler::showFromPage()){
+        PageHandler::show('home');
     }
 }
 
@@ -225,7 +220,6 @@ function itemsSendNotification()
 */
 function itemsRemoveNotification()
 {
-    global $PH;
     $valid = false;
     
     if($ids = getPassedIds('task', 'tasks_*')){
@@ -253,7 +247,7 @@ function itemsRemoveNotification()
         $valid = true;
     }
     else{
-        $PH->abortWarning(__("No item(s) selected."), ERROR_NOTE);
+        PageHandler::abortWarning(__("No item(s) selected."), ERROR_NOTE);
     }
     
     if($valid){
@@ -265,8 +259,8 @@ function itemsRemoveNotification()
         }
     }
     
-    if(!$PH->showFromPage()){
-        $PH->show('home');
+    if(!PageHandler::showFromPage()){
+        PageHandler::show('home');
     }
 }
 
@@ -277,8 +271,6 @@ function itemsRemoveNotification()
 */
 function itemViewDiff()
 {
-    global $PH;
-
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
 
@@ -289,11 +281,11 @@ function itemViewDiff()
     $item_id=get('item');
 
     if(!$item= DbProjectItem::getObjectById($item_id)) {
-        $PH->abortWarning("invalid item-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid item-id",ERROR_FATAL);
     }
     
     if(!$project= Project::getVisibleById($item->project)) {
-        $PH->abortWarning("this item has an invalid project id", ERROR_DATASTRUCTURE);
+        PageHandler::abortWarning("this item has an invalid project id", ERROR_DATASTRUCTURE);
     }
 
     $versions= ItemVersion::getFromItem($item);
@@ -413,24 +405,24 @@ function itemViewDiff()
 
                 if($v->version_number == $version_left->version_number) {
 
-                    $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
+                    $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
                     $name= ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; v.'.$v->version_number . ' -- '. $author. " -- ". $v->date_from ;
                     $options_left[]="<option selected=1 value='".$str_link ."'>". $name. "</option>";
                 }
                 else if($v->version_number > $version_left->version_number) {
 
                     if($v->version_number < $version_right->version_number) {
-                        $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
+                        $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
                         $name= '&gt; &nbsp;&nbsp; v.'.$v->version_number . ' -- '. $author. " -- ". renderDate($v->date_from) ;
                     }
                     else {
-                        $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $version_right->date_to));
+                        $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $version_right->date_to));
                         $name= '&gt;&gt;&nbsp;&nbsp; v.'.$v->version_number . ' -- '. $author. " -- ". renderDate($v->date_from) ;
                     }
                     $options_left[]="<option  value='".$str_link ."'>". $name. "</option>";
                 }
                 else {
-                    $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $version_right->date_from));
+                    $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $version_right->date_from));
                     $name= '&lt; &nbsp;&nbsp; v.'.$v->version_number . ' -- '. $author. " -- ". renderDate($v->date_from) ;
                     $options_left[]="<option  value='".$str_link ."'>". $name. "</option>";
                 }
@@ -451,23 +443,23 @@ function itemViewDiff()
 
                 if($v->version_number == $version_right->version_number) {
 
-                    $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
+                    $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
                     $name= ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; v.'.$v->version_number . ' -- '. $author. " -- ". $v->date_from ;
                     $options_right[]="<option selected=1 value='".$str_link ."'>". $name. "</option>";
                 }
                 else if($v->version_number > $version_right->version_number) {
-                    $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $version_left->date_from, 'date2'=> $versions[$i]->date_from));
+                    $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $version_left->date_from, 'date2'=> $versions[$i]->date_from));
                     $name= '&gt; &nbsp;&nbsp; v.'.$v->version_number . ' -- '. $author. ' -- ' . renderDate($v->date_from);
                     $options_right[]="<option  value='".$str_link ."'>". $name. "</option>";
 
                 }
                 else {
                     if($v->version_number > $version_left->version_number) {
-                        $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $version_left->date_from, 'date2'=> $versions[$i]->date_from));
+                        $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $version_left->date_from, 'date2'=> $versions[$i]->date_from));
                         $name= '&lt; &nbsp;&nbsp; v.'.$v->version_number . ' -- ' . $author. " -- ". renderDate($v->date_from);
                     }
                     else {
-                        $str_link= $PH->getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
+                        $str_link= PageHandler::getUrl('itemViewDiff', array('item'=>$item->id, 'date1'=> $versions[$i]->date_from, 'date2'=> $versions[$i]->date_to));
                         $name= '&lt;&lt;&nbsp;&nbsp; v.'.$v->version_number .  ' -- ' . $author. ' -- '. renderDate($v->date_from);
                     }
 
@@ -478,7 +470,7 @@ function itemViewDiff()
 
             ### prev ###
             if($version_left->version_number > 1) {
-                $link_prev= $PH->getLink(
+                $link_prev= PageHandler::getLink(
                     'itemViewDiff',
                     '&lt;&lt; ' . __('prev change'),
                     array(
@@ -494,7 +486,7 @@ function itemViewDiff()
 
             ### next ###
             if($version_right->version_number < count($versions)) {
-                $link_next= $PH->getLink(
+                $link_next= PageHandler::getLink(
                     'itemViewDiff',
                     __('next') .  '&gt;&gt;',
                     array(
@@ -508,7 +500,7 @@ function itemViewDiff()
             }
 
             ### summary ###
-            $link_summary= $PH->getLink(
+            $link_summary= PageHandler::getLink(
                 'itemViewDiff',
                 __('summary'),
                 array(

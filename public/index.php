@@ -180,7 +180,6 @@ require_once( confGet('DIR_STREBER') . "render/render_page.inc.php");
 require_once( confGet('DIR_STREBER') . "pages/_handles.inc.php");                 # already requires language-support
 measure_stop('plugins');
 
-global $PH;
 $requested_page_id = get('go');
 
 if(function_exists('postInitCustomize')) {
@@ -191,7 +190,7 @@ measure_start('init2');
 
 if($g_tags_removed) {
     new FeedbackWarning( __('For security reasons html tags were removed from passed variables')
-    . " " . sprintf(__("Read more about %s."), $PH->getWikiLink('security settings')));
+    . " " . sprintf(__("Read more about %s."), PageHandler::getWikiLink('security settings')));
 }
 
 /********************************************************************************
@@ -200,7 +199,7 @@ if($g_tags_removed) {
 ### if index.php was called without target, check environment ###
 
 
-$requested_page= $PH->getRequestedPage();
+$requested_page= PageHandler::getRequestedPage();
 
 ### access tokens open pages for programs and nothing else, and these pages can't be opened without ###
 if(!is_null($access_token) || $requested_page->valid_for_token) {
@@ -212,17 +211,17 @@ if(!is_null($access_token) || $requested_page->valid_for_token) {
         sendJson(array('error' => 'this page can not be opened with an access token'), 403);
     }
     else {
-        $PH->show($requested_page->id);
+        PageHandler::show($requested_page->id);
     }
     exit();
 }
-$PH->validateRequestToken($requested_page->id);
+PageHandler::validateRequestToken($requested_page->id);
 
 ### pages with http auth ###
 if($requested_page->http_auth) {
     if(!$user) {
         if($user= Auth::getUserByHttpAuth()) {
-            $PH->show($requested_page->id);
+            PageHandler::show($requested_page->id);
             exit();
         }
         else {
@@ -243,22 +242,22 @@ if($user) {
         $projects = Auth::user()->getProjects();
         if(Auth::isAnonymousUser() && count($projects) == 1) {
             setWelcomeToProjectMessage($projects[0]);
-            $PH->show('projView',array('prj'=>$projects[0]->id));
+            PageHandler::show('projView',array('prj'=>$projects[0]->id));
         }
         else {
             new FeedbackMessage(sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME')));
-            $PH->show('home',array());
+            PageHandler::show('home',array());
         }
         exit();
     }
 
-    $PH->show($requested_page_id);
+    PageHandler::show($requested_page_id);
     exit();
 }
 
 ### anonymous pages like Login or License ###
 else if($requested_page_id && $requested_page && $requested_page->valid_for_anonymous) {
-    $PH->show($requested_page_id);
+    PageHandler::show($requested_page_id);
     exit();
 }
 
@@ -279,7 +278,7 @@ else if(get('tuid') && $requested_page && $requested_page->valid_for_tuid) {
         Auth::storeUserCookie();
 
         ### render target page ###
-        $PH->show($requested_page_id);
+        PageHandler::show($requested_page_id);
         exit();
     }
     else {
@@ -289,7 +288,7 @@ else if(get('tuid') && $requested_page && $requested_page->valid_for_tuid) {
 }
 
 ### all other request lead to login-form ###
-$PH->show('loginForm');
+PageHandler::show('loginForm');
 exit();
 
 

@@ -19,7 +19,6 @@ class ListBlock_effortsTask extends ListBlock
     {
 		parent::__construct($args);
 
-        global $PH;
         $this->id = 'effortstask';
         $this->no_items_html = __('no efforts booked yet');
 		$this->title =  __("Efforts on task");
@@ -32,8 +31,6 @@ class ListBlock_effortsTask extends ListBlock
 	
 	public function print_automatic()
     {
-        global $PH;
-		
 		/*$effort_status = false;
 		if($this->query_options['effort_status_min'] == $this->query_options['effort_status_max']){
 			$effort_status = true;
@@ -108,12 +105,11 @@ class ListBlockCol_EffortTaskName extends ListBlockCol
     }
 	
 	function render_tr(&$obj, $style=""){
-		global $PH;
 	    $str="";
 
         if(isset($obj->task)) {
             if($task= Task::getById($obj->task)) {
-                $str= $PH->getLink('taskView',$task->name,array('tsk'=>$task->id));
+                $str= PageHandler::getLink('taskView',$task->name,array('tsk'=>$task->id));
     		}
 		}
 	    print "<td><nobr>$str</nobr></td>";

@@ -172,7 +172,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - New and changed functions declare the types of parameters and return values. Leave other code as it is until you work on it anyway
 - Ids and levels from requests or the database are strings: `int|string|null`, cast inside with `intval()`. Values nobody has checked, like tokens, are `mixed`
 - Overriding methods need the types of their parent, e.g. `getById(): ?Task` for `?DbProjectItem`
-- `$PH->abortWarning()` never returns. Fields are described with `@property` at the class, add new ones there
+- `PageHandler::abortWarning()` never returns. Fields are described with `@property` at the class, add new ones there
 - PHPStan runs at level 2 without exceptions, constants need `define()` in lower case
 
 **JavaScript:**
@@ -190,8 +190,8 @@ Paths of page handles (`req`) are relative to `/src/`.
 
 **From-Handle System:**
 - Used to track page history and enable "back" navigation
-- `$PH->defineFromHandle()` - Define current page as a from-handle
-- `$PH->showFromPage()` - Return to previous page
+- `PageHandler::defineFromHandle()` - Define current page as a from-handle
+- `PageHandler::showFromPage()` - Return to previous page
 - MD5 hash stored in temp files per user
 
 **Your plan:**
@@ -241,7 +241,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - NEVER edit `config/conf.inc.php` directly
 - Use `config/customize.inc.php` to override settings
 - Custom page implementations can be defined via `postInitCustomize()` function
-- Example: `$PH->hash['projView']->req = 'pages/custom_projView.inc.php';`
+- Example: `PageHandler::$hash['projView']->req = 'pages/custom_projView.inc.php';`
 
 **Database Schema:**
 - Item table is central - all project items reference it

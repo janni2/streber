@@ -26,8 +26,6 @@ class PlanBlock extends PageBlock
 
     public function render($args=NULL)
     {
-        global $PH;
-
         $this->render_blockStart();
 
         $plan= getPlan();
@@ -43,7 +41,7 @@ class PlanBlock extends PageBlock
             }
             echo "</table>";
             if(!$show_all && count($plan) > self::MAX_ENTRIES) {
-                echo "<p class=more>" . $PH->getLink('home', sprintf(__('Show all %s'), count($plan)), array('plan' => 'all')) . "</p>";
+                echo "<p class=more>" . PageHandler::getLink('home', sprintf(__('Show all %s'), count($plan)), array('plan' => 'all')) . "</p>";
             }
         }
         $this->render_blockEnd();
@@ -52,7 +50,6 @@ class PlanBlock extends PageBlock
 
     private function renderEntry($entry)
     {
-        global $PH;
         global $g_prio_names;
         $reasons= array(
             PLAN_FEEDBACK   => __('Answer','What to do in the plan'),
@@ -79,7 +76,7 @@ class PlanBlock extends PageBlock
         else {
             ### files don't have a getLink() ###
             $item_link= $item->type == ITEM_FILE
-                    ? $PH->getLink('fileView', $item->name, array('file' => $item->id))
+                    ? PageHandler::getLink('fileView', $item->name, array('file' => $item->id))
                     : $item->getLink(false);
             $link= $task ? $task->getLink(false, false) : $item_link;
             if($item->type == ITEM_COMMENT) {
@@ -104,17 +101,16 @@ class PlanBlock extends PageBlock
             . "<td><nobr>" . $reasons[$entry['reason']] . "</nobr></td>"
             . "<td><nobr>$due</nobr></td>"
             . "<td class=plan_item><b>$link</b>" . $this->buildDecisionLinks($item, $entry['reason']) . ($notes ? "<div class=sub>" . join(' &middot; ', $notes) . "</div>" : '') . "</td>"
-            . "<td class=plan_project>" . $PH->getLink('projView', $entry['project']->getShort(), array('prj' => $entry['project']->id)) . "</td>"
+            . "<td class=plan_project>" . PageHandler::getLink('projView', $entry['project']->getShort(), array('prj' => $entry['project']->id)) . "</td>"
             . "</tr>\n";
     }
 
 
     private function buildDecisionLinks($item, $reason)
     {
-        global $PH;
         $links= $reason == PLAN_SUGGESTION || $reason == PLAN_APPROVAL ? buildDecisionLinks($item) : array();
         if($reason == PLAN_TASK && !$item->isEditable() && canReportDone($item)) {
-            $links[]= $PH->getLink('taskReportDone', __('Report as done'), array('tsk' => $item->id));
+            $links[]= PageHandler::getLink('taskReportDone', __('Report as done'), array('tsk' => $item->id));
         }
         return $links ? "<span class=plan_decision>" . join(' ', $links) . "</span>" : '';
     }

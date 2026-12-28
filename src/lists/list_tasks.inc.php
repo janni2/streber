@@ -51,7 +51,6 @@ class ListBlock_tasks extends ListBlock
 
     public function __construct($args=NULL)
     {
-        global $PH;
         parent::__construct(array());
 
         $this->id           =  'tasks';
@@ -139,7 +138,7 @@ class ListBlock_tasks extends ListBlock
         
         ### functions ###
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskEdit')->id,
+            'target'=>PageHandler::getPage('taskEdit')->id,
             'name'  =>__('Edit'),
             'id'    =>'taskEdit',
             'icon'  =>'edit',
@@ -147,14 +146,14 @@ class ListBlock_tasks extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskNew')->id,
+            'target'=>PageHandler::getPage('taskNew')->id,
             'name'  =>__('Add new Task'),
             'id'    =>'taskNew',
             'icon'  =>'new',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskNewBug')->id,
+            'target'=>PageHandler::getPage('taskNewBug')->id,
             'name'  =>__('Report new Bug'),
             'id'    =>'taskNewBug',
             'icon'  =>'new',
@@ -162,34 +161,34 @@ class ListBlock_tasks extends ListBlock
             'dropdown_menu'=>false,
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('commentNew')->id,
+            'target'=>PageHandler::getPage('commentNew')->id,
             'name'  =>__('Add comment'),
             'id'    =>'commentNew',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksDelete')->id,
+            'target'=>PageHandler::getPage('tasksDelete')->id,
             'name'  =>__('Delete'),
             'id'    =>'tasksDelete',
             'icon'  =>'delete',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksComplete')->id,
+            'target'=>PageHandler::getPage('tasksComplete')->id,
             'name'  =>__('Status->Completed'),
             'id'    =>'tasksCompleted',
             'icon'  =>'complete',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksApproved')->id,
+            'target'=>PageHandler::getPage('tasksApproved')->id,
             'name'  =>__('Status->Approved'),
             'id'    =>'tasksApproved',
             'icon'  =>'approve',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksClosed')->id,
+            'target'=>PageHandler::getPage('tasksClosed')->id,
             'name'  =>__('Status->Closed'),
             'id'    =>'tasksClosed',
             'icon'  =>'close',
@@ -197,27 +196,27 @@ class ListBlock_tasks extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksMoveToFolder')->id,
+            'target'=>PageHandler::getPage('tasksMoveToFolder')->id,
             'name'  =>__('Move tasks'),
             'id'    =>'tasksMoveToFolder',
             'context_menu'=>'submit'
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsMoveOut')->id,
+            'target'=>PageHandler::getPage('itemsMoveOut')->id,
             'name'  =>__('Move one layer out'),
             'id'    =>'itemsMoveOut',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsMoveBack')->id,
+            'target'=>PageHandler::getPage('itemsMoveBack')->id,
             'name'  =>__('Move one layer back'),
             'id'    =>'itemsMoveBack',
             'context_menu'=>'submit',
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortNew')->id,
+            'target'=>PageHandler::getPage('effortNew')->id,
             'name'  =>__('Log hours for select tasks'),
             'id'    =>'effortNew',
             'icon'    =>'loghours',
@@ -225,7 +224,7 @@ class ListBlock_tasks extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -240,7 +239,7 @@ class ListBlock_tasks extends ListBlock
             'params'=>array(
                 'style'=>'list',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
 #                'use_collapsed'=>true,
              ),
         )));
@@ -251,7 +250,7 @@ class ListBlock_tasks extends ListBlock
             'params'=>array(
                 'style'=>'tree',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
             ),
             #'default'=>true,
         )));
@@ -262,7 +261,7 @@ class ListBlock_tasks extends ListBlock
             'params'=>array(
                 'style'=>'grouped',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
             ),
         ));
         $this->add_blockFunction($this->groupings);
@@ -307,7 +306,6 @@ class ListBlock_tasks extends ListBlock
     */
     public function renderListHtml(&$tasks=NULL)
     {
-        global $PH;
         require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
         $this->render_header();
@@ -370,13 +368,13 @@ class ListBlock_tasks extends ListBlock
                             ### toggle ###
                             $description= '';
                             if($t->view_collapsed) {
-                                $toggle=$PH->getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_closed.gif") .'">',array('tsk'=>$t->id),'folder_collapsed', true);
+                                $toggle=PageHandler::getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_closed.gif") .'">',array('tsk'=>$t->id),'folder_collapsed', true);
 
                                 ### number of subtasks with folded ###
                                 $description='<span class=diz>( ' . sprintf(__('%s hidden'), $t->getNumSubtasks()) .')</span>';
                             }
                             else {
-                                $toggle=$PH->getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_open.gif") . '">',array('tsk'=>$t->id),'folder_open', true);
+                                $toggle=PageHandler::getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_open.gif") . '">',array('tsk'=>$t->id),'folder_open', true);
                             }
                             echo $toggle;
 
@@ -564,8 +562,6 @@ class ListBlock_tasks extends ListBlock
     */
     public function print_automatic($project=NULL, $parent_task=NULL, $filter_empty_folders=false)
     {
-        global $PH;
-
         if($project) {
             $this->query_options['project']= $project->id;
         }
@@ -574,15 +570,15 @@ class ListBlock_tasks extends ListBlock
 
         if(!$this->no_items_html && $parent_task) {
             $this->no_items_html=
-            $PH->getLink('taskNewFolder',__('New folder'),array('parent_task'=>$parent_task->id, 'prj'=>$project->id))
+            PageHandler::getLink('taskNewFolder',__('New folder'),array('parent_task'=>$parent_task->id, 'prj'=>$project->id))
             ." ". __("or")." "
-            . $PH->getLink('taskNew','',array('parent_task'=>$parent_task->id));
+            . PageHandler::getLink('taskNew','',array('parent_task'=>$parent_task->id));
         }
         else if(!$this->no_items_html && $project) {
             $this->no_items_html=
-            $PH->getLink('taskNewFolder',__('New folder'),array('prj'=>$project->id))
+            PageHandler::getLink('taskNewFolder',__('New folder'),array('prj'=>$project->id))
             ." ". __("or")." "
-            . $PH->getLink('taskNew','',array('prj'=>$project->id));
+            . PageHandler::getLink('taskNew','',array('prj'=>$project->id));
         }
 
 
@@ -593,7 +589,7 @@ class ListBlock_tasks extends ListBlock
         if($parent_task) {
             $this->query_options['parent_task']= $parent_task->id;
         }
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
         #$filter_milestone= new ListFilter_for_milestone();
         #$this->filters[]= new ListFilter_for_milestone();
 
@@ -604,7 +600,7 @@ class ListBlock_tasks extends ListBlock
             }
         }
 
-        $sort_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $sort_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($sort_cookie)) {
             $this->query_options['order_by']= $sort;
         }
@@ -998,7 +994,6 @@ class ListBlockCol_TaskName extends ListBlockCol
     {
         measure_start('col_taskname');
 
-        global $PH;
         if(!isset($task) || !is_object($task)) {
             trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
             return;
@@ -1042,7 +1037,7 @@ class ListBlockCol_TaskName extends ListBlockCol
          
         ### task with zero-id is project-root ###
         if(!$task->id) {
-            $link=$PH->getLink('projView',"...project...",array('prj'=>$task->project));
+            $link=PageHandler::getLink('projView',"...project...",array('prj'=>$task->project));
             echo '<td>'.$link."</td>";
         }
 
@@ -1057,7 +1052,7 @@ class ListBlockCol_TaskName extends ListBlockCol
                 $name=__("- no name -","in task lists");
             }
 
-            $link= $PH->getLink('taskView',$name,array('tsk'=>$task->id));
+            $link= PageHandler::getLink('taskView',$name,array('tsk'=>$task->id));
 
 
             if($this->indention) {
@@ -1065,13 +1060,13 @@ class ListBlockCol_TaskName extends ListBlockCol
                 if($this->show_toggles) {
                     if($task->category == TCATEGORY_FOLDER) {
                         if($task->view_collapsed) {
-                            $toggle=$PH->getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_closed.gif") . '">',array('tsk'=>$task->id),'folder_collapsed', true);
+                            $toggle=PageHandler::getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_closed.gif") . '">',array('tsk'=>$task->id),'folder_collapsed', true);
 
                             ### number of subtasks with folded ###
                             $description='<span class=diz title="'.__("number of subtasks").'">('.$task->getNumSubtasks().')</span>';
                         }
                         else {
-                            $toggle=$PH->getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_open.gif"). '">',array('tsk'=>$task->id),'folder_open', true);
+                            $toggle=PageHandler::getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_open.gif"). '">',array('tsk'=>$task->id),'folder_open', true);
                         }
                     }
                 }
@@ -1113,21 +1108,20 @@ class ListBlockCol_TaskAsDocu extends ListBlockCol
 
     function render_tr(&$task, $style="")
     {
-        global $PH;
         if(!isset($task) || !is_object($task)) {
             trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
             return;
         }
 
-        $link= $PH->getLink('taskViewAsDocu',$task->name,array('tsk'=>$task->id));
+        $link= PageHandler::getLink('taskViewAsDocu',$task->name,array('tsk'=>$task->id));
 
         $toggle='';
         if($task->category == TCATEGORY_FOLDER) {
             if($task->view_collapsed) {
-                $toggle=$PH->getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_closed.gif") . '">',array('tsk'=>$task->id),'folder_collapsed', true);
+                $toggle=PageHandler::getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_closed.gif") . '">',array('tsk'=>$task->id),'folder_collapsed', true);
             }
             else {
-                $toggle=$PH->getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_open.gif"). '">',array('tsk'=>$task->id),'folder_open', true);
+                $toggle=PageHandler::getLink('taskToggleViewCollapsed','<img src="' . getThemeFile("img/toggle_folder_open.gif"). '">',array('tsk'=>$task->id),'folder_open', true);
             }
         }
 
@@ -1157,13 +1151,12 @@ class ListBlockCol_TaskSumEfforts extends ListBlockCol
 
     function render_tr(&$obj, $style="nowrap")
     {
-        global $PH;
         if(!isset($obj) || !$obj instanceof Task) {
             return;
         }
         $sum=$obj->getSumEfforts();
 
-        $str=  $PH->getLink('taskViewEfforts',round($sum/60/60,1)."h", array('task'=>$obj->id));
+        $str=  PageHandler::getLink('taskViewEfforts',round($sum/60/60,1)."h", array('task'=>$obj->id));
 
         print "<td class=nowrap title='" .__("Effort in hours") . "'>$str</td>";
     }
@@ -1181,7 +1174,6 @@ class ListBlockCol_TaskRelationEfforts extends ListBlockCol
 
     function render_tr(&$obj, $style="nowrap")
     {
-        global $PH;
         if(!isset($obj) || !$obj instanceof Task) {
             return;
         }
@@ -1223,7 +1215,7 @@ class ListBlockCol_TaskRelationEfforts extends ListBlockCol
             $diff_str = "(" .round($diff/60/60,1). "h)";
         }
         
-        $str =  $PH->getLink('taskViewEfforts', $estimated_str . " / " . round($sum/60/60,1) . "h {$diff_str}", array('task'=>$obj->id));
+        $str =  PageHandler::getLink('taskViewEfforts', $estimated_str . " / " . round($sum/60/60,1) . "h {$diff_str}", array('task'=>$obj->id));
         $percent = __('Completion:') . " " . $completion . "%";
         
         print "<td class=nowrap title='" .__("Relation between estimated time and booked efforts") . "'>$str<br><span class='sub who'>$percent</span></td>";
@@ -1370,14 +1362,13 @@ class ListBlockCol_TasknameWithFolder extends ListBlockCol
 
     function render_tr(&$task, $style="nowrap")
     {
-        global $PH;
         if(!isset($task) || !$task instanceof Task) {
             return;
         }
 
         ### task with zero-id is project-root ###
         if(!$task->id) {
-            $link=$PH->getLink('projView',"...project...",array('prj'=>$task->project));
+            $link=PageHandler::getLink('projView',"...project...",array('prj'=>$task->project));
             echo '<td><b>'.$link."</b></td>";
         }
 
@@ -1406,7 +1397,7 @@ class ListBlockCol_TasknameWithFolder extends ListBlockCol
                    ? 'isDone'
                    : '';
 
-            $link= $PH->getLink('taskView',$name,array('tsk'=>$task->id));
+            $link= PageHandler::getLink('taskView',$name,array('tsk'=>$task->id));
             #echo "<td class=taskwithfolder><span class='name $isDone'>{$link}</span><br><span class=sub>$html_details</span></td>";
             echo "<td class=taskwithfolder><span class='$isDone'>{$link}</span><br><span class=sub>$html_details</span></td>";
         }

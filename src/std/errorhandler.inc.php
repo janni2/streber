@@ -138,9 +138,8 @@ function customHandler($number, $error_string, $file, $line, $context = array())
         if(function_exists('confGet')) {
             $infos[]='v'. confGet('STREBER_VERSION');
         }
-        global $PH;
-        if(isset($PH->cur_page_id)) {
-            $infos[]= $PH->cur_page_id;
+        if(isset(PageHandler::$cur_page_id)) {
+            $infos[]= PageHandler::$cur_page_id;
         }
 
         $infos[]='from '. $_SERVER["REMOTE_ADDR"];

@@ -21,32 +21,28 @@
 */
 function taskEdit($task=NULL)
 {
-    global $PH;
-
-
-
     ### object or from database? ###
     if(!$task) {
 
         $ids= getPassedIds('tsk','tasks_*');
 
         if(!$ids) {
-            $PH->abortWarning(__("Select some task(s) to edit"), ERROR_NOTE);
+            PageHandler::abortWarning(__("Select some task(s) to edit"), ERROR_NOTE);
             return;
         }
         else if(count($ids) > 1) {
-            $PH->show('taskEditMultiple');
+            PageHandler::show('taskEditMultiple');
             exit();
         }
         else if(!$task= Task::getEditableById($ids[0])) {
-            $PH->abortWarning(__("You do not have enough rights to edit this task"), ERROR_RIGHTS);
+            PageHandler::abortWarning(__("You do not have enough rights to edit this task"), ERROR_RIGHTS);
 
         }
     }
 
     ### get parent project ####
     if(!$project= Project::getVisibleById($task->project)) {
-        $PH->abortWarning("FATAL error! parent project not found");
+        PageHandler::abortWarning("FATAL error! parent project not found");
     }
 
     ### abort, if not enough rights ###
@@ -512,7 +508,7 @@ function taskEdit($task=NULL)
 
         echo($form);
 
-        $PH->go_submit= 'taskEditSubmit';
+        PageHandler::$go_submit= 'taskEditSubmit';
         if($return=get('return')) {
             echo "<input type=hidden name='return' value='$return'>";
         }
@@ -536,8 +532,6 @@ function taskEdit($task=NULL)
 */
 function taskEditSubmit()
 {
-    global $PH;
-
     /**
     * keep a list of items linking to this task, task is new
     * we have to change the linking id after(!) inserting the task
@@ -557,7 +551,7 @@ function taskEditSubmit()
     }
     else {
         if(!$task= Task::getVisiblebyId($tsk_id)) {
-            $PH->abortWarning("invalid task-id");
+            PageHandler::abortWarning("invalid task-id");
         }
         $was_category=$task->category;
         $was_resolved_version= $task->resolved_version;
@@ -567,15 +561,15 @@ function taskEditSubmit()
 
     ### cancel? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('taskView',array('tsk'=>$task->id));
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('taskView',array('tsk'=>$task->id));
         }
         exit();
     }
 
     ### Validate integrety ###
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
     
     validateFormCaptcha(true);
@@ -590,7 +584,7 @@ function taskEditSubmit()
 
     ### get project ###
     if(!$project= Project::getVisiblebyId($task->project)) {
-        $PH->abortWarning("task without project?");
+        PageHandler::abortWarning("task without project?");
     }
 
     /**
@@ -624,15 +618,10 @@ function taskEditSubmit()
                 }
                 else {
                     ### change task update modification date ###
-                    if(isset($task)) {
-                        ### Check if now longer new ###
-                        if($task->status == STATUS_NEW) {
-                            if($task->created < Auth::user()->last_login) {
-                                $task->status = STATUS_OPEN;
-                            }
-                        }
-                        $task->update(array('modified','status'));
+                    if($task->status == STATUS_NEW && $task->created < Auth::user()->last_login) {
+                        $task->status = STATUS_OPEN;        # no longer new
                     }
+                    $task->update(array('modified','status'));
 
                     $task->removeFeedbackRequest();
                     $added_comment= true;
@@ -647,13 +636,13 @@ function taskEditSubmit()
 
         if($added_comment) {
             ### display taskView ####
-            if(!$PH->showFromPage()) {
-                $PH->show('home',array());
+            if(!PageHandler::showFromPage()) {
+                PageHandler::show('home',array());
             }
             exit();
         }
         else {
-            $PH->abortWarning(__("Not enough rights to edit task"));
+            PageHandler::abortWarning(__("Not enough rights to edit task"));
         }
     }
 
@@ -750,7 +739,7 @@ function taskEditSubmit()
                 
                 if($id_new === NULL) {
                     log_message("failure. Can't change no longer existing assigment (person-id=$id item-id=$t_old->id)", LOG_MESSAGE_DEBUG);
-                    #$PH->abortWarning("failure. Can't change no longer existing assigment",ERROR_NOTE);
+                    #PageHandler::abortWarning("failure. Can't change no longer existing assigment",ERROR_NOTE);
                     continue;
                 }
                 
@@ -776,7 +765,7 @@ function taskEditSubmit()
                 #$t_new= $task_assignments[$id_new];
                 $p_new = @$team[$id_new];
                 if(!isset($p_new)) {
-                    $PH->abortWarning("failure during form-value passing",ERROR_BUG);
+                    PageHandler::abortWarning("failure during form-value passing",ERROR_BUG);
                 }
                 #echo " [$id] assignment changed from {$team[$id]->name} to {$team[$id_new]->name}<br>";
     
@@ -824,7 +813,7 @@ function taskEditSubmit()
             }
             else {
                 if(!isset($team[$id_new])) {
-                    $PH->abortWarning("unknown person id $id_new",ERROR_DATASTRUCTURE);
+                    PageHandler::abortWarning("unknown person id $id_new",ERROR_DATASTRUCTURE);
                 }
 
                 $new_assignment= new TaskPerson(array(
@@ -860,7 +849,7 @@ function taskEditSubmit()
     ### pub level ###
     if($pub_level=get('task_pub_level')) {
         if($task->id && !$task->canSetPubLevel($pub_level)) {
-            $PH->abortWarning('invalid data',ERROR_RIGHTS);
+            PageHandler::abortWarning('invalid data',ERROR_RIGHTS);
         }
         $task->pub_level = $pub_level;
     }
@@ -868,7 +857,7 @@ function taskEditSubmit()
     ### check project ###
     if($task->id == 0) {
         if(!$task->project=get('task_project')) {
-            $PH->abortWarning("task requires project to be set");
+            PageHandler::abortWarning("task requires project to be set");
         }
     }
 
@@ -940,7 +929,7 @@ function taskEditSubmit()
 
     ### repeat form if invalid data ###
     if(!$is_ok) {
-        $PH->show('taskEdit',NULL,$task);
+        PageHandler::show('taskEdit',NULL,$task);
         exit();
     }
 
@@ -954,7 +943,7 @@ function taskEditSubmit()
                 $parent_task->is_folder= 0;
                 $parent_task->update(array('is_folder'),false);
             }
-            $PH->abortWarning(__("Milestones may not have sub tasks"));
+            PageHandler::abortWarning(__("Milestones may not have sub tasks"));
         }
         else if($parent_task->category != TCATEGORY_FOLDER) {
             $parent_task->category= TCATEGORY_FOLDER;
@@ -964,7 +953,7 @@ function taskEditSubmit()
             }
             else {
                 trigger_error(__("Failed, adding to parent-task"),E_USER_WARNING);
-                $PH->abortWarning(__("Failed, adding to parent-task"));
+                PageHandler::abortWarning(__("Failed, adding to parent-task"));
 
             }
         }
@@ -1168,18 +1157,18 @@ function taskEditSubmit()
         ));
 
 
-        $PH->show('taskEdit',array('tsk'=>$newtask->id),$newtask);
+        PageHandler::show('taskEdit',array('tsk'=>$newtask->id),$newtask);
     }
     else {
 
         ### go to task, if new
         if($tsk_id == 0) {
-            $PH->show('taskView',array('tsk' => $task->id));
+            PageHandler::show('taskView',array('tsk' => $task->id));
             exit();
         }
         ### display taskView ####
-        else if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        else if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
     }
 }

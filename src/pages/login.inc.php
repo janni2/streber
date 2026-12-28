@@ -41,7 +41,6 @@ $g_valid_login_params= array('prj','task','tsk','comment','effort','person','cli
 * @ingroup pages
 */
 function loginForm() {
-    global $PH;
     global $g_valid_login_params;
 
     Auth::setUser(NULL);
@@ -100,7 +99,6 @@ $g_time_offset = 0;
 */
 function loginFormSubmit()
 {
-    global $PH;
     global $g_languages;
     global $g_valid_login_params;
 
@@ -113,7 +111,7 @@ function loginFormSubmit()
     */
     if(Auth::checkLdapOption($name)){
         if(Auth::tryLoginUserByLdap($name,$password)){
-            $PH->messages= array();
+            PageHandler::$messages= array();
     
             Auth::storeUserCookie();
     
@@ -124,7 +122,7 @@ function loginFormSubmit()
             ### home shows what waits for the person ###
                     
             ### if go-parameter was present before logging in
-            if(($go_after= get('go_after')) && !$PH->requiresToken($go_after)) {
+            if(($go_after= get('go_after')) && !PageHandler::requiresToken($go_after)) {
                 $params=array();
                 foreach($g_valid_login_params as $var) {
                     if(get($var)) {
@@ -132,19 +130,19 @@ function loginFormSubmit()
                     }
                 }
                 log_message("show(go_after=".get('go_after').")", LOG_MESSAGE_DEBUG);
-                $PH->show(get('go_after'),$params);
+                PageHandler::show(get('go_after'),$params);
             }
             else {
-                $PH->messages[] = sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME'));
-                $PH->show('home',array());
+                PageHandler::$messages[] = sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME'));
+                PageHandler::show('home',array());
             }
         }
         else{
             log_message("invalid login. Show loginForm again", LOG_MESSAGE_DEBUG);
-            $PH->messages[]= Auth::$is_login_blocked
+            PageHandler::$messages[]= Auth::$is_login_blocked
                 ? sprintf(__('Too many failed logins. Please try again in %s minutes.'), confGet('LOGIN_LIMIT_MINUTES'))
                 : __('invalid login','message when login failed');
-            $PH->show('loginForm');
+            PageHandler::show('loginForm');
         }
     }
     else{
@@ -155,7 +153,7 @@ function loginFormSubmit()
             Auth::tryLoginUser($name, $password)
     
         ) {
-            $PH->messages= array();
+            PageHandler::$messages= array();
     
             Auth::storeUserCookie();
     
@@ -166,7 +164,7 @@ function loginFormSubmit()
             ### home shows what waits for the person ###
                     
             ### if go-parameter was present before logging in
-            if(($go_after= get('go_after')) && !$PH->requiresToken($go_after)) {
+            if(($go_after= get('go_after')) && !PageHandler::requiresToken($go_after)) {
                 $params=array();
                 foreach($g_valid_login_params as $var) {
                     if(get($var)) {
@@ -174,19 +172,19 @@ function loginFormSubmit()
                     }
                 }
                 log_message("show(go_after=".get('go_after').")", LOG_MESSAGE_DEBUG);
-                $PH->show(get('go_after'),$params);
+                PageHandler::show(get('go_after'),$params);
             }
             else {
-                $PH->messages[] = sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME'));
-                $PH->show('home',array());
+                PageHandler::$messages[] = sprintf( __("Welcome to %s", "Notice after login"), confGet('APP_NAME'));
+                PageHandler::show('home',array());
             }
         }
         else {
             log_message("invalid login. Show loginForm again", LOG_MESSAGE_DEBUG);
-            $PH->messages[]= Auth::$is_login_blocked
+            PageHandler::$messages[]= Auth::$is_login_blocked
                 ? sprintf(__('Too many failed logins. Please try again in %s minutes.'), confGet('LOGIN_LIMIT_MINUTES'))
                 : __('invalid login','message when login failed');
-            $PH->show('loginForm');
+            PageHandler::show('loginForm');
         }
     }
 }
@@ -196,11 +194,9 @@ function loginFormSubmit()
 * Logout the current user and remove cookies @ingroup pages
 */
 function logout(){
-    global $PH;
-
     ### kill cookie ###
     Auth::removeUserCookie();
-    $PH->cur_page_md5=NULL;
+    PageHandler::$cur_page_md5=NULL;
 
     /**
     * keep date of last logout
@@ -217,8 +213,8 @@ function logout(){
 
 
     ### go to login-page ####
-    $PH->messages[]="Logged out";
-    $PH->show('loginForm');
+    PageHandler::$messages[]="Logged out";
+    PageHandler::show('loginForm');
     #header("location:index.php");
 
 
@@ -241,7 +237,6 @@ function logout(){
 */
 function loginForgotPassword()
 {
-    global $PH;
     global $g_valid_login_params;
 
     Auth::setUser(NULL);
@@ -287,7 +282,7 @@ function loginForgotPassword()
         echo ($form);
         $block->render_blockEnd();
 
-        $PH->go_submit='loginForgotPasswordSubmit';
+        PageHandler::$go_submit='loginForgotPasswordSubmit';
     }
     echo (new PageContentClose);
     echo (new PageHtmlEnd);
@@ -301,20 +296,17 @@ function loginForgotPassword()
 */
 function loginForgotPasswordSubmit()
 {
-    global $PH;
-
-
     ### cancel? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('loginForm');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('loginForm');
         }
         exit();
     }
 
     if(!$name= get('login_name')) {
-        $PH->messages[]=__('If you remember your name, please enter it and try again.');
-        $PH->show('loginForgotPassword');
+        PageHandler::$messages[]=__('If you remember your name, please enter it and try again.');
+        PageHandler::show('loginForgotPassword');
         exit();
     }
     else {
@@ -330,8 +322,8 @@ function loginForgotPasswordSubmit()
             }
         }
 
-        $PH->messages[]=__('A notification mail has been sent.');
-        $PH->show('loginForm');
+        PageHandler::$messages[]=__('A notification mail has been sent.');
+        PageHandler::show('loginForm');
         exit();
     }
 }
@@ -344,20 +336,19 @@ function loginForgotPasswordSubmit()
 */
 function activateAccount()
 {
-    global $PH;
     Auth::removeUserCookie();
     if($tuid= get('tuid')) {
         $tuid = asKey($tuid);    # clean string
         if($user= Auth::setCurUserByIdentifier($tuid)) {
             Auth::storeUserCookie();
-            $PH->messages[]=sprintf(__("Welcome %s. Please adjust your profile and insert a good password to activate your account."), asHtml($user->name));
+            PageHandler::$messages[]=sprintf(__("Welcome %s. Please adjust your profile and insert a good password to activate your account."), asHtml($user->name));
             global $g_person_fields;
-            $PH->show('personEdit',array('person'=>$user->id));
+            PageHandler::show('personEdit',array('person'=>$user->id));
             exit();
         }
     }
-    $PH->messages[]=__("Sorry, but this activation code is no longer valid. If you already have an account, you could enter your name and use the <b>forgot password link</b> below.");
-    $PH->show('loginForm');
+    PageHandler::$messages[]=__("Sorry, but this activation code is no longer valid. If you already have an account, you could enter your name and use the <b>forgot password link</b> below.");
+    PageHandler::show('loginForm');
 }
 
 
@@ -369,8 +360,6 @@ function activateAccount()
 */
 function helpLicense()
 {
-    global $PH;
-
     ### create from handle ###
 
     ### set up page and write header ####

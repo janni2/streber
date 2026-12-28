@@ -44,7 +44,6 @@ class ListBlock_bookmarks extends ListBlock
     {
 		parent::__construct($args);
 
-		global $PH;
 
 		$this->id='bookmarks';
 		$this->title=__('Your bookmarks');
@@ -64,14 +63,14 @@ class ListBlock_bookmarks extends ListBlock
 		$this->add_col(new ListBlockCol_ItemModified());
 
 		$this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemBookmarkEdit')->id,
+            'target'=>PageHandler::getPage('itemBookmarkEdit')->id,
             'name'  =>__('Edit bookmark'),
             'id'    =>'itemBookmarkEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
 		$this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsRemoveBookmark')->id,
+            'target'=>PageHandler::getPage('itemsRemoveBookmark')->id,
             'name'  =>__('Remove bookmark'),
             'id'    =>'itemsRemoveBookmark',
             'context_menu'=>'submit',
@@ -85,7 +84,7 @@ class ListBlock_bookmarks extends ListBlock
             'params'=>array(
                 'style'=>'list',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
                 #'use_collapsed'=>true, @@@ this parameter seems useless
              ),
             'default'=>true,
@@ -97,7 +96,7 @@ class ListBlock_bookmarks extends ListBlock
             'params'=>array(
                 'style'=>'grouped',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
             ),
         ));
 
@@ -111,13 +110,11 @@ class ListBlock_bookmarks extends ListBlock
 
     public function print_automatic()
     {
-        global $PH;
-		
 		if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
         }
 
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 		
 		#$this->initOrderQueryOption("created DESC");
 		$this->initOrderQueryOption();
@@ -283,8 +280,6 @@ class ListBlockCol_ItemMonitored extends ListBlockCol
 
 	function render_tr(&$item, $style="")
 	{
-		global $PH;
-
 		## notification on change ##
 		if($notification_items = ItemPerson::getAll(array('item'=>$item->id,'notify_on_change'=>1))){
 			print '<td><img title="' . __('Notify on change') . '" src="' . getThemeFile("icons/monitored.png"). '"></td>';
@@ -316,8 +311,6 @@ class ListBlockCol_ItemName extends ListBlockCol
 
 	function render_tr(&$item, $style="")
 	{
-		global $PH;
-
         $str_url = "";
         $str_name = "";
         $str_addon = "";
@@ -330,12 +323,12 @@ class ListBlockCol_ItemName extends ListBlockCol
                 case ITEM_TASK:
                     if($task = Task::getVisibleById($item->id)) {
                         $str_name = asHtml($task->name);
-                        $str_url = $PH->getUrl('taskView',array('tsk'=>$task->id));
+                        $str_url = PageHandler::getUrl('taskView',array('tsk'=>$task->id));
 						if($task->status >= STATUS_COMPLETED){
 							$isDone = "class=isDone";
 						}
 						if($prj = Project::getVisibleById($task->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 							$html_details .=__('in', 'very short for IN folder...'). ' '. $link;
 							if($tmp = $task->getFolderLinks()) {
 								$html_details .= ' > ' . $tmp;
@@ -348,15 +341,15 @@ class ListBlockCol_ItemName extends ListBlockCol
 					if($comment = Comment::getVisibleById($item->id)) {
 						$str_name = asHtml($comment->name);
 						if($comment->comment) {
-							$str_url = $PH->getUrl('taskView',array('tsk'=>$comment->task));
+							$str_url = PageHandler::getUrl('taskView',array('tsk'=>$comment->task));
 							$str_addon = __("(on comment)");
 						}
 						else if($comment->task) {
-							$str_url = $PH->getUrl('taskView',array('tsk'=>$comment->task));
+							$str_url = PageHandler::getUrl('taskView',array('tsk'=>$comment->task));
 							$str_addon = __("(on task)");
 						}
 						else {
-							$str_url = $PH->getUrl('projView',array('prj'=>$comment->project));
+							$str_url = PageHandler::getUrl('projView',array('prj'=>$comment->project));
 							$str_addon = __("(on project)");
 						}
 					}
@@ -365,17 +358,17 @@ class ListBlockCol_ItemName extends ListBlockCol
 				case ITEM_PERSON:
 					if($person = Person::getVisibleById($item->id)) {
 						$str_name = asHtml($person->name);
-						$str_url = $PH->getUrl('personView',array('person'=>$person->id));
+						$str_url = PageHandler::getUrl('personView',array('person'=>$person->id));
 					}
 					break;
 
 				case ITEM_EFFORT:
 					if($e = Effort::getVisibleById($item->id)) {
 						$str_name = asHtml($e->name);
-						$str_url = $PH->getUrl('effortEdit',array('effort'=>$e->id));
+						$str_url = PageHandler::getUrl('effortEdit',array('effort'=>$e->id));
 					}
 					if($prj = Project::getVisibleById($e->project)) {
-						$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+						$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 						$html_details .=__('in', 'very short for IN folder...'). ' '. $link;
 					}
 					break;
@@ -383,12 +376,12 @@ class ListBlockCol_ItemName extends ListBlockCol
 				case ITEM_FILE:
 					if($f = File::getVisibleById($item->id)) {
 						$str_name = asHtml($f->org_filename);
-						$str_url = $PH->getUrl('fileView',array('file'=>$f->id));
+						$str_url = PageHandler::getUrl('fileView',array('file'=>$f->id));
 						if($f->status >= STATUS_COMPLETED){
 							$isDone = "class=isDone";
 						}
 						if($prj = Project::getVisibleById($f->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 							$html_details .=__('in', 'very short for IN folder...'). ' '. $link;
 						}
 					}
@@ -397,7 +390,7 @@ class ListBlockCol_ItemName extends ListBlockCol
 				case ITEM_PROJECT:
 					if($prj = Project::getVisibleById($item->id)) {
 						$str_name = asHtml($prj->name);
-						$str_url = $PH->getUrl('projView',array('prj'=>$prj->id));
+						$str_url = PageHandler::getUrl('projView',array('prj'=>$prj->id));
 						if($prj->status >= STATUS_COMPLETED){
 							$isDone = "class=isDone";
 						}
@@ -407,19 +400,19 @@ class ListBlockCol_ItemName extends ListBlockCol
 				case ITEM_COMPANY:
 					if($c = Company::getVisibleById($item->id)) {
 						$str_name = asHtml($c->name);
-						$str_url = $PH->getUrl('companyView',array('company'=>$c->id));
+						$str_url = PageHandler::getUrl('companyView',array('company'=>$c->id));
 					}
 					break;
 
 				case ITEM_VERSION:
 					if($tsk = Task::getVisibleById($item->id)) {
 						$str_name = asHtml($tsk->name);
-						$str_url = $PH->getUrl('taskView',array('tsk'=>$tsk->id));
+						$str_url = PageHandler::getUrl('taskView',array('tsk'=>$tsk->id));
 						if($tsk->status >= STATUS_COMPLETED){
 							$isDone = "class=isDone";
 						}
 						if($prj = Project::getVisibleById($tsk->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 							$html_details .=__('in', 'very short for IN folder...'). ' '. $link;
 						}
 					}
@@ -436,7 +429,7 @@ class ListBlockCol_ItemName extends ListBlockCol
 			print "</td>";
 		}
 		else{
-			$PH->abortWarning("Could not get type of the element.",ERROR_BUG);
+			PageHandler::abortWarning("Could not get type of the element.",ERROR_BUG);
 			print "<td>&nbsp;</td>";
 		}
 	}
@@ -459,8 +452,6 @@ class ListBlockCol_ItemComment extends ListBlockCol
 
 	function render_tr(&$item, $style="")
 	{
-		global $PH;
-
 		$bookmark_items = ItemPerson::getAll(array(
 			'item'          =>$item->id,
 		    'is_bookmark'   =>1
@@ -566,7 +557,6 @@ class ListBlockCol_ItemModified extends ListBlockCol
 
 	function render_tr(&$item, $style="")
 	{
-		global $PH;
 		$str_date = '';
 		$str_name = '';
 		$str_url = '';
@@ -588,7 +578,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
 			}
 		}
 		else{
-			$PH->abortWarning("Could not get modification date of the element.",ERROR_BUG);
+			PageHandler::abortWarning("Could not get modification date of the element.",ERROR_BUG);
 			print "<td class='nowrap'>&nbsp;</td>";
 		}
 
@@ -613,7 +603,6 @@ class ListBlockCol_ItemModified extends ListBlockCol
     function render_tr(&$item, $style="")
     {
         global $g_status_names;
-        global $PH;
 
         $str_name = "";
 		if($type = $item->type){
@@ -681,7 +670,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
 			print "<td>$str_name</td>";
 		}
 		else{
-            $PH->abortWarning("Could not get the status of the element.",ERROR_BUG);
+            PageHandler::abortWarning("Could not get the status of the element.",ERROR_BUG);
             print "<td>&nbsp;</td>";
         }
     }
@@ -703,8 +692,6 @@ class ListBlockCol_ItemModified extends ListBlockCol
 
     function render_tr(&$item, $style="")
     {
-        global $PH;
-
 		$link = "";
 		$isDone = "";
         if($type = $item->type){
@@ -713,7 +700,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
                     require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     if($task = Task::getVisibleById($item->id)) {
                         if($prj = Project::getVisibleById($task->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 							if($task->status >= STATUS_COMPLETED){
 								$isDone = "class=isDone";
 							}
@@ -725,7 +712,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
                     require_once(confGet('DIR_STREBER') . "db/class_effort.inc.php");
                     if($e = Effort::getVisibleById($item->id)) {
                         if($prj = Project::getVisibleById($e->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
                         }
                     }
                     break;
@@ -734,7 +721,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
                     require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
                     if($f = File::getVisibleById($item->id)) {
                         if($prj = Project::getVisibleById($f->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
                         }
                     }
                     break;
@@ -743,7 +730,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
                     require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     if($task = Task::getVisibleById($item->id)) {
                         if($prj = Project::getVisibleById($task->project)) {
-							$link = $PH->getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
+							$link = PageHandler::getLink('projView',$prj->getShort(),array('prj'=>$prj->id));
 							if($task->status >= STATUS_COMPLETED){
 								$isDone = "class=isDone";
 							}
@@ -764,7 +751,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
             print "<td><span $isDone>$link</td>";
         }
         else{
-            $PH->abortWarning("Could not get project name of the element.",ERROR_BUG);
+            PageHandler::abortWarning("Could not get project name of the element.",ERROR_BUG);
             print "<td>&nbsp;</td>";
         }
     }
@@ -795,7 +782,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
 			}
 		}
 		else{
-			$PH->abortWarning("Could not get item.",ERROR_BUG);
+			PageHandler::abortWarning("Could not get item.",ERROR_BUG);
             print "<td>&nbsp;</td>";
 		}
 	}
@@ -820,7 +807,6 @@ class ListBlockCol_ItemModified extends ListBlockCol
 
 	function render_tr(&$item, $style="")
 	{
-		global $PH;
 		$str_name = '';
 		$str_url = '';
 
@@ -828,13 +814,13 @@ class ListBlockCol_ItemModified extends ListBlockCol
 			if($i->modified_by){
 				if($person = Person::getVisibleById($i->modified_by)){
 					$str_name = asHtml($person->name);
-					$str_url = $PH->getUrl('personView',array('person'=>$person->id));
+					$str_url = PageHandler::getUrl('personView',array('person'=>$person->id));
 				}
 			}
 			print "<td><a href='$str_url'>$str_name</a></td>";
 		}
 		else{
-			$PH->abortWarning("Could not get modifier of the element.",ERROR_BUG);
+			PageHandler::abortWarning("Could not get modifier of the element.",ERROR_BUG);
 			print "<td>&nbsp;</td>";
 		}
 

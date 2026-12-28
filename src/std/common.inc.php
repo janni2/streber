@@ -196,15 +196,13 @@ function getPassedIds($name=false,$wild=false)
 */
 function getOnePassedId($name=false,$wild=false, $abort_on_failure=true,$message=NULL)
 {
-    global $PH;
-
     if(!$message) {
         $message=__("No element selected? (could not find id)","Message if a function started without items selected");
     }
     $ids= getPassedIds($name,$wild);
     if(!$ids) {
         if($abort_on_failure) {
-            $PH->abortWarning($message,ERROR_NOTE);
+            PageHandler::abortWarning($message,ERROR_NOTE);
             exit("aborting");
         }
         return;
@@ -212,10 +210,10 @@ function getOnePassedId($name=false,$wild=false, $abort_on_failure=true,$message
     else if(count($ids)>1) {
         $message= __('only one item expected.');
         if($abort_on_failure) {
-            $PH->abortWarning($message,ERROR_NOTE);
+            PageHandler::abortWarning($message,ERROR_NOTE);
         }
         else {
-            $PH->messages[]= $message;
+            PageHandler::$messages[]= $message;
             return;
         }
     }
@@ -253,8 +251,7 @@ function validateFormCrc()
     if(!$handle= get('hidden_crc')) {
         return NULL;
     }
-    global $PH;
-    $params= $PH->getFromParams($handle);
+    $params= PageHandler::getFromParams($handle);
     if(!$params) {
         log_message("Validing crc for hidden form value failed (from handle missing)", LOG_MESSAGE_HACKING_ALERT);
         return NULL;
@@ -311,8 +308,7 @@ function validateFormCaptcha($abort_on_failure = false)
         }
         else {
             if($abort_on_failure) {
-                global $PH;
-                $PH->abortWarning(__("Sorry, but the entered number did not match"));
+                PageHandler::abortWarning(__("Sorry, but the entered number did not match"));
             }
             return false;
         }
@@ -770,14 +766,12 @@ function isSpam($str)
 
 function validateNotSpam($str)
 {
-    global $PH;
-
     if(     confGet('REJECT_SPAM_CONTENT')
         && Auth::user()->id == confGet('ANONYMOUS_USER')
         && isSpam($str)
     ) {
         log_message(sprintf("rejected spam comment from %s with %s", getServerVar('REMOTE_ADDR'), getSpamProbability($str)),  LOG_MESSAGE_HACKING_ALERT);
-        $PH->abortWarning(__("Comment has been rejected, because it looks like spam.") );
+        PageHandler::abortWarning(__("Comment has been rejected, because it looks like spam.") );
     }
 }
 

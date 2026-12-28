@@ -34,8 +34,6 @@ class FilesAttachedToItemBlock extends PageBlock
 
     public function __toString()
     {
-        global $PH;
-
         $files= File::getall(array('parent_item'=> $this->item_with_attachments->id));
 
         $list= new ListBlock_files();
@@ -66,7 +64,7 @@ class FilesAttachedToItemBlock extends PageBlock
         }
         
         $list->print_automatic($project);
-        $PH->go_submit= $PH->getValidPage('filesUpload')->id;
+        PageHandler::$go_submit= PageHandler::getValidPage('filesUpload')->id;
         
         return "";
     }

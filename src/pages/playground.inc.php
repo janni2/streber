@@ -113,7 +113,6 @@ This does not cover all possible situations:
 * playground @ingroup pages
 */
 function playground() {
-    global $PH;
     if(
         !isset($_SERVER['REMOTE_USER']) 
         && 
@@ -174,7 +173,7 @@ function playground() {
 
 
     ### create from handle ###
-    $PH->defineFromHandle(array());
+    PageHandler::defineFromHandle(array());
 
     ### set up page ####
     {

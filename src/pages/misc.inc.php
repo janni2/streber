@@ -17,9 +17,8 @@
 */
 function globalView()
 {
-    global $PH;
     $id=get('id');
-    foreach($PH->hash as $phandle) {
+    foreach(PageHandler::$hash as $phandle) {
         if($phandle->cleanurl === $id) {
             
             if( (! $phandle->valid_for_anonymous) 
@@ -30,11 +29,11 @@ function globalView()
                     (Auth::user()->id == 0) 
                 ) 
              ) {
-                $PH->show('loginForm');
+                PageHandler::show('loginForm');
                 return;
             }
-            $PH->validateRequestToken($phandle->id);
-            $PH->show($phandle->id);
+            PageHandler::validateRequestToken($phandle->id);
+            PageHandler::show($phandle->id);
             return;
         }
     }
@@ -47,17 +46,17 @@ function globalView()
             * any real data to submit. To fix recursion, we better jump to 'home'.
             */
             if($go == "globalView") {
-                $PH->show('home');
+                PageHandler::show('home');
             }
             else {
-                $PH->validateRequestToken($go);
-                $PH->show($go);
+                PageHandler::validateRequestToken($go);
+                PageHandler::show($go);
             }
             return;
         }
     }
 
-    $PH->abortWarning(sprintf(__("Could not find requested page `%s`"), $id));
+    PageHandler::abortWarning(sprintf(__("Could not find requested page `%s`"), $id));
 }
 
 
@@ -67,8 +66,6 @@ function globalView()
 */
 function changeSort()
 {
-    global $PH;
-
     ### get sort-order for table-def ###
     $pageid=get('page_id');
     $tableid=get('table_id');
@@ -135,8 +132,8 @@ function changeSort()
     }
 
     ### set up page ####
-    if(!$PH->showFromPage()) {
-        $PH->show('home',array());
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home',array());
     }
 }
 
@@ -146,8 +143,6 @@ function changeSort()
 */
 function changeBlockStyle()
 {
-    global $PH;
-
     $block_id= get('block_id');
     $page_id=get('page_id');
 
@@ -155,7 +150,7 @@ function changeBlockStyle()
 
 
     if(!$block_id || !$style){
-        $PH->abortWarning("ChangeBlockStyle() missed parameters",ERROR_BUG);
+        PageHandler::abortWarning("ChangeBlockStyle() missed parameters",ERROR_BUG);
     }
 
 
@@ -174,8 +169,8 @@ function changeBlockStyle()
     addRequestVars($ref);
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show($page_id);
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show($page_id);
     }
 }
 
@@ -184,8 +179,6 @@ function changeBlockStyle()
 */
 function changeBlockGrouping()
 {
-    global $PH;
-
     $block_id= get('block_id');
     $page_id=get('page_id');
 
@@ -193,7 +186,7 @@ function changeBlockGrouping()
 
 
     if(!$block_id || !$grouping){
-        $PH->abortWarning("ChangeBlockGrouping() missed parameters",ERROR_BUG);
+        PageHandler::abortWarning("ChangeBlockGrouping() missed parameters",ERROR_BUG);
     }
 
     $id="blockstyle_". $page_id ."_". $block_id ."_grouping";
@@ -212,8 +205,8 @@ function changeBlockGrouping()
 
 
     ### return to from-page ###
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -223,13 +216,11 @@ function changeBlockGrouping()
 */
 function itemsRestore()
 {
-    global $PH;
-
     ### get effort ####
     $ids= getPassedIds('item','items_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some items to restore"));
+        PageHandler::abortWarning(__("Select some items to restore"));
         return;
     }
 
@@ -238,7 +229,7 @@ function itemsRestore()
     foreach($ids as $id) {
         $i= DbProjectItem::getEditableById($id);
         if(!$i) {
-            $PH->abortWarning("Invalid item-id!");
+            PageHandler::abortWarning("Invalid item-id!");
         }
         if($i->state != -1) {
             new FeedbackMessage(sprintf(__('Item %s does not need to be restored'), $i->id));
@@ -260,8 +251,8 @@ function itemsRestore()
         new FeedbackMessage(sprintf(__("Restored %s items"),$counter));
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -272,8 +263,6 @@ function itemsRestore()
 */
 function systemInfo()
 {
-    global $PH;
-
     $system_info = getSysInfo();
 
     ### set up page ####
@@ -330,10 +319,9 @@ function systemInfo()
 * assemble system information in assoc array @ingroup pages
 */
 function getSysInfo() {
-    global $PH;
     $a=array();
 
-    $PH->defineFromHandle(array());
+    PageHandler::defineFromHandle(array());
 
 
     ### database ###
@@ -355,9 +343,9 @@ function getSysInfo() {
     }
 
     ### php version ###
-    $a[__('Error-Log')]=   $PH->getLink('showLog','Filter') .'|'. $PH->getLink('deleteLog','Delete') .' '. $fsize;
+    $a[__('Error-Log')]=   PageHandler::getLink('showLog','Filter') .'|'. PageHandler::getLink('deleteLog','Delete') .' '. $fsize;
 
-    $a[__('PHP Version')]= phpversion() ." (". $PH->getLink('showPhpInfo').")";
+    $a[__('PHP Version')]= phpversion() ." (". PageHandler::getLink('showPhpInfo').")";
 
     ### php extensions ###
     $a[__('extension directory')]= ini_get('extension_dir');
@@ -426,7 +414,6 @@ function triggerSendNotifications()
 */
 function showLog()
 {
-    global $PH;
     echo "<pre>";
     
     ### get contents of a file into a string
@@ -450,16 +437,16 @@ function showLog()
                 }
             }
             echo "$key (".
-            $PH->getLink('showLog','show', array('hide_errors'=> $list));
+            PageHandler::getLink('showLog','show', array('hide_errors'=> $list));
             echo ")<br>";
         }
     }
 
 
-    echo $PH->getLink('systemInfo','back to sysInfo') . " | ";
-    echo $PH->getLink('showLog','log', array('showlog'=>1)) . " | ";
-    echo $PH->getLink('showLog','errors', array()) . " | ";
-    echo $PH->getLink('showLog','newbots', array('newbots'=>1)) . " | ";
+    echo PageHandler::getLink('systemInfo','back to sysInfo') . " | ";
+    echo PageHandler::getLink('showLog','log', array('showlog'=>1)) . " | ";
+    echo PageHandler::getLink('showLog','errors', array()) . " | ";
+    echo PageHandler::getLink('showLog','newbots', array('newbots'=>1)) . " | ";
     echo "<hr>";
 
     
@@ -517,9 +504,9 @@ function showLog()
                     $rest= $matches[4];
                     if(!isset($hide_error_hash[$file.':'.$line])) {
                         if($time != $last_error_time) {
-                            echo $PH->getLink('showLog', $time, array('time'=> $time));
+                            echo PageHandler::getLink('showLog', $time, array('time'=> $time));
                             echo " $type: <b>" . asHtml("$file:$line") . "</b> -  " . asHtml($rest) . " (";
-                            echo $PH->getLink('showLog',__('hide'), array('hide_errors'=> $hide_errors.','.$file.':'.$line));
+                            echo PageHandler::getLink('showLog',__('hide'), array('hide_errors'=> $hide_errors.','.$file.':'.$line));
                             echo ")<br>";
                             $last_error_time= $time;
                         }
@@ -544,7 +531,6 @@ function showLog()
 */
 function deleteLog()
 {
-    global $PH;
     $filepath= getLogFilePath();
     if(file_exists($filepath)) {
         if(unlink($filepath)) {
@@ -562,8 +548,8 @@ function deleteLog()
     }
 
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 

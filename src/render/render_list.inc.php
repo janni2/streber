@@ -703,7 +703,6 @@ class BlockFunction_grouping extends BlockFunction
     */
     public function renderGroupingSelection()
     {
-        global $PH;
         if(!$this->groupings) {
             return;
         }
@@ -712,9 +711,9 @@ class BlockFunction_grouping extends BlockFunction
         $this->getActiveFromCookie();
 
         foreach($this->groupings as $g) {
-            $url= $PH->getUrl('changeBlockGrouping',array(
+            $url= PageHandler::getUrl('changeBlockGrouping',array(
                 'block_id'  => $this->parent_block->id,
-                'page_id'   => $PH->cur_page->id,
+                'page_id'   => PageHandler::$cur_page->id,
                 'grouping'  => $g->id,
             ));
 
@@ -740,7 +739,6 @@ class BlockFunction_grouping extends BlockFunction
     */
     function getActiveFromCookie()
     {
-        global $PH;
         if(!$this->parent_block) {
             trigger_error("getActiveFromCookie requires parent_block to be set", E_USER_WARNING);
         }
@@ -748,7 +746,7 @@ class BlockFunction_grouping extends BlockFunction
         /**
         * get from cookie?
         */
-        if($key= get("blockstyle_{$PH->cur_page->id}_{$this->parent_block->id}_grouping")) {
+        if($key= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->parent_block->id}_grouping")) {
             $this->active_grouping_key = $key;
             $obj=NULL;
             foreach($this->groupings as $g) {
@@ -1111,7 +1109,7 @@ class ListFunction {
     )));
 
     $list_tasks->add_function(new ListFunction(array( #add functions
-        'target'=>$PH->getPage('taskEdit')->id,
+        'target'=>PageHandler::getPage('taskEdit')->id,
         'name'  =>'Edit',
         'id'    =>'taskEdit',
         'icon'  =>'edit',
@@ -1223,7 +1221,6 @@ class ListBlock extends PageBlock
 
     function render_tfoot()
     {
-        global $PH;
         echo '</table>';
         echo '</div>';  #close table container
     }
@@ -1234,7 +1231,6 @@ class ListBlock extends PageBlock
     */
     function render_blockFooter() 
     {
-        global $PH;
         #echo "x6</div>x7";  #close block_content
         #echo "</div>";  #close block_content
 
@@ -1576,10 +1572,8 @@ class ListBlock extends PageBlock
     */
     function add_function(ListFunction $fn)
     {
-        global $PH;
-
         ### cancel, if not enough rights ###
-        if(!$PH->getValidPageId($fn->target)) {
+        if(!PageHandler::getValidPageId($fn->target)) {
 
             /**
             * it's quiet common that the above statement returns NULL. Do not warn here
@@ -1626,8 +1620,7 @@ class ListBlock extends PageBlock
 
     public function getOrderByFromCookie()
     {
-        global $PH;
-        $s_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $s_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($s_cookie)) {
             return $sort;
         }

@@ -38,7 +38,6 @@ class ListBlock_milestones extends ListBlock
     {
 		parent::__construct($args);
 
-        global $PH;
         $this->id='tasks';
         $this->class='milestones';
         $this->no_items_html=NULL;
@@ -59,7 +58,7 @@ class ListBlock_milestones extends ListBlock
 
         ### functions ###
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskEdit')->id,
+            'target'=>PageHandler::getPage('taskEdit')->id,
             'name'  =>__('Edit'),
             'id'    =>'taskEdit',
             'icon'  =>'edit',
@@ -68,7 +67,7 @@ class ListBlock_milestones extends ListBlock
 
         ### functions ###
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksDelete')->id,
+            'target'=>PageHandler::getPage('tasksDelete')->id,
             'name'  =>__('Delete'),
             'id'    =>'taskDelete',
             'icon'  =>'delete',
@@ -76,7 +75,7 @@ class ListBlock_milestones extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -90,7 +89,6 @@ class ListBlock_milestones extends ListBlock
     public function render_list(&$tasks=NULL)
     {
 
-        global $PH;
 
 		$this->render_header();
 
@@ -192,9 +190,6 @@ class ListBlock_milestones extends ListBlock
 
     public function print_automatic($project=NULL, $parent_task=NULL)
     {
-        global $PH;
-
-
         if(!isset($this->query_options['status_max'])) {
             $this->query_options['status_max']=STATUS_COMPLETED;
         };
@@ -206,9 +201,9 @@ class ListBlock_milestones extends ListBlock
         /*
         if(!$this->no_items_html && $project) {
             $this->no_items_html=
-            $PH->getLink('taskNewFolder',__('New folder'),array('prj'=>$project->id))
+            PageHandler::getLink('taskNewFolder',__('New folder'),array('prj'=>$project->id))
             ." ". __("or")." "
-            . $PH->getLink('taskNew','',array('prj'=>$project->id));
+            . PageHandler::getLink('taskNew','',array('prj'=>$project->id));
         }
 */
 
@@ -224,7 +219,7 @@ class ListBlock_milestones extends ListBlock
         #    }
         #}
 
-        $sort_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $sort_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($sort_cookie)) {
             $this->query_options['order_by']= asCleanString($sort);
         }
@@ -269,7 +264,6 @@ class ListBlockCol_MilestoneName extends ListBlockCol
 	function render_tr(&$task, $style="")
 	{
 
-        global $PH;
 		if(!isset($task) || !is_object($task)) {
 			trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
    			return;
@@ -285,13 +279,13 @@ class ListBlockCol_MilestoneName extends ListBlockCol
 
         ### collapsed view ###
 		if($task->view_collapsed) {
-    		$buffer.= $PH->getLink('taskToggleViewCollapsed',"<img src=\"". getThemeFile("img/toggle_folder_closed.gif") . "\">",array('tsk'=>$task->id),NULL, true)
+    		$buffer.= PageHandler::getLink('taskToggleViewCollapsed',"<img src=\"". getThemeFile("img/toggle_folder_closed.gif") . "\">",array('tsk'=>$task->id),NULL, true)
     		        . $html_link;
 		}
 		### expanded view ###
 		else {
 
-    		$buffer.= $PH->getLink('taskToggleViewCollapsed',"<img src=\"" . getThemeFile("img/toggle_folder_open.gif") . "\">",array('tsk'=>$task->id),NULL, true)
+    		$buffer.= PageHandler::getLink('taskToggleViewCollapsed',"<img src=\"" . getThemeFile("img/toggle_folder_open.gif") . "\">",array('tsk'=>$task->id),NULL, true)
     		. $html_link
     		. '<br>';
             
@@ -324,7 +318,6 @@ class ListBlockCol_MilestoneDate extends ListBlockCol
 	function render_tr(&$task, $style="")
 	{
 
-        global $PH;
 		if(!isset($task) || !is_object($task)) {
 			trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
    			return;
@@ -394,7 +387,6 @@ class ListBlockCol_MilestoneTasksGraph extends ListBlockCol
    			return;
 		}
 
-		global $PH;
 
         /**
         * we need to get the open tasks here
@@ -432,14 +424,14 @@ class ListBlockCol_MilestoneTasksGraph extends ListBlockCol
             echo "</div>";
 
             if(!$obj->view_collapsed) {
-                 echo $PH->getLink('projViewTasks', $this->parent_block->num_closed." ". __("closed"),
+                 echo PageHandler::getLink('projViewTasks', $this->parent_block->num_closed." ". __("closed"),
                             array(
                                 'prj'          => $obj->project,
                                 'for_milestone'=>$obj->id,
                                 'preset'       =>'closed_tasks',
                             ))
                      . " / "
-                     . $PH->getLink('projViewTasks', ($this->parent_block->num_open - $this->parent_block->num_completed)." ". __("open"),
+                     . PageHandler::getLink('projViewTasks', ($this->parent_block->num_open - $this->parent_block->num_completed)." ". __("open"),
                             array(
                                 'prj'          => $obj->project,
                                 'for_milestone'=>$obj->id,

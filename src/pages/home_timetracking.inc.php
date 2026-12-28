@@ -19,13 +19,11 @@
 */
 function homeTimetracking()
 {
-    global $PH;
-
     ### get current project ###
     $person= Auth::user();
 
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id));
+    PageHandler::defineFromHandle(array('person'=>$person->id));
 
     ### set up page ####
     {
@@ -63,7 +61,6 @@ function build_effort_edit_form()
 {
     $effort = new Effort();
     global $g_effort_status_names;
-    global $PH;
     
     $last_end_time = '';
     if($last=Effort::getDateCreatedLast()) {
@@ -105,7 +102,7 @@ function build_effort_edit_form()
             .  "<p><textarea name='description' id='description' placeholder='Comment'></textarea></p>"
             . "</div>";
     
-    $PH->go_submit='newEffortFromTimeTracking';
+    PageHandler::$go_submit='newEffortFromTimeTracking';
     echo "<input type=hidden id='effort_project_id' name='effort_project_id' value=''>";
     echo "<input type=hidden id='effort_task_id'  name='effort_task_id' value=''>";
     echo "<input type=hidden id='effort_start_seconds' name='effort_start_seconds' value='" . $last_end_time . "'>";
@@ -116,8 +113,6 @@ function build_effort_edit_form()
 
 function ajaxUserEfforts()
 {
-    global $PH;
-
     $numberOfDays =  get('days');
     if($numberOfDays == 0 ) {
         $numberOfDays = 7;  
@@ -153,8 +148,6 @@ function ajaxUserEfforts()
 
 function ajaxUserProjects()
 {
-    global $PH;
-    
     $projects = array();
     
     if($q= getOnePassedId("q")) {
@@ -205,8 +198,6 @@ function ajaxUserTasks()
 
 function newEffortFromTimeTracking() 
 {    
-    global $PH;
-    
     $time_end = intval(get('effort_end_seconds'));
     if( $time_end == 0) {
         $time_end = null;
@@ -224,11 +215,11 @@ function newEffortFromTimeTracking()
     ### get project ###
     $new_effort->project=get('effort_project_id');
     if(!$project = Project::getVisibleById($new_effort->project)) {
-        $PH->abortWarning(__("Could not get project of effort"));
+        PageHandler::abortWarning(__("Could not get project of effort"));
     }
 
     if(!$project->isPersonVisibleTeamMember(Auth::user())) {
-        $PH->abortWarning("ERROR: Insufficient rights");        
+        PageHandler::abortWarning("ERROR: Insufficient rights");        
     }
 
     ### link to task ###
@@ -270,8 +261,8 @@ function newEffortFromTimeTracking()
     $new_effort->insert();
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$new_effort->project));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$new_effort->project));
     }
 }
 

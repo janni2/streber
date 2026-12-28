@@ -11,8 +11,6 @@
 */
 function TopicExportAsHtml()
 {
-    global $PH;
-
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get task ####
@@ -20,11 +18,11 @@ function TopicExportAsHtml()
 
 
     if(!$task=Task::getVisibleById($tsk)) {
-        $PH->abortWarning("invalid task-id",ERROR_FATAL);
+        PageHandler::abortWarning("invalid task-id",ERROR_FATAL);
     }
 
     if(!$project= Project::getVisibleById($task->project)) {
-        $PH->abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
+        PageHandler::abortWarning("this task has an invalid project id", ERROR_DATASTRUCTURE);
     }
 
     global $g_wiki_task;

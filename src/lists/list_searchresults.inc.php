@@ -19,7 +19,6 @@ class ListBlock_searchresults extends ListBlock
 
     public function __construct() {
 
-        global $PH;
 
         $this->id='changes';
 
@@ -41,7 +40,7 @@ class ListBlock_searchresults extends ListBlock
             'params'=>array(
                 'style'=>'list',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
                 'use_collapsed'=>true,
              ),
              'default'=>true,
@@ -53,8 +52,6 @@ class ListBlock_searchresults extends ListBlock
 
     public function print_automatic(&$results)
     {
-        global $PH;
-
         #$changes= ChangeLine::getChangeLinesForPerson(Auth::user(), $project);
 
         $this->render_list($results);
@@ -68,10 +65,6 @@ class ListBlock_searchresults extends ListBlock
     */
     public function render_list(&$changes=NULL)
     {
-        global $PH;
-
-
-
 		$this->render_header();
 
         if(!$changes && $this->no_items_html) {
@@ -184,7 +177,6 @@ class ListBlockCol_SearchResultName extends ListBlockCol
 
 	function render_tr(&$r, $style="")
 	{
-        global $PH;
         if(!$r instanceof SearchResult) {
     	    trigger_error('ListBlockCol_SearchResultName() requires instance of SearchResult',E_USER_WARNING);
     	    print "<td></td>";
@@ -197,7 +189,7 @@ class ListBlockCol_SearchResultName extends ListBlockCol
 
     	echo "<td>";
         echo "<span class='name $isDone'>";
-    	echo $PH->getLink($r->jump_id, $r->name, $r->jump_params);
+    	echo PageHandler::getLink($r->jump_id, $r->name, $r->jump_params);
     	echo "</span>";
     	if($r->html_location) {
     	    echo "<br>";

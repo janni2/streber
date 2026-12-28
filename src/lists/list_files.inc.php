@@ -75,7 +75,6 @@ class ListBlock_files extends ListBlock
     {
 		parent::__construct($args);
 
-        global $PH;
         $this->id='files';
 		$this->title="Files";
         $this->query_options['order_by']= "created";
@@ -98,14 +97,14 @@ class ListBlock_files extends ListBlock
 
         ### functions ###
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('fileEdit')->id,
+            'target'=>PageHandler::getPage('fileEdit')->id,
             'name'  =>__('Edit file'),
             'id'    =>'fileEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('filesDelete')->id,
+            'target'=>PageHandler::getPage('filesDelete')->id,
             'name'  =>__('Delete'),
             'id'    =>'filesDelete',
             'icon'  =>'delete',
@@ -113,33 +112,33 @@ class ListBlock_files extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('filesMoveToFolder')->id,
+            'target'=>PageHandler::getPage('filesMoveToFolder')->id,
             'name'  =>__('Move files'),
             'id'    =>'filesMoveToFolder',
             'context_menu'=>'submit'
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsMoveOut')->id,
+            'target'=>PageHandler::getPage('itemsMoveOut')->id,
             'name'  =>__('Move one layer out'),
             'id'    =>'itemsMoveOut',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsMoveBack')->id,
+            'target'=>PageHandler::getPage('itemsMoveBack')->id,
             'name'  =>__('Move one layer back'),
             'id'    =>'itemsMoveBack',
             'context_menu'=>'submit',
         )));
 
 		$this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
         )));
         /*
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('fileNew')->id,
+            'target'=>PageHandler::getPage('fileNew')->id,
             'name'  =>__('New file'),
             'id'    =>'fileNew',
             'icon'  =>'new',
@@ -155,7 +154,7 @@ class ListBlock_files extends ListBlock
             'params'=>array(
                 'style'=>'list',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
 #                'use_collapsed'=>true,
              ),
             'default'=>true,
@@ -167,7 +166,7 @@ class ListBlock_files extends ListBlock
             'params'=>array(
                 'style'=>'grouped',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
             ),
         ));
 
@@ -197,8 +196,6 @@ class ListBlock_files extends ListBlock
     */
     public function print_automatic(&$project = NULL)
     {
-        global $PH;
-
         if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
         }
@@ -207,9 +204,9 @@ class ListBlock_files extends ListBlock
             $this->query_options['project']= $project->id;
         }
 
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 
-        $s_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $s_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($s_cookie)) {
             $this->query_options['order_by']= $sort;
         }
@@ -265,7 +262,6 @@ class ListBlockCol_FileDownload extends ListBlockCol
 
 	function render_tr(&$file, $style="")
 	{
-        global $PH;
 		if(!isset($file) || !$file instanceof File) {
    			return;
 		}
@@ -284,11 +280,11 @@ class ListBlockCol_FileDownload extends ListBlockCol
 		  $file->mimetype == 'image/gif'
 		)
 		{
-            $buffer= "<a target='blank' href='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id))."'><img class='left' title='".asHtml($file->name)."' alt='".asHtml($file->name)."' src='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100))."'></a>";
+            $buffer= "<a target='blank' href='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id))."'><img class='left' title='".asHtml($file->name)."' alt='".asHtml($file->name)."' src='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100))."'></a>";
 
 		}
 		else {
-            $buffer= $PH->getLink('fileDownload',$file->name, array('file'=>$file->id));
+            $buffer= PageHandler::getLink('fileDownload',$file->name, array('file'=>$file->id));
     	}
 		print "<td>$buffer</td>";
 	}
@@ -309,7 +305,6 @@ class ListBlockCol_FileName extends ListBlockCol
 
 	function render_tr(&$file, $style="")
 	{
-        global $PH;
 		if(!isset($file) || !$file instanceof File) {
    			return;
 		}
@@ -318,13 +313,13 @@ class ListBlockCol_FileName extends ListBlockCol
 
 		$buffer='<b>';
 
-        $buffer.= $PH->getLink('fileDownload',$file->name, array('file'=>$file->id));
+        $buffer.= PageHandler::getLink('fileDownload',$file->name, array('file'=>$file->id));
 		$buffer.=  '</b>'
 				  .'<br />';
 
 		### name ###
 		#$buffer = '<b>'
-        #        . $PH->getLink('fileView',$file->name, array('file'=>$file->id),'item file')
+        #        . PageHandler::getLink('fileView',$file->name, array('file'=>$file->id),'item file')
         #        .'</b>'
         #        . '<br>';
 
@@ -350,7 +345,7 @@ class ListBlockCol_FileName extends ListBlockCol
                     . ' / '
                     . sprintf(__("ID %s"), $file->id)
                     . ' / '
-                    . "<span class=sub>" . $PH->getLink('fileView', __('Show Details'), array('file'=>$file->id)). "</span>"
+                    . "<span class=sub>" . PageHandler::getLink('fileView', __('Show Details'), array('file'=>$file->id)). "</span>"
                     ."<br/>";
 
 
@@ -366,7 +361,7 @@ class ListBlockCol_FileName extends ListBlockCol
 
         echo '<td>'. $buffer .'</td>';
 
-        #$str= $PH->getLink('fileView',$obj->name, array('file'=>$obj->id),'item file');
+        #$str= PageHandler::getLink('fileView',$obj->name, array('file'=>$obj->id),'item file');
 		#print "<td>$str</td>";
 	}
 }
@@ -386,7 +381,6 @@ class ListBlockCol_ParentTask extends ListBlockCol
 
 	function render_tr(&$obj, $style="")
 	{
-        global $PH;
 		if(!isset($obj) || !$obj instanceof File) {
    			return;
 		}
@@ -417,12 +411,11 @@ class ListBlockCol_FileSummary extends ListBlockCol
 
 	function render_tr(&$file, $style="")
 	{
-        global $PH;
 		if(!isset($file) || !$file instanceof File) {
    			return;
 		}
 
-		#$buffer = $PH->getLink('fileView',__("Details"), array('file'=>$file->id),'item file');
+		#$buffer = PageHandler::getLink('fileView',__("Details"), array('file'=>$file->id),'item file');
 
 		$buffer='';
 
@@ -450,9 +443,9 @@ class ListBlockCol_FileSummary extends ListBlockCol
             $buffer.= "<span class=sub><a "
                    . "title='" .  sprintf(__("creatd on %s", "date a file was created"), renderDate($file->created)) .  "' "
                    . "target='blank' "
-                   . "href='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id))."' "
+                   . "href='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id))."' "
                    . "><img class='left' title='".asHtml($file->name)."' alt='".asHtml($file->name)."' "
-                   #. "src='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100))."'"
+                   #. "src='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100))."'"
                    . "src='". $file->getCachedUrl(100) ."'"
                    . "><br>"
                    .      ""
@@ -461,7 +454,7 @@ class ListBlockCol_FileSummary extends ListBlockCol
                    .  "</span>"
                    . "<br>"
                    . "<span class=sub title='" . __('click to show details')  .  "'>" 
-                   . $PH->getLink('fileView', '#' . $file->id , array('file'=>$file->id))
+                   . PageHandler::getLink('fileView', '#' . $file->id , array('file'=>$file->id))
                    . ' '
                    . sprintf( __('by %s', 'person who uploaded a file'), $author_name)
                    . ', '
@@ -472,11 +465,11 @@ class ListBlockCol_FileSummary extends ListBlockCol
 
 		}
 		else {
-            $buffer.= "<b>" . $PH->getLink('fileDownload',$file->name, array('file'=>$file->id)). "</b>"
+            $buffer.= "<b>" . PageHandler::getLink('fileDownload',$file->name, array('file'=>$file->id)). "</b>"
                . "<br>"
                . "<span class=sub>" . $file->filesize ." bytes" ." / ". sprintf(__("ID %s"), $file->id) ." / " .  renderDateHtml($file->created) .  "</span>"
                . "<br>"
-               . "<span class=sub>" . $PH->getLink('fileView', __('Show Details'), array('file'=>$file->id)). "</span>"
+               . "<span class=sub>" . PageHandler::getLink('fileView', __('Show Details'), array('file'=>$file->id)). "</span>"
                ;
 
 		}
@@ -500,12 +493,11 @@ class ListBlockCol_FileThumbnail extends ListBlockCol
 
 	function render_tr(&$file, $style="")
 	{
-        global $PH;
 		if(!isset($file) || !$file instanceof File) {
    			return;
 		}
 
-		#$buffer = $PH->getLink('fileView',__("Details"), array('file'=>$file->id),'item file');
+		#$buffer = PageHandler::getLink('fileView',__("Details"), array('file'=>$file->id),'item file');
 
 		$buffer='';
 
@@ -523,13 +515,13 @@ class ListBlockCol_FileThumbnail extends ListBlockCol
 		  $file->mimetype == 'image/gif'
 		)
 		{
-            $buffer.= "<a target='blank' href='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id))."'>";
+            $buffer.= "<a target='blank' href='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id))."'>";
             
-            #$buffer.= "<img class='left' title='".asHtml($file->name)."' alt='".asHtml($file->name)."' src='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100))."'>"
+            #$buffer.= "<img class='left' title='".asHtml($file->name)."' alt='".asHtml($file->name)."' src='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100))."'>"
             $buffer.= "<img class='left' title='"
                     . asHtml($file->name). "' "
                     . " alt='" . asHtml($file->name) . "'"
-                    #. " src='".$PH->getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100)) . "'"
+                    #. " src='".PageHandler::getUrl('fileDownloadAsImage',array('file'=>$file->id,'max_size'=>100)) . "'"
                     . " src='" . $file->getCachedUrl( 100 ) . "'"
                     .  ">";
             $buffer.= "</a>";

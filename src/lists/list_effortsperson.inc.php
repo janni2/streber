@@ -19,7 +19,6 @@ class ListBlock_effortsPerson extends ListBlock
     {
 		parent::__construct($args);
 
-        global $PH;
         $this->id = 'effortsperson';
         $this->no_items_html = __('no efforts booked yet');
 		$this->title =  __("Efforts on team member");
@@ -38,8 +37,6 @@ class ListBlock_effortsPerson extends ListBlock
 	
 	public function print_automatic()
     {
-        global $PH;
-		
 		/*$effort_status = false;
 		if($this->query_options['effort_status_min'] == $this->query_options['effort_status_max']){
 			$effort_status = true;

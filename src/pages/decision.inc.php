@@ -14,8 +14,6 @@ require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
 */
 function decisionAccept()
 {
-    global $PH;
-
     list($item, $decision)= getItemToDecide();
     $name= '<b>' . asHtml(getNameToDecide($item)) . '</b>';
 
@@ -25,13 +23,13 @@ function decisionAccept()
     }
     else {
         $edit= $item->type == ITEM_TASK
-            ? ' ' . $PH->getLink('taskEdit', __('Assign and plan it'), array('tsk' => $item->id))
+            ? ' ' . PageHandler::getLink('taskEdit', __('Assign and plan it'), array('tsk' => $item->id))
             : '';
         new FeedbackMessage(sprintf(__('Accepted: %s. Now %s.'), $name, getLayerDescription(PUB_LEVEL_OPEN)) . $edit);
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -59,8 +57,6 @@ function acceptItem($item, $decision)
 */
 function decisionReject()
 {
-    global $PH;
-
     list($item, $decision)= getItemToDecide();
     $project= Project::getVisibleById($item->project);
 
@@ -95,7 +91,7 @@ function decisionReject()
     echo ($form);
 
     $block->render_blockEnd();
-    $PH->go_submit= 'decisionRejectSubmit';
+    PageHandler::$go_submit= 'decisionRejectSubmit';
     echo (new PageContentClose);
     echo (new PageHtmlEnd);
 }
@@ -106,16 +102,14 @@ function decisionReject()
 */
 function decisionRejectSubmit()
 {
-    global $PH;
-
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
         exit();
     }
 
@@ -123,15 +117,15 @@ function decisionRejectSubmit()
     $reason= trim((string)get('decision_reason'));
     if($reason === '') {
         new FeedbackWarning(__('Please give a reason, so others know what to do.'));
-        $PH->show('decisionReject', array('item' => $item->id));
+        PageHandler::show('decisionReject', array('item' => $item->id));
         exit();
     }
 
     rejectItem($item, $decision, $reason);
     new FeedbackMessage(sprintf($decision == PLAN_APPROVAL ? __('Sent back: %s.') : __('Rejected: %s.'), '<b>' . asHtml($item->name) . '</b>'));
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -176,11 +170,9 @@ function rejectItem($item, $decision, $reason)
 */
 function decisionKeepInternal()
 {
-    global $PH;
-
     list($item, $decision)= getItemToDecide();
     if($decision != PLAN_SUGGESTION || $item->type == ITEM_TASK) {
-        $PH->abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
+        PageHandler::abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
         exit();
     }
     $item->pub_level= PUB_LEVEL_INTERNAL;
@@ -188,8 +180,8 @@ function decisionKeepInternal()
     $item->nowChangedByUser();
     new FeedbackMessage(sprintf(__('Kept internal: %s.'), '<b>' . asHtml(getNameToDecide($item)) . '</b>'));
 
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -199,16 +191,15 @@ function decisionKeepInternal()
 */
 function taskReportDone()
 {
-    global $PH;
     $task= Task::getVisibleById(intval(getOnePassedId('tsk')));
     if(!$task || !canReportDone($task)) {
-        $PH->abortWarning(__('Only those who work on an open task can do this.'), ERROR_RIGHTS);
+        PageHandler::abortWarning(__('Only those who work on an open task can do this.'), ERROR_RIGHTS);
         exit();
     }
     reportDone($task);
     new FeedbackMessage(sprintf(__('Reported as done: %s. The project management will have a look.'), '<b>' . asHtml($task->name) . '</b>'));
-    if(!$PH->showFromPage()) {
-        $PH->show('home');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('home');
     }
 }
 
@@ -218,14 +209,13 @@ function taskReportDone()
 */
 function getItemToDecide()
 {
-    global $PH;
     $item= DbProjectItem::getObjectById(intval(getOnePassedId('item')));
     if(!$item || !($decision= getDecision($item))) {
-        $PH->abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
+        PageHandler::abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
         exit();
     }
-    if(in_array($PH->cur_page->id, array('decisionReject', 'decisionRejectSubmit')) && $item->type != ITEM_TASK) {
-        $PH->abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
+    if(in_array(PageHandler::$cur_page->id, array('decisionReject', 'decisionRejectSubmit')) && $item->type != ITEM_TASK) {
+        PageHandler::abortWarning(__('This does not wait for a decision.'), ERROR_NOTE);
         exit();
     }
     return array($item, $decision);

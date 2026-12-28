@@ -313,8 +313,7 @@ class Comment extends DbProjectItem
 
     public function getLink()
     {
-        global $PH;
-        return $PH->getLink('commentView', $this->name, array('comment'=>$this->id));
+        return PageHandler::getLink('commentView', $this->name, array('comment'=>$this->id));
     }
 }
 

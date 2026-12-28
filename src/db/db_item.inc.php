@@ -1232,15 +1232,13 @@ class DbProjectItem extends DbItem {
     */
     private function restrictPubLevelOfNew(): void
     {
-        global $PH;
-
         if(!$this->hasRestrictedPubLevel()) {
             return;
         }
         $highest= PUB_LEVEL_CLIENTEDIT;
         if(!(Auth::user()->user_rights & RIGHT_EDITALL)) {
             if(!$pp= $this->getProjectPerson()) {
-                $PH->abortWarning(__('only team members can create items'), ERROR_RIGHTS);
+                PageHandler::abortWarning(__('only team members can create items'), ERROR_RIGHTS);
                 exit();
             }
             $highest= $pp->level_create;
@@ -1259,8 +1257,6 @@ class DbProjectItem extends DbItem {
     */
     private function validateChangedPubLevel(?array $update_fields): void
     {
-        global $PH;
-
         if(!$this->hasRestrictedPubLevel()) {
             return;
         }
@@ -1273,7 +1269,7 @@ class DbProjectItem extends DbItem {
         }
 
         if((!$update_fields || isset($update_fields['pub_level'])) && !$this->canSetPubLevel($this->pub_level)) {
-            $PH->abortWarning(__('Publish to'), ERROR_RIGHTS);
+            PageHandler::abortWarning(__('Publish to'), ERROR_RIGHTS);
             exit();
         }
     }
@@ -1282,11 +1278,9 @@ class DbProjectItem extends DbItem {
 
     function validateEditRequestTime(bool $abort_on_failure= true): bool
     {
-        global $PH;
-
         if(!$edit_request_time= get('edit_request_time')) {
             if($abort_on_failure) {
-                $PH->abortWarning("undefined edit request time", ERROR_BUG);
+                PageHandler::abortWarning("undefined edit request time", ERROR_BUG);
                 exit();
             }
             else {
@@ -1310,7 +1304,7 @@ class DbProjectItem extends DbItem {
                     }
 
                     $time_ago = floor((time() - $last_modified) / 60)+1;
-                    $PH->abortWarning(
+                    PageHandler::abortWarning(
                       sprintf(__("Item has been modified during your editing by %s (%s minutes ago). Your changes can not be submitted."), $link_person, $time_ago),
                       ERROR_NOTE
                     );

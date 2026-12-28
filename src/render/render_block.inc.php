@@ -105,8 +105,7 @@ class PageBlock extends PageElement
         $this->css_classes[]= $this->id;
 
         ### add current page id to id to make block unique for storing toggle-state as cookie ###
-        global $PH;
-        $this->id= $PH->cur_page->id."_".$this->id;
+        $this->id= PageHandler::$cur_page->id."_".$this->id;
     }
 
 
@@ -166,12 +165,10 @@ class PageBlock extends PageElement
 	*/
 	public function getBlockStyleFromCookie()
 	{
-		global $PH;
-
 		/**
 		* get from cookie?
 		*/
-        $liststyle=get("blockstyle_" . $PH->cur_page->id . "_" . $this->id);
+        $liststyle=get("blockstyle_" . PageHandler::$cur_page->id . "_" . $this->id);
         if($liststyle) {
         	if(isset($this->block_functions)) {
 	        	$this->active_block_function= $liststyle;
@@ -208,10 +205,8 @@ class PageBlock extends PageElement
     */
     public function add_blockFunction(BlockFunction $fn)
     {
-        global $PH;
-
         ### cancel, if not enough rights ###
-        if(!$PH->getValidPageId($fn->target)) {
+        if(!PageHandler::getValidPageId($fn->target)) {
 
             /**
             * it's quiet common that the above statement returns NULL. Do not warn here
@@ -221,7 +216,7 @@ class PageBlock extends PageElement
         }
 
         ### build url ###
-        $fn->url= $PH->getUrl($fn->target, $fn->params);
+        $fn->url= PageHandler::getUrl($fn->target, $fn->params);
 
         ### create key if undefined ###
         if(!isset($fn->key)) {
@@ -240,7 +235,7 @@ class PageBlock extends PageElement
 
         ### if not given, get title for page-handle ###
         if(!isset($fn->name)) {
-            $phandle=$PH->getValidPage($fn->target);
+            $phandle=PageHandler::getValidPage($fn->target);
             $fn->name= $phandle->title;
 
         }

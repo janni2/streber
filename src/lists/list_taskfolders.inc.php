@@ -48,13 +48,12 @@ class ListBlock_taskfolders extends ListBlock {
 
 
         #--- in taskView highlight current task ---
-        global $PH;
 
-        if($PH->cur_page_id == 'taskView') {
+        if(PageHandler::$cur_page_id == 'taskView') {
             $task_id= get('tsk');
             $cur_task= Task::getById($task_id);
             if(!$cur_task) {
-                $PH->abortWarning("invalid task-id");   #@@@ not good inside lists / render Exception might be more appropriate
+                PageHandler::abortWarning("invalid task-id");   #@@@ not good inside lists / render Exception might be more appropriate
                 return;
             }
 
@@ -93,14 +92,14 @@ class ListBlock_taskfolders extends ListBlock {
     	#--- functions ----------------------------------------
         ### functions ###
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskEdit')->id,
+            'target'=>PageHandler::getPage('taskEdit')->id,
             'name'  =>__('Edit'),
             'id'    =>'taskEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskNewFolder')->id,
+            'target'=>PageHandler::getPage('taskNewFolder')->id,
             'name'  =>__('New'),
             'id'    =>'taskNewFolder',
             'icon'  =>'new',
@@ -108,7 +107,7 @@ class ListBlock_taskfolders extends ListBlock {
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('tasksMoveToFolder')->id,
+            'target'=>PageHandler::getPage('tasksMoveToFolder')->id,
             'name'  =>__('Move selected to folder'),
             'id'    =>'tasksMoveToFolder',
             'context_menu'=>'submit',
@@ -117,7 +116,7 @@ class ListBlock_taskfolders extends ListBlock {
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortNew')->id,
+            'target'=>PageHandler::getPage('effortNew')->id,
             'name'  =>__('Log hours for select tasks'),
             'id'    =>'effortNew',
             'icon'    =>'loghours',

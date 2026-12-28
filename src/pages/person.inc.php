@@ -20,9 +20,6 @@ require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 */
 function personList()
 {
-    global $PH;
-
-
     $has_edit_rights = Auth::user()->user_rights & RIGHT_PERSON_EDIT;
     $anonymous_users_enabled = confGet('ANONYMOUS_USER') != false;
 
@@ -189,7 +186,7 @@ function personList()
     }
     
     ### create from handle ###
-    $PH->defineFromHandle(array('preset_id'=>$preset_id));
+    PageHandler::defineFromHandle(array('preset_id'=>$preset_id));
 
     ### set up page and write header ####
     {
@@ -225,7 +222,7 @@ function personList()
     
     
     #--- list people --------------------------------------------------------
-    if($order_by=get('sort_'.$PH->cur_page->id."_people_list")) {
+    if($order_by=get('sort_'.PageHandler::$cur_page->id."_people_list")) {
         $order_by= str_replace(",",", ", $order_by);
     }
     else {
@@ -273,7 +270,7 @@ function personList()
         
         
         if(Auth::user()->user_rights & RIGHT_PERSON_CREATE) {
-            $list->no_items_html=$PH->getLink('personNew','');
+            $list->no_items_html=PageHandler::getLink('personNew','');
         }
         else {
             $list->no_items_html=__("no related people");
@@ -294,7 +291,7 @@ function personList()
         if((Auth::user()->user_rights & RIGHT_PERSON_EDIT) || confGet('ANONYMOUS_USER') == false) {
             $format = get('format');
             if($format == FORMAT_HTML || $format == ''){
-                echo $PH->getCSVLink();
+                echo PageHandler::getCSVLink();
             }
         }
     }
@@ -310,13 +307,11 @@ function personList()
 */
 function personViewProjects()
 {
-    global $PH;
-    
     ### get current project ###
     $id = getOnePassedId('person','people_*');
     
     if(!$person = Person::getVisibleById($id)) {
-        $PH->abortWarning("invalid person-id");
+        PageHandler::abortWarning("invalid person-id");
         return;
     }
     
@@ -410,7 +405,7 @@ function personViewProjects()
         }
     }
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
+    PageHandler::defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
     
     ### set up page ####
     {
@@ -429,7 +424,7 @@ function personViewProjects()
     
     #--- list projects --------------------------------------------------------------------------
     {
-        $order_by = get('sort_'.$PH->cur_page->id."_projects");
+        $order_by = get('sort_'.PageHandler::$cur_page->id."_projects");
 
         $list= new ListBlock_projects();
         unset($list->functions['effortNew']);
@@ -483,13 +478,11 @@ function personViewProjects()
 
 function personViewTasks()
 {
-    global $PH;
-    
     ### get current project ###
     $id = getOnePassedId('person','people_*');
     
     if(!$person = Person::getVisibleById($id)) {
-        $PH->abortWarning("invalid person-id");
+        PageHandler::abortWarning("invalid person-id");
         return;
     }
     
@@ -660,7 +653,7 @@ function personViewTasks()
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
+    PageHandler::defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
     
     ### set up page ####
     {
@@ -679,7 +672,7 @@ function personViewTasks()
     
     #--- list projects --------------------------------------------------------------------------
     {
-        $order_by = get('sort_'.$PH->cur_page->id."_tasks");
+        $order_by = get('sort_'.PageHandler::$cur_page->id."_tasks");
 
         $list= new ListBlock_tasks(array(
             'active_block_function'=>'list'
@@ -745,13 +738,11 @@ function personViewTasks()
 */
 function personViewEfforts()
 {
-    global $PH;
-    
     ### get current project ###
     $id=getOnePassedId('person','people_*');
     
     if(!$person= Person::getVisibleById($id)) {
-        $PH->abortWarning("invalid person-id");
+        PageHandler::abortWarning("invalid person-id");
         return;
     }
     
@@ -1024,7 +1015,7 @@ function personViewEfforts()
         }
     }
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
+    PageHandler::defineFromHandle(array('person'=>$person->id, 'preset_id' =>$preset_id));
 
     ### set up page ####
     {
@@ -1045,7 +1036,7 @@ function personViewEfforts()
 
     #--- list efforts --------------------------------------------------------------------------
     {
-        $order_by=get('sort_'.$PH->cur_page->id."_efforts");
+        $order_by=get('sort_'.PageHandler::$cur_page->id."_efforts");
 
         $list= new ListBlock_efforts();
         unset($list->functions['effortNew']);
@@ -1111,13 +1102,11 @@ function personViewEfforts()
 
 function personViewChanges()
 {
-    global $PH;
-    
     ### get current project ###
     $id = getOnePassedId('person','people_*');
     
     if(!$person = Person::getVisibleById($id)) {
-        $PH->abortWarning("invalid person-id");
+        PageHandler::abortWarning("invalid person-id");
         return;
     }
     
@@ -1228,7 +1217,7 @@ function personViewChanges()
     }
 
     ### create from handle ###
-    $PH->defineFromHandle(array('person'=>$person->id, 'preset_id'=>$preset_id));
+    PageHandler::defineFromHandle(array('person'=>$person->id, 'preset_id'=>$preset_id));
     
     ### set up page ####
     {
@@ -1318,7 +1307,6 @@ function personViewChanges()
 * Create a new person  @ingroup pages
 */
 function personNew() {
-    global $PH;
     global $g_user_profile_names;
     global $g_user_profiles;
 
@@ -1345,7 +1333,7 @@ function personNew() {
         )
     );
 
-    $PH->show('personEdit',array('person' => $person_new->id),$person_new);
+    PageHandler::show('personEdit',array('person' => $person_new->id),$person_new);
 
 }
 
@@ -1355,14 +1343,11 @@ function personNew() {
 */
 function personEdit($person=NULL)
 {
-    global $PH;
-
-
     ### new object not in database ###
     if(!$person) {
         $id= getOnePassedId('person','people_*');   # WARNS if multiple; ABORTS if no id found
         if(!$person= Person::getEditableById($id)) {
-            $PH->abortWarning("ERROR: could not get Person");
+            PageHandler::abortWarning("ERROR: could not get Person");
             return;
         }
     }
@@ -1387,7 +1372,7 @@ function personEdit($person=NULL)
         $pass= true;
     }
     else {
-        $PH->abortWarning(__("not allowed to edit"),ERROR_RIGHTS);
+        PageHandler::abortWarning(__("not allowed to edit"),ERROR_RIGHTS);
     }
 
     ### set up page and write header ####
@@ -1664,7 +1649,7 @@ function personEdit($person=NULL)
 
         echo ($form);
 
-        $PH->go_submit= 'personEditSubmit';
+        PageHandler::$go_submit= 'personEditSubmit';
 
         ### pass company-id? ###
         if($c= get('company')) {
@@ -1687,23 +1672,21 @@ function personEdit($person=NULL)
 */
 function personEditSubmit()
 {
-    global $PH;
-    
     global $g_user_profile_names;
     global $g_user_profiles;
     
 
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
 
     ### Validate form integrity
     if(!validateFormCrc()) {
-        $PH->abortWarning(__('Invalid checksum for hidden form elements'));
+        PageHandler::abortWarning(__('Invalid checksum for hidden form elements'));
     }
 
     ### get person ####
@@ -1715,7 +1698,7 @@ function personEditSubmit()
     }
     else {
         if(!$person= Person::getEditableById($id)) {
-            $PH->abortWarning(__("Could not get person"));
+            PageHandler::abortWarning(__("Could not get person"));
             return;
         }
     }
@@ -1757,7 +1740,7 @@ function personEditSubmit()
         $pass= true;
     }
     else {
-        $PH->abortWarning(__("not allowed to edit"),ERROR_RIGHTS);
+        PageHandler::abortWarning(__("not allowed to edit"),ERROR_RIGHTS);
     }
 
 
@@ -2026,7 +2009,7 @@ function personEditSubmit()
 
     ### repeat form if invalid data ###
     if(!$flag_ok) {
-        $PH->show('personEdit',NULL,$person);
+        PageHandler::show('personEdit',NULL,$person);
 
         exit();
     }
@@ -2117,16 +2100,16 @@ function personEditSubmit()
     ### create another person ###
     if(get('create_another')) {
         if($c_id= get('company')) {
-            $PH->show('personNew',array('company'=>$c_id));
+            PageHandler::show('personNew',array('company'=>$c_id));
         }
         else {
-            $PH->show('personNew');
+            PageHandler::show('personNew');
         }
     }
     else {
         ### display fromPage ####
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
     }
 }
@@ -2139,30 +2122,28 @@ function personEditSubmit()
 */
 function personSendActivation()
 {
-    global $PH;
-
     ### get person ####
     $person_id= getOnePassedId('person','people_*');
 
     if(!$person = Person::getEditableById($person_id)) {
-        $PH->abortWarning(__("Insufficient rights"));
+        PageHandler::abortWarning(__("Insufficient rights"));
         exit();
     }
 
 
     if(!$person->office_email && !$person->personal_email) {
-        $PH->abortWarning(__("Sending notifactions requires an email-address."));
+        PageHandler::abortWarning(__("Sending notifactions requires an email-address."));
         exit();
     }
 
 
     if(! ($person->user_rights & RIGHT_PERSON_EDIT_SELF)) {
-        $PH->abortWarning(__("Since the user does not have the right to edit his own profile and therefore to adjust his password, sending an activation does not make sense."), ERROR_NOTE);
+        PageHandler::abortWarning(__("Since the user does not have the right to edit his own profile and therefore to adjust his password, sending an activation does not make sense."), ERROR_NOTE);
         exit();
     }
 
     if(! $person->can_login) {
-        $PH->abortWarning(__("Sending an activation mail does not make sense, until the user is allowed to login. Please adjust his profile."), ERROR_NOTE);
+        PageHandler::abortWarning(__("Sending an activation mail does not make sense, until the user is allowed to login. Please adjust his profile."), ERROR_NOTE);
         exit();
     }
 
@@ -2181,8 +2162,8 @@ function personSendActivation()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('projView',array('prj'=>$person->project));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('projView',array('prj'=>$person->project));
     }
 }
 
@@ -2192,13 +2173,11 @@ function personSendActivation()
 */
 function peopleFlushNotifications()
 {
-    global $PH;
-
     ### get person ####
     $ids= getPassedIds('person','people_*');
 
     if(!$ids) {
-        $PH->abortWarning(__("Select some people to notify"));
+        PageHandler::abortWarning(__("Select some people to notify"));
         return;
     }
 
@@ -2207,7 +2186,7 @@ function peopleFlushNotifications()
 
     foreach($ids as $id) {
         if(!$person= Person::getEditableById($id)) {
-            $PH->abortWarning("Invalid person-id!");
+            PageHandler::abortWarning("Invalid person-id!");
         }
 
         $email= new EmailNotification($person);
@@ -2233,8 +2212,8 @@ function peopleFlushNotifications()
     }
 
     ### display taskView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('personList');
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('personList');
     }
 }
 
@@ -2248,7 +2227,6 @@ function peopleFlushNotifications()
 */
 function personEditRights($person=NULL)
 {
-    global $PH;
     global $g_user_right_names;
 
     ### get person ####
@@ -2256,11 +2234,11 @@ function personEditRights($person=NULL)
         $ids= getPassedIds('person','people_*');
 
         if(!$ids) {
-            $PH->abortWarning(__("Select some people to edit"));
+            PageHandler::abortWarning(__("Select some people to edit"));
             return;
         }
         if(!$person= Person::getEditableById($ids[0])) {
-            $PH->abortWarning(__("Could not get Person"));
+            PageHandler::abortWarning(__("Could not get Person"));
         }
     }
 
@@ -2299,7 +2277,7 @@ function personEditRights($person=NULL)
         }
         echo ($form);
 
-        $PH->go_submit= $PH->getValidPageId('personEditRightsSubmit');
+        PageHandler::$go_submit= PageHandler::getValidPageId('personEditRightsSubmit');
         echo "<input type=hidden name='person' value='$person->id'>";
 
     }
@@ -2319,14 +2297,13 @@ function personEditRights($person=NULL)
 */
 function personEditRightsSubmit()
 {
-    global $PH;
     global $g_user_right_names;
 
 
     ### cancel ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
@@ -2334,7 +2311,7 @@ function personEditRightsSubmit()
     ### get person ####
     $id= getOnePassedId('person');  # aborts if not found
     if(!$person = Person::getEditableById($id)) {
-        $PH->abortWarning(__("Could not get person"));
+        PageHandler::abortWarning(__("Could not get person"));
         return;
     }
 
@@ -2369,13 +2346,13 @@ function personEditRightsSubmit()
         new FeedbackMessage(__("User rights changed"));
 
         ### display taskView ####
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
     }
     ### otherwise return to form ###
     else {
-        $PH->show('personEditRights',NULL,$person);
+        PageHandler::show('personEditRights',NULL,$person);
     }
 }
 
@@ -2388,12 +2365,10 @@ function personEditRightsSubmit()
 * Link companies to person @ingroup pages
 */
 function personLinkCompanies() {
-    global $PH;
-
     $id = getOnePassedId('person','people_*');   # WARNS if multiple; ABORTS if no id found
     $person = Person::getEditableById($id);
     if(!$person) {
-        $PH->abortWarning("ERROR: could not get Person");
+        PageHandler::abortWarning("ERROR: could not get Person");
         return;
     }
 
@@ -2425,7 +2400,7 @@ function personLinkCompanies() {
 
         $list->render_list($companies);
 
-        $PH->go_submit = 'personLinkCompaniesSubmit';
+        PageHandler::$go_submit = 'personLinkCompaniesSubmit';
 
         echo "<input type=hidden name='person' value='$person->id'>";
         echo "<input class=button2 type=submit>";
@@ -2441,24 +2416,22 @@ function personLinkCompanies() {
 */
 function personLinkCompaniesSubmit()
 {
-    global $PH;
-
     $id = getOnePassedId('person','people_*');
     $person = Person::getEditableById($id);
     if(!$person) {
-        $PH->abortWarning("Could not get object...");
+        PageHandler::abortWarning("Could not get object...");
     }
 
     $company_ids = getPassedIds('company','companies_*');
     if(!$company_ids) {
-        $PH->abortWarning(__("No companies selected..."));
+        PageHandler::abortWarning(__("No companies selected..."));
     }
 
     $employments = $person->getEmployments();
 
     foreach($company_ids as $cid) {
         if(!$company = Company::getEditableById($cid)) {
-            $PH->abortWarning("Could not access company by id");
+            PageHandler::abortWarning("Could not access company by id");
         }
 
         #### company already related to person? ###
@@ -2482,8 +2455,8 @@ function personLinkCompaniesSubmit()
         }
     }
     ### display personView ####
-    if(!$PH->showFromPage()) {
-        $PH->show('personView',array('person'=>$person->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('personView',array('person'=>$person->id));
     }
 }
 
@@ -2492,17 +2465,15 @@ function personLinkCompaniesSubmit()
 */
 function personCompaniesDelete()
 {
-    global $PH;
-
     $id = getOnePassedId('person','people_*');
     $person = Person::getEditableById($id);
     if(!$person) {
-        $PH->abortWarning("Could not get object...");
+        PageHandler::abortWarning("Could not get object...");
     }
 
     $company_ids = getPassedIds('company','companies_*');
     if(!$company_ids) {
-        $PH->abortWarning(__("No companies selected..."));
+        PageHandler::abortWarning(__("No companies selected..."));
     }
 
     $employments = $person->getEmployments();
@@ -2511,7 +2482,7 @@ function personCompaniesDelete()
     $errors = 0;
     foreach($company_ids as $cid) {
         if(!$company = Company::getEditableById($cid)) {
-            $PH->abortWarning("Could not access company by id");
+            PageHandler::abortWarning("Could not access company by id");
         }
 
         $assigned_to = false;
@@ -2523,7 +2494,7 @@ function personCompaniesDelete()
                 if($assigned_to){
                     $e_remove = Employment::getEditableById($e_id);
                     if(!$e_remove) {
-                         $PH->abortWarning("Could not access employment by id");
+                         PageHandler::abortWarning("Could not access employment by id");
                     }
                     else {
                         if($e_remove->delete()) {
@@ -2535,7 +2506,7 @@ function personCompaniesDelete()
                     }
                 }
                 else {
-                    $PH->abortWarning("Company isn't related to this person");
+                    PageHandler::abortWarning("Company isn't related to this person");
                 }
             }
         }
@@ -2548,8 +2519,8 @@ function personCompaniesDelete()
         new FeedbackMessage(sprintf(__("Removed %s companies"), $counter));
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('personView',array('person'=>$person->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('personView',array('person'=>$person->id));
     }
 }
 
@@ -2567,9 +2538,6 @@ function personCompaniesDelete()
 */
 function personAllItemsViewed()
 {
-    /** @var PageHandler $PH */
-    global $PH;
-
     $id = intval(getOnePassedId('person','people_*'));
     if($id) {
         if($id == Auth::user()->id) {
@@ -2578,7 +2546,7 @@ function personAllItemsViewed()
         else {
             $person = Person::getEditableById($id);
             if(!$person) {
-                $PH->abortWarning("Could not get object...");
+                PageHandler::abortWarning("Could not get object...");
             }
         }
     }
@@ -2588,7 +2556,7 @@ function personAllItemsViewed()
             $person= Auth::user();
         }
         else {
-            $PH->abortWarning("Could not get object...");
+            PageHandler::abortWarning("Could not get object...");
         }
     }
 
@@ -2604,8 +2572,8 @@ function personAllItemsViewed()
 
     new FeedbackMessage(sprintf(__("Marked all previous items as viewed.")));
 
-    if(!$PH->showFromPage()) {
-        $PH->show('personView',array('person'=>$person->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('personView',array('person'=>$person->id));
     }
 }
 
@@ -2617,13 +2585,11 @@ function personAllItemsViewed()
 */
 function personToggleFilterOwnChanges()
 {
-    global $PH;
-
     ### get person ####
     $id= getOnePassedId('person','people_*');
 
     if(!$p= Person::getEditableById($id)) {
-        $PH->abortWarning("Invalid person-id!");
+        PageHandler::abortWarning("Invalid person-id!");
     }
 
     $p->settings ^= USER_SETTING_FILTER_OWN_CHANGES;
@@ -2633,8 +2599,8 @@ function personToggleFilterOwnChanges()
       Auth::user()->settings ^= USER_SETTING_FILTER_OWN_CHANGES;    
     }
 
-    if(!$PH->showFromPage()) {
-        $PH->show('personView',array('person'=>$p->id));
+    if(!PageHandler::showFromPage()) {
+        PageHandler::show('personView',array('person'=>$p->id));
     }
 }
 

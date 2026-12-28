@@ -57,7 +57,6 @@ class Auth
     {
         #log_message("setCurUserByCookie()", LOG_MESSAGE_DEBUG);
 
-        global $PH;
 
         if(!$cookie_string) {
             global $g_login_cookie;                 # only set by the cookie header, see filterGlobalArrays()
@@ -99,8 +98,6 @@ class Auth
 
     public static function setCurUserAsAnonymous(?string $cookie_string= NULL): ?Person
     {
-        global $PH;
-
         if(!$au= confGet('ANONYMOUS_USER')) {
             return NULL;
         }
@@ -429,7 +426,6 @@ class Auth
                 self::$user->cookie_string,
                 getCookieOptions(confGet('COOKIE_LIFETIME')))
             ) {
-                global $PH;
                 new FeedbackError(__('Could not set cookie.'));
                 log_message("storeUserCookie() Failed", LOG_MESSAGE_DEBUG);
             }

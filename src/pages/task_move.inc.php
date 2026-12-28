@@ -34,12 +34,10 @@
 */
 function TasksMoveToFolder()
 {
-    global $PH;
-
     $task_ids= getPassedIds('tsk','tasks_*');
 
     if(!$task_ids) {
-        $PH->abortWarning(__("Select some tasks to move"));
+        PageHandler::abortWarning(__("Select some tasks to move"));
         exit();
     }
 
@@ -71,8 +69,8 @@ function TasksMoveToFolder()
         }
 
         ### return to from-page? ###
-        if(!$PH->showFromPage()) {
-            $PH->show('home');
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home');
         }
         exit();
     }
@@ -83,7 +81,7 @@ function TasksMoveToFolder()
     * build page and folder lists...
     */
     if(!$task= Task::getVisibleById($task_ids[0])) {
-        $PH->abortWarning("could not get task", ERROR_BUG);
+        PageHandler::abortWarning("could not get task", ERROR_BUG);
     }
 
     $project_id= getOnePassedId($name='prj',$wild=false, $abort_on_failure=false);
@@ -92,7 +90,7 @@ function TasksMoveToFolder()
     }
 
     if(!$project= Project::getVisibleById($project_id)) {
-        $PH->abortWarning("task without project?", ERROR_BUG);
+        PageHandler::abortWarning("task without project?", ERROR_BUG);
     }
 
 
@@ -151,7 +149,7 @@ function TasksMoveToFolder()
         $button_name=__("Move items");
         echo "<input class=button2 type=submit value='$button_name'>";
 
-        $PH->go_submit='tasksMoveToFolder';
+        PageHandler::$go_submit='tasksMoveToFolder';
 
     }
 
@@ -236,12 +234,10 @@ function _moveTask($task_id, $target_project_id, $target_task_id)
 
 function _getParentOfTaskId($task_id)
 {
-    global $PH;
-
     ### get path of target to check for cycles ###
     if($task_id != 0){
         if(!$task= Task::getEditableById($task_id)) {
-            $PH->abortWarning(__("insufficient rights"));
+            PageHandler::abortWarning(__("insufficient rights"));
         }
         $parents= $task->getFolder();
         $parents[]= $task;    
@@ -272,8 +268,6 @@ function _isTaskInList($task, $list_of_tasks)
 
 function ajaxListProjectFolders() 
 {
-    global $PH;
-
     require_once(confGet('DIR_STREBER') . 'lists/list_recentchanges.inc.php');
 
     header("Content-type: text/html; charset=utf-8");
@@ -284,7 +278,7 @@ function ajaxListProjectFolders()
     if(!$project= Project::getVisibleById($project_id)) {
         echo __("requested invalid project");
         exit();
-        //$PH->abortWarning("task without project?", ERROR_BUG);
+        //PageHandler::abortWarning("task without project?", ERROR_BUG);
     }
 
     ### write list of folders ###

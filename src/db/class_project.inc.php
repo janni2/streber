@@ -804,12 +804,11 @@ class Project extends DbProjectItem
     * returns link to project-view with short name
     */
     public function getLink($show_shortname=true) {
-        global $PH;
         if($show_shortname) {
-            return '<span class="item project">'.$PH->getLink('projView',$this->getShort(),array('prj'=>$this->id)).'</span>';
+            return '<span class="item project">'.PageHandler::getLink('projView',$this->getShort(),array('prj'=>$this->id)).'</span>';
         }
         else {
-            return '<span class="item project">'.$PH->getLink('projView',$this->name,array('prj'=>$this->id)).'</span>';
+            return '<span class="item project">'.PageHandler::getLink('projView',$this->name,array('prj'=>$this->id)).'</span>';
         }
     }
 
@@ -819,7 +818,6 @@ class Project extends DbProjectItem
     */
     function getCompanyLink($show_long=false)
     {
-        global $PH;
         if(!$this->company) {
             return "";
         }
@@ -1059,12 +1057,11 @@ class Project extends DbProjectItem
     */
     public function getCurrentLevelCreate(): int|string
     {
-        global $PH;
         if(!$pp= $this->getCurrentProjectPerson()) {
             /**
             * this can happen, if admin-user tries to create something, even if not in project
             */
-            $PH->abortWarning(__('only team members can create items'),ERROR_RIGHTS); ## user may never have reached this point
+            PageHandler::abortWarning(__('only team members can create items'),ERROR_RIGHTS); ## user may never have reached this point
 
         }
         $new_level= $this->default_pub_level;
@@ -1136,11 +1133,9 @@ class Project extends DbProjectItem
     */
     public function validateViewItem(?DbProjectItem $item=NULL, bool $abort_on_error=false): bool
     {
-        global $PH;
-
         if(!$item) {
             if($abort_on_error) {
-                $PH->abortWarning(__("validating invalid item"),ERROR_BUG);
+                PageHandler::abortWarning(__("validating invalid item"),ERROR_BUG);
                 exit();
             }
             return false;
@@ -1155,7 +1150,7 @@ class Project extends DbProjectItem
 
         if(!$pp= $this->getCurrentProjectPerson()) {
             if($abort_on_error) {
-                $PH->abortWarning(__("insufficient rights (not in project)"),ERROR_RIGHTS);
+                PageHandler::abortWarning(__("insufficient rights (not in project)"),ERROR_RIGHTS);
                 exit();
             }
             return false;
@@ -1168,7 +1163,7 @@ class Project extends DbProjectItem
         # \TODO check different items-types here...
         if($l < $pp->level_view && !isVisibleAsAssigned($pp, $item)) {
             if($abort_on_error) {
-                $PH->abortWarning(__("insufficient rights"),ERROR_RIGHTS);
+                PageHandler::abortWarning(__("insufficient rights"),ERROR_RIGHTS);
                 exit();
             }
             return false;
@@ -1187,15 +1182,13 @@ class Project extends DbProjectItem
     */
     public function validateEditItem(?DbProjectItem $item=NULL, bool $abort_on_error=true): bool
     {
-        global $PH;
-
         if( Auth::isAnonymousUser()) {
            return false;
         }
         
         if(!$item) {
             if($abort_on_error) {
-                $PH->abortWarning(__("validating invalid item"),ERROR_BUG);
+                PageHandler::abortWarning(__("validating invalid item"),ERROR_BUG);
                 exit();
             }
             return false;
@@ -1207,7 +1200,7 @@ class Project extends DbProjectItem
 
         if(!$pp= $this->getCurrentProjectPerson()) {
             if($abort_on_error) {
-                $PH->abortWarning(__("insufficient rights (not in project)"),ERROR_RIGHTS);
+                PageHandler::abortWarning(__("insufficient rights (not in project)"),ERROR_RIGHTS);
                 exit();
             }
             return false;
@@ -1221,7 +1214,7 @@ class Project extends DbProjectItem
         # \TODO check different items-types here...
         if($item->id != 0 && $l < $pp->level_edit) {
             if($abort_on_error) {
-                $PH->abortWarning(__("insufficient rights"),ERROR_RIGHTS);
+                PageHandler::abortWarning(__("insufficient rights"),ERROR_RIGHTS);
                 exit();
             }
             return false;
@@ -1239,7 +1232,6 @@ class Project extends DbProjectItem
         if(!$for_person) {
             $for_person= Auth::user();
         }
-        global $PH;
         $prefix= confGet('DB_TABLE_PREFIX');
 
         ### all projects ###
@@ -1266,7 +1258,7 @@ class Project extends DbProjectItem
             return true;
         }
         else if($abort_page) {
-            $PH->abortWarning(__("insufficient rights"),ERROR_RIGHTS);
+            PageHandler::abortWarning(__("insufficient rights"),ERROR_RIGHTS);
         }
         return false;
     }

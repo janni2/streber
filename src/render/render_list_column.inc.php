@@ -66,7 +66,6 @@ class ListBlockCol
 	function render_th()
 	{
 		global $str;
-        global $PH;
 
 		#--- width ---
 		$width="";
@@ -96,10 +95,10 @@ class ListBlockCol
 		#--- text & link -----
 		echo "<th $tooltip class=\"$sort_style\" $width>";
         if($this->key) {
-            $link=$PH->getLink('changeSort',$this->name,array(
+            $link=PageHandler::getLink('changeSort',$this->name,array(
                 'table_id'=>$this->parent_block->id,
                 'column'=>$this->key,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
                 'list_style'=>$this->parent_block->active_block_function,
                 ));
 			#echo "$sort_img<a href=\"$target\">";

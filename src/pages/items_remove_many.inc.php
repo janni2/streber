@@ -24,13 +24,9 @@
 */
 function itemsRemoveMany()
 {
-    global $PH;
-    
-    
-    
     ### set up page and write header ####
     {
-        $PH->go_submit='itemsRemoveManyPreview';
+        PageHandler::$go_submit='itemsRemoveManyPreview';
         $page = new Page();
         $page->cur_tab = 'home';
 

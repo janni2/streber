@@ -26,8 +26,6 @@ class RSS
     */
     static function updateRSS($project)
     {
-        global $PH;
-        
         if(!$project) {
             return NULL;
         }

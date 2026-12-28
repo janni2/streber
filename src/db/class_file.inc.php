@@ -412,8 +412,7 @@ class File extends DbProjectItem
         }
 
         ### the cache can't be requested directly, because rights have to be checked ###
-        global $PH;
-        return $PH->getUrl('fileDownloadAsImage', array('file'=>$this->id,'max_size'=>$max_size));
+        return PageHandler::getUrl('fileDownloadAsImage', array('file'=>$this->id,'max_size'=>$max_size));
         #return "index.php&go=fileDownloadAsImage&file=" . $this->id;
     }
 

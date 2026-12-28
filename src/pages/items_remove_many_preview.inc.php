@@ -17,20 +17,17 @@
 */
 function itemsRemoveManyPreview()
 {
-    global $PH;
-    
-
     ### cancel ? ###
     if(get('form_do_cancel')) {
-        if(!$PH->showFromPage()) {
-            $PH->show('home',array());
+        if(!PageHandler::showFromPage()) {
+            PageHandler::show('home',array());
         }
         exit();
     }
     
     ### set up page and write header ####
     {
-        $PH->go_submit='itemsRemoveManySubmit';
+        PageHandler::$go_submit='itemsRemoveManySubmit';
         $page = new Page();
         $page->cur_tab = 'home';
 

@@ -22,7 +22,6 @@ class ListBlock_efforts extends ListBlock
     {
         parent::__construct($args);
 
-        global $PH;
         $this->id='efforts';
         $this->no_items_html= __('no efforts booked yet');
         $this->title= __("Efforts");
@@ -50,21 +49,21 @@ class ListBlock_efforts extends ListBlock
 
         #---- functions ----
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortEdit')->id,
+            'target'=>PageHandler::getPage('effortEdit')->id,
             'name'  =>__('Edit effort'),
             'id'    =>'effortEdit',
             'icon'  =>'edit',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortNew')->id,
+            'target'=>PageHandler::getPage('effortNew')->id,
             'name'  =>__('New effort'),
             'id'    =>'effortNew',
             'icon'  =>'new',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortsDelete')->id,
+            'target'=>PageHandler::getPage('effortsDelete')->id,
             'name'  =>__('Delete'),
             'id'    =>'effortsDelete',
             'icon'  =>'delete',
@@ -72,19 +71,19 @@ class ListBlock_efforts extends ListBlock
         )));
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortViewMultiple')->id,
+            'target'=>PageHandler::getPage('effortViewMultiple')->id,
             'name'  =>__('View selected Efforts'),
             'id'    =>'effortViewMultiple',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('effortShowAsCSV')->id,
+            'target'=>PageHandler::getPage('effortShowAsCSV')->id,
             'name'  =>__('Show as CSV'),
             'id'    =>'effortShowAsCSV',
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -100,7 +99,7 @@ class ListBlock_efforts extends ListBlock
             'params'=>array(
                 'style'=>'list',
                 'block_id'=>$this->id,
-                'page_id'=>$PH->cur_page->id,
+                'page_id'=>PageHandler::$cur_page->id,
              ),
              //'default'=>true,
         )));
@@ -111,7 +110,7 @@ class ListBlock_efforts extends ListBlock
              'params'=>array(
                'style'=>'grouped',
                'block_id'=>$this->id,
-               'page_id'=>$PH->cur_page->id,
+               'page_id'=>PageHandler::$cur_page->id,
            ),
        ));
        $this->add_blockFunction($this->groupings);
@@ -128,17 +127,15 @@ class ListBlock_efforts extends ListBlock
     
     public function print_automatic()
     {
-        global $PH;
-        
         if(!$this->active_block_function=$this->getBlockStyleFromCookie()) {
             $this->active_block_function = 'list';
         }
 
         $this->query_options['alive_only'] = true;
 
-        $this->group_by= get("blockstyle_{$PH->cur_page->id}_{$this->id}_grouping");
+        $this->group_by= get("blockstyle_" . PageHandler::$cur_page->id . "_{$this->id}_grouping");
 
-        $s_cookie= "sort_{$PH->cur_page->id}_{$this->id}_{$this->active_block_function}";
+        $s_cookie= "sort_" . PageHandler::$cur_page->id . "_{$this->id}_{$this->active_block_function}";
         if($sort= get($s_cookie)) {
             $this->query_options['order_by']= $sort;
         }
@@ -279,12 +276,11 @@ class ListBlockCol_EffortName extends ListBlockCol
     }
     function render_tr(&$obj, $style="")
     {
-        global $PH;
         $str="";
 
         if(isset($obj->name)) {
             if($effort= Effort::getById($obj->id)) {
-                 $str= $PH->getLink('effortView', $effort->name, array('effort'=>$effort->id));
+                 $str= PageHandler::getLink('effortView', $effort->name, array('effort'=>$effort->id));
             }
         }
 
@@ -302,12 +298,11 @@ class ListBlockCol_EffortTask extends ListBlockCol
     }
     function render_tr(&$obj, $style="")
     {
-        global $PH;
         $str="";
 
         if(isset($obj->task)) {
             if($task= Task::getById($obj->task)) {
-                $str= $PH->getLink('taskView',$task->getShort(),array('tsk'=>$task->id));
+                $str= PageHandler::getLink('taskView',$task->getShort(),array('tsk'=>$task->id));
             }
         }
         print "<td><nobr>$str</nobr></td>";
@@ -325,7 +320,6 @@ class ListBlockCol_EffortStatus extends ListBlockCol
     }
     function render_tr(&$obj, $style="")
     {
-        global $PH;
         global $g_effort_status_names;
         $str = "";
 
@@ -346,7 +340,6 @@ class ListBlockCol_EffortBilling extends ListBlockCol
     }
     function render_tr(&$obj, $style="")
     {
-        global $PH;
         global $g_effort_billing_names;
         $str = "";
 

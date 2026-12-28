@@ -39,7 +39,6 @@ class PageHandle extends BaseObject
 
     public function __construct($args=NULL)
     {
-        global $PH;
         if(!$args) {
             trigger_error("can't create page-handle without params", E_USER_ERROR);
         }
@@ -55,7 +54,7 @@ class PageHandle extends BaseObject
         if(!$this->id || !$this->req) {
             trigger_error("A PageHandle needs at lest 'id' and 'required' as params", E_USER_ERROR);
         }
-        $PH->addPage($this);
+        PageHandler::addPage($this);
     }
 }
 
@@ -102,7 +101,7 @@ class PageHandleFunc extends PageHandle
 *  WARNING: "Unsufficient rights to do XYZ"
 *  ERROR: "A database error occured".
 *
-* - FeedbackMessages are collected in $PH->messages[]
+* - FeedbackMessages are collected in PageHandler::$messages[]
 * - FeedbackMessages have different types and can be overwritten by styles
 */
 
@@ -126,8 +125,7 @@ class FeedbackMessage extends BaseObject
         $this->type= $type;
 
         ### add to message-list ###
-        global $PH;
-        $PH->messages[]= $this;
+        PageHandler::$messages[]= $this;
     }
 
     public function render() {
@@ -160,59 +158,38 @@ class FeedbackHint extends FeedbackMessage
 }
 
 /**
-* Master-class for handling pages. This is used by the one global instance $PH
+* knows all pages, shows them and builds links to them
 *
 * read more on pagehandler:
 *
 *  - http://www.streber-pm.org/3648
 *
 */
-class PageHandler extends BaseObject
+class PageHandler
 {
-    PUBLIC      $hash;
-    PUBLIC      $messages=array();
-    public      $cur_page_md5=NULL;
-    public      $cur_page_id;
-    PUBLIC      $options;
-    public      $go_submit=false;   # this is put into go-hidden-field
-    public      $cur_page=NULL;     # page-handle object
-    public      $page_params=NULL;  # params of the currently rendered page (used for client-view-url)
-    public      $valid_global_params= array(
+    /** @var array<string, PageHandle> */
+    public static array $hash= array();
+    /** @var array<FeedbackMessage|string> */
+    public static array $messages= array();
+    public static ?PageHandle $cur_page= NULL;
+    public static ?string $cur_page_id= NULL;
+    public static ?string $cur_page_md5= NULL;
+    public static string|false|null $go_submit= false;  # this is put into go-hidden-field
+    public static ?array $page_params= NULL;            # params of the currently rendered page (used for client-view-url)
+    private static array $recursions= array();
+    private static array $valid_global_params= array(
                         'from'      =>'*.',
                         'id'        =>'[\w\d_]*]',
                         'show_client_view'=>'1',
                         );
 
-    public      $recursions=array();
-
-    public function __construct()
+    public static function addPage(PageHandle $phandle): void
     {
-        global $PH;
-        if(isset($PH)) {
-            trigger_error("PageHandle can only be created once", E_USER_WARNING);
-        }
-        else {
-            $this->hash=array();
-#            $PH=$this;
-        }
-        $this->options=array();
-    }
-
-    public function addPage(PageHandle $phandle)
-    {
-        if(!$phandle || !is_object($phandle)){
-            trigger_error("PageHandler::addPage requires a pageHandle as argument", E_USER_WARNING);
-            return;
-        }
-        if(!isset($phandle->id) || $phandle->id=='') {
-            trigger_error("PageHandler::addPage. PageHandle needs a valid id", E_USER_WARNING);
-            return;
-        }
-        if(isset($this->hash[$phandle->id])) {
+        if(isset(self::$hash[$phandle->id])) {
             trigger_error("Pagehandle '$phandle->id' has already been added", E_USER_WARNING);
             return;
         }
-        $this->hash[$phandle->id]=$phandle;
+        self::$hash[$phandle->id]=$phandle;
     }
 
     /**
@@ -220,14 +197,14 @@ class PageHandler extends BaseObject
     *
     * for directly referring to a URL overwrite the amp-parameter to "&"
     */
-    public function getUrl($id=NULL, $params=NULL, $amp= "&amp;")
+    public static function getUrl(?string $id, ?array $params=NULL, string $amp= "&amp;"): ?string
     {
         
 
-        if(!$id || !isset($this->hash[$id]) ) {
+        if(!$id || !isset(self::$hash[$id]) ) {
             trigger_error("id '$id' is not valid ".confGet('LINK_REPORT_BUGS'),E_USER_WARNING);
         }
-        $phandle= $this->hash[$id];
+        $phandle= self::$hash[$id];
 
         ### enough rights? ###
         if($phandle->rights_required) {
@@ -261,19 +238,13 @@ class PageHandler extends BaseObject
 
         $str_params='';
         if($params) {
-            if(!is_array($params)) {
-                trigger_error("params must be array (is '$params')". confGet('LINK_REPORT_BUGS'),E_USER_WARNING);
-                return;
-            }
-            $str_params='';
-
             ### get valid params ###
             $valid_params=NULL;
             if(!is_null($phandle->valid_params)) {
                 $valid_params =& $phandle->valid_params;
 
                 ### make global params like from handle and id valid ###
-                foreach($this->valid_global_params as $key=>$value) {
+                foreach(self::$valid_global_params as $key=>$value) {
 
                     $valid_params[$key]= $value;
                 }
@@ -299,8 +270,8 @@ class PageHandler extends BaseObject
 
 
         if(!$phandle->ignore_from_handles && $phandle->called_with_from_handle) {
-            if($this->cur_page_md5) {
-                $str_params.= $amp . 'from=' . $this->cur_page_md5;
+            if(self::$cur_page_md5) {
+                $str_params.= $amp . 'from=' . self::$cur_page_md5;
             }
             else {
                 /**
@@ -368,9 +339,9 @@ class PageHandler extends BaseObject
     /**
     * does this page change data and must only be requested by links and forms of streber itself?
     */
-    public function requiresToken($id)
+    public static function requiresToken(?string $id): bool
     {
-        return isset($this->hash[$id]) && $this->hash[$id]->requires_token;
+        return isset(self::$hash[$id]) && self::$hash[$id]->requires_token;
     }
 
 
@@ -380,33 +351,33 @@ class PageHandler extends BaseObject
     * Has to be called for each page-id that comes from the request, before showing it. Posted data always needs a
     * token, even if the page does not change anything.
     */
-    public function validateRequestToken($id)
+    public static function validateRequestToken(?string $id): void
     {
 
         $is_post= getServerVar('REQUEST_METHOD') == 'POST';
 
         if($is_post && !isRequestFromSameSite($_SERVER)) {
-            $this->abortForgedRequest($id);
+            self::abortForgedRequest($id);
         }
 
         ### without login there is nothing to protect ###
-        if(!Auth::userOrNull() || Auth::isAnonymousUser() || !isset($this->hash[$id])) {
+        if(!Auth::userOrNull() || Auth::isAnonymousUser() || !isset(self::$hash[$id])) {
             return;
         }
-        if($this->hash[$id]->valid_for_anonymous && !$this->requiresToken($id)) {
+        if(self::$hash[$id]->valid_for_anonymous && !self::requiresToken($id)) {
             return;
         }
-        if(!$is_post && !$this->requiresToken($id)) {
+        if(!$is_post && !self::requiresToken($id)) {
             return;
         }
         $token= getServerVar('HTTP_X_CSRF_TOKEN') ?: get('csrf_token');
         if(!isValidCsrfToken($token, Auth::user()->cookie_string)) {
-            $this->abortForgedRequest($id);
+            self::abortForgedRequest($id);
         }
     }
 
 
-    private function abortForgedRequest($id)
+    private static function abortForgedRequest(?string $id): never
     {
         log_message("request without valid token for '" . asAlphaNumeric($id) . "' from " . getServerVar('REMOTE_ADDR', true), LOG_MESSAGE_HACKING_ALERT);
         http_response_code(403);
@@ -417,7 +388,7 @@ class PageHandler extends BaseObject
             exit();
         }
         new FeedbackWarning($message);
-        $this->show(Auth::userOrNull() ? 'home' : 'loginForm');
+        self::show(Auth::userOrNull() ? 'home' : 'loginForm');
         exit();
     }
 
@@ -426,12 +397,12 @@ class PageHandler extends BaseObject
     * getLink (return nothing, if not enough user-rights)
     * - link name will be converted to html
     */
-    public function getLink($id=NULL, $name=NULL, $params=NULL, $style=NULL, $allow_html=false)
+    public static function getLink(?string $id, ?string $name=NULL, ?array $params=NULL, ?string $style=NULL, bool $allow_html=false): ?string
     {
         ### try to get url ###
-        if($url=$this->getUrl($id,$params)) {
-            if(!$name && $this->hash[$id]->title) {
-                $name= $this->hash[$id]->title;
+        if($url=self::getUrl($id,$params)) {
+            if(!$name && self::$hash[$id]->title) {
+                $name= self::$hash[$id]->title;
             }
             else if(!$allow_html) {
                 $name= asHtml($name);
@@ -453,48 +424,48 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------------
     # getPage / checks the id and returns valid page, DOES NOT CHECK FOR RIGHTS
     #--------------------------------------------------------------------
-    public function getPage($id)
+    public static function getPage(?string $id): ?PageHandle
     {
 
-        if(!$id || !isset($this->hash[$id]) ) {
+        if(!$id || !isset(self::$hash[$id]) ) {
             trigger_error("PageHandle::getPage id '$id' is not valid. Please report this bug.",E_USER_WARNING);
-            return;
+            return NULL;
         }
-        return $this->hash[$id];
+        return self::$hash[$id];
     }
 
     #--------------------------------------------------------------------
     # getValidPage / checks the id and returns valid page, CHECK FOR RIGHTS
     #--------------------------------------------------------------------
-    public function getValidPage($id)
+    public static function getValidPage(?string $id): ?PageHandle
     {
 
-        if(!$id || !isset($this->hash[$id]) ) {
+        if(!$id || !isset(self::$hash[$id]) ) {
             trigger_error("PageHandle::getPage id '$id' is not valid", E_USER_WARNING);
-            return;
+            return NULL;
         }
 
         ### check sufficient user-rights ###
-        $handle=$this->hash[$id];
+        $handle=self::$hash[$id];
         if($handle->rights_required && !($handle->rights_required & Auth::user()->user_rights)) {
             return NULL;
         }
-        return $this->hash[$id];
+        return self::$hash[$id];
     }
 
     #--------------------------------------------------------------------
     # getPage / checks the id and returns valid page-id
     #--------------------------------------------------------------------
-    public function getValidPageId($id)
+    public static function getValidPageId(?string $id): ?string
     {
 
-        if(!$id || !isset($this->hash[$id]) ) {
+        if(!$id || !isset(self::$hash[$id]) ) {
             trigger_error("PageHandle::getPage id '$id' is not valid", E_USER_WARNING);
         }
 
 
         ### check sufficient user-rights ###
-        $handle=$this->hash[$id];
+        $handle=self::$hash[$id];
         if($handle->rights_required) {
             if( !($handle->rights_required & Auth::user()->user_rights)) {
                 return NULL;
@@ -516,7 +487,7 @@ class PageHandler extends BaseObject
     * creating a page-object.
     *
     */
-    public function defineFromHandle($params=NULL)
+    public static function defineFromHandle(?array $params=NULL): ?string
     {
         if(!Auth::userOrNull()) {
             return NULL;
@@ -527,13 +498,13 @@ class PageHandler extends BaseObject
         if(!$params) {
             $params=array();
         }
-        $params['go']=$this->cur_page_id;
+        $params['go']=self::$cur_page_id;
         $from= http_build_query($params);
         $from=str_replace("&amp;",'&',$from);
 
         $md5= md5($from);
 
-        $this->cur_page_md5= $md5;
+        self::$cur_page_md5= $md5;
 
         $flag_already_stored=false;
         $stored_handles=array();
@@ -597,7 +568,7 @@ class PageHandler extends BaseObject
         #$result=unlink("$tmp_dir/$filename");
         #$result=chmod ("$tmp_dir/$filename", 0664);
 
-        $this->page_params=$params;     # keep for client-view-url
+        self::$page_params=$params;     # keep for client-view-url
         return $md5;
     }
 
@@ -606,7 +577,7 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------
     # returns param-array for from-handle
     #--------------------------------------------------------------
-    public function getFromParams($from_handle=NULL)
+    public static function getFromParams(?string $from_handle): ?array
     {
         if(!$from_handle) trigger_error("getFromParams requires a from-string", E_USER_ERROR);
 
@@ -653,7 +624,7 @@ class PageHandler extends BaseObject
     # showFromPage if available
     #--------------------------------------------------------------------#
     # NOTE returns false if $from is not available
-    public function showFromPage($from_handle=NULL)
+    public static function showFromPage(?string $from_handle=NULL): bool
     {
         if(!$from_handle) {
             $from_handle= get('from');
@@ -661,13 +632,12 @@ class PageHandler extends BaseObject
                 return false;
             }
         }
-        global $PH;
-        if($params= $PH->getFromParams($from_handle)) {
+        if($params= self::getFromParams($from_handle)) {
 
             if(isset($params['go'])) {
-                $go= $PH->getPage($params['go'])->id;       # be sure the page-id is value
+                $go= self::getPage($params['go'])->id;       # be sure the page-id is value
                 unset($params['go']);                       # don't pass the id as param
-                $PH->show($go,$params);
+                self::show($go,$params);
                 
                 /**
                 * Although the following alternative works very nice in theory, 
@@ -677,7 +647,7 @@ class PageHandler extends BaseObject
                 * FlashNotices
                 *  uid, timestamp, message
                 */
-                #header("Location: ".$this->getUrl($go, $params, '&'));
+                #header("Location: ".self::getUrl($go, $params, '&'));
             }
             else {
                 trigger_error("no page-id in params got by from_handle.".confGet('LINK_REPORT_BUGS'));
@@ -692,7 +662,7 @@ class PageHandler extends BaseObject
     #--------------------------------------------------------------------
     # show()
     #--------------------------------------------------------------------
-    public function show($id=NULL, $params=NULL,$fn_argument=NULL)
+    public static function show(?string $id=NULL, ?array $params=NULL, mixed $fn_argument=NULL): void
     {
 
         ### echo debug output ###
@@ -709,35 +679,35 @@ class PageHandler extends BaseObject
         log_message($user_name . '@' .  getServerVar('REMOTE_ADDR', true) . " -> $id ". getServerVar('REQUEST_URI') . "  (" . getServerVar('HTTP_USER_AGENT') . ") $crawler"  , LOG_MESSAGE_DEBUG);
 
         if(!$id) {
-            $this->show('home');
+            self::show('home');
             exit;
         }
         
         else if( $id != asAlphaNumeric($id)) {
             new FeedbackWarning("Ignored invalid page '". asCleanString($id) ."'");
-            $this->show('home');
+            self::show('home');
             exit;
         }            
-        else if(!isset($this->hash[$id]) ) {
+        else if(!isset(self::$hash[$id]) ) {
             trigger_error('try to show undefined page-id '.$id, E_USER_WARNING);
-            $this->show('error');
+            self::show('error');
             return;
         }
-        $handle=$this->hash[$id];
+        $handle=self::$hash[$id];
 
         ### not authenticated ###
         if(!Auth::userOrNull()) {
             if(!$handle->valid_for_anonymous)
             {
                 new FeedbackWarning("As an anonymous user you have not enough rights to view page '$id'");
-                $this->show('loginForm');
+                self::show('loginForm');
                 exit();
             }
         }
 
         ### check sufficient user-rights ###
         if($handle->rights_required && !($handle->rights_required & Auth::user()->user_rights)) {
-            $this->abortWarning("insufficient rights");
+            self::abortWarning("insufficient rights");
         }
         
         ### hide modification pages from guests ###
@@ -745,23 +715,23 @@ class PageHandler extends BaseObject
             && !$handle->valid_for_anonymous
             && ($handle->type == 'form' || $handle->type == 'subm' || $handle->type == 'func')
         ) {
-            $this->abortWarning("insufficient rights");
+            self::abortWarning("insufficient rights");
         }
 
         require_once(confGet('DIR_STREBER') . $handle->req);
 
 
         #--- set page-handler-curpage ---
-        $keep_cur_page_id= $this->cur_page_id;  # show() might be called again, so we have to keep the page_id
+        $keep_cur_page_id= self::$cur_page_id;  # show() might be called again, so we have to keep the page_id
 
-        $this->cur_page_id= $id;
+        self::$cur_page_id= $id;
 
-        $keep_cur_page= $this->cur_page;
-        $this->cur_page= $handle;
+        $keep_cur_page= self::$cur_page;
+        self::$cur_page= $handle;
 
 
         if($tmp= get('from')) {
-            $this->cur_page_md5= asKey($tmp);
+            self::$cur_page_md5= asKey($tmp);
         }
 
         #--- set params ---        
@@ -777,12 +747,12 @@ class PageHandler extends BaseObject
         }
 
         #--- avoid endless traps ---
-        if(count($this->recursions) > MAX_PAGE_RECURSIONS) {
+        if(count(self::$recursions) > MAX_PAGE_RECURSIONS) {
 
-            trigger_error("maximum page recursions reached! (". implode(",", $this->recursions) .")", E_USER_ERROR);
+            trigger_error("maximum page recursions reached! (". implode(",", self::$recursions) .")", E_USER_ERROR);
             return;
         }
-        $this->recursions[]= $id;
+        self::$recursions[]= $id;
 
         #--- use id as function-name ----
         if(function_exists($id)) {
@@ -795,12 +765,12 @@ class PageHandler extends BaseObject
         }
         else {
 
-            $this->abortWarning("page-call to undefined functions '$id'",ERROR_FATAL);
+            self::abortWarning("page-call to undefined functions '$id'",ERROR_FATAL);
         }
 
 
-        $this->cur_page_id= $keep_cur_page_id;
-        $this->cur_page= $keep_cur_page;
+        self::$cur_page_id= $keep_cur_page_id;
+        self::$cur_page= $keep_cur_page;
     }
 
 
@@ -810,7 +780,7 @@ class PageHandler extends BaseObject
     # - otherwise shows 'home'
     # - never returns
     #-------------------------------------------------------------------
-    public function abortWarning($warning=NULL ,$type=ERROR_WARNING): never {
+    public static function abortWarning($warning=NULL ,$type=ERROR_WARNING): never {
         $link_report_bugs= confGet('LINK_REPORT_BUGS');
 
         if($type == ERROR_WARNING) {
@@ -849,20 +819,20 @@ class PageHandler extends BaseObject
         * Best continue with the loginForm to use the go_after settings. This enables
         * links from notification mails and from extern.
         */
-        if(!$this->showFromPage()) {
+        if(!self::showFromPage()) {
             if(confGet('ANONYMOUS_USER') && Auth::user()->id == confGet('ANONYMOUS_USER')) {
-                $this->show('loginForm');
+                self::show('loginForm');
             }
             else {
-                $this->show('home');
+                self::show('home');
             }
         }
         exit();
     }
 
-    public function getWikiLink($page=NULL, $alt_title=NULL) {
+    public static function getWikiLink(?string $page=NULL, ?string $alt_title=NULL): string {
         if(!$page) {
-            return "<a href='" . confGet('STREBER_WIKI_URL').  "{$this->cur_page_id}' target='_blank'>Wiki+Help</a>";
+            return "<a href='" . confGet('STREBER_WIKI_URL') . self::$cur_page_id . "' target='_blank'>Wiki+Help</a>";
         }
         else {
             if($page == "WikiSyntax") {
@@ -876,9 +846,9 @@ class PageHandler extends BaseObject
     }
     
 
-    public function getCSVLink($page=NULL, $format= FORMAT_CSV) {
+    public static function getCSVLink(?string $page=NULL, int|string $format= FORMAT_CSV): ?string {
         if(is_null($page)) {
-            $page= $this->cur_page_id;
+            $page= self::$cur_page_id;
         }
         if(!$page) {
             trigger_error("Can not render format link without page object", E_USER_WARNING);
@@ -887,7 +857,7 @@ class PageHandler extends BaseObject
         else {
             $str_params =  '?format=' . $format;
 
-            foreach($this->page_params as $key => $value) {
+            foreach(self::$page_params as $key => $value) {
                 $str_params .= "&" . $key ."=". $value;
             }
 
@@ -903,21 +873,18 @@ class PageHandler extends BaseObject
     * Does not check for user rights
     */
 
-    public function getRequestedPage() 
+    public static function getRequestedPage(): PageHandle 
     {  
 
-        if(isset($this->hash[get('go')])) {
-            return $this->hash[get('go')];
+        if(isset(self::$hash[get('go')])) {
+            return self::$hash[get('go')];
         }
         else {
-            return $this->hash['loginForm'];
+            return self::$hash['loginForm'];
         }       
     }
 
 
 }
-
-global $PH;
-$PH=new PageHandler();
 
 ?>

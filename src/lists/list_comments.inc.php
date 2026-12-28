@@ -17,13 +17,11 @@ class ListBlock_comments extends ListBlock
 {
 
     public function __construct() {
-        global $PH;
-
         parent::__construct();
 
         $this->id       ='comments';
 
-        $this->no_items_html=$PH->getLink('commentNew');;
+        $this->no_items_html=PageHandler::getLink('commentNew');;
 
         $this->title    =__("Comments");
 
@@ -34,7 +32,7 @@ class ListBlock_comments extends ListBlock
 
         ### functions 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('itemsAsBookmark')->id,
+            'target'=>PageHandler::getPage('itemsAsBookmark')->id,
             'name'  =>__('Mark as bookmark'),
             'id'    =>'itemsAsBookmark',
             'context_menu'=>'submit',
@@ -46,14 +44,14 @@ class ListBlock_comments extends ListBlock
         *
 
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskCollapseAllComments')->id,
+            'target'=>PageHandler::getPage('taskCollapseAllComments')->id,
             'name'  =>__('Shrink All Comments'),
             'id'    =>'commentsCollapseView',
             'label' => __('Collapse All Comments'),
             'context_menu'=>'submit',
         )));
         $this->add_function(new ListFunction(array(
-            'target'=>$PH->getPage('taskExpandAllComments')->id,
+            'target'=>PageHandler::getPage('taskExpandAllComments')->id,
             'name'  =>__('Expand All Comments'),
             'id'    =>'commentsExpandViesw',
             'label' => __('Expand All Comments'),
@@ -81,7 +79,6 @@ class ListBlockCol_CommentPoster extends ListBlockCol
     }
     function render_tr(&$obj, $style="") {
 
-        global $PH;
         global $COMMENTTYPE_NAMES;
 
         if(!isset($obj) || !$obj instanceof Comment) {
@@ -122,7 +119,7 @@ class ListBlockCol_CommentPoster extends ListBlockCol
                 $versions= ItemVersion::getFromItem($obj);
                 if(count($versions) > 1) {
                     $column_poster.= "<br>" . 
-                                    $PH->getLink('itemViewDiff', 
+                                    PageHandler::getLink('itemViewDiff', 
                                         sprintf(__("version %s"), count($versions)), 
                                         array('item' => $obj->id)
                                     ); 
@@ -140,8 +137,8 @@ class ListBlockCol_CommentPoster extends ListBlockCol
                 if($obj->created_by == Auth::user()->id) {
 
                     if( $obj->isEditable()) {
-                        $column_poster.= $PH->getLink('commentEdit', __('Edit'), array('comment'=>$obj->id));
-                        $column_poster.= $PH->getLink('commentsDelete', __('Delete'), array('comment'=>$obj->id));
+                        $column_poster.= PageHandler::getLink('commentEdit', __('Edit'), array('comment'=>$obj->id));
+                        $column_poster.= PageHandler::getLink('commentsDelete', __('Delete'), array('comment'=>$obj->id));
                     }
                 }
                 else
@@ -149,7 +146,7 @@ class ListBlockCol_CommentPoster extends ListBlockCol
                     ### check sufficient rights ###
                     if($parent_task= Task::getEditableById($obj->task)) {
                         # have to send the task-id otherwise the reply function doesn't work
-                        $column_poster.= $PH->getLink('commentNew', __('Reply'), array( 'comment'=>$obj->id, 'parent_task'=>$obj->task));
+                        $column_poster.= PageHandler::getLink('commentNew', __('Reply'), array( 'comment'=>$obj->id, 'parent_task'=>$obj->task));
 
                         $column_poster.= join(' ', buildLayerMoveLinks($obj));
 
@@ -183,7 +180,6 @@ class ListBlockCol_CommentText extends ListBlockCol
 
     function render_tr(&$obj, $style="")
     {
-        global $PH;
         if(!isset($obj) || !$obj instanceof Comment) {
             trigger_error("ListBlock->render_tr() called without valid object",E_USER_WARNING);
             return;
@@ -201,8 +197,8 @@ class ListBlockCol_CommentText extends ListBlockCol
         $column_text.= "<div class=comment_block style='padding-left:".($obj->level*2.0)."em'>";
 
         if($obj->view_collapsed) {
-            $column_text.= $PH->getLink('commentToggleViewCollapsed',"<img src=\"" . getThemeFile("img/toggle_folder_closed.gif") . "\">",array('comment'=>$obj->id),NULL, true);
-            $column_text.= "<span class=title>" . $PH->getLink('commentView',$obj->name, array('comment' => $obj->id)) . "</span>";
+            $column_text.= PageHandler::getLink('commentToggleViewCollapsed',"<img src=\"" . getThemeFile("img/toggle_folder_closed.gif") . "\">",array('comment'=>$obj->id),NULL, true);
+            $column_text.= "<span class=title>" . PageHandler::getLink('commentView',$obj->name, array('comment' => $obj->id)) . "</span>";
             if($obj->num_children) {
                 $column_text.= "<span class=children> (";
                 if($obj->num_children == 1) {
@@ -215,8 +211,8 @@ class ListBlockCol_CommentText extends ListBlockCol
             }
         }
         else {
-            $column_text.= $PH->getLink('commentToggleViewCollapsed',"<img src=\"" . getThemeFile("img/toggle_folder_open.gif") . "\">",array('comment'=>$obj->id),NULL,true);
-            $column_text.= "<span class=title>" . $PH->getLink('commentView',$obj->name, array('comment' => $obj->id)) . "</span>";
+            $column_text.= PageHandler::getLink('commentToggleViewCollapsed',"<img src=\"" . getThemeFile("img/toggle_folder_open.gif") . "\">",array('comment'=>$obj->id),NULL,true);
+            $column_text.= "<span class=title>" . PageHandler::getLink('commentView',$obj->name, array('comment' => $obj->id)) . "</span>";
 
             require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
             $project= Project::getVisibleById($obj->project);

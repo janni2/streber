@@ -157,8 +157,6 @@ function getNextLayer(DbProjectItem $item, int $direction): ?int
 */
 function buildLayerStrip(DbProjectItem $item, array $link_params= array()): string
 {
-    global $PH;
-
     if(!$levels= getLayersToMove($item)) {
         return buildLayerBadge($item);
     }
@@ -169,7 +167,7 @@ function buildLayerStrip(DbProjectItem $item, array $link_params= array()): stri
         }
         else if(in_array($level, $levels)) {
             $buffer.= "<span class=layer_link title='" . asHtml(getLayerDescription($level)) . "'>"
-                . $PH->getLink('itemsSetPubLevel', renderPubLevelName($level), array('item' => $item->id, 'item_pub_level' => $level) + $link_params)
+                . PageHandler::getLink('itemsSetPubLevel', renderPubLevelName($level), array('item' => $item->id, 'item_pub_level' => $level) + $link_params)
                 . "</span>";
         }
     }
@@ -182,12 +180,11 @@ function buildLayerStrip(DbProjectItem $item, array $link_params= array()): stri
 */
 function buildLayerMoveLinks(DbProjectItem $item, array $link_params= array()): array
 {
-    global $PH;
     $links= array();
     foreach(array(1 => __('Move out to %s'), -1 => __('Move back to %s')) as $direction => $text) {
         if($level= getNextLayer($item, $direction)) {
             $links[$direction]= "<span class=layer_link title='" . asHtml(getLayerDescription($level)) . "'>"
-                . $PH->getLink('itemsSetPubLevel', sprintf($text, renderPubLevelName($level)), array('item' => $item->id, 'item_pub_level' => $level) + $link_params)
+                . PageHandler::getLink('itemsSetPubLevel', sprintf($text, renderPubLevelName($level)), array('item' => $item->id, 'item_pub_level' => $level) + $link_params)
                 . "</span>";
         }
     }
