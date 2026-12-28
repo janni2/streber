@@ -603,8 +603,6 @@ function companyEdit($company=NULL)
 
     ### write form #####
     {
-        global $g_ccategory_names;
-
         $form=new PageForm();
         $form->button_cancel=true;
 
@@ -623,7 +621,7 @@ function companyEdit($company=NULL)
             $comcat = CCATEGORY_CLIENT;
         }
         
-        $form->add(new Form_Dropdown('ccategory',  __('Category','form label'),array_flip($g_ccategory_names), $comcat));
+        $form->add(new Form_Dropdown('ccategory',  __('Category','form label'),array_flip(Names::companyCategories()), $comcat));
 
         ### create another  ###
         if(Auth::user()->user_rights & RIGHT_COMPANY_CREATE && $company->id == 0) {

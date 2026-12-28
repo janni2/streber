@@ -211,8 +211,7 @@ function TaskNew()
     ### category ###
     $category= TCATEGORY_TASK;
     if(!is_null($cat= get('task_category'))) {
-        global $g_tcategory_names;
-        if(!isset($g_tcategory_names[$cat])) {
+        if(!isset(Names::taskCategories()[$cat])) {
             $category= TCATEGORY_TASK;
         }
         else {
@@ -998,8 +997,6 @@ function TaskEditMultiple()
 
     ### write form #####
     {
-        global $g_status_names;
-
         echo "<ol>";
         foreach($tasks as $t) {
             echo "<li>" . $t->getLink(false). "</li>";
@@ -1013,8 +1010,7 @@ function TaskEditMultiple()
         ### category ###
         {
             $a= array();
-            global $g_tcategory_names;
-            foreach($g_tcategory_names as $s=>$n) {
+            foreach(Names::taskCategories() as $s=>$n) {
                 $a[$s]=$n;
             }
             if(isset($different_fields['category'])) {
@@ -1030,7 +1026,7 @@ function TaskEditMultiple()
         ### status ###
         {
             $st=array();
-            foreach($g_status_names as $s => $n) {
+            foreach(Names::status() as $s => $n) {
                 if($s >= STATUS_NEW) {
                     $st[$s]=$n;
                 }
@@ -1077,9 +1073,8 @@ function TaskEditMultiple()
 
         ### prio ###
         {
-            global $g_prio_names;
             $pr= array();
-            foreach($g_prio_names as $key => $value) {
+            foreach(Names::priorities() as $key => $value) {
                 $pr[$key]= $value;
             }
             if(isset($different_fields['prio'])) {
@@ -1140,9 +1135,8 @@ function TaskEditMultiple()
 
         ### resolve reason ###
         {
-            global $g_resolve_reason_names;
             $rr= array();
-            foreach($g_resolve_reason_names as $key => $value) {
+            foreach(Names::resolveReasons() as $key => $value) {
                 $rr[$key]= $value;
             }
             if(isset($different_fields['resolve_reason'])) {

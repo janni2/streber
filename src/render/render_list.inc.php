@@ -209,12 +209,10 @@ class ListFilter_status_min extends ListFilter
 
     public function render()
     {
-        global $g_status_names;
-
         if($this->active && !$this->hidden) {
 
-            $min=   isset($g_status_names[$this->value])
-                        ? $g_status_names[$this->value]
+            $min=   isset(Names::status()[$this->value])
+                        ? Names::status()[$this->value]
                         : '';
 
             return $min;
@@ -231,12 +229,10 @@ class ListFilter_status_max extends ListFilter
 
     public function render()
     {
-        global $g_status_names;
-
         if($this->active && !$this->hidden) {
 
-            $max=   isset($g_status_names[$this->value])
-                        ? $g_status_names[$this->value]
+            $max=   isset(Names::status()[$this->value])
+                        ? Names::status()[$this->value]
                         : '';
 
             return $max;
@@ -252,12 +248,10 @@ class ListFilter_effort_status_min extends ListFilter
 
     public function render()
     {
-        global $g_effort_status_names;
-
         if($this->active && !$this->hidden) {
 
-            $min=   isset($g_effort_status_names[$this->value])
-                        ? $g_effort_status_names[$this->value]
+            $min=   isset(Names::effortStatus()[$this->value])
+                        ? Names::effortStatus()[$this->value]
                         : '';
 
             return $min;
@@ -274,12 +268,10 @@ class ListFilter_effort_status_max extends ListFilter
 
     public function render()
     {
-        global $g_effort_status_names;
-
         if($this->active && !$this->hidden) {
 
-            $max=   isset($g_effort_status_names[$this->value])
-                        ? $g_effort_status_names[$this->value]
+            $max=   isset(Names::effortStatus()[$this->value])
+                        ? Names::effortStatus()[$this->value]
                         : '';
 
             return $max;
@@ -544,12 +536,10 @@ class ListFilter_person_category_min extends ListFilter
 
     public function render()
     {
-        global $g_pcategory_names;
-
         if($this->active && !$this->hidden) {
 
-            $min=   isset($g_pcategory_names[$this->value])
-                        ? $g_pcategory_names[$this->value]
+            $min=   isset(Names::personCategories()[$this->value])
+                        ? Names::personCategories()[$this->value]
                         : '';
 
             return $min;
@@ -566,12 +556,10 @@ class ListFilter_person_category_max extends ListFilter
 
     public function render()
     {
-        global $g_pcategory_names;
-
         if($this->active && !$this->hidden) {
 
-            $max=   isset($g_pcategory_names[$this->value])
-                        ? $g_pcategory_names[$this->value]
+            $max=   isset(Names::personCategories()[$this->value])
+                        ? Names::personCategories()[$this->value]
                         : '';
 
             return $max;
@@ -625,12 +613,10 @@ class ListFilter_company_category_min extends ListFilter
 
     public function render()
     {
-        global $g_ccategory_names;
-
         if($this->active && !$this->hidden) {
 
-            $min=   isset($g_ccategory_names[$this->value])
-                        ? $g_ccategory_names[$this->value]
+            $min=   isset(Names::companyCategories()[$this->value])
+                        ? Names::companyCategories()[$this->value]
                         : '';
 
             return $min;
@@ -647,12 +633,10 @@ class ListFilter_company_category_max extends ListFilter
 
     public function render()
     {
-        global $g_ccategory_names;
-
         if($this->active && !$this->hidden) {
 
-            $max=   isset($g_ccategory_names[$this->value])
-                        ? $g_ccategory_names[$this->value]
+            $max=   isset(Names::companyCategories()[$this->value])
+                        ? Names::companyCategories()[$this->value]
                         : '';
 
             return $max;
@@ -846,8 +830,7 @@ class ListGroupingStatus extends ListGrouping
     public function render(&$item)
     {
         if(isset($item->status)) {
-            global $g_status_names;
-            return $g_status_names[$item->status];
+            return Names::status()[$item->status];
         }
         else {
             trigger_error("can't group for status",E_USER_NOTICE);
@@ -870,8 +853,7 @@ class ListGroupingEffortStatus extends ListGrouping
     public function render(&$item)
     {
         if(isset($item->status)) {
-            global $g_effort_status_names;
-            return $g_effort_status_names[$item->status];
+            return Names::effortStatus()[$item->status];
         }
         else {
             trigger_error("can't group for status",E_USER_NOTICE);
@@ -897,9 +879,8 @@ class ListGroupingPrio extends ListGrouping
     public function render(&$item)
     {
         if(isset($item->prio)) {
-            global $g_prio_names;
             return "<img src=\"". getThemeFile("img/prio_{$item->prio}.png") . "\">&nbsp;"
-                  .$g_prio_names[$item->prio];
+                  .Names::priorities()[$item->prio];
         }
         else {
             trigger_error("can't group for prio",E_USER_NOTICE);
@@ -1018,9 +999,7 @@ class ListGroupingItemType extends ListGrouping
     */
     public function render(&$item)
     {
-        global $g_item_type_names;
-
-        if(!$typename= $g_item_type_names[$item->type]) {
+        if(!$typename= Names::itemTypes()[$item->type]) {
             trigger_error(sprintf(__("item #%s has undefined type"), $item->id),E_USER_NOTICE);
             $typename="?";
         }
@@ -1192,13 +1171,6 @@ class ListBlock extends PageBlock
                  : "even";
 
         $style.= " ".$oddeven;
-
-        if(isset($obj->pub_level)) {
-            $level=$obj->pub_level;
-            global $g_pub_level_names;
-            $style.=" pub_".$g_pub_level_names[$level];
-        }
-
 
         if(isset($this->id) && isset($obj->id)) {
             if( $obj->isChangedForUser() ) {

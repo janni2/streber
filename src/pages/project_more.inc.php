@@ -1368,9 +1368,8 @@ function ProjViewVersions()
             echo "<div class=text>";
             echo '<ul>';
             foreach($tasks as $t) {
-                global $g_resolve_reason_names;
-                if($t->resolve_reason && isset($g_resolve_reason_names[$t->resolve_reason])) {
-                    $reason= $g_resolve_reason_names[$t->resolve_reason] .": ";
+                if($t->resolve_reason && isset(Names::resolveReasons()[$t->resolve_reason])) {
+                    $reason= Names::resolveReasons()[$t->resolve_reason] .": ";
                 }
                 else {
                     $reason= "";
@@ -1445,8 +1444,6 @@ function projEdit($project=NULL)
 
     ### write form #####
     {
-        global $g_status_names;
-        global $g_prio_names;
 
         ### form background ###
         $block=new PageBlock(array(
@@ -1466,7 +1463,7 @@ function projEdit($project=NULL)
         ### main attributes ###
         {
             $tab_group->add($tab=new Page_Tab("project",__("Project")));
-            $tab->add(new Form_Dropdown('project_status',  "Status",array_flip($g_status_names),$project->status));
+            $tab->add(new Form_Dropdown('project_status',  "Status",array_flip(Names::status()),$project->status));
 
             ### build company-list ###
             $companies=Company::getAll();
@@ -1476,7 +1473,7 @@ function projEdit($project=NULL)
             }
             $tab->add(new Form_Dropdown('project_company',__('Company','form label'),$cl_options,$project->company));
 
-            $tab->add(new Form_Dropdown('project_prio',  "Prio",array_flip($g_prio_names),$project->prio));
+            $tab->add(new Form_Dropdown('project_prio',  "Prio",array_flip(Names::priorities()),$project->prio));
 
             $tab->add($project->fields['projectpage']->getFormElement($project));
             $tab->add($project->fields['date_start']->getFormElement($project));
@@ -1496,19 +1493,18 @@ function projEdit($project=NULL)
 
         ### Display ###
         {
-            global $g_project_setting_names;
             $tab_group->add($tab=new Page_Tab("tab3",__("Display")));
             $tab->add($project->fields['short']->getFormElement($project));
             $tab->add($project->fields['status_summary']->getFormElement($project));
             $tab->add($project->fields['color']->getFormElement($project));
 
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_TASKS',         $g_project_setting_names[PROJECT_SETTING_ENABLE_TASKS], $project->settings & PROJECT_SETTING_ENABLE_TASKS));
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_FILES',         $g_project_setting_names[PROJECT_SETTING_ENABLE_FILES], $project->settings & PROJECT_SETTING_ENABLE_FILES));
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_BUGS',         $g_project_setting_names[PROJECT_SETTING_ENABLE_BUGS], $project->settings & PROJECT_SETTING_ENABLE_BUGS));
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_EFFORTS',      $g_project_setting_names[PROJECT_SETTING_ENABLE_EFFORTS], $project->settings & PROJECT_SETTING_ENABLE_EFFORTS));
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_MILESTONES',   $g_project_setting_names[PROJECT_SETTING_ENABLE_MILESTONES], $project->settings & PROJECT_SETTING_ENABLE_MILESTONES));
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_VERSIONS',     $g_project_setting_names[PROJECT_SETTING_ENABLE_VERSIONS], $project->settings & PROJECT_SETTING_ENABLE_VERSIONS));
-            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_NEWS',     $g_project_setting_names[PROJECT_SETTING_ENABLE_NEWS], $project->settings & PROJECT_SETTING_ENABLE_NEWS));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_TASKS',         Names::projectSettings()[PROJECT_SETTING_ENABLE_TASKS], $project->settings & PROJECT_SETTING_ENABLE_TASKS));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_FILES',         Names::projectSettings()[PROJECT_SETTING_ENABLE_FILES], $project->settings & PROJECT_SETTING_ENABLE_FILES));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_BUGS',         Names::projectSettings()[PROJECT_SETTING_ENABLE_BUGS], $project->settings & PROJECT_SETTING_ENABLE_BUGS));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_EFFORTS',      Names::projectSettings()[PROJECT_SETTING_ENABLE_EFFORTS], $project->settings & PROJECT_SETTING_ENABLE_EFFORTS));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_MILESTONES',   Names::projectSettings()[PROJECT_SETTING_ENABLE_MILESTONES], $project->settings & PROJECT_SETTING_ENABLE_MILESTONES));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_VERSIONS',     Names::projectSettings()[PROJECT_SETTING_ENABLE_VERSIONS], $project->settings & PROJECT_SETTING_ENABLE_VERSIONS));
+            $tab->add(new Form_Checkbox('PROJECT_SETTING_ENABLE_NEWS',     Names::projectSettings()[PROJECT_SETTING_ENABLE_NEWS], $project->settings & PROJECT_SETTING_ENABLE_NEWS));
         }
 
         ### create another one ###
@@ -1930,8 +1926,7 @@ function projAddPersonSubmit()
             ));
 
             ### add project-right ###
-            global $g_user_profile_names;
-            if($g_user_profile_names[$person->profile]) {
+            if(Names::userProfiles()[$person->profile]) {
                 $profile_id= $person->profile;
 
                 $pp_new->initWithUserProfile($profile_id);

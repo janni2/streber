@@ -149,7 +149,6 @@ class ListBlockCol_VersionName extends ListBlockCol
     function render_tr(&$task, $style="")
     {
 
-        global $g_resolve_reason_names;
         if(!isset($task) || !is_object($task)) {
             trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
             return;

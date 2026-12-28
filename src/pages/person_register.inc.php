@@ -46,8 +46,6 @@ function personRegister($person=NULL)
 
     ### write form #####
     {
-        global $g_pcategory_names;
-
         $form=new PageForm();
         $form->button_cancel=true;
 
@@ -81,7 +79,7 @@ function personRegister($person=NULL)
         else {
             $perscat = $person->category;
         }
-        $form->add(new Form_Dropdown('pcategory',  __('Category','form label'),array_flip($g_pcategory_names), $perscat));
+        $form->add(new Form_Dropdown('pcategory',  __('Category','form label'),array_flip(Names::personCategories()), $perscat));
 
         ### notification ###
         {
@@ -102,21 +100,17 @@ function personRegister($person=NULL)
         ### theme and language ###
         {
 
-            global $g_theme_names;
-            if(count($g_theme_names)> 1) {
-                $form->add(new Form_Dropdown('person_theme',  __("Theme","form label"), array_flip($g_theme_names), $person->theme));
+            if(count(confGet('THEMES'))> 1) {
+                $form->add(new Form_Dropdown('person_theme',  __("Theme","form label"), array_flip(confGet('THEMES')), $person->theme));
             }
 
-            global $g_languages;
-            $form->add(new Form_Dropdown('person_language', __("Language","form label"), array_flip($g_languages), $person->language));
+            $form->add(new Form_Dropdown('person_language', __("Language","form label"), array_flip(confGet('LANGUAGES')), $person->language));
         }
 
 
         ### time zone ###
         {
-            global $g_time_zones;
-
-            $form->add(new Form_Dropdown('person_time_zone', __("Time zone","form label"), $g_time_zones, $person->time_zone));
+            $form->add(new Form_Dropdown('person_time_zone', __("Time zone","form label"), Names::timeZones(), $person->time_zone));
 
         }
         $form->add($person->fields['description']->getFormElement($person));

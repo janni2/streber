@@ -99,7 +99,6 @@ class ListBlockCol_EffortPersonCalcRole extends ListBlockCol
 	
 	function render_tr(&$obj, $style="") {
 		
-		global $g_user_profile_names;
 		
 		if(!isset($obj) || !$obj instanceof Effort) {
 			trigger_error("ListBlock->render_tr() called without valid object", E_USER_WARNING);
@@ -108,7 +107,7 @@ class ListBlockCol_EffortPersonCalcRole extends ListBlockCol
 		
 		if($project = Project::getVisibleById($obj->project)){
 			if($pp = $project->getProjectPeople(array('person_id'=>$obj->person))){
-				$role = $g_user_profile_names[intval($pp[0]->role)];
+				$role = Names::userProfiles()[intval($pp[0]->role)];
 			}
 			else{
 				$role = '';

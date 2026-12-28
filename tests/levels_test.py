@@ -13,7 +13,7 @@ import security_test
 
 PRIVATE, SUGGESTED, INTERNAL, OPEN, CLIENT, CLIENT_EDIT = range(1, 7)
 NOTHING = 127
-# profile, edit, reduce, create: same as $g_user_profiles in config/conf.inc.php
+# profile, edit, reduce, create: same as USER_PROFILES in config/conf.inc.php
 PROFILES = {'pm': ('2', SUGGESTED, PRIVATE, CLIENT_EDIT), 'dev': ('3', OPEN, OPEN, OPEN),
             'customer': ('6', CLIENT_EDIT, NOTHING, SUGGESTED), 'trusted': ('7', CLIENT_EDIT, NOTHING, SUGGESTED)}
 sessions, tokens = {}, {}

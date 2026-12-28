@@ -14,7 +14,6 @@
 */
 function effortView()
 {
-    global $g_effort_billing_names;
     require_once(confGet('DIR_STREBER') . 'render/render_wiki.inc.php');
 
     ### get effort ####
@@ -134,7 +133,7 @@ function effortView()
             }
             
             echo "<div class=labeled><label>" . __('Productivity','label') . "</label>" . asHtml($effort->productivity) . "</div>";
-            echo "<div class=labeled><label>" . __('Billing','label') . "</label>" .  $g_effort_billing_names[intval($effort->billing)] . "</div>";
+            echo "<div class=labeled><label>" . __('Billing','label') . "</label>" .  Names::effortBilling()[intval($effort->billing)] . "</div>";
             require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
             echo buildLayerSummary($effort, $project);
         }
@@ -534,8 +533,6 @@ function effortNew()
 */
 function effortEdit($effort=NULL) 
 {
-    global $g_effort_status_names;
-    global $g_effort_billing_names;
 
     if(!$effort) {
         $ids = getPassedIds('effort','efforts_*');  
@@ -632,8 +629,8 @@ function effortEdit($effort=NULL)
             $form->add($effort->fields['time_end']->getFormElement($effort));
         }
         $form->add($effort->fields['description']->getFormElement($effort));
-        $form->add(new Form_Dropdown("effort_status", __('Status'), array_flip($g_effort_status_names), $effort->status));
-        $form->add(new Form_Dropdown("effort_billing", __('Billing'), array_flip($g_effort_billing_names), $effort->billing));
+        $form->add(new Form_Dropdown("effort_status", __('Status'), array_flip(Names::effortStatus()), $effort->status));
+        $form->add(new Form_Dropdown("effort_billing", __('Billing'), array_flip(Names::effortBilling()), $effort->billing));
         $form->add(new Form_Dropdown("effort_productivity", __('Productivity'), array( "*****"=>5, "****"=>4, "***"=>3, "**"=>2, "*"=>1  ), $effort->productivity));
 
         ### get meta-tasks / folders ###
@@ -882,8 +879,6 @@ function effortEditSubmit()
 */
 function effortEditMultiple()
 {
-    global $g_effort_status_names;
-
     $effort_ids = getPassedIds('effort','efforts_*');
 
     if(!$effort_ids) {
@@ -965,7 +960,7 @@ function effortEditMultiple()
         ### status ###
         {
             $st = array();
-            foreach($g_effort_status_names as $key=>$value) {
+            foreach(Names::effortStatus() as $key=>$value) {
                     $st[$key] = $value;
             }
             if(isset($different_fields['status'])) {

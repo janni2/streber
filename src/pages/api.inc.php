@@ -302,14 +302,13 @@ function apiPeople()
 {
     $project= getProjectForApi(intval(get('prj')));
     requirePlannerForApi($project);
-    global $g_user_profile_names;
     $people= array();
     foreach($project->getProjectPeople() as $pp) {
         if($person= $pp->getPerson()) {
             $people[]= array(
                 'id'            => intval($person->id),
                 'name'          => (string)$person->name,
-                'role'          => (string)($g_user_profile_names[$pp->role] ?? $pp->name),
+                'role'          => (string)(Names::userProfiles()[$pp->role] ?? $pp->name),
                 'can_be_assigned' => canPlannerAssignTo($pp),
             );
         }

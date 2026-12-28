@@ -50,7 +50,6 @@ class PlanBlock extends PageBlock
 
     private function renderEntry($entry)
     {
-        global $g_prio_names;
         $reasons= array(
             PLAN_FEEDBACK   => __('Answer','What to do in the plan'),
             PLAN_SUGGESTION => __('Decide','What to do in the plan'),
@@ -67,7 +66,7 @@ class PlanBlock extends PageBlock
         if($item->type == ITEM_TASK) {
             $link= $task->getLink(false, false);
             if($entry['reason'] != PLAN_APPROVAL && $task->prio && $task->prio < PRIO_NORMAL) {
-                $notes[]= asHtml($g_prio_names[$task->prio]);
+                $notes[]= asHtml(Names::priorities()[$task->prio]);
             }
             if($entry['reason'] != PLAN_SUGGESTION && ($question= getOpenQuestion($task))) {
                 $notes[]= $this->buildComment($question);

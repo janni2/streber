@@ -19,8 +19,6 @@
 */
 function homeMonthlyReport()
 {
-    global $g_effort_status_names;
-
     $time_start_of_months = time();
     
 

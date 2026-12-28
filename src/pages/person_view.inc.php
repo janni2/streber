@@ -42,9 +42,8 @@ function personView()
         else {
             $page->title= $person->name;
             if($person->category) {
-                global $g_pcategory_names;
-                if(isset($g_pcategory_names[$person->category])) {
-                    $page->title_minor= $g_pcategory_names[$person->category];
+                if(isset(Names::personCategories()[$person->category])) {
+                    $page->title_minor= Names::personCategories()[$person->category];
                 }
             }
         }

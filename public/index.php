@@ -175,7 +175,6 @@ measure_stop('authorize');
 
 /** include framework */
 measure_start('plugins');
-require_once( confGet('DIR_STREBER') . "std/constant_names.inc.php");
 require_once( confGet('DIR_STREBER') . "render/render_page.inc.php");
 require_once( confGet('DIR_STREBER') . "pages/_handles.inc.php");                 # already requires language-support
 measure_stop('plugins');

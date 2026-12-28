@@ -1354,16 +1354,14 @@ foreach($filters_str as $fs=>$value) {
     */
     public function buildTypeText()
     {
-        global $g_status_names;
-        global $g_prio_names;
         $type ="";
 
-        $prio = $this->prio != PRIO_NORMAL && isset($g_prio_names[$this->prio])
-            ? $g_prio_names[$this->prio] .' '
+        $prio = $this->prio != PRIO_NORMAL && isset(Names::priorities()[$this->prio])
+            ? Names::priorities()[$this->prio] .' '
             : '';
 
-        $status=  $this->status != STATUS_OPEN && $this->status != STATUS_NEW  && isset($g_status_names[$this->status])
-               ?  ' ('.$g_status_names[$this->status] .')'
+        $status=  $this->status != STATUS_OPEN && $this->status != STATUS_NEW  && isset(Names::status()[$this->status])
+               ?  ' ('.Names::status()[$this->status] .')'
                :  '';
 
         $label=  $this->getLabel();

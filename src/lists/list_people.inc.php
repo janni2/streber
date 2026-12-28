@@ -281,14 +281,12 @@ class ListBlockCol_PersonProfile extends ListBlockCol
     }
     function render_tr(&$person, $style="")
     {
-        global $g_user_profile_names;
-        global $g_user_profiles;
 
         $profile_num= $person->profile;
-        $str_profile= $g_user_profile_names[$profile_num];
+        $str_profile= Names::userProfiles()[$profile_num];
 
-        #$default_rights= $g_user_profiles[$g_user_profile_names[$profile_num]]['default_user_rights'];
-        $default_rights= $g_user_profiles[$profile_num]['default_user_rights'];
+        #$default_rights= confGet('USER_PROFILES')[Names::userProfiles()[$profile_num]]['default_user_rights'];
+        $default_rights= confGet('USER_PROFILES')[$profile_num]['default_user_rights'];
 
         if($default_rights != $person->user_rights) {
             $str_profile.=__("(adjusted)");
@@ -319,8 +317,6 @@ class ListBlockCol_PersonProjects extends ListBlockCol
 
     function render_tr(&$person, $style="")
     {
-        global $g_prio_names;
-
         $projects= $person->getProjects();
         print "<td>";
 
@@ -329,8 +325,8 @@ class ListBlockCol_PersonProjects extends ListBlockCol
             foreach($projects as $p){
 
                 $tooltip="";
-                if(isset($g_prio_names[$p->prio])) {
-                    $tooltip= 'title="' . sprintf(__('Priority is %s'), $g_prio_names[$p->prio]) . '"';
+                if(isset(Names::priorities()[$p->prio])) {
+                    $tooltip= 'title="' . sprintf(__('Priority is %s'), Names::priorities()[$p->prio]) . '"';
                 }
                 $img_prio= "<img $tooltip src=\"" . getThemeFile("img/prio_{$p->prio}.png") ."\">";
                 $link= PageHandler::getLink('projView',$p->getShort(),array('prj'=>$p->id));
@@ -364,7 +360,6 @@ class ListBlockCol_PersonChanges extends ListBlockCol
 
     function render_tr(&$person, $style="", $format="html")
     {
-        global $g_prio_names;
         global $csv_args;
         global $csv_count;
 

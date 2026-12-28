@@ -320,11 +320,10 @@ class ListBlockCol_EffortStatus extends ListBlockCol
     }
     function render_tr(&$obj, $style="")
     {
-        global $g_effort_status_names;
         $str = "";
 
         if(isset($obj->status)) {
-            $str = $g_effort_status_names[$obj->status];
+            $str = Names::effortStatus()[$obj->status];
         }
         print "<td><nobr>$str</nobr></td>";
     }
@@ -340,11 +339,10 @@ class ListBlockCol_EffortBilling extends ListBlockCol
     }
     function render_tr(&$obj, $style="")
     {
-        global $g_effort_billing_names;
         $str = "";
 
         if(isset($obj->billing)) {
-            $str = $g_effort_billing_names[$obj->billing];
+            $str = Names::effortBilling()[$obj->billing];
         }
         print "<td><nobr>$str</nobr></td>";
     }

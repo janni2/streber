@@ -99,7 +99,6 @@ $g_time_offset = 0;
 */
 function loginFormSubmit()
 {
-    global $g_languages;
     global $g_valid_login_params;
 
     ### get formdata ####
@@ -115,7 +114,7 @@ function loginFormSubmit()
     
             Auth::storeUserCookie();
     
-            if(isset($g_languages[Auth::user()->language])) {
+            if(isset(confGet('LANGUAGES')[Auth::user()->language])) {
                 setLang(Auth::user()->language);
             }
     
@@ -157,7 +156,7 @@ function loginFormSubmit()
     
             Auth::storeUserCookie();
     
-            if(isset($g_languages[Auth::user()->language])) {
+            if(isset(confGet('LANGUAGES')[Auth::user()->language])) {
                 setLang(Auth::user()->language);
             }
     

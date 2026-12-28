@@ -481,21 +481,9 @@ if(!confGet('EMAIL_ADMINISTRATOR') && isset($_SERVER["HTTP_HOST"])) {
 
 
 /**
-* maps directory name => Title in person profile
+* directories in public/themes, the position is stored for each person
 */
-$g_themes=array(
-    'modern'        => 'Modern',        # the position is stored for each person
-    #'webbplatsen'   => 'webbplatsen',
-    'custom'        => 'Custom',
-    'clean'         => 'Clean',
-    #'webbplatsen_dark'=> 'webbplatsen_dark',
-#    'default'=>'Default',
-#    'forclients' =>'Client Theme',
-#    'classic' =>'Classic Theme',
-
-);
-$g_theme_names= array_keys($g_themes);
-
+$g_config['THEMES']= array('modern', 'custom', 'clean');
 
 
 /**
@@ -509,22 +497,12 @@ $g_theme_names= array_keys($g_themes);
 * Don't be affraid to add new profiles here, but keep up the order of
 * already assigned profiles.
 *
-* @@@ mental-note on g_user_profiles:
-* - we could use this to customize the views for different people
-*   (not styling with themes, but hiding complete blocks, functions, etc.)
-*
-* get profile like this:
-*
-* $profile=$g_user_profiles[ $g_user_profile_names[$person->profile] ];
+* The names are in Names::userProfiles()
 *
 * when initializing projectPeople, all defined (and useful) settings of
 * the profile are copied. To avoid reinitiating, comment the lines.
 */
-
-
-
-
-$g_user_profiles=array(
+$g_config['USER_PROFILES']= array(
     PROFILE_USER=>array(
         'default_user_rights'   => RIGHT_PERSON_EDIT_SELF,
         'level_create'          => PUB_LEVEL_OPEN,
@@ -639,7 +617,7 @@ $g_user_profiles=array(
     ),
 );
 
-$g_languages=array(
+$g_config['LANGUAGES']= array(
     'en'=>'English',
     'de'=>'German',
     'fr'=>'French',
@@ -655,7 +633,6 @@ $g_languages=array(
     'hu'=> 'Hungarian',
     'zh_CN'=> 'Chinese'
 );
-$g_language_names= array_keys($g_languages);
 
 
 /**

@@ -175,25 +175,23 @@ class ProjectPerson extends DbProjectItem {
     */
     public function initWithUserProfile($profile_num= NULL)
     {
-        global $g_user_profile_names;
-        global $g_user_profiles;
 
         if(is_null($profile_num)) {
     	    trigger_error("initWithProfile() needes profile",E_USER_ERROR);
         }
 
-        if(!isset($g_user_profiles[$profile_num])) {
+        if(!isset(confGet('USER_PROFILES')[$profile_num])) {
             trigger_error("undefined profile '$profile_num'",E_USER_ERROR);
             return NULL;
         }
-        $profile= $g_user_profiles[$profile_num];
+        $profile= confGet('USER_PROFILES')[$profile_num];
 
         ### try to initialize standard values ###
         if(isset($profile['job_name'])) {
             $this->name= $profile['job_name'];
         }
         else {
-            $this->name= $g_user_profile_names[$profile_num];
+            $this->name= Names::userProfiles()[$profile_num];
         }
         $this->role= $profile_num;
 

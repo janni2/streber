@@ -26,9 +26,8 @@ class ListGroupingType extends ListGrouping {
     */
     public function render(&$item)
     {
-        global $g_item_type_names;
 		if(isset($item->type)){
-            $type_name = $g_item_type_names[$item->type];
+            $type_name = Names::itemTypes()[$item->type];
 			return $type_name;
 		}
         else {
@@ -184,21 +183,18 @@ class ListBlockCol_ItemType extends ListBlockCol
 
     function render_tr(&$item, $style="")
     {
-        global $g_item_type_names;
-		global $g_tcategory_names;
-		global $g_status_names;
 
 		$type_name = '';
 		$status_name = '';
 		$isDone = '';
 
         if($type = $item->type){
-            $type_name = $g_item_type_names[$type];
+            $type_name = Names::itemTypes()[$type];
             switch($type){
                 case ITEM_TASK:
 					if($task = Task::getVisibleById($item->id)) {
-						$type_name = $g_tcategory_names[$task->category];
-						$status_name = asHtml($g_status_names[$task->status]);
+						$type_name = Names::taskCategories()[$task->category];
+						$status_name = asHtml(Names::status()[$task->status]);
 						if($task->status >= STATUS_COMPLETED){
 							$isDone = 'isDone';
 						}
@@ -219,7 +215,7 @@ class ListBlockCol_ItemType extends ListBlockCol
 
 				case ITEM_FILE:
 					if($f = File::getVisibleById($item->id)) {
-						$status_name = asHtml($g_status_names[$f->status]);
+						$status_name = asHtml(Names::status()[$f->status]);
 						if($f->status >= STATUS_COMPLETED){
 							$isDone = 'isDone';
 						}
@@ -228,7 +224,7 @@ class ListBlockCol_ItemType extends ListBlockCol
 
 				case ITEM_PROJECT:
 					if($prj = Project::getVisibleById($item->id)) {
-						$status_name = asHtml($g_status_names[$prj->status]);
+						$status_name = asHtml(Names::status()[$prj->status]);
 						if($prj->status >= STATUS_COMPLETED){
 							$isDone = 'isDone';
 						}
@@ -241,7 +237,7 @@ class ListBlockCol_ItemType extends ListBlockCol
 
 				case ITEM_VERSION:
 					if($tsk = Task::getVisibleById($item->id)) {
-						$status_name = asHtml($g_status_names[$tsk->status]);
+						$status_name = asHtml(Names::status()[$tsk->status]);
 						if($tsk->status >= STATUS_COMPLETED){
 							$isDone = 'isDone';
 						}
@@ -602,15 +598,13 @@ class ListBlockCol_ItemModified extends ListBlockCol
 
     function render_tr(&$item, $style="")
     {
-        global $g_status_names;
-
         $str_name = "";
 		if($type = $item->type){
 			switch($type) {
                 case ITEM_TASK:
                     require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
                     if($task = Task::getVisibleById($item->id)) {
-                        $str_name = asHtml($g_status_names[$task->status]);
+                        $str_name = asHtml(Names::status()[$task->status]);
 						if($task->status >= STATUS_COMPLETED){
 							$str_name = "<span class=isDone>" . $str_name . "</span>";
 						}
@@ -632,7 +626,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
 				case ITEM_FILE:
 					require_once(confGet('DIR_STREBER') . "db/class_file.inc.php");
 					if($f = File::getVisibleById($item->id)) {
-						$str_name = asHtml($g_status_names[$f->status]);
+						$str_name = asHtml(Names::status()[$f->status]);
 						if($f->status >= STATUS_COMPLETED){
 							$str_name = "<span class=isDone>" . $str_name . "</span>";
 						}
@@ -642,7 +636,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
 				case ITEM_PROJECT:
 					require_once(confGet('DIR_STREBER') . "db/class_project.inc.php");
 					if($prj = Project::getVisibleById($item->id)) {
-						$str_name = asHtml($g_status_names[$prj->status]);
+						$str_name = asHtml(Names::status()[$prj->status]);
 						if($prj->status >= STATUS_COMPLETED){
 							$str_name = "<span class=isDone>" . $str_name . "</span>";
 						}
@@ -656,7 +650,7 @@ class ListBlockCol_ItemModified extends ListBlockCol
 				case ITEM_VERSION:
 					require_once(confGet('DIR_STREBER') . "db/class_task.inc.php");
 					if($tsk = Task::getVisibleById($item->id)) {
-						$str_name = asHtml($g_status_names[$tsk->status]);
+						$str_name = asHtml(Names::status()[$tsk->status]);
 						if($tsk->status >= STATUS_COMPLETED){
 							$str_name = "<span class=isDone>" . $str_name . "</span>";
 						}

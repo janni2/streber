@@ -90,8 +90,6 @@ function taskEdit($task=NULL)
     {
         global $REPRODUCIBILITY_VALUES;
 
-        global $g_prio_names;
-        global $g_status_names;
 
         $block=new PageBlock(array(
             #'title' =>__('Edit Task'),
@@ -132,10 +130,9 @@ function taskEdit($task=NULL)
                 $list[]= TCATEGORY_DOCU;
                 $list[]= TCATEGORY_FOLDER;
             }
-            global $g_tcategory_names;
             $cats= array();
             foreach($list as $c) {
-                $cats[$c]= $g_tcategory_names[$c];
+                $cats[$c]= Names::taskCategories()[$c];
             }
             $form->add(new Form_Dropdown('task_category',  __("Display as"),array_flip($cats),$task->category));
 
@@ -165,7 +162,7 @@ function taskEdit($task=NULL)
 
                 ### prio ###
                 if($task->category != TCATEGORY_MILESTONE && $task->category != TCATEGORY_VERSION) {
-                    $tab->add(new Form_Dropdown('task_prio',  __("Prio","Form label"),  array_flip($g_prio_names), $task->prio));
+                    $tab->add(new Form_Dropdown('task_prio',  __("Prio","Form label"),  array_flip(Names::priorities()), $task->prio));
                 }
             }
 
@@ -292,7 +289,7 @@ function taskEdit($task=NULL)
             ### status ###
             {
                 $st=array();
-                foreach($g_status_names as $s=>$n) {
+                foreach(Names::status() as $s=>$n) {
                     if($s >= STATUS_NEW) {
                         $st[$s]=$n;
                     }
@@ -317,8 +314,7 @@ function taskEdit($task=NULL)
                 }
 
                 ### resolved reason ###
-                global $g_resolve_reason_names;
-                $tab->add(new Form_Dropdown('task_resolve_reason', __('Resolve reason'),array_flip($g_resolve_reason_names), $task->resolve_reason));
+                $tab->add(new Form_Dropdown('task_resolve_reason', __('Resolve reason'),array_flip(Names::resolveReasons()), $task->resolve_reason));
             }
 
 
@@ -329,8 +325,6 @@ function taskEdit($task=NULL)
             $tab_group->add($tab= new Page_Tab("bug",__("Bug Report")));
 
             ### use issue-report ###
-            global $g_severity_names;
-            global $g_reproducibility_names;
 
             ### create new one ###
             if($task->issue_report <= 0) {
@@ -371,8 +365,8 @@ function taskEdit($task=NULL)
 
             if($issue) {
 
-                $tab->add(new Form_Dropdown('issue_severity',       __("Severity","Form label, attribute of issue-reports"),        array_flip($g_severity_names),        $issue->severity));
-                $tab->add(new Form_Dropdown('issue_reproducibility',__("Reproducibility","Form label, attribute of issue-reports"), array_flip($g_reproducibility_names), $issue->reproducibility));
+                $tab->add(new Form_Dropdown('issue_severity',       __("Severity","Form label, attribute of issue-reports"),        array_flip(Names::severities()),        $issue->severity));
+                $tab->add(new Form_Dropdown('issue_reproducibility',__("Reproducibility","Form label, attribute of issue-reports"), array_flip(Names::reproducibilities()), $issue->reproducibility));
                 foreach($issue->fields as $field) {
                     $tab->add($field->getFormElement($issue));
                 }
@@ -418,8 +412,7 @@ function taskEdit($task=NULL)
             $tab->add($task->fields['planned_end' ]->getFormElement($task));
 
             if($task->isMilestoneOrVersion()) {
-                global $g_released_names;
-                $tab->add(new Form_Dropdown('task_is_released',       __("Release as version","Form label, attribute of issue-reports"),        array_flip($g_released_names),        $task->is_released));
+                $tab->add(new Form_Dropdown('task_is_released',       __("Release as version","Form label, attribute of issue-reports"),        array_flip(Names::releases()),        $task->is_released));
 
                 $tab->add($task->fields['time_released']->getFormElement($task));
             }
@@ -664,8 +657,7 @@ function taskEditSubmit()
     ### category ###
     $was_of_category = $task->category;
     if(!is_null($c= get('task_category'))) {
-        global $g_tcategory_names;
-        if(isset($g_tcategory_names[$c])) {
+        if(isset(Names::taskCategories()[$c])) {
             $task->category= $c;
         }
         else {
@@ -1010,9 +1002,8 @@ function taskEditSubmit()
                 $f->parseForm($issue);
             }
 
-            global $g_reproducibility_names;
             if(!is_null($rep= get('issue_reproducibility'))) {
-                if(isset($g_reproducibility_names[$rep])) {
+                if(isset(Names::reproducibilities()[$rep])) {
                     $issue->reproducibility= intval($rep);
                 }
                 else {
@@ -1020,9 +1011,8 @@ function taskEditSubmit()
                 }
             }
 
-            global $g_severity_names;
             if(!is_null($sev= get('issue_severity'))) {
-                if(isset($g_severity_names[$sev])) {
+                if(isset(Names::severities()[$sev])) {
                     $issue->severity= intval($sev);
                 }
                 else {
@@ -1048,9 +1038,8 @@ function taskEditSubmit()
                 $f->parseForm($issue);
             }
 
-            global $g_reproducibility_names;
             if(!is_null($rep= get('issue_reproducibility'))) {
-                if(isset($g_reproducibility_names[$rep])) {
+                if(isset(Names::reproducibilities()[$rep])) {
                     $issue->reproducibility= intval($rep);
                 }
                 else {
@@ -1058,9 +1047,8 @@ function taskEditSubmit()
                 }
             }
 
-            global $g_severity_names;
             if(!is_null($sev= get('issue_severity'))) {
-                if(isset($g_severity_names[$sev])) {
+                if(isset(Names::severities()[$sev])) {
                     $issue->severity= intval($sev);
                 }
                 else {

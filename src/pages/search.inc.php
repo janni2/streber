@@ -259,9 +259,8 @@ class SearchResult extends BaseObject
                     }
 
                     ### status ###
-                    global $g_status_names;
-                    $status= isset($g_status_names[$project->status])
-                           ? $g_status_names[$project->status]
+                    $status= isset(Names::status()[$project->status])
+                           ? Names::status()[$project->status]
                            : '';
                     if($project->status > STATUS_COMPLETED) {
                         $rate*=RATE_TASK_STATUS_CLOSED;
@@ -320,10 +319,9 @@ class SearchResult extends BaseObject
                         $rate*= RATE_IN_DETAILS;
                     }
 
-                    global $g_status_names;
 
-                    $status= isset($g_status_names[$task->status])
-                           ? $g_status_names[$task->status]
+                    $status= isset(Names::status()[$task->status])
+                           ? Names::status()[$task->status]
                            : '';
                     if($task->status > STATUS_COMPLETED) {
                         $rate*=RATE_TASK_STATUS_CLOSED;

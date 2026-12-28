@@ -148,12 +148,10 @@ function _renderAssignTaskOption($task)
 function _getTastFieldOptions($task, $field)
 {
     if($field->name == 'prio') {
-        global $g_prio_names;
-        return $g_prio_names;
+        return Names::priorities();
     }
     else if($field->name == 'status') {        
-        global $g_status_names;
-        return $g_status_names;
+        return Names::status();
     }
     else if($field->name == 'label') {                
         return $task->getLabelOptions();

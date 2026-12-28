@@ -447,8 +447,7 @@ function fileEdit($file=NULL)
         ### status ###
         {
             $st=array();
-            global $g_status_names;
-            foreach($g_status_names as $s=>$n) {
+            foreach(Names::status() as $s=>$n) {
                 if($s >= STATUS_NEW) {
                     $st[$s]=$n;
                 }

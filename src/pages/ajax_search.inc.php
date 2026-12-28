@@ -39,8 +39,7 @@ function ajaxSearch()
             $item_type_name = $t->getLabel();
         }
         else {
-            global $g_item_type_names;        
-            $item_type_name = $g_item_type_names[$item_type] ;
+            $item_type_name = Names::itemTypes()[$item_type] ;
             $annotation = $item_type_name;
         }
 

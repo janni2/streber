@@ -59,16 +59,13 @@ function projectPersonEdit($pp= NULL)
 		
         ### create an assoc with roles and find the current role ###
         {
-            global $g_theme_names;
-            global $g_user_profile_names;
-            global $g_user_profiles;
 
             ### display "undefined" profile if rights changed ###
 
             $profile_num= 0;                                # will be skipped when submitting
             $reset="";
-			$check = array_keys($g_user_profile_names);
-			$number = count($g_user_profile_names);
+			$check = array_keys(Names::userProfiles());
+			$number = count(Names::userProfiles());
 			$count  = 0;
 
 			for($i=0; $i < $number; $i++)
@@ -81,7 +78,7 @@ function projectPersonEdit($pp= NULL)
 				$count++;
 			}
 
-            /*$profile_settings= $g_user_profiles[intval($profile_num)];
+            /*$profile_settings= confGet('USER_PROFILES')[intval($profile_num)];
 
             $count=0;
 			echo "LevelV: " . $pp->level_view . "<br>";
@@ -92,7 +89,7 @@ function projectPersonEdit($pp= NULL)
 			echo "SetE: " . $profile_settings['level_edit'] . "<br>";
 			echo "LevelD: " . $pp->level_delete . "<br>";
 			echo "SetV: " . $profile_settings['level_delete'] . "<br>";
-            foreach($g_user_profiles as $profile_id => $profile_settings) {
+            foreach(confGet('USER_PROFILES') as $profile_id => $profile_settings) {
                 if($pp->level_view          == $profile_settings['level_view']
                     && $pp->level_create    == $profile_settings['level_create']
                     && $pp->level_edit      == $profile_settings['level_edit']
@@ -106,13 +103,13 @@ function projectPersonEdit($pp= NULL)
 
             /*$form->add(new Form_Dropdown('person_profile',
                                         __("Role in this project"),
-                                        array_flip($g_user_profile_names),
+                                        array_flip(Names::userProfiles()),
                                         $profile_num
             ));*/
 
 			$tab->add(new Form_Dropdown('person_profile',
                                         __("Role in this project"),
-                                        array_flip($g_user_profile_names),
+                                        array_flip(Names::userProfiles()),
                                         $profile_num
             ));
         }
@@ -216,11 +213,9 @@ function projectPersonEditSubmit()
     */
     if($profile=intval(get('person_profile'))) {
 
-        global $g_user_profile_names;
-        global $g_user_profiles;
 
-        #if($profile_settings= $g_user_profiles[$g_user_profile_names[$profile]]) {
-        if($profile_settings= $g_user_profiles[$profile]) {
+        #if($profile_settings= confGet('USER_PROFILES')[Names::userProfiles()[$profile]]) {
+        if($profile_settings= confGet('USER_PROFILES')[$profile]) {
             $pp->level_view = $profile_settings['level_view'];
             $pp->level_edit = $profile_settings['level_edit'];
             $pp->level_create = $profile_settings['level_create'];
@@ -228,7 +223,7 @@ function projectPersonEditSubmit()
             $pp->level_reduce = $profile_settings['level_reduce'];
 
             $pp->role=$profile;
-            new FeedbackMessage(sprintf(__('Changed role of <b>%s</b> to <b>%s</b>'), $person->name,$g_user_profile_names[$profile]));
+            new FeedbackMessage(sprintf(__('Changed role of <b>%s</b> to <b>%s</b>'), $person->name,Names::userProfiles()[$profile]));
         }
         else {
             trigger_error("undefined profile requested.", E_USER_WARNING);

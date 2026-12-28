@@ -249,6 +249,7 @@ return [
     'MappedDiff'                               => 'std/difference_engine.inc.php',
     'McpError'                                 => 'pages/mcp.inc.php',
     'MysqlException'                           => 'db/db.inc.php',
+    'Names'                                    => 'std/class_names.inc.php',
     'NaviCrumb'                                => 'render/render_page.inc.php',
     'NaviLink'                                 => 'render/render_page.inc.php',
     'NaviOption'                               => 'render/render_page.inc.php',

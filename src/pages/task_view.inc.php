@@ -239,9 +239,8 @@ function TaskView()
 
         ### milestones and versions ###
         if($task->isMilestoneOrVersion()) {
-            global $g_released_names;
-            if($task->is_released && isset($g_released_names[$task->is_released])) {
-                echo "<div class=labeled><label>".__("Released as","Label in Task summary")."</label>".$g_released_names[$task->is_released] ." / ". renderDateHtml($task->time_released). "</div>";
+            if($task->is_released && isset(Names::releases()[$task->is_released])) {
+                echo "<div class=labeled><label>".__("Released as","Label in Task summary")."</label>".Names::releases()[$task->is_released] ." / ". renderDateHtml($task->time_released). "</div>";
             }
 
 
@@ -257,8 +256,7 @@ function TaskView()
             }
 
 
-            global $g_status_names;
-            if($status=$g_status_names[$task->status]) {
+            if($status=Names::status()[$task->status]) {
                 echo "<div class=labeled><label>".__("Status","Label in Task summary")."</label>$status</div>";
             }
 
@@ -433,16 +431,14 @@ function TaskView()
         $buffer="";
 
         if($issue->severity) {
-            global $g_severity_names;
-            if(isset($g_severity_names[$issue->severity])) {
-                $buffer.= '<div class=labeled><label>' . __("Severity","label in issue-reports") . '</label>'. $g_severity_names[$issue->severity]. '</div>';
+            if(isset(Names::severities()[$issue->severity])) {
+                $buffer.= '<div class=labeled><label>' . __("Severity","label in issue-reports") . '</label>'. Names::severities()[$issue->severity]. '</div>';
             }
         }
 
         if($issue->severity) {
-            global $g_reproducibility_names;
-            if(isset($g_reproducibility_names[$issue->reproducibility])) {
-                $buffer.= '<div class=labeled><label>' . __("Reproducibility","label in issue-reports") . '</label>'. $g_reproducibility_names[$issue->reproducibility]. '</div>';
+            if(isset(Names::reproducibilities()[$issue->reproducibility])) {
+                $buffer.= '<div class=labeled><label>' . __("Reproducibility","label in issue-reports") . '</label>'. Names::reproducibilities()[$issue->reproducibility]. '</div>';
             }
         }
 
@@ -559,8 +555,8 @@ function TaskView()
 
             $buffer= "<ul>";
             foreach($resolved as $r) {
-                if($r->resolve_reason && isset($g_resolve_reason_names[$r->resolve_reason])) {
-                    $reason= $g_resolve_reason_names[$r->resolve_reason] .": ";
+                if($r->resolve_reason && isset(Names::resolveReasons()[$r->resolve_reason])) {
+                    $reason= Names::resolveReasons()[$r->resolve_reason] .": ";
                 }
                 else {
                     $reason= "";

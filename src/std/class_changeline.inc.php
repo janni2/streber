@@ -179,8 +179,7 @@ class ChangeLine extends BaseObject
                     }
 
                     if($task->prio != PRIO_NORMAL && $task->prio != PRIO_UNDEFINED) {
-                        global $g_prio_names;
-                        $html_details .= ' / ' . $g_prio_names[$task->prio];
+                        $html_details .= ' / ' . Names::priorities()[$task->prio];
                     }
 
 

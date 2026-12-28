@@ -425,19 +425,15 @@ class ListBlock_tasks extends ListBlock
                         else {
                             $ir= NULL;
                         }
-                        global $g_severity_names;
-                        global $g_reproducibility_names;
-                        global $g_prio_names;
-                        global $g_status_names;
 
 
 
-                        #if($t->prio != PRIO_NORMAL && isset($g_prio_names[$t->prio]))  {
-                        #    echo "<p>".$g_prio_names[$t->prio]."</p>";
+                        #if($t->prio != PRIO_NORMAL && isset(Names::priorities()[$t->prio]))  {
+                        #    echo "<p>".Names::priorities()[$t->prio]."</p>";
                         #}
 
-                        if($ir && $ir->severity && isset($g_severity_names[$ir->severity]))  {
-                            $html_buffer.= "<p>".$g_severity_names[$ir->severity]."</p>";
+                        if($ir && $ir->severity && isset(Names::severities()[$ir->severity]))  {
+                            $html_buffer.= "<p>".Names::severities()[$ir->severity]."</p>";
                         }
                         if($ir && $ir->version)  {
                             $html_buffer.=  "<p>".$ir->version."</p>";
@@ -447,12 +443,12 @@ class ListBlock_tasks extends ListBlock
                             $html_buffer.=  "<p>".$ir->production_build."</p>";
                         }
 
-                        if($ir && $ir->reproducibility  && isset($g_reproducibility_names[$ir->reproducibility]))  {
-                            $html_buffer.=  "<p>".$g_reproducibility_names[$ir->reproducibility]."</p>";
+                        if($ir && $ir->reproducibility  && isset(Names::reproducibilities()[$ir->reproducibility]))  {
+                            $html_buffer.=  "<p>".Names::reproducibilities()[$ir->reproducibility]."</p>";
                         }
 
-                        if($t->status != STATUS_OPEN && $t->status != STATUS_NEW && isset($g_status_names[$t->status]))  {
-                            $html_buffer.=  "<p>".$g_status_names[$t->status]."</p>";
+                        if($t->status != STATUS_OPEN && $t->status != STATUS_NEW && isset(Names::status()[$t->status]))  {
+                            $html_buffer.=  "<p>".Names::status()[$t->status]."</p>";
                         }
 
                         echo '<div class=severity>';

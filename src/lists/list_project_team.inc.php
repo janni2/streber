@@ -200,9 +200,7 @@ class ListBlockCol_ProjectRole extends ListBlockCol
 	}*/
 	function render_tr(&$pp, $style="")
 	{
-		global $g_user_profile_names;
-
-		print "<td><span class=small>". $g_user_profile_names[intval($pp->role)] . "</span></td>";
+		print "<td><span class=small>". Names::userProfiles()[intval($pp->role)] . "</span></td>";
 	}
 }
 

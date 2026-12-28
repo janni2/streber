@@ -124,8 +124,6 @@ function itemsRemoveBookmark()
 */
 function itemBookmarkEdit($bookmark=NULL)
 {
-    global $g_notitychange_period;
-    
     $is_already_bookmark = FALSE;
     
     ### if you edit bookmarks from bookmark list ###
@@ -287,7 +285,7 @@ function itemBookmarkEdit($bookmark=NULL)
             $form->add($editbookmark->fields['comment']->getFormElement($editbookmark));
             $form->add(new Form_Checkbox("notify_on_change", __('Notify on change'), $editbookmark->notify_on_change));
             
-            $form->add(new Form_Dropdown("notify_period", __('Notify if unchanged in'), array_flip($g_notitychange_period), $editbookmark->notify_if_unchanged));
+            $form->add(new Form_Dropdown("notify_period", __('Notify if unchanged in'), array_flip(Names::notifyPeriods()), $editbookmark->notify_if_unchanged));
             
             $form->add(new Form_HiddenField('bookmark','',$editbookmark->item));
             $form->add(new Form_HiddenField('bookmark_id','',$editbookmark->id));
@@ -409,8 +407,6 @@ function itemBookmarkEditSubmit()
 */
 function itemBookmarkEditMultiple($thebookmarks=NULL)
 {
-    global $g_notitychange_period;
-    
     $is_already_bookmark = array();
     $bookmarks = array();
     $items = array();
@@ -591,7 +587,7 @@ function itemBookmarkEditMultiple($thebookmarks=NULL)
         ### notify if unchanged ###
         {
             $a = array();
-            foreach($g_notitychange_period as $key=>$value) {
+            foreach(Names::notifyPeriods() as $key=>$value) {
                 $a[$key] = $value;
             }
             if(isset($different_fields['notify_if_unchanged'])) {

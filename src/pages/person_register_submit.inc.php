@@ -128,8 +128,7 @@ function personRegisterSubmit()
         }
 
         $language= get('person_language');
-        global $g_languages;
-        if(isset($g_languages[$language])) {
+        if(isset(confGet('LANGUAGES')[$language])) {
             $person->language= $language;
 
             ### update immediately / without page-reload ####
@@ -270,14 +269,13 @@ function personRegisterSubmit()
         ## assigne to project ##
         $prj_num = confGet('REGISTER_NEW_USERS_TO_PROJECT');
 
-        global $g_user_profile_names;
         if(isset($prj_num)){
             if($prj_num != -1){
                 if($p= Project::getVisibleById($prj_num)){
                     $prj_person = new ProjectPerson(array(
                             'person' => $person->id,
                             'project' => $p->id,
-                            'name' => $g_user_profile_names[$person->profile],
+                            'name' => Names::userProfiles()[$person->profile],
                             ));
                     $prj_person->insert();
                 }

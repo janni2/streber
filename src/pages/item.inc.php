@@ -57,7 +57,6 @@ function itemView()
 function itemsSetPubLevel()
 {
     $ids= getPassedIds('item','items_*');
-    global $g_pub_level_names;
 
     if(!$ids) {
         PageHandler::abortWarning(__("Select some items(s) to change pub level"), ERROR_NOTE);
@@ -65,7 +64,7 @@ function itemsSetPubLevel()
     }
     if(!($new_pub_level= get('item_pub_level'))
         ||
-        !isset($g_pub_level_names[$new_pub_level])
+        !isset(Names::pubLevels()[$new_pub_level])
     ) {
         PageHandler::abortWarning("itemsSetPubLevel requires item_pub_level", ERROR_NOTE);
         return;
@@ -87,7 +86,7 @@ function itemsSetPubLevel()
     }
     if($count) {
         require_once(confGet('DIR_STREBER') . 'std/layers.inc.php');
-        new FeedbackMessage(sprintf(__('Moved to %s: %s. Now %s.'), $g_pub_level_names[$new_pub_level], $count, getLayerDescription($new_pub_level)));
+        new FeedbackMessage(sprintf(__('Moved to %s: %s. Now %s.'), Names::pubLevels()[$new_pub_level], $count, getLayerDescription($new_pub_level)));
     }
     if($num_errors) {
         new FeedbackWarning(sprintf(__("%s error(s) occured"), $num_errors));
@@ -579,12 +578,11 @@ function itemViewDiff()
                 }
                 else if($field_type == 'FieldOption'){
                     if($field_name == 'status') {
-                        global $g_status_names;
-                        $old_value= isset($g_status_names[$old_value])
-                                  ? $g_status_names[$old_value]
+                        $old_value= isset(Names::status()[$old_value])
+                                  ? Names::status()[$old_value]
                                   : __('undefined');
-                        $new_value= isset($g_status_names[$new_value])
-                                  ? $g_status_names[$new_value]
+                        $new_value= isset(Names::status()[$new_value])
+                                  ? Names::status()[$new_value]
                                   : __('undefined');
                     }
                     else if($field_name == 'label') {
@@ -632,12 +630,11 @@ function itemViewDiff()
                                       : __('ok');
                     }
                     else if($field_name == 'pub_level') {
-                        global $g_pub_level_names;
-                        $old_value= isset($g_pub_level_names[$old_value])
-                                  ? $g_pub_level_names[$old_value]
+                        $old_value= isset(Names::pubLevels()[$old_value])
+                                  ? Names::pubLevels()[$old_value]
                                   : __('undefined');
-                        $new_value= isset($g_pub_level_names[$new_value])
-                                  ? $g_pub_level_names[$new_value]
+                        $new_value= isset(Names::pubLevels()[$new_value])
+                                  ? Names::pubLevels()[$new_value]
                                   : __('undefined');
 
                     }

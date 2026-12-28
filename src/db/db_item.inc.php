@@ -1139,8 +1139,6 @@ class DbProjectItem extends DbItem {
     */
     public function getValidUserSetPublicLevels(): ?array
     {
-        global $g_pub_level_names;
-
         ### get belonging project person ###
         if($pp= $this->getProjectPerson()) {
             ### can we edit this object ? ###
@@ -1159,21 +1157,21 @@ class DbProjectItem extends DbItem {
                 ### get slice of assoc. array ###
                 $levels= array();
                 for($i= $min_pub_level; $i <= $max_pub_level; $i++) {
-                    if(isset($g_pub_level_names[$i])) {
-                        $levels[$i]= $g_pub_level_names[$i];
+                    if(isset(Names::pubLevels()[$i])) {
+                        $levels[$i]= Names::pubLevels()[$i];
                     }
                 }
 
                 ### add current value, but don't offer what insert() would lower ###
                 $level= $this->id ? $this->pub_level : min($this->pub_level, $max_pub_level);
-                if(isset($g_pub_level_names[$level])) {
-                    $levels[$level]= $g_pub_level_names[$level];
+                if(isset(Names::pubLevels()[$level])) {
+                    $levels[$level]= Names::pubLevels()[$level];
                 }
 
 
                 ### new items might by created as private ###
                 if($this->id == 0) {
-                    $levels[PUB_LEVEL_PRIVATE]= $g_pub_level_names[PUB_LEVEL_PRIVATE];
+                    $levels[PUB_LEVEL_PRIVATE]= Names::pubLevels()[PUB_LEVEL_PRIVATE];
                 }
                 return array_flip($levels);
             }

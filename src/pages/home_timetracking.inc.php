@@ -60,7 +60,6 @@ function build_history_table() {
 function build_effort_edit_form() 
 {
     $effort = new Effort();
-    global $g_effort_status_names;
     
     $last_end_time = '';
     if($last=Effort::getDateCreatedLast()) {

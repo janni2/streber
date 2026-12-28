@@ -1307,8 +1307,6 @@ function personViewChanges()
 * Create a new person  @ingroup pages
 */
 function personNew() {
-    global $g_user_profile_names;
-    global $g_user_profiles;
 
     $name=get('new_name')
         ? get('new_name')
@@ -1316,7 +1314,7 @@ function personNew() {
 
 
     $default_profile_num= confGet('PERSON_PROFILE_DEFAULT');
-    $default_profile    = $g_user_profiles[$default_profile_num];
+    $default_profile    = confGet('USER_PROFILES')[$default_profile_num];
     if(! $default_rights= $default_profile['default_user_rights']) {
         trigger_error("Undefined default profile requested. Check conf.inc.php and customize.inc.php.", E_USER_ERROR);
     }
@@ -1401,8 +1399,6 @@ function personEdit($person=NULL)
 
     ### write form #####
     {
-        global $g_pcategory_names;
-
         $form=new PageForm();
         $form->button_cancel=true;
 
@@ -1467,8 +1463,6 @@ function personEdit($person=NULL)
 
             ### profile and login ###
             if(Auth::user()->user_rights & RIGHT_PERSON_EDIT_RIGHTS) {
-                global $g_user_profile_names;
-                global $g_user_profiles;
 
 
 
@@ -1477,11 +1471,11 @@ function personEdit($person=NULL)
                 $profile_num= $person->profile;
                 $reset="";
 
-                if(! $default_rights= $g_user_profiles[$profile_num]['default_user_rights']) {
+                if(! $default_rights= confGet('USER_PROFILES')[$profile_num]['default_user_rights']) {
                     trigger_error("undefined/invalid profile requested ($profile_num)", E_USER_ERROR);
                 }
 
-                $list = $g_user_profile_names;
+                $list = Names::userProfiles();
 
                 if($default_rights != $person->user_rights) {
                     $profile_num='-1';
@@ -1550,7 +1544,7 @@ function personEdit($person=NULL)
             else {
                 $perscat = $person->category;
             }
-            $tab->add(new Form_Dropdown('pcategory',  __('Category','form label'),array_flip($g_pcategory_names), $perscat));
+            $tab->add(new Form_Dropdown('pcategory',  __('Category','form label'),array_flip(Names::personCategories()), $perscat));
             $tab->add($person->fields['mobile_phone']->getFormElement($person));
             $tab->add($person->fields['office_phone']->getFormElement($person));
             $tab->add($person->fields['office_fax']->getFormElement($person));
@@ -1588,19 +1582,16 @@ function personEdit($person=NULL)
 
             ### theme and language ###
             {
-                global $g_theme_names;
-                if(count($g_theme_names)> 1) {
-                    $tab->add(new Form_Dropdown('person_theme',  __("Theme","form label"), array_flip($g_theme_names), $person->theme));
+                if(count(confGet('THEMES'))> 1) {
+                    $tab->add(new Form_Dropdown('person_theme',  __("Theme","form label"), array_flip(confGet('THEMES')), $person->theme));
                 }
 
-                global $g_languages;
-                $tab->add(new Form_Dropdown('person_language', __("Language","form label"), array_flip($g_languages), $person->language));
+                $tab->add(new Form_Dropdown('person_language', __("Language","form label"), array_flip(confGet('LANGUAGES')), $person->language));
             }
 
             ### time zone ###
             {
-                global $g_time_zones;
-                $tab->add(new Form_Dropdown('person_time_zone', __("Time zone","form label"), $g_time_zones, $person->time_zone));
+                $tab->add(new Form_Dropdown('person_time_zone', __("Time zone","form label"), Names::timeZones(), $person->time_zone));
             }
 
 
@@ -1672,8 +1663,6 @@ function personEdit($person=NULL)
 */
 function personEditSubmit()
 {
-    global $g_user_profile_names;
-    global $g_user_profiles;
     
 
     ### cancel ? ###
@@ -1771,8 +1760,8 @@ function personEditSubmit()
         if(!is_null($profile_num )) {
             if($profile_num != -1) {
                 $person->profile= $profile_num;
-                if(isset($g_user_profiles[$profile_num]['default_user_rights'])) {
-                    $rights=$g_user_profiles[$profile_num]['default_user_rights'];
+                if(isset(confGet('USER_PROFILES')[$profile_num]['default_user_rights'])) {
+                    $rights=confGet('USER_PROFILES')[$profile_num]['default_user_rights'];
                     
 
                     /**
@@ -1915,8 +1904,7 @@ function personEditSubmit()
         }
 
         $language= get('person_language');
-        global $g_languages;
-        if(isset($g_languages[$language])) {
+        if(isset(confGet('LANGUAGES')[$language])) {
             $person->language= $language;
 
             ### update immediately / without page-reload ####
@@ -2227,8 +2215,6 @@ function peopleFlushNotifications()
 */
 function personEditRights($person=NULL)
 {
-    global $g_user_right_names;
-
     ### get person ####
     if(!$person) {
         $ids= getPassedIds('person','people_*');
@@ -2272,7 +2258,7 @@ function personEditRights($person=NULL)
 
         $form->add(new Form_Checkbox("person_can_login",__('Person can login','form label'),$person->can_login));
 
-        foreach($g_user_right_names as $value=>$key) {
+        foreach(Names::userRights() as $value=>$key) {
             $form->add(new Form_Checkbox("right_".$value, $key, $person->user_rights & $value));
         }
         echo ($form);
@@ -2297,9 +2283,6 @@ function personEditRights($person=NULL)
 */
 function personEditRightsSubmit()
 {
-    global $g_user_right_names;
-
-
     ### cancel ###
     if(get('form_do_cancel')) {
         if(!PageHandler::showFromPage()) {
@@ -2319,7 +2302,7 @@ function personEditRightsSubmit()
 
 
     ### get rights ###
-    foreach($g_user_right_names as $value=>$key) {
+    foreach(Names::userRights() as $value=>$key) {
         if(get("right_".$value)) {
             $person->user_rights |= $value;
         }

@@ -269,14 +269,13 @@ class ListBlockColPrio extends ListBlockCol{
 
     public $style='narrow';
 
-    function render_tr(&$obj,$style="") {        global $g_prio_names;
-
+    function render_tr(&$obj,$style="") {
 		//--- try to get param ---
         if(!isset($obj->prio) || !intval($obj->prio)) {
             $out="?";
         }
         else {
-            $tooltip= sprintf(__("Priority is %s"),$g_prio_names[$obj->prio]);
+            $tooltip= sprintf(__("Priority is %s"),Names::priorities()[$obj->prio]);
         	$out= "<img title='$tooltip' src='". getThemeFile("img/prio_{$obj->prio}.png"). "'>";
         }
         $class= $this->style
@@ -299,8 +298,6 @@ class ListBlockColStatus extends ListBlockCol{
 
 	function render_tr(&$obj, $style="")
 	{
-        global $g_status_names;
-
 		//--- try to get param ---
    		$status= $obj->status;
 
@@ -308,15 +305,15 @@ class ListBlockColStatus extends ListBlockCol{
             ?"class='$this->style'"
             :'';
 
-        #$tooltip=$g_status_names[$status];
+        #$tooltip=Names::status()[$status];
 
 		#echo "<td $class title='"
 		#    . sprintf(__("Status is %s"), $tooltip)
 		#    ."'>";
 		#echo "<img src=\"" . getThemeFile("img/status_$status.png") ."\">";
 		if($obj->status) {
-    		$name= isset($g_status_names[$obj->status])
-    		           ? $g_status_names[$obj->status]
+    		$name= isset(Names::status()[$obj->status])
+    		           ? Names::status()[$obj->status]
     		           : "";
         }
         else {

@@ -35,23 +35,21 @@ function setWelcomeToProjectMessage($project)
 */
 function getCurTheme()
 {
-    global $g_theme_names;
-
     ### make sure theme is define ###
     if(!is_null(confGet('THEME_OVERWRITE'))) {
         $t= confGet('THEME_OVERWRITE');
-        if(isset($g_theme_names[$t]) && ($theme= $g_theme_names[$t])) {
+        if(isset(confGet('THEMES')[$t]) && ($theme= confGet('THEMES')[$t])) {
             return $theme;
         }
     }
     
     if(Auth::userOrNull()
-     && isset($g_theme_names[Auth::user()->theme])
-     && ($theme= $g_theme_names[Auth::user()->theme])) {
+     && isset(confGet('THEMES')[Auth::user()->theme])
+     && ($theme= confGet('THEMES')[Auth::user()->theme])) {
         return $theme;
     }
 
-    return $g_theme_names[confGet('THEME_DEFAULT')];
+    return confGet('THEMES')[confGet('THEME_DEFAULT')];
 }
 
 
@@ -266,7 +264,6 @@ function initPageForComment($page, $comment, $project=NULL)
     * - This is the tiny text about the page title.
     */
     {
-        global $g_status_names;
         $type ="";
 
         if($task) {
@@ -325,7 +322,6 @@ function initPageForFile($page, $file, $project=NULL)
     * - This is the tiny text about the page title.
     */
     {
-        global $g_status_names;
         $type ="";
 
         if($task) {
@@ -382,7 +378,6 @@ function initPageForEffort($page, $effort, $project=NULL)
     * - This is the tiny text about the page title.
     */
     {
-        global $g_status_names;
         $type ="";
 
         if($task) {
@@ -1067,9 +1062,8 @@ function renderTimeAgo($t)
 
 function renderPubLevelName($pub_level)
 {
-    global $g_pub_level_names;
-    if(isset($g_pub_level_names[$pub_level])) {
-        return $g_pub_level_names[$pub_level];
+    if(isset(Names::pubLevels()[$pub_level])) {
+        return Names::pubLevels()[$pub_level];
     }
     else {
         return '';

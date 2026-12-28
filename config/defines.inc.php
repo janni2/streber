@@ -228,16 +228,9 @@ define('USER_SETTING_FILTER_OWN_CHANGES',           1<<8);  # filter items chang
 define('EFFORT_STYLE_TIMES',1);
 define('EFFORT_STYLE_DURATION',2);
 
-$g_security_questions=array(
-'in your youth you wanted to become a...',
-'person you would like to kick in the ass...',
-'your favorit car is a...',
-'your best vacation was in...',
-);
-
 /**
 * company types
-* for translated words see std/constant_names.inc -> g_ccategory_names
+* for translated words see Names::companyCategories()
 */
 define('CCATEGORY_UNDEFINED',0);
 define('CCATEGORY_CLIENT',10);
@@ -247,7 +240,7 @@ define('CCATEGORY_PARTNER',13);
 
 /**
 * person types
-* for translated words see std/constant_names.inc -> g_pcategory_names
+* for translated words see Names::personCategories()
 */
 define('PCATEGORY_UNDEFINED',0);
 define('PCATEGORY_EMPLOYEE',-1);
@@ -326,42 +319,6 @@ define('FINIT_RAND_MD5',   '__rand_md5__');
 * default value for estimating clien'ts time zone offset with javascript
 */
 define('TIME_OFFSET_AUTO', 25);
-
-global $g_time_zones;
-$g_time_zones=array(
-    "-- ".__("autodetect"). " --"          =>  TIME_OFFSET_AUTO,
-    'GMT -12 : Dateline Standard'               => -12,
-    'GMT -11 : Samoa'                           => -11,
-    'GMT -10 : Hawaiian'                        => -10,
-    'GMT -8 : Pacific'                          => -8,
-    'GMT -7 : Mexican, Mountain'               => -7,
-    'GMT -6 : Central, Mexico'                 => -6,
-    'GMT -5 : Eastern  Eastern Time, SA Pacific'=> -5,
-    'GMT -4 : Atlantic, SA Western , Pacific SA'=>-4,
-    'GMT -3.5 : Newfoundland'                   => -3.5,
-    'GMT -3 : SA Eastern, E. South America'    => -3,
-    'GMT -2 : Mid:Atlantic'                     => -2,
-    'GMT -1 : Azores, Cape Verde'              => -1,
-    'GMT : Universal Coordinated Time, Greenwich Mean Time' => 0,
-    'GMT +1 : Central European, Romance, Central Africa' => 1,
-    'GMT +2 : Egypt, South Africa, E. Europe , FLE , GTB'  => 2,
-    'GMT +3 : Arab, E. Africa, Arabic, Russian'  => 3,
-    'GMT +3.5 : Iran '                              => 3.5,
-    'GMT +4 : Arabian, Caucasus, Afghanistan'     => 4,
-    'GMT +5 : West Asia'                            => 5,
-    'GMT +5.5 : India'                              => 5.5,
-    'GMT +5.75 : Nepal'                             => 5.75,
-    'GMT +6 : Central Asia'                     => 6,
-    'GMT +6.5 : Myanmar'                        => 6.5,
-    'GMT +7 : SE Asia, North Asia'             => 7,
-    'GMT +8 : China, W. Australia, Singapore, Taipei, North Asia East'=> 8,
-    'GMT +9 : Tokyo, Korea , Yakutsk'          => 9,
-    'GMT +9.5 : AUS Central, Cen. Australia'   => 9.5,
-    'GMT +10 : AUS Eastern, E. Australia . West Pacific, Tasmania, Vladivostok'=> 10,
-    'GMT +11 : Central Pacific'                 => 11,
-    'GMT +12 : Fiji, New Zealand'              => 12,
-    'GMT +13 : Tonga'                           => 13
-);
 
 
 /**

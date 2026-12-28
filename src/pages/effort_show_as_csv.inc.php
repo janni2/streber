@@ -15,8 +15,6 @@
 */
 function effortShowAsCSV()
 {
-    global $g_effort_status_names;
-
     $effort_ids = getPassedIds('effort','efforts_*');
 
     if(!$effort_ids) {

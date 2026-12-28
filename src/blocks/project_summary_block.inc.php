@@ -42,8 +42,7 @@ class ProjectSummaryBlock extends PageBlock
                     . "</div>";
             }
             
-            global $g_status_names;
-            if($status=$g_status_names[$this->project->status]) {
+            if($status=Names::status()[$this->project->status]) {
                 echo "<div class=labeled><label>".__("Status","Label in Task summary")."</label>$status</div>";
             }
 
@@ -71,8 +70,7 @@ class ProjectSummaryBlock extends PageBlock
                 }
 
 
-                global $g_status_names;
-                if($status=$g_status_names[$task->status]) {
+                if($status=Names::status()[$task->status]) {
                     echo "<div class=labeled><label>".__("Status","Label in Task summary")."</label>$status</div>";
                 }
 
@@ -150,9 +148,8 @@ class ProjectSummaryBlock extends PageBlock
             }
 
             ### publish to ###
-            global $g_pub_level_names;
-            if($task->pub_level != PUB_LEVEL_OPEN && isset($g_pub_level_names[$task->pub_level])) {
-                echo "<div class=labeled><label>".__("Publish to","Label in Task summary")."</label>".$g_pub_level_names[$task->pub_level] ;
+            if($task->pub_level != PUB_LEVEL_OPEN && isset(Names::pubLevels()[$task->pub_level])) {
+                echo "<div class=labeled><label>".__("Publish to","Label in Task summary")."</label>".Names::pubLevels()[$task->pub_level] ;
                 if($editable && $task->canSetPubLevel(PUB_LEVEL_OPEN)) {
                     echo '<br>('
                         . PageHandler::getLink('itemsSetPubLevel',__('Set to Open'), array('item' => $task->id,'item_pub_level' => PUB_LEVEL_OPEN))
