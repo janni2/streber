@@ -178,7 +178,7 @@ Paths of page handles (`req`) are relative to `/src/`.
 - Ids and levels from requests or the database are strings: `int|string|null`, cast inside with `intval()`. Values nobody has checked, like tokens, are `mixed`
 - Overriding methods need the types of their parent, e.g. `getById(): ?Task` for `?DbProjectItem`
 - `PageHandler::abortWarning()` never returns. Fields are described with `@property` at the class, add new ones there
-- PHPStan runs at level 2 without exceptions, constants need `define()` in lower case
+- PHPStan runs at level 3 without exceptions, constants need `define()` in lower case
 
 **JavaScript:**
 - No build step, no plugins. `page.js` connects the elements of all pages, `new Autocomplete()` shows suggestions, `makeEditable()` edits in place, `tasklist.js` drags tasks

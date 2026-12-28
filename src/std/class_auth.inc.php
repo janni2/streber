@@ -384,7 +384,7 @@ class Auth
     private static function updateTimeOffset(): void
     {
         if(self::$user->time_zone != TIME_OFFSET_AUTO) {
-            self::$user->time_offset = (float)self::$user->time_zone * 60 * 60;
+            self::$user->time_offset = intval((float)self::$user->time_zone * 60 * 60);
             return;
         }
         if(!preg_match('/^(\d+):(\d+):(\d+)$/D', (string)get('user_timeoffset'), $matches)) {

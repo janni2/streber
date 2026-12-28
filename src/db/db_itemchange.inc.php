@@ -167,7 +167,6 @@ class ItemChange extends DbItem
         else {
             trigger_error("can't construct zero-id item",E_USER_WARNING);
             parent::__construct();
-            return NULL;
         }
     }
 

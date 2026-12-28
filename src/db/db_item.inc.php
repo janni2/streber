@@ -65,7 +65,7 @@ abstract class DbItem {
         }
 
         if($id === 0) {
-            return NULL;    # this is probably a failure...
+            return;         # this is probably a failure...
         }
 
         if($id === false) {
@@ -91,9 +91,6 @@ abstract class DbItem {
             foreach( $data as $attr => $value ) {
                 $this->$attr = $value;
             }
-        }
-        else {
-            return NULL;     # returning false does not makes sense
         }
     }
 
@@ -606,7 +603,6 @@ class DbProjectItem extends DbItem {
             */
             #trigger_error("can't construct zero-id item",E_USER_WARNING);
             parent::__construct();
-            return NULL;
         }
     }
     
@@ -1712,29 +1708,27 @@ class DbProjectItem extends DbItem {
         $diffs = new Diff( $ota, $nta );
         
         $new_lines= array();
-        foreach($diffs as $d) {
-            foreach($d as $do) {
-                if($do->type == 'copy') {
-                    $new_lines[]= join("\n", $do->orig);
-                }
-                else if($do->type == 'add') {
+        foreach($diffs->edits as $do) {
+            if($do->type == 'copy') {
+                $new_lines[]= join("\n", $do->orig);
+            }
+            else if($do->type == 'add') {
+                $new_lines[]= "[added word]" . join("\n", $do->closing) . "[/added word]";
+            }
+            else if($do->type =='delete') {
+                $new_lines[] = '[deleted word]' . join("\n", $do->orig) . '[/deleted word]';
+            }
+            else if($do->type =='change') {
+
+                ### render word level differences
+                $wld= new WordLevelDiff($do->orig, $do->closing);
+                $change_ratio = DbProjectItem::getEditRatioOfWordLevelDiff($wld);
+                if($change_ratio > 0.1) {
+                    $new_lines[]= "[deleted word]" . join("\n", $do->orig) . "[/deleted word]";
                     $new_lines[]= "[added word]" . join("\n", $do->closing) . "[/added word]";
                 }
-                else if($do->type =='delete') {
-                    $new_lines[] = '[deleted word]' . join("\n", $do->orig) . '[/deleted word]';
-                }
-                else if($do->type =='change') {
-
-                    ### render word level differences
-                    $wld= new WordLevelDiff($do->orig, $do->closing);
-                    $change_ratio = DbProjectItem::getEditRatioOfWordLevelDiff($wld);
-                    if($change_ratio > 0.1) {
-                        $new_lines[]= "[deleted word]" . join("\n", $do->orig) . "[/deleted word]";
-                        $new_lines[]= "[added word]" . join("\n", $do->closing) . "[/added word]";
-                    }
-                    else {
-                        $new_lines[]= formatWordLevelDiff($wld);
-                    }
+                else {
+                    $new_lines[]= formatWordLevelDiff($wld);
                 }
             }
         }

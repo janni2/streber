@@ -59,8 +59,8 @@
  * @property int|string $settings
  * @property int|string $notification_last
  * @property int|string $notification_period
- * @property int|string $time_zone
- * @property int|string $time_offset
+ * @property float|int|string $time_zone       hours, e.g. 5.5, or TIME_OFFSET_AUTO
+ * @property int|string $time_offset          seconds
  * @property int|string $user_level_create
  * @property int|string $user_level_view
  * @property int|string $user_level_edit

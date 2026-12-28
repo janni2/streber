@@ -1208,86 +1208,84 @@ function render_changes($text_org,$text_new)
 
     $buffer.="<table class=diff>";
 
-	foreach($diffs as $d) {
-	    $buffer.="<tr>";
-	    $buffer.="<td class=changeblock colspan=2></td></tr><tr>";
-	    foreach($d as $do) {
+    $buffer.="<tr>";
+    $buffer.="<td class=changeblock colspan=2></td></tr><tr>";
+    foreach($diffs->edits as $do) {
 
-		    if($do->type == 'add') {
-		        $buffer.="<tr>";
-		        $buffer.="<td class=neutral></td>";
-		        $buffer.="<td class=add>". arrayAsHtml($do->closing). "</td>";
-		        $buffer.="</tr>";
+	    if($do->type == 'add') {
+	        $buffer.="<tr>";
+	        $buffer.="<td class=neutral></td>";
+	        $buffer.="<td class=add>". arrayAsHtml($do->closing). "</td>";
+	        $buffer.="</tr>";
 
-		    }
-		    else if($do->type =='delete') {
-		        $buffer.="<tr>";
-		        $buffer.="<td class=deleted>". arrayAsHtml($do->orig). "</td>";
-		        $buffer.="<td class=neutral></td>";
-		        $buffer.="</tr>";
+	    }
+	    else if($do->type =='delete') {
+	        $buffer.="<tr>";
+	        $buffer.="<td class=deleted>". arrayAsHtml($do->orig). "</td>";
+	        $buffer.="<td class=neutral></td>";
+	        $buffer.="</tr>";
 
-		    }
-		    else if($do->type =='change') {
-		        $wld= new WordLevelDiff($do->orig, $do->closing);
-		        $buffer_org ='';
-		        $buffer_new ='';
-		        foreach($wld->edits as $e) {
-		            switch($e->type) {
-		                case 'copy':
-		                    $orig= implode('',$e->orig);
-		                    $buffer_org.= asHtml($orig);
-		                    $buffer_new.= asHtml($orig);
-		                    break;
+	    }
+	    else if($do->type =='change') {
+	        $wld= new WordLevelDiff($do->orig, $do->closing);
+	        $buffer_org ='';
+	        $buffer_new ='';
+	        foreach($wld->edits as $e) {
+	            switch($e->type) {
+	                case 'copy':
+	                    $orig= implode('',$e->orig);
+	                    $buffer_org.= asHtml($orig);
+	                    $buffer_new.= asHtml($orig);
+	                    break;
 
-		                case 'add':
-		                    $buffer_org.= '<span class=add_place> </span>';
-		                    $closing=implode('',$e->closing);
-		                    $buffer_new.= '<span class=add>'.asHtml($closing).'</span>';
-		                    break;
+	                case 'add':
+	                    $buffer_org.= '<span class=add_place> </span>';
+	                    $closing=implode('',$e->closing);
+	                    $buffer_new.= '<span class=add>'.asHtml($closing).'</span>';
+	                    break;
 
-		                case 'change':
-		                    $orig= implode('',$e->orig);
-		                    $closing= implode('',$e->closing);
-		                    $buffer_org.= '<span class=changed>'.asHtml($orig).'</span>';
-		                    $buffer_new.= '<span class=changed>'.asHtml($closing).'</span>';
-		                    break;
+	                case 'change':
+	                    $orig= implode('',$e->orig);
+	                    $closing= implode('',$e->closing);
+	                    $buffer_org.= '<span class=changed>'.asHtml($orig).'</span>';
+	                    $buffer_new.= '<span class=changed>'.asHtml($closing).'</span>';
+	                    break;
 
-		                case 'delete':
-		                    $orig= implode('',$e->orig);
+	                case 'delete':
+	                    $orig= implode('',$e->orig);
 
-		                    $buffer_org.= '<span class=deleted>'.asHtml($orig).'</span>';
-		                    $buffer_new.= '<span class=delete_place> </span>';
-		                    break;
+	                    $buffer_org.= '<span class=deleted>'.asHtml($orig).'</span>';
+	                    $buffer_new.= '<span class=delete_place> </span>';
+	                    break;
 
-		                default:
-		                    trigger_error("undefined edit work edit", E_USER_WARNING);
-		                    break;
+	                default:
+	                    trigger_error("undefined edit work edit", E_USER_WARNING);
+	                    break;
 
-		            }
-		        }
-	            $buffer_org= str_replace("\n", '<br>', $buffer_org);
-	            $buffer_new= str_replace("\n", '<br>', $buffer_new);
+	            }
+	        }
+            $buffer_org= str_replace("\n", '<br>', $buffer_org);
+            $buffer_new= str_replace("\n", '<br>', $buffer_new);
 
-		        $buffer.="<tr>";
-		        $buffer.="<td class='changed'>". $buffer_org. "</td>";
-		        $buffer.="<td class='changed'>". $buffer_new. "</td>";
-		        $buffer.="</tr>";
+	        $buffer.="<tr>";
+	        $buffer.="<td class='changed'>". $buffer_org. "</td>";
+	        $buffer.="<td class='changed'>". $buffer_new. "</td>";
+	        $buffer.="</tr>";
 
-		    }
-		    else if($do->type == 'copy') {
-		        $buffer.="<tr>";
-		        $buffer.="<td class='copy'>". arrayAsHtml($do->orig). "</td>";
-		        $buffer.="<td class='copy'>". arrayAsHtml($do->closing). "</td>";
-		        $buffer.="</tr>";
+	    }
+	    else if($do->type == 'copy') {
+	        $buffer.="<tr>";
+	        $buffer.="<td class='copy'>". arrayAsHtml($do->orig). "</td>";
+	        $buffer.="<td class='copy'>". arrayAsHtml($do->closing). "</td>";
+	        $buffer.="</tr>";
 
-		    }
-		    else {
-		        trigger_error("unknown diff type");
-		    }
-		}
-	   $buffer.="</tr>";
-
+	    }
+	    else {
+	        trigger_error("unknown diff type");
+	    }
 	}
+   $buffer.="</tr>";
+
 	$buffer.="</table>";
 
     return $buffer;

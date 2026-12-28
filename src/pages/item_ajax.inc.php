@@ -144,7 +144,7 @@ function itemSaveField()
         * start with headline and belonging text
         */
         $org= $object->$field_name;
-        if ($object->type == ITEM_TASK) {
+        if ($object instanceof Task) {
             WikiContext::$task = $object;
         }
         $parts= getWikiChapters($org);

@@ -582,7 +582,7 @@ class Project extends DbProjectItem
         $people= $this->getPeople();
         foreach($people as $p) {
             if($p->id) {
-                $a[floor($p->id)] = $p;
+                $a[intval($p->id)] = $p;
             }
         }
         return $a;

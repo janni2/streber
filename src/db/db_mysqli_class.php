@@ -79,9 +79,7 @@ class sql_class implements sql_interface{
                 $this->errno = mysqli_connect_errno();
             }
             trigger_error('Function mysqli_connect() does not exists. mysqli extension is not enabled?', E_USER_ERROR);
-            return false;
         }
-        return true;
     }
 
     /**

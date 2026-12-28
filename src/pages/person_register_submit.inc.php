@@ -107,9 +107,9 @@ function personRegisterSubmit()
                 new FeedbackMessage(__("Using auto detection of time zone requires this user to relogin."));
             }
             else{
-                $person->time_offset= $zone * 60.0 * 60.0;
+                $person->time_offset= intval($zone * 60 * 60);
                 if($person->id == Auth::user()->id) {
-                    Auth::user()->time_offset= $zone * 60.0 * 60.0;
+                    Auth::user()->time_offset= $person->time_offset;
                 }
             }
         }
