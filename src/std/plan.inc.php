@@ -323,7 +323,7 @@ function requestFeedback(Task $task, Project $project, ?string $nicknames, ?Comm
     }
 
     $requested= array();
-    foreach(array_filter(array_map('trim', explode(',', (string)$nicknames)), 'strlen') as $nickname) {
+    foreach(array_filter(array_map('trim', explode(',', (string)$nicknames)), fn($nickname) => $nickname !== '') as $nickname) {
         $name= '<b>' . asHtml($nickname) . '</b>';
         if(!isset($team[$nickname])) {
             new FeedbackWarning(sprintf(__("Nickname not known in this project: %s"), $name));

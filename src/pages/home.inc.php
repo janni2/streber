@@ -271,13 +271,7 @@ function homeAllChanges()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_homeAllChanges_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_homeAllChanges_preset', $preset_id);
         }
         else if($tmp_preset_id = get('STREBER_homeAllChanges_preset')) {
             if(isset($presets[$tmp_preset_id])) {
@@ -651,13 +645,7 @@ function homeTasks()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_homeTasks_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_homeTasks_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_homeTasks_preset')) {
             if(isset($presets[$tmp_preset_id])) {

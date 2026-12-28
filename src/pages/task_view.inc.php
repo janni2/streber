@@ -314,7 +314,7 @@ function TaskView()
         $sum_efforts= $task->getSumEfforts();
         if($sum_efforts) {
             echo "<div class=labeled><label>".__("Open effort","Label in task-summary")."</label>".
-            PageHandler::getLink('taskViewEfforts',round($sum_efforts/60/60,1), array('task'=>$task->id))
+            PageHandler::getLink('taskViewEfforts',(string)round($sum_efforts/60/60,1), array('task'=>$task->id))
             ."</div>" ;
         }
 

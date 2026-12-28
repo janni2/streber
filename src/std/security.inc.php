@@ -147,6 +147,15 @@ function getCookieOptions(int $lifetime): array
 }
 
 
+/**
+* keeps how the current user wants to see a list, e.g. its order or filter
+*/
+function storeViewSetting(string $name, mixed $value): void
+{
+    setcookie($name, (string)$value, getCookieOptions(30*24*60*60));
+}
+
+
 function sendSecurityHeaders(): void
 {
     header('X-Content-Type-Options: nosniff');

@@ -373,13 +373,7 @@ function ProjViewChanges()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_projViewChanges_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_projViewChanges_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_projViewChanges_preset')) {
             if(isset($presets[$tmp_preset_id])) {
@@ -1035,13 +1029,7 @@ function ProjViewEfforts()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_projViewEfforts_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_projViewEfforts_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_projViewEfforts_preset')) {
             if(isset($presets[$tmp_preset_id])) {

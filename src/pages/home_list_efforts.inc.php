@@ -275,13 +275,7 @@ function homeListEfforts()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_homeListEfforts_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_homeListEfforts_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_homeListEfforts_preset')) {
             if(isset($presets[$tmp_preset_id])) {

@@ -116,13 +116,7 @@ function changeSort()
         else {
             $str="$col ASC";
         }
-        setcookie(
-            $id,
-            $str,
-            time()+60*60*24*30,
-            '',
-            '',
-            0);
+        storeViewSetting($id, $str);
 
         ### keep for current page ###
         $ref= array($id => $str);
@@ -156,13 +150,7 @@ function changeBlockStyle()
 
     $id="blockstyle_". $page_id ."_". $block_id;
 
-    setcookie(
-        $id,
-        $style,
-        time()+60*60*24*30,
-        '',
-        '',
-        0);
+    storeViewSetting($id, $style);
 
     ### keep for current page ###
     $ref= array($id => $style);
@@ -191,13 +179,7 @@ function changeBlockGrouping()
 
     $id="blockstyle_". $page_id ."_". $block_id ."_grouping";
 
-    setcookie(
-        $id,
-        $grouping,
-        time()+60*60*24*30,
-        '',
-        '',
-        0);
+    storeViewSetting($id, $grouping);
 
     ### keep for current page ###
     $ref= array($id => $grouping);
@@ -574,18 +556,9 @@ function imageRenderCaptcha()
     $ResultStr = substr($md5,0,5);//trim 5 digit
     $BgImage =imagecreatefrompng(getThemeFile("img/bg_captcha.png"));//image create by existing image and as back ground
 
-    list($width, $height, $type, $attr) = getimagesize(getThemeFile("img/bg_captcha.png"));
-
     $TextColor = imagecolorallocate($BgImage, 247, 250, 249);//text color-white
 
     imagestring($BgImage, 3, 50, 9, $ResultStr, $TextColor);
-
-    $NewImage= imagecreatetruecolor($width * 0.5, $height * 0.5);
-
-    #imagecopyresampled($NewImage, $BgImage, 0, 0, 0, 0, $width * 0.5, $height * 0.5, $width, $height);
-
-    #imageantialias($NewImage, true );
-
 
     $_SESSION['key'] = $ResultStr;// carry the data through session
 

@@ -1958,7 +1958,7 @@ class FormatBlockTable extends FormatBlock
 
                         if(!$syntax_failure) {
                             $blocks_new[]= $keep_previous_block;
-                            $blocks_new[]= new FormatBlockTable( str_replace($placeholder_for_pipes, '|', $line_cells) );
+                            $blocks_new[]= new FormatBlockTable( $line_cells );
                             $text= $rest;
                             $found= true;
                         }

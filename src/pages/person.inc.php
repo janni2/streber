@@ -170,13 +170,7 @@ function personList()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_personList_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_personList_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_personList_preset')) {
             if(isset($presets[$tmp_preset_id])) {
@@ -384,13 +378,7 @@ function personViewProjects()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_personViewProjects_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_personViewProjects_preset', $preset_id);
         }
         else if($tmp_preset_id = get('STREBER_personViewProjects_preset')) {
             if(isset($presets[$tmp_preset_id])) {
@@ -625,13 +613,7 @@ function personViewTasks()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_personViewTasks_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_personViewTasks_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_personViewTasks_preset')) {
             if(isset($presets[$tmp_preset_id])) {
@@ -983,13 +965,7 @@ function personViewEfforts()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_personViewEfforts_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_personViewEfforts_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_personViewEfforts_preset')) {
             if(isset($presets[$tmp_preset_id])) {
@@ -1181,13 +1157,7 @@ function personViewChanges()
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_personViewChanges_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_personViewChanges_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_personViewChanges_preset')) {
             if(isset($presets[$tmp_preset_id])) {

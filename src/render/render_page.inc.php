@@ -541,7 +541,7 @@ class PageHtmlStart extends PageElement {
             'csrfToken'     => Auth::userOrNull() ? getCsrfToken(Auth::user()->cookie_string) : NULL,
             'sideboard'     => (bool)confGet('TASKDETAILS_IN_SIDEBOARD'),
             'autofocus'     => $this->page->autofocus_field ? $this->page->autofocus_field : NULL,
-            'highlight'     => array_values(array_filter(explode(' ', (string)asCleanString(get('q'))), 'strlen')),
+            'highlight'     => array_values(array_filter(explode(' ', (string)asCleanString(get('q'))), fn($word) => $word !== '')),
         );
 
         /**

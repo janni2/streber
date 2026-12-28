@@ -35,7 +35,7 @@ function measure_start(string $id): void {
         return;
     }
     if(!isset(Profiler::$started[$id])) {
-        Profiler::$started[$id]=microtime(1);
+        Profiler::$started[$id]=microtime(true);
     }
     if(!isset(Profiler::$times[$id])) {
         Profiler::$times[$id]=0;
@@ -52,7 +52,7 @@ function measure_stop(string $id): void {
         return;
     }
     if($tmp= @Profiler::$started[$id]) {
-        $time=microtime(1) - $tmp;
+        $time=microtime(true) - $tmp;
         if(@Profiler::$times[$id]) {
             if($time>0) {
                 Profiler::$times[$id]+=$time;

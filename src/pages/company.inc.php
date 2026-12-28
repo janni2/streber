@@ -122,13 +122,7 @@ function companyList() {
             }
 
             ### set cookie
-            setcookie(
-                'STREBER_companyList_preset',
-                $preset_id,
-                time()+60*60*24*30,
-                '',
-                '',
-                0);
+            storeViewSetting('STREBER_companyList_preset', $preset_id);
         }
         else if($tmp_preset_id= get('STREBER_companyList_preset')) {
             if(isset($presets[$tmp_preset_id])) {
